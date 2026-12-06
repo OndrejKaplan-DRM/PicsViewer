@@ -1,0 +1,31 @@
+name: probe
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/probe.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: info
+        shell: bash
+        run: |
+          mkdir -p out
+          python --version > out/probe.txt 2>&1
+          systeminfo | head -20 >> out/probe.txt 2>&1 || true
+          echo "done $(date -u)" >> out/probe.txt
+      - name: push results
+        shell: bash
+        run: |
+          git config user.name "ci"; git config user.email "ci@users.noreply.github.com"
+          git checkout --orphan ci-results
+          git rm -rf --cached . > /dev/null
+          git add -f out/probe.txt
+          git commit -m "probe ${GITHUB_RUN_ID}"
+          git push -f origin ci-results
