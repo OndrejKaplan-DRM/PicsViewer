@@ -71,7 +71,8 @@ jobs:
           git rm -rf --cached . > /dev/null
           git clean -fdq -e dist
           cp -r /tmp/res/* .
-          git add -f -- *.txt *.log *.json *.png 2>/dev/null
+          shopt -s nullglob
+          git add -f -- *.txt *.log *.json *.png
           git status --short | head -20
           git commit -qm "CI ${GITHUB_RUN_ID} ${GITHUB_SHA::7}"
           git push -f origin ci-results

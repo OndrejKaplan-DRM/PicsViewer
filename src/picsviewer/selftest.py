@@ -207,6 +207,16 @@ def _windows(rep, root):
         return f'miniatura Windows {im.size}'
     _check(rep, 'windows_shell_thumbnail', run)
 
+    def recycle():
+        from .core import fileops, vfs
+        p = os.path.join(root, 'do_kose.txt')
+        with open(p, 'w', encoding='ascii') as fh:
+            fh.write('x')
+        done, errors = fileops.delete([vfs.entry_for(p)], recycle=True)
+        assert done and not errors and not os.path.exists(p), f'Koš: {errors}'
+        return 'smazáno do Koše'
+    _check(rep, 'windows_recycle_bin', recycle)
+
 
 def _ui(rep, app, root, home, shots_dir):
     from .paths import Paths
