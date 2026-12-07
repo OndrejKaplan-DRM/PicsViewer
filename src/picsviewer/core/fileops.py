@@ -1,0 +1,145 @@
+"""Operace se soubory: kopírování, přesun, přejmenování, nová složka, mazání do Koše, rozbalení z archivu.
+
+Konflikty jmen řeší volající přes funkci `ask(src, dst) -> 'overwrite' | 'skip' | 'rename' | 'cancel'`.
+"""
+import os
+import re
+import shutil
+
+from . import vfs
+
+INVALID = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
+RESERVED = {'CON', 'PRN', 'AUX', 'NUL', *(f'COM{i}' for i in range(1, 10)), *(f'LPT{i}' for i in range(1, 10))}
+
+
+class Cancelled(Exception):
+    pass
+
+
+def check_name(name: str) -> str:
+    """Vrátí chybovou hlášku, nebo '' když je jméno platné ve Windows."""
+    if not name or name in ('.', '..'):
+        return 'Jméno nesmí být prázdné.'
+    if INVALID.search(name):
+        return 'Jméno nesmí obsahovat znaky < > : " / \\ | ? *'
+    if name.rstrip(' .') != name:
+        return 'Jméno nesmí končit mezerou ani tečkou.'
+    if name.split('.')[0].upper() in RESERVED:
+        return f'„{name}“ je ve Windows vyhrazené jméno.'
+    return ''
+
+
+def unique_name(folder: str, name: str) -> str:
+    stem, ext = os.path.splitext(name)
+    cand, i = name, 2
+    while os.path.exists(os.path.join(folder, cand)):
+        cand = f'{stem} ({i}){ext}'
+        i += 1
+    return cand
+
+
+def _resolve(dst_dir, name, ask, src_desc):
+    dst = os.path.join(dst_dir, name)
+    if not os.path.exists(dst):
+        return dst
+    choice = ask(src_desc, dst) if ask else 'rename'
+    if choice == 'cancel':
+        raise Cancelled()
+    if choice == 'skip':
+        return None
+    if choice == 'rename':
+        return os.path.join(dst_dir, unique_name(dst_dir, name))
+    return dst
+
+
+def transfer(entries, dst_dir: str, move=False, ask=None, progress=None):
+    """Zkopíruje / přesune položky (i z archivu = rozbalení). Vrátí (hotovo, přeskočeno, chyby)."""
+    done, skipped, errors = [], [], []
+    os.makedirs(dst_dir, exist_ok=True)
+    for i, e in enumerate(entries):
+        if progress and progress(i, len(entries), e.name) is False:
+            raise Cancelled()
+        try:
+            same = (not e.inner and os.path.normcase(os.path.dirname(os.path.abspath(e.real)))
+                    == os.path.normcase(os.path.abspath(dst_dir)))
+            if same and move:
+                skipped.append(e.vpath)
+                continue
+            dst = _resolve(dst_dir, e.name, None if same else ask, e.vpath)
+            if same:
+                dst = os.path.join(dst_dir, unique_name(dst_dir, e.name))
+            if dst is None:
+                skipped.append(e.vpath)
+                continue
+            if e.inner:
+                if e.kind == 'dir':
+                    _extract_dir(e, dst)
+                else:
+                    with open(dst, 'wb') as fh:
+                        fh.write(vfs.read_bytes(e))
+            elif move:
+                if os.path.exists(dst) and not os.path.isdir(dst):
+                    os.remove(dst)
+                shutil.move(e.real, dst)
+            elif e.kind == 'dir':
+                shutil.copytree(e.real, dst, dirs_exist_ok=True)
+            else:
+                shutil.copy2(e.real, dst)
+            done.append(dst)
+        except Cancelled:
+            raise
+        except OSError as ex:
+            errors.append(f'{e.name}: {ex.strerror or ex}')
+    return done, skipped, errors
+
+
+def _extract_dir(e, dst):
+    arc = vfs.get_archive(e.real)
+    pre = e.inner.rstrip('/') + '/'
+    for name in arc.members:
+        if name.startswith(pre):
+            target = os.path.join(dst, *name[len(pre):].split('/'))
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            with open(target, 'wb') as fh:
+                fh.write(arc.read(name))
+
+
+def rename(entry, new_name: str) -> str:
+    err = check_name(new_name)
+    if err:
+        raise ValueError(err)
+    dst = os.path.join(os.path.dirname(entry.real), new_name)
+    if os.path.exists(dst) and os.path.normcase(dst) != os.path.normcase(entry.real):
+        raise FileExistsError(f'Soubor „{new_name}“ už existuje.')
+    os.rename(entry.real, dst)
+    return dst
+
+
+def new_folder(parent: str, name: str) -> str:
+    err = check_name(name)
+    if err:
+        raise ValueError(err)
+    path = os.path.join(parent, name)
+    os.makedirs(path)
+    return path
+
+
+def delete(entries, recycle=True):
+    """Smaže do Koše (výchozí) nebo trvale. Vrátí (smazané, chyby)."""
+    done, errors = [], []
+    for e in entries:
+        if e.inner is not None and e.kind != 'archive':
+            errors.append(f'{e.name}: uvnitř archivu nelze mazat')
+            continue
+        try:
+            if recycle:
+                from send2trash import send2trash
+                send2trash(e.real)
+            elif os.path.isdir(e.real):
+                shutil.rmtree(e.real)
+            else:
+                os.remove(e.real)
+            done.append(e.real)
+        except Exception as ex:   # noqa: BLE001 – send2trash hází vlastní výjimky
+            errors.append(f'{e.name}: {ex}')
+    return done, errors

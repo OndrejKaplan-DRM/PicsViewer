@@ -1,0 +1,83 @@
+name: build-windows
+# Testy a sestavení přenosné verze pro Windows; samotest hotového exe; výsledky do větve ci-results,
+# zip do GitHub Release (tag v<verze>).
+on:
+  push:
+    branches: [main]
+    paths: ['src/**', 'tests/**', 'tools/**', 'requirements*.txt', '.github/workflows/build.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: build-windows
+  cancel-in-progress: true
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - name: Závislosti
+        shell: bash
+        run: |
+          mkdir -p out
+          python -m pip install --upgrade pip > out/pip.log 2>&1
+          pip install -r requirements.txt -r requirements-dev.txt >> out/pip.log 2>&1 || (tail -50 out/pip.log; exit 1)
+          python -c "import picsviewer" 2>/dev/null || true
+          echo "VERSION=$(python -c "import sys; sys.path.insert(0,'src'); import picsviewer; print(picsviewer.__version__)")" >> $GITHUB_ENV
+      - name: Testy ze zdrojáků (pytest)
+        shell: bash
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python -m pytest -q -s tests > out/pytest.log 2>&1; echo "PYTEST_RC=$?" >> $GITHUB_ENV; tail -30 out/pytest.log
+      - name: Sestavení (PyInstaller)
+        shell: bash
+        run: python tools/build.py > out/build.log 2>&1 || (tail -80 out/build.log; exit 1); tail -3 out/build.log
+      - name: Samotest hotového exe (skutečné okno Windows)
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath "dist\PicsViewer\PicsViewer.exe" -ArgumentList "--selftest", "out\selftest.json" -Wait -PassThru
+          "SELFTEST_RC=$($p.ExitCode)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          if (Test-Path out\selftest.json) { Get-Content out\selftest.json -TotalCount 5 }
+      - name: Velikost a obsah balíku
+        if: always()
+        shell: bash
+        run: |
+          du -sh dist/PicsViewer > out/size.txt 2>&1 || true
+          ls -la dist >> out/size.txt 2>&1 || true
+          (cd dist/PicsViewer && find . -type f -size +2M -exec ls -la {} \;) >> out/size.txt 2>&1 || true
+      - name: Výsledky do větve ci-results
+        if: always()
+        shell: bash
+        run: |
+          cp shot_*.png out/ 2>/dev/null || true
+          echo "run=${GITHUB_RUN_ID} sha=${GITHUB_SHA} pytest_rc=${PYTEST_RC} selftest_rc=${SELFTEST_RC} version=${VERSION}" > out/status.txt
+          git config user.name "ci"; git config user.email "ci@users.noreply.github.com"
+          mkdir -p /tmp/res && cp -r out/* /tmp/res/
+          git checkout --orphan ci-results
+          git rm -rf --cached . > /dev/null
+          git clean -fdq -e dist
+          cp -r /tmp/res/* .
+          git add -f *.txt *.log *.json *.png 2>/dev/null || true
+          git commit -qm "CI ${GITHUB_RUN_ID} ${GITHUB_SHA::7}"
+          git push -f origin ci-results
+      - name: Release
+        if: env.SELFTEST_RC == '0' && env.PYTEST_RC == '0'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          Z=dist/PicsViewer-${VERSION}-win64.zip
+          if gh release view "v${VERSION}" > /dev/null 2>&1; then
+            gh release upload "v${VERSION}" "$Z" --clobber
+          else
+            gh release create "v${VERSION}" "$Z" --title "PicsViewer ${VERSION}" --notes-file CHANGELOG.md --target "${GITHUB_SHA}"
+          fi
+      - name: Výsledek
+        shell: bash
+        run: test "${PYTEST_RC}" = "0" && test "${SELFTEST_RC}" = "0"

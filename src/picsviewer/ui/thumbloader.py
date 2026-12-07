@@ -1,0 +1,151 @@
+"""Načítání miniatur na pozadí: více vláken, viditelné položky mají přednost (LIFO), cache na disku.
+
+Výsledky jdou do hlavního vlákna signálem; s novou složkou se zvedne „generace“ a staré úlohy
+se zahodí. Složky dostanou náhled až čtyř obrázků (jako XnView).
+"""
+import os
+import threading
+from collections import deque
+
+from PIL import Image, ImageDraw
+from PySide6.QtCore import QObject, Signal
+from PySide6.QtGui import QImage
+
+from ..core import imageio, vfs
+
+
+def pil_to_qimage(im) -> QImage:
+    if im.mode == 'L':
+        fmt, bpp = QImage.Format.Format_Grayscale8, 1
+    elif im.mode == 'RGBA':
+        fmt, bpp = QImage.Format.Format_RGBA8888, 4
+    else:
+        im = im.convert('RGB')
+        fmt, bpp = QImage.Format.Format_RGB888, 3
+    data = im.tobytes()
+    q = QImage(data, im.width, im.height, im.width * bpp, fmt)
+    return q.copy()
+
+
+class ThumbLoader(QObject):
+    ready = Signal(str, object, object, int)     # vpath, QImage|None, meta, generation
+
+    def __init__(self, cache, threads=0, shell=True, folder_previews=True):
+        super().__init__()
+        self.cache = cache
+        self.shell = shell
+        self.folder_previews = folder_previews
+        self.gen = 0
+        self.px = 140
+        self._q = deque()
+        self._queued = set()
+        self._done = set()
+        self._cv = threading.Condition()
+        self._stop = False
+        n = threads or max(2, min(8, (os.cpu_count() or 4) - 1))
+        self._threads = [threading.Thread(target=self._work, name=f'thumb{i}', daemon=True) for i in range(n)]
+        for t in self._threads:
+            t.start()
+
+    def reset(self, px=None):
+        with self._cv:
+            self.gen += 1
+            if px:
+                self.px = px
+            self._q.clear()
+            self._queued.clear()
+            self._done.clear()
+        return self.gen
+
+    def request(self, entries, front=True):
+        with self._cv:
+            new = [e for e in entries if e.kind != 'parent' and e.vpath not in self._queued
+                   and e.vpath not in self._done and (e.kind != 'dir' or self.folder_previews)]
+            if not new:
+                return
+            for e in new:
+                self._queued.add(e.vpath)
+            if front:
+                self._q.extendleft(reversed(new))
+            else:
+                self._q.extend(new)
+            self._cv.notify_all()
+
+    def pending(self):
+        with self._cv:
+            return len(self._q)
+
+    def stop(self):
+        with self._cv:
+            self._stop = True
+            self._cv.notify_all()
+
+    def _work(self):
+        while True:
+            with self._cv:
+                while not self._q and not self._stop:
+                    self._cv.wait()
+                if self._stop:
+                    return
+                e = self._q.popleft()
+                gen, px = self.gen, self.px
+            img, meta = None, {}
+            try:
+                img, meta = self._make(e, px)
+            except Exception:   # noqa: BLE001 – vadný soubor = ikona typu místo miniatury
+                img = None
+            with self._cv:
+                if gen != self.gen:
+                    continue
+                self._done.add(e.vpath)
+                self._queued.discard(e.vpath)
+            self.ready.emit(e.vpath, pil_to_qimage(img) if img is not None else None, meta, gen)
+
+    def _make(self, e, px):
+        hit = self.cache.get(e, px) if self.cache else None
+        if hit is not None:
+            return hit
+        if e.kind == 'dir':
+            img, meta = folder_preview(e, px), {}
+        else:
+            img, meta = imageio.thumbnail(e, px, shell=self.shell)
+        if self.cache:
+            self.cache.put(e, px, img, meta)
+        return img, meta
+
+
+def folder_preview(e, px, max_scan=60):
+    """Složka s náhledy až 4 obrázků uvnitř; None = žádné obrázky (zůstane ikona složky)."""
+    if e.inner is not None:
+        return None
+    imgs = []
+    try:
+        with os.scandir(e.real) as it:
+            for i, de in enumerate(it):
+                if i > max_scan or len(imgs) >= 4:
+                    break
+                if de.is_file() and os.path.splitext(de.name)[1].lower() in imageio.IMAGE_EXTS:
+                    imgs.append(de.path)
+    except OSError:
+        return None
+    if not imgs:
+        return None
+    s = px
+    out = Image.new('RGBA', (s, s), (0, 0, 0, 0))
+    d = ImageDraw.Draw(out)
+    top = int(s * 0.12)
+    d.rectangle([2, top, int(s * 0.42), top + int(s * 0.1)], fill=(232, 190, 70, 255), outline=(170, 130, 30, 255))
+    d.rectangle([2, top + int(s * 0.08), s - 3, s - 3], fill=(240, 200, 80, 255), outline=(170, 130, 30, 255))
+    cell = max(8, min((s - 16) // 2, (s - top - int(s * 0.14) - 6) // 2))
+    for i, path in enumerate(sorted(imgs, key=lambda p: vfs.natural_key(os.path.basename(p)))[:4]):
+        try:
+            th, _ = imageio.thumbnail(vfs.entry_for(path), cell, shell=False)
+        except Exception:   # noqa: BLE001
+            continue
+        if th is None:
+            continue
+        th = th.convert('RGBA')
+        x = 7 + (i % 2) * (cell + 2) + (cell - th.width) // 2
+        y = top + int(s * 0.14) + (i // 2) * (cell + 2) + (cell - th.height) // 2
+        out.alpha_composite(th, (max(0, x), max(0, min(y, s - th.height))))
+    return out

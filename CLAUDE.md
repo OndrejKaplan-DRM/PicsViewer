@@ -1,0 +1,59 @@
+# PicsViewer – pravidla pro sešny s AI
+
+Přenosný prohlížeč obrázků a dokumentů pro Windows (Python 3.12 + PySide6 + Pillow, PyInstaller onedir).
+Uživatel: Ondřej (česky, tyká, konzervativní vzhled TC/WinXP, chce rychlost, přesnost a „na klíč“).
+
+## Na začátku sešny
+
+1. Přečti `docs/PAMET.md` (stav, rozhodnutí, otevřené body) a sekce Varování v `.std/digest.md`.
+2. `python3 ../STANDARDS/scripts/std.py session start "co dnes" --repo .` (repo STANDARDS připoj přes add_repo).
+3. `pip install -r requirements.txt -r requirements-dev.txt`, pak `QT_QPA_PLATFORM=offscreen python -m pytest -q tests`.
+
+## Mapa
+
+| Co | Kde |
+|---|---|
+| Start, přepínače (`--selftest`, `--home`) | `src/picsviewer/app.py` |
+| Přenosné cesty config/cache | `src/picsviewer/paths.py` |
+| **Jediný zdroj pravdy** – nastavení (schéma → INI i dialog) | `src/picsviewer/settings.py` (`SCHEMA`) |
+| **Jediný zdroj pravdy** – akce, klávesy, menu, panel nástrojů, F-klávesy | `src/picsviewer/actions.py` |
+| **Jediný zdroj pravdy** – formáty (čtení, zápis, volby, popisy) | `src/picsviewer/core/formatdb.py` |
+| Načítání, vykreslení stran, miniatury, převod pro obrazovku | `core/imageio.py` |
+| Dokumenty bez Office (HTML → QTextDocument) | `core/docrender.py`, `core/office.py` |
+| Archivy jako složky (ZIP/7z/TAR, CP852) | `core/vfs.py` |
+| Metadata a info | `core/meta.py` |
+| Úpravy (čisté funkce PIL) | `core/ops.py`; bezztrátové otočení JPEG `core/jpegexif.py` |
+| Uložení a převod režimů | `core/saveimg.py`; dávka `core/batch.py`; soubory `core/fileops.py` |
+| Windows (miniatury Průzkumníka, tapeta) | `core/winshell.py` |
+| Hlavní okno, navigace, režimy | `ui/mainwin.py`; akce `ui/act_files.py` (rozcestník `do()`), `ui/act_image.py` |
+| Seznam, model, miniatury | `ui/browser.py`, `ui/filemodel.py`, `ui/thumbloader.py` |
+| Prohlížeč, plátno, dekódování s cache | `ui/viewer.py`, `ui/imageview.py`, `ui/decoder.py` |
+| Dialogy | `ui/dialogs.py`, `ui/dlg_image.py`, `ui/dlg_save.py`, `ui/dlg_settings.py`, `ui/infowin.py`, `ui/printing.py`, `ui/quicklook.py` |
+| Vzorky formátů a samotest exe | `src/picsviewer/samples.py`, `src/picsviewer/selftest.py` |
+| Sestavení, generované dokumenty | `tools/build.py`, `tools/gen_docs.py` |
+| CI Windows | `.github/workflows/build.yml` → větev `ci-results` (status.txt, selftest.json, pytest.log, snímky) |
+
+## Pravidla
+
+- Texty UI česky, tykání nepoužívat v UI (neutrálně), jména souborů v repu bez diakritiky.
+- Moduly do 600 řádků (standard B1). Nová akce = řádek v `actions.py` + obsluha v `_handlers()`; nic nekopírovat.
+- Klávesy: bez předpony = globální QAction; `v:` jen prohlížeč, `b:` jen seznam. `Keymap.collisions()` musí být prázdné
+  (test_keymap). Ctrl+Alt nepoužívat (AltGr na české klávesnici).
+- Po změně `actions.py` nebo `formatdb.py`: `python tools/gen_docs.py` (test hlídá aktuálnost docs).
+- Těžké knihovny (pillow_heif, pypdfium2, rawpy, pydicom, py7zr) importovat líně uvnitř funkcí (rychlý start).
+- PDFium jen pod `imageio.PDF_LOCK`, QTextDocument pod `office.DOC_LOCK`.
+- Chyby dekodérů balit do `imageio.LoadError` s českou zprávou (`friendly_error`), nikdy nepadat.
+- Ověření ve Windows: push do `main` → po ~10 min `git fetch origin ci-results` a číst `status.txt`, `selftest.json`,
+  `pytest.log`, `shot_*.png`. Stav běhu: `curl -s https://api.github.com/repos/OndrejKaplan-DRM/PicsViewer/actions/runs`.
+- Commity jako `Kristína (Claude) <noreply@anthropic.com>` s atribučními řádky ze systémové připomínky.
+
+## Standardy
+
+Projekt dodržuje skill sw-standardy: https://github.com/OndrejKaplan-DRM/STANDARDS (etapa v `project.json`).
+`std session start` / `std session end "shrnutí"`; deník `.std/journal.jsonl` se na konci každé sešny kopíruje
+spojením do `STANDARDS/denik/journal/picsviewer.jsonl` (viz SKILL.md §5).
+
+## Na konci sešny
+
+Aktualizuj `docs/PAMET.md` (stav, rozhodnutí, otevřené body), `CHANGELOG.md`, `std session end`, commit, push,
+zkontroluj CI (`ci-results`), přenes deník do STANDARDS.

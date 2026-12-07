@@ -1,0 +1,22 @@
+# Případy užití
+
+Každý případ: kdo a proč, kroky, co musí platit (kritérium), čím je ověřený.
+
+| # | Případ | Kroky | Kritérium | Ověření |
+|---|---|---|---|---|
+| U1 | Rychle projít složku fotek z mobilu | Otevřít složku → Enter na první → šipky / držet → | Další obrázek < 250 ms (medián), bez zamrznutí okna | test_performance_folder (medián ~1 ms s předčítáním) |
+| U2 | Najít konkrétní fotku ve 2 000 souborech | Miniatury → psaní jména nebo filtr `*2024*` → PgDn po stránkách | Miniatury viditelné části do 1 s, filtr bez restartu | test_browse_thumbs_modes_sort, ruční |
+| U3 | Otevřít fotky z iPhonu (HEIC) a poslat je e-mailem | Výběr → Ctrl+B → JPEG, delší strana 1920, šablona `{porizeno}` | Výstup JPEG ≤ 1920 px, jména podle data pořízení | test_batch_convert_and_rename |
+| U4 | Otočit fotky na výšku bez ztráty kvality | V prohlížeči R / L → Ctrl+S, nebo v seznamu vybrat a R z menu | JPEG se nepřekóduje (změna 1 bajtu) | test_lossless_rotate_in_viewer, samotest |
+| U5 | Zjistit, odkud a čím je fotka pořízená | I nebo panel Informace → GPS → Ukázat na mapě | EXIF fotoaparát, expozice, GPS odkaz Mapy.cz | test_meta_sections |
+| U6 | Prohlédnout přílohy z práce bez otevírání Office | Složka s DOCX/XLSX/PDF → miniatury → Enter → Ctrl+PgDn | Čitelná první strana, listy/strany jako stránky | test_every_sample_renders… |
+| U7 | Prohlédnout obsah ZIPu s fotkami a vybrat jen některé | Enter na ZIP → výběr → F5 do složky | Rozbalí jen vybrané, české názvy správně | test_archives, test_extract_from_archive |
+| U8 | Zmenšit obrázek pro web a zvolit nejmenší formát | F9 → přepínat JPEG / WebP / AVIF → číst odhad velikosti | Odhad velikosti do 1 s pro 12 MP | test_dialogs_construct (odhad) |
+| U9 | Vytisknout fotku přesně ve velikosti podle DPI | Ctrl+P → Skutečná velikost → Náhled → Tisk | Rozměr na papíře = px / DPI | test_print_to_pdf |
+| U10 | Převést obrázek do 1bitového nebo 16barevného (fax, e-ink, retro) | Ctrl+Shift+B → 1 bit / 4 bity → rozptylování | Výsledný režim 1 / P(16) | test_ops_all_modes |
+| U11 | Ořezat snímek obrazovky a zkopírovat do zprávy | Pravým tlačítkem táhnout výběr → Ctrl+C (výběr) nebo C (ořez) | Ve schránce jen výběr | ruční |
+| U12 | Mít po ruce 5 pracovních složek | Ctrl+Shift+D přidat → Ctrl+1…5 skok | Skok jedním stiskem, přežije restart | test_favorites_and_settings_persist |
+| U13 | Nosit program na flashce mezi počítači | Rozbalit zip na flashku → spustit | Nastavení a cache zůstanou na flashce, nic do registru | samotest (config vedle exe) |
+| U14 | Zkontrolovat DICOM snímek z nemocnice | Otevřít .dcm → I | Obraz s oknem/úrovní, údaje studie (pozor na osobní údaje) | test_every_sample_renders… |
+| U15 | Smazat nepovedené fotky při prohlížení | Del → potvrdit → pokračuje další | Do Koše, prohlížeč zůstane na dalším souboru | ruční (Windows Koš) |
+| U16 | Přizpůsobit si klávesy | Nastavení → Klávesy → „Ctrl+R; v:R“ | Kolize se ohlásí před uložením | test_keymap, SettingsDialog._accept |

@@ -1,0 +1,163 @@
+# Operace a klávesy
+
+> Vygenerováno z `src/picsviewer/actions.py` (`python tools/gen_docs.py`). Neupravovat ručně.
+
+Úroveň zanoření: **Ú1** = panel nástrojů / F-klávesy / běžná klávesa, **Ú2** = hlavní menu, **Ú3** = podmenu Pokročilé nebo jen klávesa.
+Klávesa s předponou `v:` platí jen v prohlížeči obrázku, `b:` jen v seznamu souborů.
+
+## Soubor
+
+| Operace | Klávesy | Úroveň | Id |
+|---|---|---|---|
+| Otevřít soubor… | `Ctrl+O` | Ú2 menu | `open_file` |
+| Otevřít složku… | `Ctrl+Shift+O` | Ú2 menu | `open_folder` |
+| Uložit | `Ctrl+S` | Ú1 na očích | `save` |
+| Uložit jako / převést formát… | `Ctrl+Shift+S`; `F9`; `v:S` | Ú1 na očích | `save_as` |
+| Dávkový převod a přejmenování… | `Ctrl+B`; `v:B` | Ú2 menu | `batch` |
+| Tisk… | `Ctrl+P` | Ú1 na očích | `print` |
+| Přejmenovat | `F2` | Ú1 na očích | `rename` |
+| Kopírovat do… | `F5` | Ú1 na očích | `copy_to` |
+| Přesunout do… | `F6` | Ú1 na očích | `move_to` |
+| Nová složka | `F7` | Ú2 menu | `new_folder` |
+| Smazat (do Koše) | `Del` | Ú1 na očích | `delete` |
+| Pokročilé › Smazat trvale | `Shift+Del` | Ú3 zanořené | `delete_perm` |
+| Upravit v externím editoru | `F4` | Ú1 na očích | `edit_ext` |
+| Pokročilé › Upravit ve druhém editoru | `Shift+F4` | Ú3 zanořené | `edit_ext2` |
+| Otevřít ve výchozím programu Windows | `Shift+Return` | Ú2 menu | `open_default` |
+| Pokročilé › Ukázat v Průzkumníku | `Ctrl+E` | Ú3 zanořené | `show_in_explorer` |
+| Pokročilé › Nastavit jako tapetu plochy | – | Ú3 zanořené | `set_wallpaper` |
+| Konec | `Alt+X` | Ú2 menu | `exit` |
+
+## Úpravy
+
+| Operace | Klávesy | Úroveň | Id |
+|---|---|---|---|
+| Zpět | `Ctrl+Z` | Ú2 menu | `undo` |
+| Znovu | `Ctrl+Y` | Ú2 menu | `redo` |
+| Vrátit k uloženému stavu | – | Ú3 zanořené | `revert` |
+| Kopírovat (soubory / obrázek) | `Ctrl+C` | Ú2 menu | `copy` |
+| Vyjmout soubory | `Ctrl+X` | Ú2 menu | `cut` |
+| Vložit (soubory / obrázek ze schránky) | `Ctrl+V` | Ú2 menu | `paste` |
+| Kopírovat cestu | `Ctrl+Shift+C` | Ú2 menu | `copy_path` |
+| Vybrat vše | `Ctrl+A` | Ú2 menu | `select_all` |
+| Obrátit výběr | `Ctrl+Shift+A` | Ú3 zanořené | `invert_sel` |
+| Filtr jmen… | `Ctrl+F` | Ú2 menu | `filter` |
+
+## Obrázek
+
+| Operace | Klávesy | Úroveň | Id |
+|---|---|---|---|
+| Otočit doleva | `v:L` | Ú1 na očích | `rotate_left` |
+| Otočit doprava | `v:R` | Ú1 na očích | `rotate_right` |
+| Otočit o 180° | – | Ú2 menu | `rotate_180` |
+| Překlopit vodorovně | `v:H` | Ú2 menu | `flip_h` |
+| Překlopit svisle | `v:V` | Ú2 menu | `flip_v` |
+| Pokročilé › Otočit o libovolný úhel… | – | Ú3 zanořené | `rotate_any` |
+| Oříznout na výběr | `v:Ctrl+Shift+X`; `v:C` | Ú1 na očích | `crop` |
+| Změnit rozlišení / velikost… | `v:Ctrl+R` | Ú1 na očích | `resize` |
+| Pokročilé › Velikost plátna a okraje… | `v:Ctrl+Shift+R` | Ú3 zanořené | `canvas` |
+| Stupně šedi | `v:Ctrl+G` | Ú2 menu | `grayscale` |
+| Barevná hloubka… | `v:Ctrl+Shift+B` | Ú2 menu | `color_depth` |
+| Jas, kontrast, gama, sytost… | `v:Shift+G` | Ú2 menu | `enhance` |
+| Automaticky vyrovnat úrovně | `v:Shift+U` | Ú2 menu | `auto_adjust` |
+| Negativ | `v:Ctrl+Shift+N` | Ú2 menu | `negative` |
+| Pokročilé › Doostřit | `v:Shift+S` | Ú3 zanořené | `sharpen` |
+| Pokročilé › Rozmazat | – | Ú3 zanořené | `blur` |
+| Pokročilé › Sépie | – | Ú3 zanořené | `sepia` |
+| Pokročilé › Odstranit průhlednost (na bílé) | – | Ú3 zanořené | `flatten` |
+| Pokročilé › Odstranit metadata (EXIF, GPS) při uložení | – | Ú3 zanořené | `strip_meta` |
+
+## Zobrazení
+
+| Operace | Klávesy | Úroveň | Id |
+|---|---|---|---|
+| Zobrazit obrázek | `F3` | Ú1 na očích | `view_image` |
+| Zpět na seznam souborů | `v:Esc` | Ú2 menu | `back_to_list` |
+| Celá obrazovka | `F11`; `v:Return`; `v:Enter` | Ú1 na očích | `fullscreen` |
+| Prezentace | `F12` | Ú2 menu | `slideshow` |
+| Rychlý náhled (mezerník) | `b:Space` | Ú2 menu | `quicklook` |
+| Lupa › Zvětšit | `v:+`; `v:=`; `v:Ctrl++`; `v:Ctrl+=` | Ú1 na očích | `zoom_in` |
+| Lupa › Zmenšit | `v:-`; `v:Ctrl+-` | Ú1 na očích | `zoom_out` |
+| Lupa › Přepnout přizpůsobit ↔ 100 % | `v:Space` | Ú1 na očích | `zoom_toggle` |
+| Lupa › Přizpůsobit oknu | `v:/`; `v:Ctrl+0` | Ú1 na očích | `zoom_fit` |
+| Lupa › Skutečná velikost 100 % | `v:*` | Ú1 na očích | `zoom_100` |
+| Lupa › Přizpůsobit šířce | `v:Shift+W` | Ú3 zanořené | `zoom_width` |
+| Lupa › Zamknout zvětšení mezi obrázky | `v:Shift+K` | Ú3 zanořené | `keep_zoom` |
+| Lupa › Lupa (držet Z) | `v:Z` | Ú3 zanořené | `loupe` |
+| Miniatury | `Ctrl+Shift+F1` | Ú1 na očích | `view_thumbs` |
+| Podrobnosti | `Ctrl+F2` | Ú1 na očích | `view_details` |
+| Seznam | `Ctrl+F1` | Ú2 menu | `view_list` |
+| Větší miniatury | `b:Ctrl++`; `b:Ctrl+=` | Ú2 menu | `thumb_bigger` |
+| Menší miniatury | `b:Ctrl+-` | Ú2 menu | `thumb_smaller` |
+| Řazení › Řadit podle jména | `Ctrl+F3` | Ú2 menu | `sort_name` |
+| Řazení › Řadit podle typu | `Ctrl+F4` | Ú2 menu | `sort_type` |
+| Řazení › Řadit podle data | `Ctrl+F5` | Ú2 menu | `sort_date` |
+| Řazení › Řadit podle velikosti | `Ctrl+F6` | Ú2 menu | `sort_size` |
+| Řazení › Řadit podle rozměrů | – | Ú3 zanořené | `sort_dims` |
+| Řazení › Řadit podle data pořízení (EXIF) | – | Ú3 zanořené | `sort_taken` |
+| Řazení › Sestupně | `Ctrl+F8` | Ú2 menu | `sort_desc` |
+| Obnovit | `b:Ctrl+R` | Ú2 menu | `refresh` |
+| Panely › Panel složek | – | Ú2 menu | `panel_tree` |
+| Panely › Panel oblíbených | – | Ú2 menu | `panel_favs` |
+| Panely › Panel náhledu | – | Ú2 menu | `panel_preview` |
+| Panely › Panel informací | `Ctrl+I` | Ú2 menu | `panel_info` |
+| Panely › Panel nástrojů | – | Ú3 zanořené | `panel_toolbar` |
+| Panely › Lišta funkčních kláves | – | Ú3 zanořené | `panel_fkeys` |
+| Panely › Stavový řádek | – | Ú3 zanořené | `panel_status` |
+| Panely › Výchozí rozložení oken | – | Ú3 zanořené | `reset_layout` |
+
+## Přejít
+
+| Operace | Klávesy | Úroveň | Id |
+|---|---|---|---|
+| Další soubor | `v:Right` | Ú2 menu | `next` |
+| Předchozí soubor | `v:Left` | Ú2 menu | `prev` |
+| První soubor | `v:Home` | Ú2 menu | `first` |
+| Poslední soubor | `v:End` | Ú2 menu | `last` |
+| Skok vpřed (PgDn) | `v:PgDown` | Ú2 menu | `jump_fwd` |
+| Skok zpět (PgUp) | `v:PgUp` | Ú2 menu | `jump_back` |
+| Další strana / snímek | `v:Ctrl+PgDown`; `v:.` | Ú2 menu | `page_next` |
+| Předchozí strana / snímek | `v:Ctrl+PgUp`; `v:,` | Ú2 menu | `page_prev` |
+| Pozastavit / přehrát animaci | `v:K` | Ú3 zanořené | `anim_pause` |
+| Nadřazená složka | `b:Backspace`; `Alt+Up` | Ú2 menu | `go_up` |
+| Zpět (historie) | `Alt+Left` | Ú2 menu | `go_back` |
+| Vpřed (historie) | `Alt+Right` | Ú2 menu | `go_forward` |
+| Další složka (sourozenec) | `Ctrl+Shift+PgDown` | Ú3 zanořené | `next_folder` |
+| Předchozí složka (sourozenec) | `Ctrl+Shift+PgUp` | Ú3 zanořené | `prev_folder` |
+| Adresní řádek | `Alt+D`; `Ctrl+L` | Ú3 zanořené | `focus_address` |
+
+## Oblíbené
+
+| Operace | Klávesy | Úroveň | Id |
+|---|---|---|---|
+| Oblíbené složky… | `Ctrl+D` | Ú1 na očích | `fav_menu` |
+| Přidat aktuální složku | `Ctrl+Shift+D` | Ú2 menu | `fav_add` |
+| Upravit oblíbené… | – | Ú2 menu | `fav_edit` |
+
+## Nástroje
+
+| Operace | Klávesy | Úroveň | Id |
+|---|---|---|---|
+| Informace o souboru… | `Alt+Return`; `v:I` | Ú1 na očích | `info` |
+| Technické info o formátu… | `v:Shift+I` | Ú2 menu | `format_info` |
+| Nastavení… | `Ctrl+Shift+P`; `v:P` | Ú1 na očích | `settings` |
+| Pokročilé › Vymazat cache miniatur | – | Ú3 zanořené | `clear_cache` |
+| Pokročilé › Znovu vytvořit miniatury složky | – | Ú3 zanořené | `rebuild_thumbs` |
+
+## Nápověda
+
+| Operace | Klávesy | Úroveň | Id |
+|---|---|---|---|
+| Klávesové zkratky | `F1` | Ú2 menu | `keys_help` |
+| Podporované formáty… | – | Ú2 menu | `formats_help` |
+| O programu PicsViewer | – | Ú2 menu | `about` |
+
+## Panel nástrojů
+
+go_back · go_forward · go_up · refresh · fav_menu · view_thumbs · view_details · view_image · fullscreen · slideshow · zoom_in · zoom_out · zoom_fit · zoom_100 · rotate_left · rotate_right · crop · resize · save · save_as · print · info · delete · settings
+
+## Lišta funkčních kláves
+
+F1 Nápověda · F2 Přejmen. · F3 Zobrazit · F4 Upravit · F5 Kopírovat · F6 Přesunout · F7 Nová složka · F8 Smazat · F9 Převést · F11 Celá obr. · F12 Prezentace
+
+Celkem 107 operací.

@@ -1,0 +1,12 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+# sestavení a výstupy
+build/
+dist/
+*.spec
+# přenosná data při spuštění ze zdrojáků
+portable/
+# std (standardy): výstupy auditu se negenerují do gitu
+.std/out/

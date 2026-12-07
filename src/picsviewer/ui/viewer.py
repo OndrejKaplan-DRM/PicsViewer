@@ -1,0 +1,392 @@
+"""Prohlížeč: listování souborů, strany a snímky, animace, prezentace, úpravy se Zpět/Znovu a uložení.
+
+Úpravy pracují nad obrázkem v plném rozlišení a původním režimu barev (16 b zůstane 16 b).
+Otočení JPEG se při uložení zapíše bezztrátově jako příznak EXIF, pokud nebyla jiná úprava.
+"""
+from PySide6.QtCore import QTimer, Signal
+from PySide6.QtWidgets import QVBoxLayout, QWidget
+
+from ..core import imageio, jpegexif, meta, saveimg
+from .decoder import DecodeService
+from .imageview import ImageView
+from .thumbloader import pil_to_qimage
+
+UNDO_LIMIT = 12
+
+
+class ViewerPane(QWidget):
+    status = Signal(dict)
+    current_changed = Signal(object)      # Entry
+    action = Signal(str)
+    loaded = Signal(object)               # Result
+
+    def __init__(self, keymap, settings, parent=None):
+        super().__init__(parent)
+        self.settings = settings
+        self.view = ImageView(keymap, self)
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(0, 0, 0, 0)
+        lay.addWidget(self.view)
+        self.decoder = DecodeService(settings.get('perf.cache_mb'))
+        self.decoder.done.connect(self._on_done)
+        self.files = []
+        self.index = -1
+        self.page = 0
+        self.result = None
+        self.cur = None            # aktuální (upravený) PIL obrázek
+        self.undo, self.redo = [], []
+        self.geom_ops, self.pixel_edit = [], False
+        self.anim_doc, self.anim_frame = None, 0
+        self.anim_timer = QTimer(self, singleShot=True, timeout=self._anim_tick)
+        self.slide_timer = QTimer(self, timeout=self._slide_tick)
+        self.fullscreen = False
+        self.view.action.connect(self.action)
+        self.view.zoom_changed.connect(lambda z: self._emit_status())
+        self.apply_settings()
+
+    def apply_settings(self):
+        s = self.settings
+        v = self.view
+        v.fit_mode = s.get('view.fit')
+        v.checker = s.get('view.checker')
+        v.smooth_up = s.get('view.smooth_up')
+        v.wheel_mode = s.get('view.wheel')
+        v.loupe_zoom = s.get('view.loupe')
+        from PySide6.QtGui import QColor
+        v.bg = QColor(s.get('view.fs_bg') if self.fullscreen else s.get('view.bg'))
+        self.decoder.opts.update(exif_rotate=s.get('view.exif_rotate'), color_manage=s.get('view.color_manage'),
+                                 raw_full=s.get('view.raw_full'))
+        self.decoder.set_cache_mb(s.get('perf.cache_mb'))
+        v.update()
+
+    # ---------- seznam souborů ----------
+    def set_files(self, entries):
+        cur = self.current_entry()
+        self.files = [e for e in entries if e.kind in ('file', 'archive')]
+        if cur is not None:
+            self.index = next((i for i, e in enumerate(self.files) if e.vpath == cur.vpath), -1)
+
+    def current_entry(self):
+        return self.files[self.index] if 0 <= self.index < len(self.files) else None
+
+    def show_entry(self, entry):
+        idx = next((i for i, e in enumerate(self.files) if e.vpath == entry.vpath), -1)
+        if idx < 0:
+            self.files.append(entry)
+            idx = len(self.files) - 1
+        return self.open_index(idx)
+
+    def open_index(self, i, page=0, force=False):
+        if not self.files:
+            return False
+        i = max(0, min(i, len(self.files) - 1))
+        if i == self.index and page == self.page and self.result is not None and not force:
+            return True
+        if not self.confirm_leave():
+            return False
+        self.stop_animation()
+        self.index, self.page = i, page
+        self.result = None
+        self.cur = None
+        self.undo, self.redo, self.geom_ops, self.pixel_edit = [], [], [], False
+        e = self.files[i]
+        self.current_changed.emit(e)
+        r = self.decoder.cached(e, page)
+        if r is not None:
+            self._show(r)
+        else:
+            self.view.set_message('Načítám…' if self.view.img is None else '')
+            self.decoder.request(e, page, self.view.view_size_px(), current=True)
+        self._prefetch()
+        self._emit_status()
+        return True
+
+    def _prefetch(self):
+        n = self.settings.get('perf.prefetch')
+        vs = self.view.view_size_px()
+        for d in [k for j in range(1, n + 1) for k in (j, -j)]:
+            k = self.index + d
+            if 0 <= k < len(self.files):
+                e = self.files[k]
+                if e.fmt and e.fmt.cat in ('image', 'raw', 'vector', 'medical'):
+                    self.decoder.request(e, 0, vs, current=False)
+
+    def _on_done(self, r):
+        e = self.current_entry()
+        if e is None or r.entry.vpath != e.vpath or r.page != self.page:
+            return
+        if r.draft and self.result is not None and not self.result.draft:
+            return
+        self._show(r)
+
+    def _show(self, r):
+        keep = self.settings.get('view.keep_zoom') or (self.result is not None and self.result.draft
+                                                         and r.entry.vpath == self.result.entry.vpath)
+        self.result = r
+        if r.error:
+            self.view.set_image(None)
+            self.view.set_message(f'{r.entry.name}\n\n{r.error}')
+        else:
+            self.cur = r.pil
+            self.view.set_image(r.qimg, r.fit, keep_view=keep)
+            if not r.draft:
+                self._maybe_animate(r)
+        self._update_overlay()
+        self._emit_status()
+        if not r.draft:
+            self.loaded.emit(r)
+
+    # ---------- navigace ----------
+    def step(self, d):
+        if not self.files:
+            return
+        n = len(self.files)
+        i = self.index + d
+        if self.settings.get('view.wrap'):
+            i %= n
+        elif i < 0 or i >= n:
+            self.action.emit('status:' + ('Začátek seznamu' if i < 0 else 'Konec seznamu'))
+            i = max(0, min(i, n - 1))
+        self.open_index(i)
+
+    def jump(self, d):
+        self.open_index(max(0, min(len(self.files) - 1, self.index + d)))
+
+    def page_step(self, d):
+        r = self.result
+        pages = r.doc.pages if r is not None and r.doc is not None else 1
+        if self.anim_doc is not None:
+            self.stop_animation()
+            self._anim_show(max(0, min(self.anim_doc.pages - 1, self.anim_frame + d)))
+            return
+        p = self.page + d
+        if 0 <= p < pages:
+            self.open_index(self.index, p, force=True)
+        else:
+            self.action.emit('status:Strana %d z %d' % (self.page + 1, pages))
+
+    # ---------- animace ----------
+    def _maybe_animate(self, r):
+        if not (r.doc is not None and r.doc.animated and self.settings.get('view.animate')):
+            return
+        try:
+            self.anim_doc = imageio.open_doc(r.entry)
+        except imageio.LoadError:
+            return
+        self.anim_frame = 0
+        self.anim_timer.start(self._duration())
+
+    def _duration(self):
+        try:
+            return max(20, int(self.anim_doc._pil.info.get('duration', 100) or 100))
+        except (AttributeError, ValueError):
+            return 100
+
+    def _anim_show(self, i):
+        try:
+            im = self.anim_doc._pil
+            im.seek(i)
+            frame = im.convert('RGBA')
+        except (EOFError, ValueError, OSError, AttributeError):
+            self.stop_animation()
+            return
+        self.anim_frame = i
+        self.cur = frame
+        self.view.set_image(pil_to_qimage(frame), None, keep_view=True)
+        self._emit_status()
+
+    def _anim_tick(self):
+        if self.anim_doc is None:
+            return
+        nxt = (self.anim_frame + 1) % self.anim_doc.pages
+        self._anim_show(nxt)
+        if self.anim_doc is not None:
+            self.anim_timer.start(self._duration())
+
+    def toggle_animation(self):
+        if self.anim_timer.isActive():
+            self.anim_timer.stop()
+            self.action.emit('status:Animace pozastavena (K)')
+        elif self.anim_doc is not None:
+            self.anim_timer.start(self._duration())
+
+    def stop_animation(self):
+        self.anim_timer.stop()
+        if self.anim_doc is not None:
+            self.anim_doc.close()
+        self.anim_doc = None
+
+    # ---------- prezentace ----------
+    def toggle_slideshow(self):
+        if self.slide_timer.isActive():
+            self.slide_timer.stop()
+            self.action.emit('status:Prezentace zastavena')
+            return False
+        self.slide_timer.start(int(self.settings.get('view.slideshow_s') * 1000))
+        self.action.emit('status:Prezentace běží (Esc nebo F12 zastaví)')
+        return True
+
+    def _slide_tick(self):
+        if self.index >= len(self.files) - 1 and not self.settings.get('view.wrap'):
+            self.open_index(0)
+        else:
+            self.step(1)
+
+    # ---------- úpravy ----------
+    def can_edit(self):
+        return self.cur is not None and self.result is not None and not self.result.error
+
+    def apply(self, fn, label, geom=None, refit=True):
+        if not self.can_edit():
+            return False
+        self.stop_animation()
+        if len(self.undo) >= UNDO_LIMIT:
+            self.undo.pop(0)
+        self.undo.append((self.cur, list(self.geom_ops), self.pixel_edit))
+        self.redo.clear()
+        self.cur = fn(self.cur)
+        if geom:
+            self.geom_ops.append(geom)
+        else:
+            self.pixel_edit = True
+        self._refresh(refit)
+        self.action.emit(f'status:{label}')
+        return True
+
+    def _refresh(self, refit=True):
+        disp = imageio.to_display(self.cur, self.settings.get('view.color_manage'))
+        self.view.set_image(pil_to_qimage(disp), None, keep_view=not refit)
+        self._update_overlay()
+        self._emit_status()
+
+    def undo_step(self):
+        if not self.undo:
+            return
+        self.redo.append((self.cur, list(self.geom_ops), self.pixel_edit))
+        self.cur, self.geom_ops, self.pixel_edit = self.undo.pop()
+        self._refresh()
+
+    def redo_step(self):
+        if not self.redo:
+            return
+        self.undo.append((self.cur, list(self.geom_ops), self.pixel_edit))
+        self.cur, self.geom_ops, self.pixel_edit = self.redo.pop()
+        self._refresh()
+
+    def revert(self):
+        if self.result is not None and self.result.pil is not None:
+            self.cur = self.result.pil
+            self.undo, self.redo, self.geom_ops, self.pixel_edit = [], [], [], False
+            self._refresh()
+
+    @property
+    def modified(self):
+        return bool(self.undo)
+
+    def confirm_leave(self):
+        if not self.modified or not self.settings.get('view.confirm_unsaved'):
+            return True
+        from PySide6.QtWidgets import QMessageBox
+        e = self.current_entry()
+        b = QMessageBox.question(self, 'Neuložené změny', f'Obrázek „{e.name if e else ""}“ byl upraven.\nUložit změny?',
+                                 QMessageBox.StandardButton.Save | QMessageBox.StandardButton.Discard
+                                 | QMessageBox.StandardButton.Cancel, QMessageBox.StandardButton.Save)
+        if b == QMessageBox.StandardButton.Cancel:
+            return False
+        if b == QMessageBox.StandardButton.Save:
+            return self.save() is not False
+        self.undo.clear()
+        return True
+
+    def lossless_jpeg_possible(self):
+        e = self.current_entry()
+        return (e is not None and not e.inner and e.fmt and e.fmt.id == 'jpeg' and self.geom_ops
+                and not self.pixel_edit and self.settings.get('files.jpeg_lossless_rotate')
+                and self.settings.get('view.exif_rotate'))
+
+    def save(self):
+        """Uloží do stejného souboru. Vrátí cestu, None (není co / nejde) nebo False (chyba)."""
+        e = self.current_entry()
+        if e is None or not self.modified:
+            self.action.emit('status:Není co uložit')
+            return None
+        if e.inner or not e.fmt or not e.fmt.writable:
+            self.action.emit('save_as')
+            return None
+        try:
+            if self.lossless_jpeg_possible():
+                with open(e.real, 'rb') as fh:
+                    data = fh.read()
+                cur = imageio.exif_orientation(self.result.doc._pil) if self.result.doc and self.result.doc._pil else 1
+                new = jpegexif.compose_ops(cur, self.geom_ops)
+                out = jpegexif.set_orientation_bytes(data, new)
+                with open(e.real + '.pvtmp', 'wb') as fh:
+                    fh.write(out)
+                import os
+                os.replace(e.real + '.pvtmp', e.real)
+                how = 'bezztrátově (EXIF)'
+            else:
+                src = self.result.doc._pil if self.result.doc is not None else None
+                opts = saveimg.same_format_opts(src, e.fmt.write) if src is not None else saveimg.default_opts(e.fmt.write)
+                saveimg.save(self.cur, e.real, e.fmt.write, opts, self.settings.get('files.keep_meta'),
+                             pixels_oriented=self.settings.get('view.exif_rotate'))
+                how = f'{e.fmt.name}' + (f', kvalita {opts["quality"]}' if 'quality' in opts else '')
+        except OSError as ex:
+            from PySide6.QtWidgets import QMessageBox
+            QMessageBox.warning(self, 'Uložení se nezdařilo', f'{e.real}\n\n{ex}')
+            return False
+        self.undo.clear()
+        self.redo.clear()
+        self.action.emit(f'saved:{e.real}')
+        self.action.emit(f'status:Uloženo {how}: {e.name}')
+        return e.real
+
+    def reload(self):
+        e = self.current_entry()
+        if e is not None:
+            self.decoder.invalidate(e.vpath)
+            self.result = None
+            self.open_index(self.index, self.page, force=True)
+
+    # ---------- stav ----------
+    def _emit_status(self):
+        e = self.current_entry()
+        st = {'pos': f'{self.index + 1} / {len(self.files)}' if e else ''}
+        if e:
+            st['name'] = e.name + (' *' if self.modified else '')
+            st['size'] = meta.short_size(e.size)
+        r = self.result
+        if r is not None and not r.error and self.cur is not None:
+            mode_desc = meta.MODE_DESC.get(self.cur.mode, (self.cur.mode, 0, 0))
+            st['dims'] = f'{self.cur.width} × {self.cur.height} · {mode_desc[1] or "?"} b' + (' · náhled' if r.draft else '')
+            st['zoom'] = f'{self.view.zoom * 100:.0f} %'
+            st['ms'] = f'{r.ms:.0f} ms'
+            pages = r.doc.pages if r.doc is not None else 1
+            if self.anim_doc is not None:
+                st['page'] = f'snímek {self.anim_frame + 1}/{self.anim_doc.pages}'
+            elif pages > 1:
+                st['page'] = f'strana {self.page + 1}/{pages}'
+        self.status.emit(st)
+
+    def _update_overlay(self):
+        if not (self.fullscreen and self.settings.get('view.fs_overlay')):
+            self.view.overlay = []
+            return
+        e = self.current_entry()
+        if e is None:
+            return
+        lines = [f'{e.name}   ({self.index + 1} / {len(self.files)})']
+        if self.cur is not None:
+            lines.append(f'{self.cur.width} × {self.cur.height} px   {meta.short_size(e.size)}')
+        self.view.overlay = lines
+        self.view.update()
+
+    def set_fullscreen(self, on):
+        self.fullscreen = on
+        self.apply_settings()
+        self._update_overlay()
+
+    def shutdown(self):
+        self.stop_animation()
+        self.slide_timer.stop()
+        self.decoder.shutdown()

@@ -1,0 +1,2 @@
+# deník je jen přidávaný: souběžné větve se slučují spojením řádků, bez konfliktu
+journal.jsonl merge=union

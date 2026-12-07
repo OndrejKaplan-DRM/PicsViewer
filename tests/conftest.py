@@ -1,0 +1,34 @@
+"""Společné přípravy testů: cesta ke zdrojákům, Qt bez displeje, vzorky formátů v dočasné složce."""
+import os
+import sys
+
+import pytest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, 'src'))
+os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
+
+
+@pytest.fixture(scope='session')
+def qapp():
+    from PySide6.QtWidgets import QApplication
+    app = QApplication.instance() or QApplication(['test'])
+    yield app
+
+
+@pytest.fixture(scope='session')
+def samples_dir(tmp_path_factory, qapp):
+    from picsviewer import samples
+    from picsviewer.core import imageio
+    imageio.ensure_plugins()
+    d = tmp_path_factory.mktemp('samples')
+    samples.make_all(str(d))
+    return str(d)
+
+
+def pump(app, sec):
+    import time
+    t = time.time()
+    while time.time() - t < sec:
+        app.processEvents()
+        time.sleep(0.01)
