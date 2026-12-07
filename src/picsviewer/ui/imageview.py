@@ -95,6 +95,21 @@ class ImageView(QWidget):
         self._user_zoomed = False
         self.set_zoom(self.fit_zoom())
 
+    def fit_width_top(self):
+        """Dokument na výšku: na šířku okna a od horního okraje (jako čtečky PDF); výchozí režim se nemění."""
+        if self.img is None:
+            return
+        z = min(self.fit_zoom('width'), 2.0)
+        self.zoom = z
+        vh = self.height() * self.dpr()
+        self.offset = QPointF(0, max(0.0, (self.img.height() * z - vh) / 2))
+        self._clamp()
+        self._scaled = None
+        if z < 1:
+            self._smooth_timer.start()
+        self.zoom_changed.emit(z)
+        self.update()
+
     def set_zoom(self, z, anchor=None):
         if self.img is None:
             return

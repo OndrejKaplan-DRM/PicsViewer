@@ -214,6 +214,9 @@ def _exif_val(tag, v):
             return 'ručně' if int(v) else 'automaticky'
         if tag == 0x0112:
             return ORIENT.get(int(v), str(v))
+        if tag in (0x9003, 0x9004, 0x0132):
+            d = datetime.datetime.strptime(str(v).strip('\x00 ')[:19], '%Y:%m:%d %H:%M:%S')
+            return d.strftime('%d.%m.%Y %H:%M:%S')
     except (TypeError, ValueError, ZeroDivisionError):
         pass
     if isinstance(v, bytes):

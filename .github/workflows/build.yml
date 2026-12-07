@@ -34,11 +34,18 @@ jobs:
         shell: bash
         env:
           QT_QPA_PLATFORM: offscreen
-        run: python -m pytest -q -s tests > out/pytest.log 2>&1; echo "PYTEST_RC=$?" >> $GITHUB_ENV; tail -30 out/pytest.log
+        run: |
+          set +e
+          python -m pytest -q -s tests > out/pytest.log 2>&1
+          echo "PYTEST_RC=$?" >> $GITHUB_ENV
+          tail -40 out/pytest.log
+          exit 0
       - name: Sestavení (PyInstaller)
+        if: env.PYTEST_RC == '0'
         shell: bash
         run: python tools/build.py > out/build.log 2>&1 || (tail -80 out/build.log; exit 1); tail -3 out/build.log
       - name: Samotest hotového exe (skutečné okno Windows)
+        if: env.PYTEST_RC == '0'
         shell: pwsh
         run: |
           $p = Start-Process -FilePath "dist\PicsViewer\PicsViewer.exe" -ArgumentList "--selftest", "out\selftest.json" -Wait -PassThru
@@ -55,7 +62,8 @@ jobs:
         if: always()
         shell: bash
         run: |
-          cp shot_*.png out/ 2>/dev/null || true
+          set +e
+          cp shot_*.png out/ 2>/dev/null
           echo "run=${GITHUB_RUN_ID} sha=${GITHUB_SHA} pytest_rc=${PYTEST_RC} selftest_rc=${SELFTEST_RC} version=${VERSION}" > out/status.txt
           git config user.name "ci"; git config user.email "ci@users.noreply.github.com"
           mkdir -p /tmp/res && cp -r out/* /tmp/res/
@@ -63,9 +71,11 @@ jobs:
           git rm -rf --cached . > /dev/null
           git clean -fdq -e dist
           cp -r /tmp/res/* .
-          git add -f *.txt *.log *.json *.png 2>/dev/null || true
+          git add -f -- *.txt *.log *.json *.png 2>/dev/null
+          git status --short | head -20
           git commit -qm "CI ${GITHUB_RUN_ID} ${GITHUB_SHA::7}"
           git push -f origin ci-results
+          exit 0
       - name: Release
         if: env.SELFTEST_RC == '0' && env.PYTEST_RC == '0'
         shell: bash

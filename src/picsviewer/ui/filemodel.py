@@ -2,7 +2,7 @@
 import os
 
 from PySide6.QtCore import QAbstractTableModel, QMimeData, QModelIndex, QRect, QSize, Qt, QUrl
-from PySide6.QtGui import QColor, QFont, QPalette, QPen
+from PySide6.QtGui import QColor, QFont, QIcon, QPalette, QPen
 from PySide6.QtWidgets import QApplication, QFileIconProvider, QStyle, QStyledItemDelegate
 
 from ..core import meta, vfs
@@ -17,6 +17,7 @@ class FileModel(QAbstractTableModel):
         super().__init__(parent)
         self.entries = []
         self.thumbs = {}       # vpath -> QPixmap
+        self._thumb_icons = {} # vpath -> QIcon (malá ikona v Podrobnostech a Seznamu)
         self.meta = {}         # vpath -> {w, h, taken, pages}
         self.thumb_px = 140
         self._row = {}
@@ -148,10 +149,10 @@ class FileModel(QAbstractTableModel):
         return '\n'.join(lines)
 
     def icon_for(self, e):
-        pm = self.thumbs.get(e.vpath)
-        if pm is not None:
-            return pm
-        return self.type_icon(e)
+        ic = self._thumb_icons.get(e.vpath)
+        if ic is None and e.vpath in self.thumbs:
+            ic = self._thumb_icons[e.vpath] = QIcon(self.thumbs[e.vpath])
+        return ic if ic is not None else self.type_icon(e)
 
     def type_icon(self, e):
         key = e.kind if e.kind in ('dir', 'parent') else e.ext
@@ -172,12 +173,14 @@ class FileModel(QAbstractTableModel):
             self.meta[vpath] = {**self.meta.get(vpath, {}), **m}
         if pm is not None:
             self.thumbs[vpath] = pm
+            self._thumb_icons.pop(vpath, None)
         r = self._row.get(vpath)
         if r is not None:
             self.dataChanged.emit(self.index(r, 0), self.index(r, len(COLS) - 1))
 
     def clear_thumbs(self):
         self.thumbs.clear()
+        self._thumb_icons.clear()
 
     def sort(self, column, order=Qt.SortOrder.AscendingOrder):
         key = {'name': 'name', 'size': 'size', 'type': 'type', 'dims': 'dims', 'mtime': 'date',

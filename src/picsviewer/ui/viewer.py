@@ -129,6 +129,10 @@ class ViewerPane(QWidget):
         else:
             self.cur = r.pil
             self.view.set_image(r.qimg, r.fit, keep_view=keep)
+            portrait_doc = (r.doc is not None and r.doc.kind in ('office', 'text', 'epub', 'pdf')
+                            and r.qimg.height() > r.qimg.width() * 1.2)
+            if portrait_doc and not keep and self.view.fit_mode in ('fit', 'fit_big'):
+                self.view.fit_width_top()
             if not r.draft:
                 self._maybe_animate(r)
         self._update_overlay()

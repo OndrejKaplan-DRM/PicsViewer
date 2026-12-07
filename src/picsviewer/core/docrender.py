@@ -17,6 +17,20 @@ from .office import (DOC_LOCK, PAGE_H, PAGE_W, _core_props, _docx_html, _epub_co
                      _odf_html, _pptx_slides, _xlsx_sheets)
 
 MAX_PAGES = 40
+SCALE = 1.5          # strany se kreslí 1,5× ostřeji, aby šlo zvětšit čtení
+
+
+def _trim(im, pad=36):
+    """Tabulka: ořízne bílou stránku na obsah (malá tabulka pak není drobná v rohu)."""
+    from PIL import ImageChops
+    bbox = ImageChops.difference(im.convert('RGB'), Image.new('RGB', im.size, 'white')).getbbox()
+    if not bbox:
+        return im
+    x0, y0, x1, y1 = bbox
+    box = (max(0, x0 - pad), max(0, y0 - pad), min(im.width, x1 + pad), min(im.height, y1 + pad))
+    if (box[2] - box[0]) < 240:
+        box = (box[0], box[1], min(im.width, box[0] + 240), box[3])
+    return im.crop(box)
 
 
 def _zip(entry):
@@ -62,7 +76,7 @@ def render_pages(entry, max_pages=MAX_PAGES):
         info = _core_props(z)
         pages = []
         for name, htm in _xlsx_sheets(z):
-            pages += _html_pages(htm, max_pages - len(pages), landscape=True, title=name)
+            pages += [_trim(p) for p in _html_pages(htm, max_pages - len(pages), landscape=True, title=name)]
             if len(pages) >= max_pages:
                 break
         return pages, info
@@ -74,6 +88,8 @@ def render_pages(entry, max_pages=MAX_PAGES):
         z = _zip(entry)
         htm = _odf_html(z)
         pages = _html_pages(htm, max_pages, landscape=ext in ('.ods', '.odp'))
+        if ext == '.ods':
+            pages = [_trim(p) for p in pages]
         if not pages:
             im = embedded_thumbnail(entry)
             pages = [im] if im else []
@@ -86,7 +102,7 @@ def render_pages(entry, max_pages=MAX_PAGES):
     data = vfs.read_bytes(entry)[:400_000]
     text = decode_text(data)
     if ext in ('.csv', '.tsv'):
-        return _html_pages(_csv_html(text, ext), max_pages, landscape=True), info
+        return [_trim(p) for p in _html_pages(_csv_html(text, ext), max_pages, landscape=True)], info
     if ext == '.md':
         return _html_pages(None, max_pages, markdown=text), info
     if ext in ('.html', '.htm'):
@@ -139,9 +155,10 @@ def _html_pages(htm, max_pages, landscape=False, title=None, markdown=None):
         doc.setPageSize(QSizeF(w, h))
         n = min(max(1, doc.pageCount()), max_pages)
         for i in range(n):
-            img = QImage(w, h, QImage.Format.Format_RGB32)
+            img = QImage(int(w * SCALE), int(h * SCALE), QImage.Format.Format_RGB32)
             img.fill(QColor('white'))
             p = QPainter(img)
+            p.scale(SCALE, SCALE)
             p.setRenderHint(QPainter.RenderHint.Antialiasing)
             p.setRenderHint(QPainter.RenderHint.TextAntialiasing)
             p.translate(0, -i * h)
