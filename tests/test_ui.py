@@ -304,6 +304,6 @@ def test_cycle_open_close_no_leak(qapp, samples_dir, tmp_path):
         mem.append(tracemalloc.get_traced_memory()[0])
     tracemalloc.stop()
     slope_kb = (mem[-1] - mem[0]) / (len(mem) - 1) / 1024
-    print(f'\ncyklus: vlákna {threads0} → {threading.active_count()}, halda Pythonu +{slope_kb:.1f} KB na cyklus')
+    print(f'\ncyklus: vlákna {threads0} -> {threading.active_count()}, halda Pythonu +{slope_kb:.1f} KB na cyklus')
     assert threading.active_count() <= threads0 + 1
     assert slope_kb < 64
