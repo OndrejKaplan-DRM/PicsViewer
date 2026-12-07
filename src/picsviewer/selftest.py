@@ -26,14 +26,18 @@ def run(out_json, samples_dir=None, home=None):
     from . import __version__, samples
     from .core import imageio
     imageio.ensure_plugins()
-    work = tempfile.mkdtemp(prefix='pvtest_')
+    work = os.path.realpath(tempfile.mkdtemp(prefix='pvtest_'))   # Windows: TEMP bývá krátké jméno RUNNER~1
     samples_dir = samples_dir or os.path.join(work, 'samples')
     home = home or os.path.join(work, 'home')
     rep = {'version': __version__, 'python': sys.version.split()[0], 'platform': platform.platform(),
            'frozen': bool(getattr(sys, 'frozen', False)), 'checks': {}, 'formats': {}, 'timing_ms': {}}
     t0 = time.perf_counter()
     try:
-        samples.make_all(samples_dir)
+        _imports(rep)
+        made = samples.make_all(samples_dir)
+        missing = sorted(set(EXPECTED_SAMPLES) - set(made))
+        rep['checks']['samples_complete'] = {'ok': not missing, 'detail': f'{len(made)} vzorků',
+                                             'error': f'chybí: {missing}' if missing else ''}
         _formats(rep, samples_dir)
         _conversions(rep, work)
         _lossless(rep, work)
@@ -65,6 +69,27 @@ def _check(rep, name, fn):
 
 
 EXPECTED_FAIL = {'postscript.eps'}   # bez Ghostscriptu se nevykreslí (správně hlásí chybu)
+EXPECTED_SAMPLES = ['alfa.png', 'anim.gif', 'anim.png', 'anim.webp', 'archiv.7z', 'archiv.tar.gz', 'bitmapa.bmp',
+                    'bitmapa.xbm', 'cmyk.jpg', 'ct.dcm', 'data.csv', 'dokument.pdf', 'dopis.docx', 'dve_strany.tif',
+                    'format.rtf', 'fotky.zip', 'foto.avif', 'foto.heic', 'foto.jp2', 'foto.jxl', 'foto.webp',
+                    'foto_exif.jpg', 'ikona.icns', 'ikona.ico', 'kniha.epub', 'komiks.cbz', 'netpbm.pbm', 'netpbm.pgm',
+                    'netpbm.ppm', 'obyc.jpg', 'paint.msp', 'postscript.eps', 'poznamka.txt', 'prezentace.pptx',
+                    'readme.md', 'rychly.qoi', 'sede16.png', 'sgi.sgi', 'stary.pcx', 'tabulka.xlsx', 'text.odt',
+                    'textura.dds', 'textura.tga', 'vektor.svg']
+OPTIONAL_MODULES = ['pillow_heif', 'pillow_jxl', 'pypdfium2', 'rawpy', 'numpy', 'pydicom', 'pydicom.pixels', 'py7zr',
+                    'send2trash', 'PySide6.QtSvg', 'PySide6.QtPrintSupport', 'PIL.ImageCms', 'PIL.AvifImagePlugin']
+
+
+def _imports(rep):
+    """Každá volitelná knihovna se musí v balíku naimportovat (vyloučení modulu v buildu umí tiše vypnout formát)."""
+    import importlib
+    bad = {}
+    for m in OPTIONAL_MODULES:
+        try:
+            importlib.import_module(m)
+        except Exception as e:   # noqa: BLE001
+            bad[m] = f'{type(e).__name__}: {e}'
+    rep['checks']['imports'] = {'ok': not bad, 'detail': f'{len(OPTIONAL_MODULES)} modulů', 'error': json.dumps(bad)}
 
 
 def _formats(rep, root):
@@ -161,6 +186,7 @@ def _printing(rep, work):
         items = [('a', samples.base_image()), ('b', samples.base_image(200, 400))]
         o = {'mode': 'fit', 'scale': 100, 'margin': 10, 'center': True, 'caption': True, 'auto_orient': True}
         assert print_to_pdf(p, items, o), 'QPainter.begin selhal'
+        assert os.path.exists(p), f'PDF nevznikl; ve složce je: {sorted(os.listdir(work))[:20]}'
         size = os.path.getsize(p)
         assert size > 2000, f'PDF má jen {size} B'
         import pypdfium2 as pdfium

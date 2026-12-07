@@ -3,7 +3,7 @@
 Písmena slouží k rychlému hledání jména (jako Total Commander), klávesy s předponou `b:`
 z registru se předají hlavnímu oknu.
 """
-from PySide6.QtCore import QItemSelectionModel, QModelIndex, QSize, Qt, QTimer, Signal
+from PySide6.QtCore import QItemSelectionModel, QSize, QTimer, Signal
 from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import QAbstractItemView, QHeaderView, QListView, QStackedWidget, QStyledItemDelegate, QTreeView
 

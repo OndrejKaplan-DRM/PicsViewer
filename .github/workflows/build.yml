@@ -74,9 +74,9 @@ jobs:
         run: |
           Z=dist/PicsViewer-${VERSION}-win64.zip
           if gh release view "v${VERSION}" > /dev/null 2>&1; then
-            gh release upload "v${VERSION}" "$Z" --clobber
+            gh release upload "v${VERSION}" "$Z" "$Z.sha256" --clobber
           else
-            gh release create "v${VERSION}" "$Z" --title "PicsViewer ${VERSION}" --notes-file CHANGELOG.md --target "${GITHUB_SHA}"
+            gh release create "v${VERSION}" "$Z" "$Z.sha256" --title "PicsViewer ${VERSION}" --notes-file CHANGELOG.md --target "${GITHUB_SHA}"
           fi
       - name: Výsledek
         shell: bash

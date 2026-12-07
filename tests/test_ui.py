@@ -3,9 +3,9 @@ import os
 import time
 
 import pytest
-from PySide6.QtCore import QPoint, QRect, Qt
+from PySide6.QtCore import QRect, Qt
 from PySide6.QtGui import QKeyEvent
-from PySide6.QtWidgets import QApplication, QDialog
+from PySide6.QtWidgets import QApplication
 
 from conftest import pump
 
@@ -269,3 +269,41 @@ def test_performance_folder(qapp, tmp_path):
     med = lat[len(lat) // 2]
     print(f'\nminiatury 200 ks: {t_thumbs:.2f} s, další obrázek medián {med * 1000:.0f} ms, max {lat[-1] * 1000:.0f} ms')
     assert t_thumbs < 45 and med < 0.25
+
+
+def test_cycle_open_close_no_leak(qapp, samples_dir, tmp_path):
+    """Standard D2: okno 6× otevřít, projít složku a zavřít – vlákna ani paměť nesmí růst."""
+    import gc
+    import threading
+    import tracemalloc
+    from picsviewer.paths import Paths
+    from picsviewer.settings import Settings
+    from picsviewer.ui.mainwin import MainWindow
+
+    def cycle():
+        paths = Paths(str(tmp_path / 'c'))
+        w = MainWindow(paths, Settings(paths.ini), start=samples_dir)
+        w.show()
+        wait_thumbs(qapp, w, 10)
+        e = next(x for x in w.browser.model.entries if x.name == 'obyc.jpg')
+        w.activate(e)
+        pump(qapp, 0.3)
+        w.close()
+        w.deleteLater()
+        from PySide6.QtCore import QEvent
+        QApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)   # processEvents mazání neprovede
+        pump(qapp, 0.2)
+        gc.collect()
+    cycle()
+    cycle()
+    threads0 = threading.active_count()
+    tracemalloc.start()
+    mem = []
+    for _ in range(5):
+        cycle()
+        mem.append(tracemalloc.get_traced_memory()[0])
+    tracemalloc.stop()
+    slope_kb = (mem[-1] - mem[0]) / (len(mem) - 1) / 1024
+    print(f'\ncyklus: vlákna {threads0} → {threading.active_count()}, halda Pythonu +{slope_kb:.1f} KB na cyklus')
+    assert threading.active_count() <= threads0 + 1
+    assert slope_kb < 64

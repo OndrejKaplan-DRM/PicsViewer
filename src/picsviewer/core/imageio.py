@@ -7,7 +7,7 @@ import io
 import threading
 from dataclasses import dataclass, field
 
-from PIL import Image, ImageCms, ImageOps
+from PIL import Image, ImageCms
 
 from . import formatdb, vfs
 

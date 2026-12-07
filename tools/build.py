@@ -22,7 +22,7 @@ EXCLUDE_MODULES = [
     'PySide6.QtDBus', 'PySide6.QtXml', 'PySide6.QtConcurrent', 'PySide6.QtHelp', 'PySide6.QtDesigner',
     'PySide6.QtUiTools', 'PySide6.QtPdf', 'PySide6.QtPdfWidgets', 'PySide6.QtMultimedia', 'PySide6.QtWebEngineCore',
     'numpy.tests', 'numpy.f2py', 'pymupdf', 'fitz', 'IPython', 'matplotlib', 'scipy', 'pytest', 'cryptography',
-    'certifi', 'chardet', 'charset_normalizer', 'requests', 'urllib3', 'pydicom.examples', 'setuptools', 'pkg_resources',
+    'certifi', 'chardet', 'charset_normalizer', 'requests', 'urllib3', 'setuptools', 'pkg_resources',
 ]
 DROP_BINARIES = re.compile(r'(opengl32sw|Qt6Quick|Qt6Qml|Qt6Pdf|Qt6VirtualKeyboard|Qt6Network|Qt6OpenGL|qtvirtualkeyboard|'
                            r'qwebgl|qtuiotouch|Qt6Designer|Qt6Sql|qsqlite)', re.I)
@@ -33,17 +33,40 @@ def version():
     return __version__
 
 
+def build_info(v):
+    """BUILD.json do balíku: verze, commit, datum, knihovny – čte ho okno O programu."""
+    import datetime
+    import json
+    try:
+        sha = subprocess.check_output(['git', 'rev-parse', '--short', 'HEAD'], cwd=ROOT, text=True).strip()
+    except (OSError, subprocess.CalledProcessError):
+        sha = 'neznámý'
+    libs = {}
+    for mod in ('PySide6', 'PIL', 'pillow_heif', 'pypdfium2', 'rawpy', 'numpy', 'pydicom', 'py7zr'):
+        try:
+            m = __import__(mod)
+            libs[mod] = getattr(m, '__version__', '') or getattr(getattr(m, 'version', None), 'PYPDFIUM_INFO', '')
+        except ImportError:
+            libs[mod] = None
+    info = {'version': v, 'commit': sha, 'built': datetime.datetime.now().isoformat(timespec='seconds'),
+            'python': sys.version.split()[0], 'libs': {k: str(x) for k, x in libs.items()}}
+    path = os.path.join(BUILD, 'BUILD.json')
+    with open(path, 'w', encoding='utf-8') as fh:
+        json.dump(info, fh, ensure_ascii=False, indent=1)
+    return path
+
+
 def make_icon(path):
     os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
     from PySide6.QtWidgets import QApplication
-    app = QApplication.instance() or QApplication([])  # noqa: F841
+    _app = QApplication.instance() or QApplication([])  # noqa: F841 – QPixmap potřebuje aplikaci
     from picsviewer.ui.icons import app_pixmap
     from picsviewer.core.imageio import qimage_to_pil
     im = qimage_to_pil(app_pixmap(256).toImage())
     im.save(path, sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
 
 
-def write_spec(icon):
+def write_spec(icon, info):
     hidden = ['pillow_heif', 'pillow_jxl', 'pypdfium2', 'pypdfium2_raw', 'rawpy', 'pydicom', 'py7zr', 'send2trash',
               'PIL.ImageCms', 'PySide6.QtSvg', 'PySide6.QtPrintSupport']
     spec = f'''# Vygenerováno tools/build.py – needitovat ručně
@@ -51,6 +74,7 @@ from PyInstaller.utils.hooks import collect_submodules, collect_data_files
 import re
 hidden = {hidden!r} + collect_submodules('pydicom') + collect_submodules('pillow_heif')
 datas = collect_data_files('pydicom') + collect_data_files('pypdfium2_raw', include_py_files=False)
+datas += [({info!r}, 'picsviewer')]
 a = Analysis([{os.path.join(ROOT, 'tools', 'pv_entry.py')!r}], pathex=[{SRC!r}], hiddenimports=hidden, datas=datas,
              excludes={EXCLUDE_MODULES!r}, noarchive=False, optimize=1)
 drop = re.compile({DROP_BINARIES.pattern!r}, re.I)
@@ -119,13 +143,17 @@ def main():
     os.makedirs(BUILD, exist_ok=True)
     icon = os.path.join(BUILD, 'PicsViewer.ico')
     make_icon(icon)
-    spec = write_spec(icon)
+    spec = write_spec(icon, build_info(v))
     shutil.rmtree(os.path.join(DIST, 'PicsViewer'), ignore_errors=True)
     subprocess.check_call([sys.executable, '-m', 'PyInstaller', '--noconfirm', '--clean', '--distpath', DIST,
                            '--workpath', os.path.join(BUILD, 'work'), spec])
     app_dir = os.path.join(DIST, 'PicsViewer')
     post(app_dir, v)
     z = make_zip(app_dir, v)
+    import hashlib
+    digest = hashlib.sha256(open(z, 'rb').read()).hexdigest()
+    with open(z + '.sha256', 'w', encoding='ascii') as fh:
+        fh.write(f'{digest}  {os.path.basename(z)}\n')
     size = sum(os.path.getsize(os.path.join(b, f)) for b, _, fs in os.walk(app_dir) for f in fs)
     print(f'Hotovo: {app_dir} ({size / 1e6:.1f} MB), {z} ({os.path.getsize(z) / 1e6:.1f} MB)')
 

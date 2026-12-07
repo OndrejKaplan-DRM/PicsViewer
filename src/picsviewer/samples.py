@@ -4,7 +4,6 @@ python -m picsviewer.samples <složka>   – vytvoří vzorky do složky
 """
 import io
 import os
-import struct
 import sys
 import tarfile
 import zipfile
@@ -44,7 +43,7 @@ def jpeg_with_exif(path, orientation=6):
 def make_all(root):
     try:   # registrace HEIF/JXL (při běhu v programu už jsou registrované)
         import pillow_heif
-        import pillow_jxl  # noqa: F401
+        import pillow_jxl  # noqa: F401  (registruje JXL)
         pillow_heif.register_heif_opener()
     except ImportError:
         pass
@@ -139,7 +138,7 @@ def _dicom(path):
         from pydicom.dataset import Dataset, FileMetaDataset
         from pydicom.uid import ExplicitVRLittleEndian, generate_uid
     except ImportError:
-        return
+        return   # bez pydicom vzorek nevznikne; samotest to zachytí jako chybějící vzorek
     meta = FileMetaDataset()
     meta.TransferSyntaxUID = ExplicitVRLittleEndian
     meta.MediaStorageSOPClassUID = '1.2.840.10008.5.1.4.1.1.2'

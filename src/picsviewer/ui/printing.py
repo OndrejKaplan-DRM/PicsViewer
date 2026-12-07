@@ -2,6 +2,8 @@
 
 Orientace stránky se volí podle obrázku. Více vybraných souborů = jeden obrázek na stránku.
 """
+import os
+
 from PySide6.QtCore import QMarginsF, QRectF, Qt
 from PySide6.QtGui import QPageLayout, QPainter
 from PySide6.QtPrintSupport import QPrintDialog, QPrinter, QPrintPreviewDialog
@@ -151,6 +153,6 @@ def print_to_pdf(path, items, o):
     """Pro testy a „Tisk do PDF“: vykreslí položky do PDF souboru přes QPrinter."""
     printer = QPrinter(QPrinter.PrinterMode.HighResolution)
     printer.setOutputFormat(QPrinter.OutputFormat.PdfFormat)
-    printer.setOutputFileName(path)
+    printer.setOutputFileName(os.path.realpath(path))
     _setup(printer, items, o)
     return render_pages(printer, items, o)

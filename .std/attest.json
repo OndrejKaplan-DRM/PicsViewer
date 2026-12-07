@@ -1,1 +1,9 @@
-{}
+{
+  "D2": {
+    "value": {
+      "cycle_growth_pct": 0.94
+    },
+    "date": "2026-12-07",
+    "note": "tests/test_ui.py::test_cycle_open_close_no_leak + RSS 297,9→300,7 MB za 10 cyklů okna (Linux offscreen), 2026-12-07"
+  }
+}

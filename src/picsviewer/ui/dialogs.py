@@ -270,8 +270,17 @@ def about(parent, paths):
             libs.append(f'{name} {getattr(m, "__version__", "")}')
         except Exception:   # noqa: BLE001
             libs.append(f'{name} – nedostupné')
+    build = ''
+    try:
+        import json
+        import picsviewer
+        with open(os.path.join(os.path.dirname(picsviewer.__file__), 'BUILD.json'), encoding='utf-8') as fh:
+            b = json.load(fh)
+        build = f'Sestaveno {b.get("built", "")[:16].replace("T", " ")}, commit {b.get("commit", "")}<br>'
+    except (OSError, ValueError):
+        build = 'Spuštěno ze zdrojového kódu<br>'
     QMessageBox.about(parent, 'O programu PicsViewer',
-                      f'<b>PicsViewer {__version__}</b><br>Přenosný prohlížeč obrázků a dokumentů.<br><br>'
+                      f'<b>PicsViewer {__version__}</b><br>Přenosný prohlížeč obrázků a dokumentů.<br>{build}<br>'
                       f'Nastavení: {paths.config}<br>Cache: {paths.cache}<br>'
                       f'{"Přenosný režim (vše ve složce programu)" if paths.portable else "Nastavení v profilu uživatele"}'
                       f'<br><br>{"<br>".join(libs)}<br><br>Zdrojový kód: MIT; sestavený program obsahuje knihovny '

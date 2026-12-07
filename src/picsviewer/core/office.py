@@ -292,7 +292,7 @@ EMU = 914400  # na palec
 
 
 def _pptx_slides(z, max_pages):
-    from PySide6.QtCore import QRectF, QSizeF
+    from PySide6.QtCore import QRectF
     from PySide6.QtGui import QColor, QFont, QImage, QPainter, QPen, QTextDocument
     pres = ET.fromstring(z.read('ppt/presentation.xml'))
     rels = _rels(z, 'ppt/presentation.xml')

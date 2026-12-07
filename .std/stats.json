@@ -1,0 +1,27 @@
+{
+  "name": "PicsViewer",
+  "version": "1.0.0",
+  "build_date": "2026-12-07T01:28",
+  "commit": "770aed1",
+  "commits": null,
+  "first_commit": null,
+  "last_commit": "2026-12-07T01:20:42+01:00",
+  "history_complete": false,
+  "sessions": 1,
+  "journal_entries": 11,
+  "minutes_logged": 8,
+  "tests": 4,
+  "ai": {
+    "tools": [
+      "Claude"
+    ],
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "tokens": "neznámé"
+  },
+  "author": "Ondřej Kaplan (zadání), Kristína (Claude) – kód",
+  "repo": "https://github.com/OndrejKaplan-DRM/PicsViewer",
+  "license": "MIT",
+  "note": "Údaje, které nejde zjistit (tokeny, přesný čas modelu), jsou \"neznámé\"; nic se neodhaduje."
+}

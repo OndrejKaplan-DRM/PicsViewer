@@ -2,10 +2,10 @@
 import os
 
 from PySide6.QtCore import QAbstractTableModel, QMimeData, QModelIndex, QRect, QSize, Qt, QUrl
-from PySide6.QtGui import QColor, QFont, QIcon, QPalette, QPen, QPixmap
+from PySide6.QtGui import QColor, QFont, QPalette, QPen
 from PySide6.QtWidgets import QApplication, QFileIconProvider, QStyle, QStyledItemDelegate
 
-from ..core import formatdb, meta, vfs
+from ..core import meta, vfs
 
 ENTRY_ROLE = Qt.ItemDataRole.UserRole + 1
 COLS = [('name', 'Název'), ('size', 'Velikost'), ('type', 'Typ'), ('dims', 'Rozměry'), ('mtime', 'Změněno'),

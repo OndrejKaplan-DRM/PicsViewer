@@ -3,7 +3,7 @@
 Každý formát: id, název, přípony, kategorie, čtečka, zapisovač (formát Pillow nebo None),
 vlastnosti (ztrátový, alfa, animace, více stran), max. bitová hloubka, metadata, rok, popis.
 """
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 # Kategorie: image, raw, vector, pdf, office, text, archive, medical, other
 CATEGORY_NAMES = {
