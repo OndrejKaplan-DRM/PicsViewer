@@ -14,4 +14,5 @@ První verze „na klíč“.
   gama/sytost, doostření, Zpět/Znovu.
 - Uložit jako s odhadem velikosti, dávkový převod a přejmenování podle šablony, tisk s náhledem.
 - Oblíbené složky (Ctrl+D, Ctrl+1…9), F-klávesy jako v TC, rychlý náhled mezerníkem, vlastní klávesy.
-- Přenosná složka bez instalace; samotest `PicsViewer.exe --selftest`.
+- Přenosná složka bez instalace; samotest `PicsViewer.exe --selftest` (ověřeno ve Windows Server 2025 v CI:
+  45 testů, 43 formátů, 105 převodů, tisk do PDF, miniatury Windows, Koš).

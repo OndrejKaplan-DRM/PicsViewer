@@ -30,6 +30,9 @@ qimgv – skok do další složky; macOS Quick Look – mezerník.
 | Lupa (držet Z), barva pod kurzorem ve stavovém řádku, Alt+klik zkopíruje barvu | Ú3 | ◐ |
 | Rychlý náhled mezerníkem v seznamu (šipky listují, Enter otevře) | Ú1 | ✓ |
 | Zamknout zvětšení mezi obrázky | Ú3 | ◐ |
+| Pravé tlačítko bez tažení = kontextové menu prohlížeče (tažení = výběr) | Ú1 | ◐ |
+| Na celé obrazovce se kurzor po 2 s klidu schová | — | ◐ |
+| Dokumenty na výšku (PDF, DOCX, TXT) se otevírají na šířku okna od horního okraje | — | ◐ |
 
 ## 2. Procházení a soubory
 

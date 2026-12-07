@@ -121,6 +121,8 @@ def post(app_dir, v):
         os.makedirs(os.path.join(app_dir, sub), exist_ok=True)
     with open(os.path.join(app_dir, 'config', 'README.txt'), 'w', encoding='utf-8') as fh:
         fh.write('Sem si PicsViewer ukládá nastavení (PicsViewer.ini).\n')
+    with open(os.path.join(app_dir, 'cache', 'README.txt'), 'w', encoding='utf-8') as fh:
+        fh.write('Cache miniatur (thumbs.db) a záznam chyb (PicsViewer.log). Lze kdykoli smazat.\n')
     with open(os.path.join(app_dir, 'CTI-MNE.txt'), 'w', encoding='utf-8-sig') as fh:
         fh.write(README.format(v=v))
     with open(os.path.join(ROOT, 'CREDITS.md'), encoding='utf-8') as src, \

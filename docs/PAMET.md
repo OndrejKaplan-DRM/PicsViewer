@@ -68,5 +68,6 @@ věrný náhled přes Office/LibreOffice, rychlé třídění do složek, asocia
 ## Deník sešn
 
 - **2026-12-07 (sešna 1, Kristína / Claude Opus 5.5):** návrh, jádro, UI, 45 testů, samotest exe, CI Windows,
-  verze 1.0.0. Chyby nalezené ve Windows: vyloučený `pydicom.examples` tiše vypnul DICOM v exe; tisk do PDF v TEMP
-  s krátkým jménem `RUNNER~1` (opraveno přes realpath); `set -e` v CI krok testů ukončil bez výsledků (opraveno).
+  verze 1.0.0. Chyby nalezené ve Windows: vyloučený `pydicom.examples` tiše vypnul DICOM v exe; PyInstaller `optimize=1`
+  vyhazoval `assert` v samotestu i s voláním tisku uvnitř (vypadalo to jako nefunkční tisk – build je teď bez -O
+  a samotest používá `need()`); `set -e` v CI ukončil krok testů bez výsledků; print `→` v cp1252.

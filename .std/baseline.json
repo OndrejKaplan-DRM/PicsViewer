@@ -1,0 +1,327 @@
+{
+ "std_version": "1.3.0",
+ "date": "2026-12-07T01:53",
+ "stage": "S2",
+ "eslint": false,
+ "results": {
+  "A1": {
+   "f": 1.0,
+   "values": {
+    "dist_tracked": 0,
+    "no_src": 0
+   }
+  },
+  "A2": {
+   "f": 1.0,
+   "values": {
+    "copies": 0
+   }
+  },
+  "A3": {
+   "f": 1.0,
+   "values": {
+    "max_file_mb": 0.0,
+    "tree_mb": 0.5
+   }
+  },
+  "A4": {
+   "f": 1.0,
+   "values": {
+    "depth_code": 3,
+    "depth_data": 2,
+    "dir_width": 22,
+    "asset_dir_width": 0,
+    "root_entries": 12,
+    "files": 66,
+    "nonportable_names": 0
+   }
+  },
+  "A5": {
+   "f": 1.0,
+   "values": {
+    "junk": 0,
+    "max_path_len": 33
+   }
+  },
+  "B1": {
+   "f": 1.0,
+   "values": {
+    "max_lines": 532,
+    "files_over_soft": 0
+   }
+  },
+  "B2": {
+   "f": null,
+   "values": {
+    "max_fn_lines": null,
+    "fns_over_soft": null,
+    "complex_per_kloc": null
+   }
+  },
+  "B3": {
+   "f": 1.0,
+   "values": {
+    "map_coverage": 100
+   }
+  },
+  "B4": {
+   "f": null,
+   "values": {
+    "cycle_modules": null
+   }
+  },
+  "B5": {
+   "f": 1.0,
+   "values": {
+    "commented_blocks": 0,
+    "unused_symbols": null
+   }
+  },
+  "C1": {
+   "f": null,
+   "values": {
+    "storage_files": null,
+    "no_schema": null
+   }
+  },
+  "C2": {
+   "f": 1.0,
+   "values": {
+    "shared_literals": 0,
+    "pi_literals": 0
+   }
+  },
+  "C3": {
+   "f": null,
+   "values": {
+    "unguarded_storage": null
+   }
+  },
+  "C4": {
+   "f": 1.0,
+   "values": {
+    "globals": 0
+   }
+  },
+  "C5": {
+   "f": 1.0,
+   "values": {
+    "secrets": 0
+   }
+  },
+  "D1": {
+   "f": null,
+   "values": {
+    "unreleased_kinds": null
+   }
+  },
+  "D2": {
+   "f": 0.906,
+   "values": {
+    "cycle_growth_pct": 0.94
+   }
+  },
+  "D3": {
+   "f": 0.0,
+   "values": {
+    "has_quit": 0
+   }
+  },
+  "D4": {
+   "f": null,
+   "values": {
+    "ctx_lost_missing": null
+   }
+  },
+  "D5": {
+   "f": null,
+   "values": {
+    "loop_hygiene_missing": null
+   }
+  },
+  "E1": {
+   "f": null,
+   "values": {
+    "panel_features": null
+   }
+  },
+  "E2": {
+   "f": null,
+   "values": {
+    "key_scatter_files": null,
+    "reserved_keys": null
+   }
+  },
+  "E3": {
+   "f": 0.0,
+   "values": {
+    "has_dev_mode": 0
+   }
+  },
+  "E4": {
+   "f": null,
+   "values": {
+    "persist_reset": null
+   }
+  },
+  "E5": {
+   "f": 1.0,
+   "values": {
+    "a11y_issues": 0
+   }
+  },
+  "F1": {
+   "f": null,
+   "values": {
+    "profiles": null
+   }
+  },
+  "F2": {
+   "f": null,
+   "values": {
+    "frame_p95_ms_low": null
+   }
+  },
+  "F3": {
+   "f": null,
+   "values": {
+    "draw_calls_low": null,
+    "tris_low_k": null
+   }
+  },
+  "F4": {
+   "f": null,
+   "values": {
+    "entry_mb": null,
+    "dist_mb": null,
+    "dist_files": null
+   }
+  },
+  "F5": {
+   "f": null,
+   "values": {
+    "adaptive": null
+   }
+  },
+  "G1": {
+   "f": 1.0,
+   "values": {
+    "smoke": 1
+   }
+  },
+  "G2": {
+   "f": 1.0,
+   "values": {
+    "build_cmd": 2
+   }
+  },
+  "G3": {
+   "f": 1.0,
+   "values": {
+    "bugs_with_test_pct": 100
+   }
+  },
+  "G4": {
+   "f": null,
+   "values": {
+    "boot_check": null
+   }
+  },
+  "G5": {
+   "f": null,
+   "values": {
+    "console_calls": null
+   }
+  },
+  "H1": {
+   "f": 1.0,
+   "values": {
+    "manifest_fields": 7
+   }
+  },
+  "H2": {
+   "f": 0.0,
+   "values": {
+    "build_info": 0
+   }
+  },
+  "H3": {
+   "f": 1.0,
+   "values": {
+    "version_changelog": 2
+   }
+  },
+  "H4": {
+   "f": 1.0,
+   "values": {
+    "stats_fresh": 1
+   }
+  },
+  "H5": {
+   "f": 1.0,
+   "values": {
+    "docs_items": 5
+   }
+  },
+  "I1": {
+   "f": null,
+   "values": {
+    "asset_credit_pct": null
+   }
+  },
+  "I2": {
+   "f": 0.5,
+   "values": {
+    "license_problems": 1
+   }
+  },
+  "I3": {
+   "f": 1.0,
+   "values": {
+    "dep_problems": 0
+   }
+  },
+  "I4": {
+   "f": 1.0,
+   "values": {
+    "unsafe_score": 0.0
+   }
+  },
+  "I5": {
+   "f": 0.0,
+   "values": {
+    "dist_integrity": 0
+   }
+  },
+  "J1": {
+   "f": 1.0,
+   "values": {
+    "journal": 2
+   }
+  },
+  "J2": {
+   "f": 1.0,
+   "values": {
+    "fails_conditioned_pct": 100
+   }
+  },
+  "J3": {
+   "f": 1.0,
+   "values": {
+    "decisions": 4
+   }
+  },
+  "J4": {
+   "f": 1.0,
+   "values": {
+    "unsummarized": 0
+   }
+  },
+  "J5": {
+   "f": 1.0,
+   "values": {
+    "bad_waivers": 0
+   }
+  }
+ }
+}
