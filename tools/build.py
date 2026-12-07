@@ -17,14 +17,14 @@ BUILD = os.path.join(ROOT, 'build')
 sys.path.insert(0, SRC)
 
 EXCLUDE_MODULES = [
-    'tkinter', 'unittest', 'pydoc_data', 'PySide6.QtNetwork', 'PySide6.QtQml', 'PySide6.QtQuick',
+    'tkinter', 'unittest', 'pydoc_data', 'PySide6.QtQml', 'PySide6.QtQuick',
     'PySide6.QtQuickWidgets', 'PySide6.QtOpenGL', 'PySide6.QtOpenGLWidgets', 'PySide6.QtSql', 'PySide6.QtTest',
     'PySide6.QtDBus', 'PySide6.QtXml', 'PySide6.QtConcurrent', 'PySide6.QtHelp', 'PySide6.QtDesigner',
     'PySide6.QtUiTools', 'PySide6.QtPdf', 'PySide6.QtPdfWidgets', 'PySide6.QtMultimedia', 'PySide6.QtWebEngineCore',
     'numpy.tests', 'numpy.f2py', 'pymupdf', 'fitz', 'IPython', 'matplotlib', 'scipy', 'pytest', 'cryptography',
     'certifi', 'chardet', 'charset_normalizer', 'requests', 'urllib3', 'setuptools', 'pkg_resources',
 ]
-DROP_BINARIES = re.compile(r'(opengl32sw|Qt6Quick|Qt6Qml|Qt6Pdf|Qt6VirtualKeyboard|Qt6Network|Qt6OpenGL|qtvirtualkeyboard|'
+DROP_BINARIES = re.compile(r'(opengl32sw|Qt6Quick|Qt6Qml|Qt6Pdf|Qt6VirtualKeyboard|Qt6OpenGL|qtvirtualkeyboard|'
                            r'qwebgl|qtuiotouch|Qt6Designer|Qt6Sql|qsqlite)', re.I)
 
 
@@ -68,12 +68,14 @@ def make_icon(path):
 
 def write_spec(icon, info):
     hidden = ['pillow_heif', 'pillow_jxl', 'pypdfium2', 'pypdfium2_raw', 'rawpy', 'pydicom', 'py7zr', 'send2trash',
-              'PIL.ImageCms', 'PySide6.QtSvg', 'PySide6.QtPrintSupport']
+              'PIL.ImageCms', 'PySide6.QtSvg', 'PySide6.QtPrintSupport', 'PySide6.QtNetwork',
+              'qtawesome', 'qtawesome.iconic_font']
     spec = f'''# Vygenerováno tools/build.py – needitovat ručně
 from PyInstaller.utils.hooks import collect_submodules, collect_data_files
 import re
 hidden = {hidden!r} + collect_submodules('pydicom') + collect_submodules('pillow_heif')
 datas = collect_data_files('pydicom') + collect_data_files('pypdfium2_raw', include_py_files=False)
+datas += collect_data_files('qtawesome')
 datas += [({info!r}, 'picsviewer')]
 a = Analysis([{os.path.join(ROOT, 'tools', 'pv_entry.py')!r}], pathex=[{SRC!r}], hiddenimports=hidden, datas=datas,
              excludes={EXCLUDE_MODULES!r}, noarchive=False, optimize=0)

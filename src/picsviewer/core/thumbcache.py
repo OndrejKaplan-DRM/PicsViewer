@@ -13,7 +13,9 @@ from PIL import Image
 
 SCHEMA = '''CREATE TABLE IF NOT EXISTS thumbs (
     key TEXT PRIMARY KEY, mtime REAL, size INTEGER, w INTEGER, h INTEGER, taken TEXT, pages INTEGER,
-    data BLOB, atime REAL)'''
+    data BLOB, atime REAL, ai INTEGER)'''
+META_KEYS = ('w', 'h', 'taken', 'pages', 'ai')
+HASHES = 'CREATE TABLE IF NOT EXISTS hashes (key TEXT PRIMARY KEY, mtime REAL, size INTEGER, dhash INTEGER)'
 
 
 class ThumbCache:
@@ -28,6 +30,10 @@ class ThumbCache:
             try:
                 c = self._conn()
                 c.execute(SCHEMA)
+                c.execute(HASHES)
+                cols = {r[1] for r in c.execute('PRAGMA table_info(thumbs)')}
+                if 'ai' not in cols:      # cache z verze 1.0: doplnit sloupec, staré řádky dopočítá načítač
+                    c.execute('ALTER TABLE thumbs ADD COLUMN ai INTEGER')
                 c.commit()
             except sqlite3.Error:
                 self.enabled = False
@@ -52,17 +58,17 @@ class ThumbCache:
         if not self.enabled:
             return None
         try:
-            row = self._conn().execute('SELECT mtime, size, w, h, taken, pages, data FROM thumbs WHERE key=?',
+            row = self._conn().execute('SELECT mtime, size, w, h, taken, pages, ai, data FROM thumbs WHERE key=?',
                                        (self.key(entry, px),)).fetchone()
         except sqlite3.Error:
             return None
         if not row or abs(row[0] - entry.mtime) > 0.001 or row[1] != entry.size:
             return None
-        meta = {k: v for k, v in zip(('w', 'h', 'taken', 'pages'), row[2:6]) if v}
-        if row[6] is None:
+        meta = {k: v for k, v in zip(META_KEYS, row[2:7]) if v is not None and (v or k == 'ai')}
+        if row[7] is None:
             return None, meta
         try:
-            im = Image.open(io.BytesIO(row[6]))
+            im = Image.open(io.BytesIO(row[7]))
             im.load()
             return im, meta
         except Exception:   # noqa: BLE001
@@ -80,13 +86,51 @@ class ThumbCache:
         with self._wlock:
             try:
                 c = self._conn()
-                c.execute('INSERT OR REPLACE INTO thumbs VALUES (?,?,?,?,?,?,?,?,?)',
+                c.execute('INSERT OR REPLACE INTO thumbs (key, mtime, size, w, h, taken, pages, data, atime, ai) '
+                          'VALUES (?,?,?,?,?,?,?,?,?,?)',
                           (self.key(entry, px), entry.mtime, entry.size, meta.get('w'), meta.get('h'),
-                           meta.get('taken'), meta.get('pages'), data, time.time()))
+                           meta.get('taken'), meta.get('pages'), data, time.time(), meta.get('ai')))
                 c.commit()
                 self._writes += 1
                 if self._writes % 500 == 0:
                     self.prune()
+            except sqlite3.Error:
+                pass
+
+    def get_hash(self, entry):
+        """Uložený dHash obrázku (pro hledání podobných), nebo None."""
+        if not self.enabled:
+            return None
+        try:
+            row = self._conn().execute('SELECT mtime, size, dhash FROM hashes WHERE key=?',
+                                       (self.key(entry, 'dhash'),)).fetchone()
+        except sqlite3.Error:
+            return None
+        if not row or abs(row[0] - entry.mtime) > 0.001 or row[1] != entry.size:
+            return None
+        return row[2] & 0xFFFFFFFFFFFFFFFF
+
+    def put_hash(self, entry, value):
+        if not self.enabled:
+            return
+        signed = value - (1 << 64) if value >= 1 << 63 else value
+        with self._wlock:
+            try:
+                c = self._conn()
+                c.execute('INSERT OR REPLACE INTO hashes VALUES (?,?,?,?)',
+                          (self.key(entry, 'dhash'), entry.mtime, entry.size, signed))
+                c.commit()
+            except sqlite3.Error:
+                pass
+
+    def set_ai(self, entry, px, level):
+        if not self.enabled:
+            return
+        with self._wlock:
+            try:
+                c = self._conn()
+                c.execute('UPDATE thumbs SET ai=? WHERE key=?', (level, self.key(entry, px)))
+                c.commit()
             except sqlite3.Error:
                 pass
 
@@ -119,6 +163,7 @@ class ThumbCache:
             try:
                 c = self._conn()
                 c.execute('DELETE FROM thumbs')
+                c.execute('DELETE FROM hashes')
                 c.commit()
                 c.execute('VACUUM')
             except sqlite3.Error:

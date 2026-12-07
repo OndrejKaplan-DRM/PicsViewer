@@ -32,9 +32,10 @@ Klávesa s předponou `v:` platí jen v prohlížeči obrázku, `b:` jen v sezna
 
 | Operace | Klávesy | Úroveň | Id |
 |---|---|---|---|
-| Zpět | `Ctrl+Z` | Ú2 menu | `undo` |
-| Znovu | `Ctrl+Y` | Ú2 menu | `redo` |
-| Vrátit k uloženému stavu | – | Ú3 zanořené | `revert` |
+| Zpět | `Ctrl+Z` | Ú1 na očích | `undo` |
+| Znovu | `Ctrl+Y`; `Ctrl+Shift+Z` | Ú1 na očích | `redo` |
+| Vrátit všechny úpravy obrázku | – | Ú2 menu | `revert` |
+| Historie › Vymazat historii změn souborů… | – | Ú3 zanořené | `journal_clear` |
 | Kopírovat (soubory / obrázek) | `Ctrl+C` | Ú2 menu | `copy` |
 | Vyjmout soubory | `Ctrl+X` | Ú2 menu | `cut` |
 | Vložit (soubory / obrázek ze schránky) | `Ctrl+V` | Ú2 menu | `paste` |
@@ -101,6 +102,7 @@ Klávesa s předponou `v:` platí jen v prohlížeči obrázku, `b:` jen v sezna
 | Panely › Panel oblíbených | – | Ú2 menu | `panel_favs` |
 | Panely › Panel náhledu | – | Ú2 menu | `panel_preview` |
 | Panely › Panel informací | `Ctrl+I` | Ú2 menu | `panel_info` |
+| Panely › Panel historie (Zpět / Znovu) | `Ctrl+H` | Ú2 menu | `panel_history` |
 | Panely › Panel nástrojů | – | Ú3 zanořené | `panel_toolbar` |
 | Panely › Lišta funkčních kláves | – | Ú3 zanořené | `panel_fkeys` |
 | Panely › Stavový řádek | – | Ú3 zanořené | `panel_status` |
@@ -140,7 +142,14 @@ Klávesa s předponou `v:` platí jen v prohlížeči obrázku, `b:` jen v sezna
 |---|---|---|---|
 | Informace o souboru… | `Alt+Return`; `v:I` | Ú1 na očích | `info` |
 | Technické info o formátu… | `v:Shift+I` | Ú2 menu | `format_info` |
+| Původ obrázku – stopy AI… | `Ctrl+Shift+I` | Ú1 na očích | `ai_check` |
+| Najít obrázky se stopami AI ve složce… | – | Ú2 menu | `ai_scan` |
+| Porovnat vedle sebe… | `Ctrl+K` | Ú1 na očích | `compare` |
+| Najít duplicity a podobné fotky… | – | Ú2 menu | `dupes` |
+| Rychlé třídění do složek (1–9) | `v:T` | Ú2 menu | `quick_sort` |
+| Cíle rychlého třídění… | – | Ú2 menu | `sort_targets` |
 | Nastavení… | `Ctrl+Shift+P`; `v:P` | Ú1 na očích | `settings` |
+| Pokročilé › Přiřadit přípony (dvojklik v Průzkumníku)… | – | Ú3 zanořené | `assoc` |
 | Pokročilé › Vymazat cache miniatur | – | Ú3 zanořené | `clear_cache` |
 | Pokročilé › Znovu vytvořit miniatury složky | – | Ú3 zanořené | `rebuild_thumbs` |
 
@@ -154,10 +163,10 @@ Klávesa s předponou `v:` platí jen v prohlížeči obrázku, `b:` jen v sezna
 
 ## Panel nástrojů
 
-go_back · go_forward · go_up · refresh · fav_menu · view_thumbs · view_details · view_image · fullscreen · slideshow · zoom_in · zoom_out · zoom_fit · zoom_100 · rotate_left · rotate_right · crop · resize · save · save_as · print · info · delete · settings
+go_back · go_forward · go_up · refresh · fav_menu · view_thumbs · view_details · view_image · fullscreen · slideshow · zoom_in · zoom_out · zoom_fit · zoom_100 · undo · redo · rotate_left · rotate_right · crop · resize · save · save_as · print · info · ai_check · compare · delete · settings
 
 ## Lišta funkčních kláves
 
 F1 Nápověda · F2 Přejmen. · F3 Zobrazit · F4 Upravit · F5 Kopírovat · F6 Přesunout · F7 Nová složka · F8 Smazat · F9 Převést · F11 Celá obr. · F12 Prezentace
 
-Celkem 107 operací.
+Celkem 116 operací.

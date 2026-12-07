@@ -1,6 +1,6 @@
 # Seznam funkcí PicsViewer
 
-Stav k verzi 1.0.0 (2026-12-07). **Ú1** = na očích (panel nástrojů, F-klávesy, běžná klávesa), **Ú2** = hlavní menu,
+Stav k verzi 1.1.0 (2026-12-08). **Ú1** = na očích (panel nástrojů, F-klávesy, běžná klávesa), **Ú2** = hlavní menu,
 **Ú3** = zanořené (podmenu Pokročilé, Nastavení). ✓ hotovo a otestováno · ◐ hotovo, bez automatického testu ·
 ☐ návrh do dalších verzí. Konkrétní klávesy: [OPERACE.md](OPERACE.md), formáty: [FORMATY.md](FORMATY.md).
 
@@ -28,7 +28,7 @@ qimgv – skok do další složky; macOS Quick Look – mezerník.
 | Animace GIF/APNG/WebP (K pauza, čárka/tečka po snímcích) | Ú3 | ✓ test_multipage_pdf_and_animation |
 | Vícestránkové TIFF, PDF, DICOM, ICO, dokumenty: Ctrl+PgUp/PgDn | Ú2 | ✓ |
 | Lupa (držet Z), barva pod kurzorem ve stavovém řádku, Alt+klik zkopíruje barvu | Ú3 | ◐ |
-| Rychlý náhled mezerníkem v seznamu (šipky listují, Enter otevře) | Ú1 | ✓ |
+| Rychlý náhled mezerníkem v seznamu: ztmavené pozadí, karta se stínem, jméno, rozměry, velikost, typ, datum, značka AI; šipky listují, Enter otevře, klik mimo zavře | Ú1 | ✓ |
 | Zamknout zvětšení mezi obrázky | Ú3 | ◐ |
 | Pravé tlačítko bez tažení = kontextové menu prohlížeče (tažení = výběr) | Ú1 | ◐ |
 | Na celé obrazovce se kurzor po 2 s klidu schová | — | ◐ |
@@ -99,8 +99,29 @@ qimgv – skok do další složky; macOS Quick Look – mezerník.
 | Stupně šedi, negativ, automatické úrovně, jas/kontrast/gama/sytost s živým náhledem | Ú2 | ✓ |
 | Barevná hloubka 1 / 4 / 8 bitů (paleta, rozptylování), 8 a 16 bitů šedi, 24 a 32 bitů | Ú2 | ✓ test_ops_all_modes |
 | Doostřit, rozmazat, sépie, odstranit průhlednost, libovolný úhel | Ú3 | ✓ |
-| Zpět / Znovu (12 kroků), vrátit k uloženému, dotaz na uložení při odchodu | Ú2 | ✓ |
+| Zpět / Znovu s pojmenovanými kroky (30 kroků, limit paměti): tlačítka s rozbalovacím seznamem, text „Zpět: Otočeno doprava“ v menu i tipu, skok na libovolný krok, vrátit vše | Ú1 | ✓ test_undo_redo_history_in_viewer |
+| Panel Historie (Ctrl+H): kroky úprav obrázku a změny souborů, dvojklik vrátí / zopakuje až po zvolený záznam | Ú2 | ✓ |
+| Vracení změn souborů (Ctrl+Z, když v obrázku není co vracet): uložení, otočení v seznamu, Uložit jako přes soubor, přejmenování, přesun, kopie, vložení, nová složka, dávka, třídění, mazání do Koše (obnova z Koše); přežije restart; hlídá, jestli soubor mezitím nezměnil někdo jiný | Ú1 | ✓ test_journal.py, test_undo_after_save_restores_file, CI Koš |
 | 16bitové obrázky zůstávají 16bitové (úpravy nad původními daty) | — | ✓ |
+
+## 5a. Původ obrázku (stopy AI)
+
+| Funkce | Úroveň | Stav |
+|---|---|---|
+| Původ / AI (Ctrl+Shift+I, karta v Informacích, řádek v panelu): verdikt s ★ spolehlivostí, generátor, zadání (prompt), seznam nálezů, meze metody | Ú1 | ✓ test_aidetect.py |
+| Zdroje: IPTC Digital Source Type (XMP i v C2PA), C2PA / Content Credentials (JPEG, PNG, WebP), parametry Stable Diffusion / ComfyUI / InvokeAI / NovelAI / Fooocus / SwarmUI / Midjourney, „Made/Edited with Google AI“, AIGC, Software/CreatorTool | — | ✓ |
+| Protidůkaz: údaje fotoaparátu (značka, model, expozice); slabé náznaky: jméno souboru a rozměr typický pro generátor | — | ✓ |
+| Odznak AI na miniaturách (AI = vytvořeno, AI ✎ = upraveno), volba v Nastavení | Ú1 | ✓ |
+| Najít obrázky se stopami AI ve složce (i podsložky), tabulka s řazením, dvojklik otevře | Ú2 | ✓ test_ai_scan_dialog |
+| Odkaz na ověření podpisu C2PA (contentcredentials.org/verify) | Ú2 | ◐ |
+
+## 5b. Porovnání, duplicity, třídění
+
+| Funkce | Úroveň | Stav |
+|---|---|---|
+| Porovnat 2–4 obrázky vedle sebe (Ctrl+K): společné zvětšení a posun i při různém rozlišení, ▲ u většího rozlišení a souboru, rozdílový snímek (D), do Koše / otevřít z panelu | Ú1 | ✓ test_compare_dialog_sync_diff |
+| Duplicity: stejné soubory (velikost → otisk → SHA-1) i podobné fotky (dHash, přísnost 0–7, otisky v cache), skupiny se zvýrazněným nejlepším kusem, označit vše kromě nejlepšího, náhled, porovnat skupinu, do Koše / přesunout (jde vrátit) | Ú2 | ✓ test_dupes_core, test_dupes_dialog_trash_and_undo |
+| Rychlé třídění (T v prohlížeči): 1–9 = přesunout / kopírovat do připravené složky a ukázat další, 0 = přeskočit; funguje s českou horní řadou i numerickou klávesnicí; lišta s cíli; každý krok vrátí Ctrl+Z | Ú2 | ✓ test_quick_sort_digits_and_undo |
 
 ## 6. Ukládání, převody, tisk
 
@@ -115,22 +136,22 @@ qimgv – skok do další složky; macOS Quick Look – mezerník.
 
 | Funkce | Úroveň | Stav |
 |---|---|---|
-| Přenosná složka: exe + `_internal`, `config\PicsViewer.ini`, `cache\thumbs.db`; bez instalace a bez registru | — | ✓ |
+| Přenosná složka: exe + `_internal`, `config\PicsViewer.ini`, `cache\thumbs.db`, `cache\undo`; bez instalace | — | ✓ |
+| Přiřazení přípon (Nástroje → Pokročilé): zápis jen pro uživatele (HKCU) do „Otevřít v programu“ a Výchozích aplikací, otevře Nastavení Windows; po přesunu složky se cesta opraví sama; odebrání jedním tlačítkem | Ú3 | ✓ CI windows_assoc |
+| Jedna instance pro dvojklik v Průzkumníku: soubor se otevře v už běžícím okně (volba) | — | ✓ test_single_instance_channel |
 | Nastavení ze schématu (6 záložek), výchozí hodnoty, odolnost proti poškozenému INI | Ú1 | ✓ test_settings_roundtrip_and_bad_values |
 | Vlastní klávesy s kontrolou kolizí; české číslice na horní řadě fungují s Ctrl | Ú3 | ✓ test_keymap |
 | Panely jako doky (přesunout, oddělit, skrýt), zvlášť rozložení pro seznam a prohlížeč, uložení oken | Ú2 | ✓ |
-| Vzhled: klasický Windows 2000 / Total Commander, Windows XP (béžový), systémový; písmo Tahoma 8 | Ú1 | ◐ |
+| Vzhled: klasický Windows 2000 / Total Commander, Windows XP (béžový), systémový; písmo Tahoma 8,8 b; barevné ikony Material Design 18 px | Ú1 | ◐ |
 | Lišta F-kláves jako v TC, panel nástrojů s popisky (volba) | Ú3 | ◐ |
 | České dialogy Qt (Ano/Ne, Uložit…) | — | ◐ |
 | Samotest exe (`--selftest`), záznam chyb do `cache\PicsViewer.log` | — | ✓ CI |
 
 ## 8. Návrhy do dalších verzí (☐)
 
-- ☐ Porovnání 2 obrázků vedle sebe se synchronním zvětšením (FastStone, XnView).
-- ☐ Hledání duplicit (otisk obrázku).
 - ☐ Hodnocení / štítky do XMP a filtr podle nich.
 - ☐ Kontaktní arch (více miniatur na stránku tisku).
 - ☐ Věrný náhled DOCX/XLSX přes nainstalovaný Office nebo LibreOffice (volitelné, pomalé).
 - ☐ RAR/CBR přes 7z.exe, pokud je nainstalovaný 7-Zip.
-- ☐ Rychlé třídění fotek klávesami do připravených složek.
-- ☐ Asociace přípon z programu (zápis do HKCU) – zatím ručně přes „Otevřít v programu“.
+- ☐ Detekce AI z pixelů (model klasifikátoru) – zatím jen metadata; ověření podpisu C2PA offline (knihovna c2pa).
+- ☐ Mazání z Koše a trvalé smazání vratně (dnes vrací jen mazání do Koše).

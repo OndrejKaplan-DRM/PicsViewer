@@ -5,9 +5,9 @@ from PIL import Image
 from PySide6.QtCore import QObject, QPointF, Qt, QUrl, Signal
 from PySide6.QtGui import QColor, QDesktopServices, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import (QApplication, QDialog, QDialogButtonBox, QHBoxLayout, QLabel, QPushButton, QTabWidget,
-                               QVBoxLayout, QWidget)
+                               QTextBrowser, QVBoxLayout, QWidget)
 
-from ..core import imageio, meta
+from ..core import aidetect, imageio, meta
 from .panels import InfoPanel
 
 
@@ -58,8 +58,32 @@ class _Hashes(QObject):
     done = Signal(object)
 
 
+def ai_html(rep):
+    """Report detekce AI jako HTML pro kartu Původ / AI."""
+    import html
+    color = {4: '#7b1fa2', 3: '#8e44ad', 2: '#1a5fb4', 1: '#b8860b'}.get(rep.level, '#2e7d32' if rep.camera else '#555')
+    stars = aidetect.STARS.get(rep.stars, '')
+    out = [f'<h2 style="color:{color};margin:4px 0">{html.escape(rep.verdict)}</h2>']
+    if stars:
+        out.append(f'<p>Spolehlivost: <b>{stars}</b></p>')
+    if rep.generator:
+        out.append(f'<p>Generátor / nástroj: <b>{html.escape(rep.generator)}</b></p>')
+    if rep.camera:
+        out.append(f'<p>Fotoaparát podle EXIF: {html.escape(rep.camera)}</p>')
+    if rep.findings:
+        out.append('<h3>Co jsem v souboru našla</h3><table cellspacing="0" cellpadding="3">')
+        for f in rep.findings:
+            out.append(f'<tr><td style="color:#d49b00">{aidetect.STARS.get(f.stars, "")}</td>'
+                       f'<td><i>{html.escape(f.where)}</i></td><td>{html.escape(f.text)}</td></tr>')
+        out.append('</table>')
+    if rep.prompt:
+        out.append(f'<h3>Zadání (prompt)</h3><p style="background:#f4f0f8;padding:6px">{html.escape(rep.prompt[:2000])}</p>')
+    out.append(f'<h3>Meze</h3><p style="color:#555">{html.escape(aidetect.DISCLAIMER)}</p>')
+    return ''.join(out)
+
+
 class InfoDialog(QDialog):
-    def __init__(self, parent, entry, result=None, current=None):
+    def __init__(self, parent, entry, result=None, current=None, tab=''):
         super().__init__(parent)
         self.setWindowTitle(f'Informace – {entry.name}')
         self.resize(720, 640)
@@ -84,6 +108,10 @@ class InfoDialog(QDialog):
         tabs.addTab(self.panel, 'Vlastnosti')
         if shown is not None:
             tabs.addTab(Histogram(shown), 'Histogram')
+        if entry.fmt is not None and entry.fmt.cat == 'image':
+            tabs.addTab(self._ai_tab(entry), 'Původ / AI')
+            if tab == 'ai':
+                tabs.setCurrentIndex(tabs.count() - 1)
         lay.addWidget(tabs)
         row = QHBoxLayout()
         b_copy = QPushButton('Kopírovat vše')
@@ -108,6 +136,21 @@ class InfoDialog(QDialog):
         lay.addWidget(bb)
         self._h = _Hashes()
         self._h.done.connect(self._hash_done)
+
+    def _ai_tab(self, entry):
+        w = QWidget()
+        v = QVBoxLayout(w)
+        tb = QTextBrowser()
+        tb.setOpenExternalLinks(True)
+        try:
+            tb.setHtml(ai_html(aidetect.analyze_entry(entry)))
+        except Exception as e:   # noqa: BLE001
+            tb.setPlainText(f'Rozbor se nezdařil: {e}')
+        v.addWidget(tb)
+        b = QPushButton('Ověřit podpis C2PA na contentcredentials.org (soubor tam nahrajete sami)')
+        b.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(aidetect.VERIFY_URL)))
+        v.addWidget(b)
+        return w
 
     def _hashes(self):
         self.hash_label.setText('Počítám…')

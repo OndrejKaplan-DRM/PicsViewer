@@ -49,9 +49,11 @@ ACTIONS = [
     A('-'),
     A('exit', 'Konec', 'Alt+X', 'Soubor', 2),
     # --- Úpravy ---
-    A('undo', 'Zpět', 'Ctrl+Z', 'Úpravy', 2, 'undo'),
-    A('redo', 'Znovu', 'Ctrl+Y', 'Úpravy', 2, 'redo'),
-    A('revert', 'Vrátit k uloženému stavu', '', 'Úpravy', 3),
+    A('undo', 'Zpět', 'Ctrl+Z', 'Úpravy', 1, 'undo',
+      'Vrátí poslední úpravu obrázku, a když žádná není, poslední změnu souboru (uložení, otočení, přejmenování…)'),
+    A('redo', 'Znovu', 'Ctrl+Y; Ctrl+Shift+Z', 'Úpravy', 1, 'redo'),
+    A('revert', 'Vrátit všechny úpravy obrázku', '', 'Úpravy', 2),
+    A('journal_clear', 'Vymazat historii změn souborů…', '', 'Úpravy/Historie', 3),
     A('-'),
     A('copy', 'Kopírovat (soubory / obrázek)', 'Ctrl+C', 'Úpravy', 2),
     A('cut', 'Vyjmout soubory', 'Ctrl+X', 'Úpravy', 2),
@@ -119,6 +121,7 @@ ACTIONS = [
     A('panel_favs', 'Panel oblíbených', '', 'Zobrazení/Panely', 2, check=True),
     A('panel_preview', 'Panel náhledu', '', 'Zobrazení/Panely', 2, check=True),
     A('panel_info', 'Panel informací', 'Ctrl+I', 'Zobrazení/Panely', 2, check=True),
+    A('panel_history', 'Panel historie (Zpět / Znovu)', 'Ctrl+H', 'Zobrazení/Panely', 2, 'history', check=True),
     A('panel_toolbar', 'Panel nástrojů', '', 'Zobrazení/Panely', 3, check=True),
     A('panel_fkeys', 'Lišta funkčních kláves', '', 'Zobrazení/Panely', 3, check=True),
     A('panel_status', 'Stavový řádek', '', 'Zobrazení/Panely', 3, check=True),
@@ -147,7 +150,18 @@ ACTIONS = [
     # --- Nástroje ---
     A('info', 'Informace o souboru…', 'Alt+Return; v:I', 'Nástroje', 1, 'info'),
     A('format_info', 'Technické info o formátu…', 'v:Shift+I', 'Nástroje', 2),
+    A('ai_check', 'Původ obrázku – stopy AI…', 'Ctrl+Shift+I', 'Nástroje', 1, 'ai',
+      'Značky AI v metadatech: IPTC Digital Source Type, C2PA, parametry generátorů (Stable Diffusion, Midjourney…)'),
+    A('ai_scan', 'Najít obrázky se stopami AI ve složce…', '', 'Nástroje', 2),
+    A('compare', 'Porovnat vedle sebe…', 'Ctrl+K', 'Nástroje', 1, 'compare',
+      'V seznamu vyberte 2–4 obrázky (Ctrl+klik); v prohlížeči se porovná s dalším'),
+    A('dupes', 'Najít duplicity a podobné fotky…', '', 'Nástroje', 2, 'dupes'),
+    A('quick_sort', 'Rychlé třídění do složek (1–9)', 'v:T', 'Nástroje', 2, 'sort',
+      'Číslice pošle obrázek do připravené složky a ukáže další; 0 přeskočí', check=True),
+    A('sort_targets', 'Cíle rychlého třídění…', '', 'Nástroje', 2),
+    A('-'),
     A('settings', 'Nastavení…', 'Ctrl+Shift+P; v:P', 'Nástroje', 1, 'settings'),
+    A('assoc', 'Přiřadit přípony (dvojklik v Průzkumníku)…', '', 'Nástroje/Pokročilé', 3, 'assoc'),
     A('clear_cache', 'Vymazat cache miniatur', '', 'Nástroje/Pokročilé', 3),
     A('rebuild_thumbs', 'Znovu vytvořit miniatury složky', '', 'Nástroje/Pokročilé', 3),
     # --- Nápověda ---
@@ -159,8 +173,8 @@ ACTIONS = [
 MENU_ORDER = ['Soubor', 'Úpravy', 'Obrázek', 'Zobrazení', 'Přejít', 'Oblíbené', 'Nástroje', 'Nápověda']
 TOOLBAR = ['go_back', 'go_forward', 'go_up', 'refresh', '|', 'fav_menu', '|', 'view_thumbs', 'view_details',
            '|', 'view_image', 'fullscreen', 'slideshow', '|', 'zoom_in', 'zoom_out', 'zoom_fit', 'zoom_100',
-           '|', 'rotate_left', 'rotate_right', 'crop', 'resize', '|', 'save', 'save_as', 'print', '|',
-           'info', 'delete', 'settings']
+           '|', 'undo', 'redo', '|', 'rotate_left', 'rotate_right', 'crop', 'resize', '|', 'save', 'save_as', 'print', '|',
+           'info', 'ai_check', 'compare', 'delete', 'settings']
 FKEYS = [('F1', 'keys_help', 'Nápověda'), ('F2', 'rename', 'Přejmen.'), ('F3', 'view_image', 'Zobrazit'),
          ('F4', 'edit_ext', 'Upravit'), ('F5', 'copy_to', 'Kopírovat'), ('F6', 'move_to', 'Přesunout'),
          ('F7', 'new_folder', 'Nová složka'), ('F8', 'delete', 'Smazat'), ('F9', 'save_as', 'Převést'),

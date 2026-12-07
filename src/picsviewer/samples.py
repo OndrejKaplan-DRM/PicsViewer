@@ -99,7 +99,41 @@ def make_all(root):
     with open(p('format.rtf'), 'w', encoding='ascii') as fh:
         fh.write(r"{\rtf1\ansi\ansicpg1250{\fonttbl{\f0 Arial;}}\f0 P\'f8\'edli\'9a \b tu\'e8n\'fd\b0 text\par Druh\'fd \u345? \'f8\'e1dek}")
     _archives(root, rgb)
+    _ai_samples(p, rgb)
     return sorted(os.listdir(root))
+
+
+AI_PARAMS = ('Kocka v klobouku, akvarel\nNegative prompt: rozmazane\nSteps: 28, Sampler: DPM++ 2M Karras, CFG scale: 6, '
+             'Seed: 1234567890, Size: 832x1216, Model: sdxl_base_1.0')
+AI_XMP = ('<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">'
+          '<rdf:Description xmlns:Iptc4xmpExt="http://iptc.org/std/Iptc4xmpExt/2008-02-29/" '
+          'Iptc4xmpExt:DigitalSourceType="http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia"/>'
+          '</rdf:RDF></x:xmpmeta>')
+
+
+def c2pa_segment(generator='ChatGPT', dst='trainedAlgorithmicMedia'):
+    """Zjednodušený blok JUMBF/C2PA (APP11) pro testy: struktura a klíče jako ve skutečném manifestu, bez podpisu."""
+    gen = generator.encode()
+    cbor = (b'\xa2\x6fclaim_generator' + bytes([0x60 + len(gen)]) + gen + b'\x67actions\x81\xa2\x66action\x6bc2pa.created'
+            + b'\x71digitalSourceType\x78' + bytes([45 + len(dst)])
+            + b'http://cv.iptc.org/newscodes/digitalsourcetype/' + dst.encode())
+    box = b'jumb' + b'\x00' * 4 + b'jumdc2pa\x00\x11\x00\x10\x80\x00\xaa\x008\x9bq' + b'c2pa\x00' + cbor
+    payload = b'JP\x00\x00\x00\x00\x00\x01' + len(box).to_bytes(4, 'big') + box
+    return b'\xff\xeb' + (len(payload) + 2).to_bytes(2, 'big') + payload
+
+
+def _ai_samples(p, rgb):
+    """Vzorky pro detekci AI: parametry Stable Diffusion v PNG a JPEG se značkou IPTC + C2PA."""
+    from PIL.PngImagePlugin import PngInfo
+    info = PngInfo()
+    info.add_text('parameters', AI_PARAMS)
+    rgb.save(p('ai_parametry.png'), pnginfo=info)
+    import io
+    buf = io.BytesIO()
+    rgb.save(buf, 'JPEG', quality=90, xmp=AI_XMP.encode())
+    data = buf.getvalue()
+    with open(p('ai_c2pa.jpg'), 'wb') as fh:
+        fh.write(data[:2] + c2pa_segment() + data[2:])
 
 
 def _archives(root, rgb):

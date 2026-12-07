@@ -52,8 +52,11 @@ def _resolve(dst_dir, name, ask, src_desc):
     return dst
 
 
-def transfer(entries, dst_dir: str, move=False, ask=None, progress=None):
-    """Zkopíruje / přesune položky (i z archivu = rozbalení). Vrátí (hotovo, přeskočeno, chyby)."""
+def transfer(entries, dst_dir: str, move=False, ask=None, progress=None, rec=None):
+    """Zkopíruje / přesune položky (i z archivu = rozbalení). Vrátí (hotovo, přeskočeno, chyby).
+
+    rec: zapisovač deníku (filejournal.Recorder) – každá změna pak jde vrátit.
+    """
     done, skipped, errors = [], [], []
     os.makedirs(dst_dir, exist_ok=True)
     for i, e in enumerate(entries):
@@ -71,26 +74,43 @@ def transfer(entries, dst_dir: str, move=False, ask=None, progress=None):
             if dst is None:
                 skipped.append(e.vpath)
                 continue
-            if e.inner:
-                if e.kind == 'dir':
-                    _extract_dir(e, dst)
-                else:
-                    with open(dst, 'wb') as fh:
-                        fh.write(vfs.read_bytes(e))
-            elif move:
-                if os.path.exists(dst) and not os.path.isdir(dst):
-                    os.remove(dst)
-                shutil.move(e.real, dst)
-            elif e.kind == 'dir':
-                shutil.copytree(e.real, dst, dirs_exist_ok=True)
-            else:
-                shutil.copy2(e.real, dst)
+            _transfer_one(e, dst, move, rec)
             done.append(dst)
         except Cancelled:
             raise
         except OSError as ex:
             errors.append(f'{e.name}: {ex.strerror or ex}')
     return done, skipped, errors
+
+
+def _transfer_one(e, dst, move, rec):
+    existed = os.path.exists(dst)
+    is_dir = e.kind == 'dir'
+    if is_dir and existed and move:
+        raise OSError(f'složka „{os.path.basename(dst)}“ v cíli už existuje')
+    if rec is not None and not (is_dir and existed):
+        if is_dir:
+            rec.created(dst)
+        else:
+            rec.will_write(dst)
+    if e.inner:
+        if is_dir:
+            _extract_dir(e, dst)
+        else:
+            with open(dst, 'wb') as fh:
+                fh.write(vfs.read_bytes(e))
+    elif move:
+        if existed and not os.path.isdir(dst):
+            os.remove(dst)
+        shutil.move(e.real, dst)
+        if rec is not None:
+            rec.moved(e.real, dst)
+    elif is_dir:
+        if existed and rec is not None:
+            rec.skipped += 1
+        shutil.copytree(e.real, dst, dirs_exist_ok=True)
+    else:
+        shutil.copy2(e.real, dst)
 
 
 def _extract_dir(e, dst):
@@ -104,7 +124,7 @@ def _extract_dir(e, dst):
                 fh.write(arc.read(name))
 
 
-def rename(entry, new_name: str) -> str:
+def rename(entry, new_name: str, rec=None) -> str:
     err = check_name(new_name)
     if err:
         raise ValueError(err)
@@ -112,20 +132,24 @@ def rename(entry, new_name: str) -> str:
     if os.path.exists(dst) and os.path.normcase(dst) != os.path.normcase(entry.real):
         raise FileExistsError(f'Soubor „{new_name}“ už existuje.')
     os.rename(entry.real, dst)
+    if rec is not None:
+        rec.moved(entry.real, dst)
     return dst
 
 
-def new_folder(parent: str, name: str) -> str:
+def new_folder(parent: str, name: str, rec=None) -> str:
     err = check_name(name)
     if err:
         raise ValueError(err)
     path = os.path.join(parent, name)
     os.makedirs(path)
+    if rec is not None:
+        rec.created(path)
     return path
 
 
-def delete(entries, recycle=True):
-    """Smaže do Koše (výchozí) nebo trvale. Vrátí (smazané, chyby)."""
+def delete(entries, recycle=True, rec=None):
+    """Smaže do Koše (výchozí, jde vrátit přes rec) nebo trvale. Vrátí (smazané, chyby)."""
     done, errors = [], []
     for e in entries:
         if e.inner is not None and e.kind != 'archive':
@@ -133,8 +157,10 @@ def delete(entries, recycle=True):
             continue
         try:
             if recycle:
-                from send2trash import send2trash
-                send2trash(e.real)
+                from . import trash
+                trash.send(e.real)
+                if rec is not None:
+                    rec.trashed(e.real)
             elif os.path.isdir(e.real):
                 shutil.rmtree(e.real)
             else:

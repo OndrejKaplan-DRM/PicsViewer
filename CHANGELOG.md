@@ -1,5 +1,22 @@
 # Změny
 
+## 1.1.0 – 2026-12-08
+
+- **Zpět / Znovu srozumitelně:** kroky mají jména („Zpět: Otočeno doprava“), šipka u tlačítek ukáže seznam kroků,
+  panel Historie (Ctrl+H), návrat na libovolný krok; 30 kroků s limitem paměti.
+- **Vracení změn souborů:** když v obrázku není co vracet, Ctrl+Z vrátí poslední změnu na disku – uložení, otočení
+  v seznamu, Uložit jako přes soubor, přejmenování, přesun, kopii, vložení, novou složku, dávku, třídění i mazání
+  do Koše (obnoví z Koše). Deník přežije restart, zálohy v `cache\undo`, cizí změnu souboru nepřepíše bez dotazu.
+- **Původ obrázku (stopy AI):** IPTC Digital Source Type, C2PA / Content Credentials, parametry Stable Diffusion,
+  ComfyUI, InvokeAI, NovelAI, Fooocus, SwarmUI, Midjourney, „Made/Edited with Google AI“, AIGC; verdikt se ★
+  spolehlivostí, generátor a prompt; odznak AI na miniaturách; hledání ve složce. Jen metadata – meze jsou vypsané.
+- **Rychlý náhled (mezerník):** ztmavené pozadí, karta se stínem a zaoblením, údaje o souboru, nápověda kláves.
+- **Porovnání 2–4 obrázků (Ctrl+K)** se společným zvětšením a posunem, vyznačením většího rozlišení a rozdílovým snímkem.
+- **Duplicity:** stejné soubory i podobné fotky (dHash), nejlepší kus zůstane, ostatní do Koše / jinam (vratně).
+- **Rychlé třídění (T, pak 1–9, 0 přeskočí)** do připravených složek; funguje i s českou horní řadou.
+- **Přiřazení přípon** (jen pro uživatele, bez správce) a otevření souboru z Průzkumníku v už běžícím okně.
+- Moderní barevné ikony (Material Design) o 10 % větší, písmo panelů 8,8 b; data PDF v Informacích čitelně.
+
 ## 1.0.0 – 2026-12-07
 
 První verze „na klíč“.

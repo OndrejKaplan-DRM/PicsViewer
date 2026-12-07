@@ -70,6 +70,7 @@ class FileActions:
         for aid in ('panel_toolbar', 'panel_fkeys', 'panel_status'):
             h[aid] = lambda: None   # přepíná QAction toggled
         h.update(self._image_handlers())
+        h.update(self._tool_handlers())
         return h
 
     # ---------- výběr cílů ----------
@@ -114,7 +115,8 @@ class FileActions:
         try:
             if self.mode == 'viewer':
                 self.viewer.decoder.invalidate(e.vpath)
-            dst = fileops.rename(e, name)
+            with self.rec('Přejmenování') as rec:
+                dst = fileops.rename(e, name, rec)
         except (OSError, ValueError) as ex:
             QMessageBox.warning(self, 'Přejmenovat', str(ex))
             return
@@ -136,10 +138,11 @@ class FileActions:
         self.s.push_recent('targets', dst)
         conflict = dialogs.ConflictAsker(self)
         prog = dialogs.Progress(self, 'Přesouvám' if move else 'Kopíruji', len(ents))
-        try:
-            done, skipped, errors = fileops.transfer(ents, dst, move, conflict.ask, prog.step)
-        except fileops.Cancelled:
-            done, skipped, errors = [], [], ['Zrušeno.']
+        with self.rec('Přesun' if move else 'Kopie') as rec:
+            try:
+                done, skipped, errors = fileops.transfer(ents, dst, move, conflict.ask, prog.step, rec)
+            except fileops.Cancelled:
+                done, skipped, errors = [], [], ['Zrušeno.']
         prog.close()
         if move and self.mode == 'viewer':
             for e in ents:
@@ -171,7 +174,8 @@ class FileActions:
         name, ok = dialogs.ask_name(self, 'Nová složka', 'Jméno nové složky:', 'Nová složka')
         if ok and name:
             try:
-                path = fileops.new_folder(self.cwd, name)
+                with self.rec('Nová složka') as rec:
+                    path = fileops.new_folder(self.cwd, name, rec)
             except (OSError, ValueError) as ex:
                 QMessageBox.warning(self, 'Nová složka', str(ex))
                 return
@@ -183,19 +187,21 @@ class FileActions:
             return
         if self.s.get('files.confirm_delete') or not recycle:
             what = f'„{ents[0].name}“' if len(ents) == 1 else f'{len(ents)} položek'
-            where = 'do Koše' if recycle else 'TRVALE (bez Koše)'
+            where = 'do Koše' if recycle else 'TRVALE (bez Koše, nepůjde vrátit)'
             b = QMessageBox.question(self, 'Smazat', f'Smazat {what} {where}?',
                                      QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
                                      QMessageBox.StandardButton.Yes if recycle else QMessageBox.StandardButton.No)
             if b != QMessageBox.StandardButton.Yes:
                 return
         if self.mode == 'viewer':
-            self.viewer.undo.clear()
+            self.viewer.discard_edits()
             self.viewer.stop_animation()
-        done, errors = fileops.delete(ents, recycle)
+        with self.rec('Smazání do Koše') as rec:
+            done, errors = fileops.delete(ents, recycle, rec if recycle else None)
         for e in ents:
             self.viewer.decoder.invalidate(e.vpath)
-        self.status_msg(f'Smazáno: {len(done)}' + (f', chyby: {len(errors)}' if errors else ''))
+        self.status_msg(f'Smazáno: {len(done)}' + (f', chyby: {len(errors)}' if errors else '')
+                        + ('  (Ctrl+Z obnoví z Koše)' if recycle and done and self.journal else ''))
         if errors:
             QMessageBox.warning(self, 'Smazat', '\n'.join(errors[:30]))
         self._after_files_changed(True)
@@ -265,14 +271,18 @@ class FileActions:
             ents = [vfs.entry_for(u.toLocalFile()) for u in md.urls() if u.isLocalFile()]
             ents = [e for e in ents if e]
             move = bytes(md.data('Preferred DropEffect'))[:1] == b'\x02'
-            done, _, errors = fileops.transfer(ents, self.cwd, move, dialogs.ConflictAsker(self).ask)
+            with self.rec('Vložení') as rec:
+                done, _, errors = fileops.transfer(ents, self.cwd, move, dialogs.ConflictAsker(self).ask, None, rec)
             self.status_msg(f'Vloženo: {len(done)}' + (f', chyby: {len(errors)}' if errors else ''))
             self.refresh(quiet=True)
         elif md.hasImage():
             img = QApplication.clipboard().image()
             name = self.s.get('files.clip_name').replace('{datum}', datetime.datetime.now().strftime('%Y-%m-%d_%H%M%S'))
             path = os.path.join(self.cwd, fileops.unique_name(self.cwd, name))
-            if img.save(path):
+            with self.rec('Vložení obrázku') as rec:
+                rec.will_write(path)
+                ok = img.save(path)
+            if ok:
                 self.navigate(self.cwd, select=path, history=False, keep_scroll=True)
                 self.status_msg(f'Obrázek ze schránky uložen: {os.path.basename(path)}')
         else:

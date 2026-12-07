@@ -13,6 +13,8 @@ from ..core.thumbcache import ThumbCache
 from . import icons, theme
 from .act_files import FileActions
 from .act_image import ImageActions
+from .act_tools import ToolActions
+from .act_undo import HistoryPanel, UndoActions
 from .sidepanels import SidePanels
 from .browser import BrowserPane
 from .panels import FavoritesPanel, FKeyBar, FolderTree, InfoPanel, PreviewPanel, StatusBarLabels
@@ -23,7 +25,7 @@ SORTS = {'sort_name': 'name', 'sort_type': 'type', 'sort_date': 'date', 'sort_si
          'sort_taken': 'taken'}
 
 
-class MainWindow(FileActions, ImageActions, SidePanels, QMainWindow):
+class MainWindow(FileActions, ImageActions, UndoActions, ToolActions, SidePanels, QMainWindow):
     def __init__(self, paths, settings, start=None):
         super().__init__()
         self.paths, self.s = paths, settings
@@ -52,6 +54,7 @@ class MainWindow(FileActions, ImageActions, SidePanels, QMainWindow):
         self._build_toolbars()
         self.status = StatusBarLabels(self.statusBar())
         self._wire()
+        self._init_undo()
         self.watcher = QFileSystemWatcher(self)
         self.watcher.directoryChanged.connect(lambda *_: self._refresh_timer.start())
         self._refresh_timer = QTimer(self, singleShot=True, interval=700, timeout=lambda: self.refresh(quiet=True))
@@ -75,17 +78,21 @@ class MainWindow(FileActions, ImageActions, SidePanels, QMainWindow):
         self.favs = FavoritesPanel()
         self.preview = PreviewPanel(self.keymap)
         self.info = InfoPanel()
+        self.histpanel = HistoryPanel()
         L, R = Qt.DockWidgetArea.LeftDockWidgetArea, Qt.DockWidgetArea.RightDockWidgetArea
         self.d_tree = self._dock('dock_tree', 'Složky', self.tree, L)
         self.d_favs = self._dock('dock_favs', 'Oblíbené', self.favs, L)
         self.d_preview = self._dock('dock_preview', 'Náhled', self.preview, R)
         self.d_info = self._dock('dock_info', 'Informace', self.info, R)
+        self.d_hist = self._dock('dock_history', 'Historie', self.histpanel, R)
         self.splitDockWidget(self.d_tree, self.d_favs, Qt.Orientation.Vertical)
         self.splitDockWidget(self.d_preview, self.d_info, Qt.Orientation.Vertical)
+        self.tabifyDockWidget(self.d_info, self.d_hist)
+        self.d_info.raise_()
         self.resizeDocks([self.d_tree, self.d_favs], [420, 160], Qt.Orientation.Vertical)
         self.resizeDocks([self.d_tree, self.d_preview], [230, 300], Qt.Orientation.Horizontal)
         self.docks = {'panel_tree': self.d_tree, 'panel_favs': self.d_favs, 'panel_preview': self.d_preview,
-                      'panel_info': self.d_info}
+                      'panel_info': self.d_info, 'panel_history': self.d_hist}
 
     def _build_actions(self):
         for a in BY_ID.values():
@@ -149,7 +156,7 @@ class MainWindow(FileActions, ImageActions, SidePanels, QMainWindow):
     def _build_toolbars(self):
         tb = QToolBar('Panel nástrojů', self)
         tb.setObjectName('tb_main')
-        tb.setIconSize(QSize(16, 16))
+        tb.setIconSize(QSize(icons.ICON_PX, icons.ICON_PX))
         for aid in TOOLBAR:
             if aid == '|':
                 tb.addSeparator()
@@ -236,6 +243,7 @@ class MainWindow(FileActions, ImageActions, SidePanels, QMainWindow):
         self.qa['keep_zoom'].setChecked(s.get('view.keep_zoom'))
         self.tree.set_hidden(s.get('browse.show_hidden'))
         self.loader.folder_previews = s.get('browse.folder_previews')
+        self.loader.ai_badges = self.browser.delegate.ai_badges = s.get('browse.ai_badges')
         self.loader.shell = s.get('perf.shell_thumbs')
         self.cache.enabled = s.get('perf.thumb_cache') and self.cache.enabled or (s.get('perf.thumb_cache') and initial)
         self.viewer.apply_settings()
@@ -434,6 +442,7 @@ class MainWindow(FileActions, ImageActions, SidePanels, QMainWindow):
         self.viewer.set_files(self.browser.model.entries)
         self.viewer.show_entry(e)
         self.viewer.view.setFocus()
+        self._undo_ui()
         return True
 
     def back_to_list(self):
@@ -446,6 +455,8 @@ class MainWindow(FileActions, ImageActions, SidePanels, QMainWindow):
         if self.mode == 'viewer':
             if not self.viewer.confirm_leave():
                 return
+            if self.viewer.view.digit_handler is not None:
+                self.act_quick_sort()        # třídění končí s návratem do seznamu
             self.viewer.stop_animation()
             self._states['viewer'] = self.saveState()
             self.mode = 'browser'
@@ -458,6 +469,7 @@ class MainWindow(FileActions, ImageActions, SidePanels, QMainWindow):
                 self.browser.select_vpath(e.vpath)
         self.browser.setFocus()
         self._status_browser()
+        self._undo_ui()
 
     def toggle_fullscreen(self):
         if not self.isFullScreen():

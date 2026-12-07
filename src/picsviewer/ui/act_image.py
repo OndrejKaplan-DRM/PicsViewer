@@ -18,7 +18,7 @@ class ImageActions:
         h = {aid: (lambda a=aid: self.act_geom(a)) for aid in GEOM}
         h.update({
             'save': self.act_save, 'save_as': self.act_save_as, 'batch': self.act_batch, 'print': self.act_print,
-            'undo': v.undo_step, 'redo': v.redo_step, 'revert': v.revert,
+            'undo': self.act_undo, 'redo': self.act_redo, 'revert': v.revert, 'journal_clear': self.act_journal_clear,
             'crop': self.act_crop, 'resize': self.act_resize, 'canvas': self.act_canvas, 'rotate_any': self.act_rotate_any,
             'grayscale': lambda: self.edit(ops.grayscale, 'Stupně šedi'),
             'negative': lambda: self.edit(ops.invert, 'Negativ'),
@@ -79,13 +79,16 @@ class ImageActions:
                 'bezztrátově, WebP/AVIF ztrátově). Pokračovat?') != QMessageBox.StandardButton.Yes:
             others = []
         errors = []
+        rec = self.rec(GEOM_LABEL[aid])
         for e in jpegs:
             try:
+                rec.will_write(e.real)
                 jpegexif.apply_op_to_file(e.real, aid)
             except (OSError, ValueError) as ex:
                 errors.append(f'{e.name}: {ex}')
         for e in others:
             try:
+                rec.will_write(e.real)
                 doc = imageio.open_doc(e)
                 im = imageio.render(doc, 0, exif_rotate=True)
                 src = doc._pil
@@ -94,10 +97,11 @@ class ImageActions:
                 doc.close()
             except Exception as ex:   # noqa: BLE001
                 errors.append(f'{e.name}: {ex}')
+        rec.commit()
         for e in jpegs + others:
             self.viewer.decoder.invalidate(e.vpath)
         self.status_msg(f'{GEOM_LABEL[aid]}: {len(jpegs) + len(others) - len(errors)} souborů'
-                        + (' (JPEG bezztrátově)' if jpegs else ''))
+                        + (' (JPEG bezztrátově)' if jpegs else '') + ' – Ctrl+Z vrátí')
         if errors:
             QMessageBox.warning(self, 'Otočit', '\n'.join(errors[:20]))
         self.refresh(quiet=True)
@@ -196,14 +200,16 @@ class ImageActions:
             return
         path, writer, opts, keep = d.values()
         try:
-            n = saveimg.save(im, path, writer, opts, keep, pixels_oriented=self.s.get('view.exif_rotate'))
+            with self.rec('Uložit jako') as rec:
+                rec.will_write(path)
+                n = saveimg.save(im, path, writer, opts, keep, pixels_oriented=self.s.get('view.exif_rotate'))
         except Exception as ex:   # noqa: BLE001 – chyba kodéru se ukáže uživateli
             QMessageBox.warning(self, 'Uložit jako', f'Uložení se nezdařilo:\n{ex}')
             return
         from ..core.meta import short_size
         self.status_msg(f'Uloženo: {os.path.basename(path)} ({short_size(n)})')
         if self.mode == 'viewer' and e is not None and os.path.normcase(path) == os.path.normcase(e.real):
-            self.viewer.undo.clear()
+            self.viewer.discard_edits()
         if os.path.normcase(os.path.dirname(path)) == os.path.normcase(self.cwd or ''):
             self.refresh(quiet=True)
 

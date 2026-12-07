@@ -261,7 +261,29 @@ class ThumbDelegate(QStyledItemDelegate):
             p.drawText(tr, Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter, name)
         p.restore()
 
+    def _ai_badge(self, p, e, box):
+        lv = self.model.meta.get(e.vpath, {}).get('ai', 0)
+        if lv < 3 or not getattr(self, 'ai_badges', True):
+            return
+        p.save()
+        f = QFont(p.font())
+        f.setPointSizeF(max(6.5, f.pointSizeF() - 1))
+        f.setBold(True)
+        p.setFont(f)
+        label = 'AI' if lv >= 4 else 'AI ✎'
+        w = p.fontMetrics().horizontalAdvance(label) + 8
+        h = p.fontMetrics().height()
+        rr = QRect(box.left() + 2, box.top() + 2, w, h)
+        p.setRenderHint(p.RenderHint.Antialiasing)
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(QColor(123, 31, 162, 215) if lv >= 4 else QColor(142, 68, 173, 190))
+        p.drawRoundedRect(rr, 3, 3)
+        p.setPen(QColor('white'))
+        p.drawText(rr, Qt.AlignmentFlag.AlignCenter, label)
+        p.restore()
+
     def _badge(self, p, e, box):
+        self._ai_badge(p, e, box)
         m = self.model.meta.get(e.vpath, {})
         label = ''
         if e.kind == 'archive':

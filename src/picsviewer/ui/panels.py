@@ -180,6 +180,9 @@ class InfoPanel(QTreeWidget):
             for k, v in rows:
                 it = QTreeWidgetItem([k, str(v)])
                 it.setToolTip(1, str(v))
+                if k == 'Verdikt' and ('Vytvořeno' in str(v) or 'Upraveno' in str(v)):
+                    it.setFont(1, f)
+                    it.setForeground(1, QColor('#7b1fa2'))
                 top.addChild(it)
             self.addTopLevelItem(top)
             top.setExpanded(name not in self.collapsed_sections)

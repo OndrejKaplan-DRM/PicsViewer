@@ -43,6 +43,7 @@ def run(out_json, samples_dir=None, home=None):
         _lossless(rep, work)
         _printing(rep, work)
         _windows(rep, samples_dir)
+        _v11(rep, app, samples_dir, work)
         _ui(rep, app, samples_dir, home, os.path.dirname(os.path.abspath(out_json)))
     except Exception:   # noqa: BLE001 – samotest musí vždy zapsat výsledek
         rep['fatal'] = traceback.format_exc()
@@ -56,6 +57,11 @@ def run(out_json, samples_dir=None, home=None):
         json.dump(rep, fh, ensure_ascii=False, indent=1, default=str)
     print(json.dumps(rep['summary'], ensure_ascii=False))
     return 0 if rep['summary']['ok'] else 1
+
+
+def vfs_entry(root, name):
+    from .core import vfs
+    return vfs.entry_for(os.path.join(root, name))
 
 
 def need(cond, msg):
@@ -75,7 +81,7 @@ def _check(rep, name, fn):
 
 
 EXPECTED_FAIL = {'postscript.eps'}   # bez Ghostscriptu se nevykreslí (správně hlásí chybu)
-EXPECTED_SAMPLES = ['alfa.png', 'anim.gif', 'anim.png', 'anim.webp', 'archiv.7z', 'archiv.tar.gz', 'bitmapa.bmp',
+EXPECTED_SAMPLES = ['ai_c2pa.jpg', 'ai_parametry.png', 'alfa.png', 'anim.gif', 'anim.png', 'anim.webp', 'archiv.7z', 'archiv.tar.gz', 'bitmapa.bmp',
                     'bitmapa.xbm', 'cmyk.jpg', 'ct.dcm', 'data.csv', 'dokument.pdf', 'dopis.docx', 'dve_strany.tif',
                     'format.rtf', 'fotky.zip', 'foto.avif', 'foto.heic', 'foto.jp2', 'foto.jxl', 'foto.webp',
                     'foto_exif.jpg', 'ikona.icns', 'ikona.ico', 'kniha.epub', 'komiks.cbz', 'netpbm.pbm', 'netpbm.pgm',
@@ -83,7 +89,8 @@ EXPECTED_SAMPLES = ['alfa.png', 'anim.gif', 'anim.png', 'anim.webp', 'archiv.7z'
                     'readme.md', 'rychly.qoi', 'sede16.png', 'sgi.sgi', 'stary.pcx', 'tabulka.xlsx', 'text.odt',
                     'textura.dds', 'textura.tga', 'vektor.svg']
 OPTIONAL_MODULES = ['pillow_heif', 'pillow_jxl', 'pypdfium2', 'rawpy', 'numpy', 'pydicom', 'pydicom.pixels', 'py7zr',
-                    'send2trash', 'PySide6.QtSvg', 'PySide6.QtPrintSupport', 'PIL.ImageCms', 'PIL.AvifImagePlugin']
+                    'send2trash', 'PySide6.QtSvg', 'PySide6.QtPrintSupport', 'PIL.ImageCms', 'PIL.AvifImagePlugin',
+                    'qtawesome', 'PySide6.QtNetwork']
 
 
 def _imports(rep):
@@ -233,6 +240,104 @@ def _windows(rep, root):
     _check(rep, 'windows_recycle_bin', recycle)
 
 
+def _v11(rep, app, root, work):
+    """Funkce verze 1.1: detekce AI, ikony, deník změn s Košem, duplicity, jedna instance, přípony."""
+    from .core import aidetect, dupes, filejournal, vfs
+
+    def ai():
+        r1 = aidetect.analyze(os.path.join(root, 'ai_parametry.png'), 'ai_parametry.png')
+        r2 = aidetect.analyze(os.path.join(root, 'ai_c2pa.jpg'), 'ai_c2pa.jpg')
+        r3 = aidetect.analyze(os.path.join(root, 'foto_exif.jpg'), 'foto_exif.jpg')
+        need(r1.level == 4 and r2.level == 4 and 'ChatGPT' in r2.generator, f'AI: {r1.level} {r2.level} {r2.generator}')
+        need(r3.level == 0 and r3.camera, f'fotoaparát: {r3.level} {r3.camera}')
+        return f'{r1.generator}; {r2.generator}; {r3.camera}'
+    _check(rep, 'ai_detect', ai)
+
+    def mdi():
+        from .ui import icons
+        ic = icons._mdi('undo')
+        need(ic is not None and not ic.isNull(), 'písmo ikon MDI chybí v balíku')
+        return 'ikony MDI z QtAwesome'
+    _check(rep, 'icons_mdi', mdi)
+
+    def journal():
+        d = os.path.join(work, 'journal')
+        os.makedirs(d, exist_ok=True)
+        j = filejournal.FileJournal(os.path.join(d, 'undo'))
+        p = os.path.join(d, 'a.txt')
+        with open(p, 'w', encoding='ascii') as fh:
+            fh.write('1')
+        with j.record('Uložení') as r:
+            r.will_write(p)
+            with open(p, 'w', encoding='ascii') as fh:
+                fh.write('2')
+        j.undo()
+        need(open(p, encoding='ascii').read() == '1', 'Zpět nevrátil obsah')
+        j.redo()
+        need(open(p, encoding='ascii').read() == '2', 'Znovu neprovedlo')
+        msg = 'uložení zpět/znovu'
+        if os.name == 'nt':
+            from .core import fileops
+            t = os.path.join(d, 'kos.txt')
+            with open(t, 'w', encoding='ascii') as fh:
+                fh.write('obnov me')
+            with j.record('Smazání') as r:
+                done, err = fileops.delete([vfs.entry_for(t)], True, r)
+            need(done and not os.path.exists(t), f'do Koše: {err}')
+            j.undo()
+            need(os.path.exists(t) and open(t, encoding='ascii').read() == 'obnov me', 'obnova z Koše selhala')
+            msg += ', obnova z Koše'
+        return msg
+    _check(rep, 'file_journal', journal)
+
+    def similar():
+        from PIL import ImageEnhance
+        from . import samples
+        d = os.path.join(work, 'dupes')
+        os.makedirs(d, exist_ok=True)
+        base = samples.base_image(400, 300)
+        base.save(os.path.join(d, 'a.jpg'), quality=92)
+        base.resize((200, 150)).save(os.path.join(d, 'b.jpg'), quality=60)
+        ImageEnhance.Brightness(base).enhance(1.08).save(os.path.join(d, 'c.png'))
+        g = dupes.similar_groups(dupes.walk_images(d), 6)
+        need(len(g) == 1 and len(g[0]) == 3, f'skupiny: {[len(x) for x in g]}')
+        return '3 podobné obrázky v 1 skupině'
+    _check(rep, 'dupes_similar', similar)
+
+    def single():
+        from PySide6.QtWidgets import QWidget
+        from .ui import instance
+        got = []
+        w = QWidget()
+        w.open_path = got.append
+        name = instance.channel_name(work) + '-st'
+        srv = instance.serve(name, w)
+        need(srv is not None, 'server nenaslouchá')
+        need(instance.send_to_running(name, 'C:\\x\\léto.jpg'), 'odeslání selhalo')
+        t = time.time()
+        while not got and time.time() - t < 5:
+            _pump(app, 0.05)
+        srv.close()
+        need(got == ['C:\\x\\léto.jpg'], f'přijato {got}')
+        return 'cesta předána běžícímu oknu'
+    _check(rep, 'single_instance', single)
+
+    if os.name == 'nt':
+        def assoc_rt():
+            from .core import assoc
+            exe = sys.executable
+            n = assoc.register(['.pvtest'], exe)
+            st = assoc.status()
+            need(n == 1 and '.pvtest' in st and assoc.registered_exe() == exe, f'registrace: {st}')
+            import winreg
+            cmd = assoc._get(winreg.HKEY_CURRENT_USER, 'Software\\Classes\\PicsViewer.Image\\shell\\open\\command')
+            need(cmd and exe in cmd, f'příkaz: {cmd}')
+            assoc.unregister(exe)
+            need(not assoc.registered_exe() and not assoc.status(), 'odregistrace nechala stopy')
+            return f'zápis a odebrání HKCU ({cmd})'
+        _check(rep, 'windows_assoc', assoc_rt)
+
+
 def _ui(rep, app, root, home, shots_dir):
     from .paths import Paths
     from .settings import Settings
@@ -298,6 +403,50 @@ def _ui(rep, app, root, home, shots_dir):
         need(w.mode == 'browser', 'podmínka nesplněna')
         return f'otočení, šedá, 2× Zpět na {name}'
     _check(rep, 'ui_edit_undo', edit)
+
+    def tools():
+        from .ui.compare import CompareDialog
+        from .ui.quicklook import QuickLook
+        e = next(x for x in w.browser.model.entries if x.name == 'ai_c2pa.jpg')
+        w.browser.select_vpath(e.vpath)
+        w.browser.setFocus()
+        w.do('quicklook')
+        _pump(app, 1.0)
+        need(w.findChildren(QuickLook), 'rychlý náhled se neotevřel')
+        w.grab().save(os.path.join(shots_dir, 'shot_quicklook.png'))
+        w.findChildren(QuickLook)[0].close()
+        _pump(app, 0.2)
+        ents = [x for x in w.browser.model.entries if x.name in ('obyc.jpg', 'foto.webp')]
+        dlg = CompareDialog(w, ents)
+        dlg.resize(1100, 560)
+        dlg.show()
+        _pump(app, 0.6)
+        dlg.panes[0].view.zoom_step(1)
+        _pump(app, 0.2)
+        need(abs(dlg.panes[0].view.view_rel()[0] - dlg.panes[1].view.view_rel()[0]) < 1e-6, 'synchronizace zvětšení')
+        dlg.grab().save(os.path.join(shots_dir, 'shot_compare.png'))
+        dlg.close()
+        from .ui.infowin import InfoDialog
+        info = InfoDialog(w, vfs_entry(root, 'ai_parametry.png'), None, None, tab='ai')
+        info.show()
+        _pump(app, 0.4)
+        info.grab().save(os.path.join(shots_dir, 'shot_ai.png'))
+        info.close()
+        e = next(x for x in w.browser.model.entries if x.name == 'alfa.png')
+        w.activate(e)
+        _pump(app, 0.8)
+        w.do('grayscale')
+        w.do('rotate_left')
+        w.d_hist.show()
+        w.d_hist.raise_()
+        _pump(app, 0.4)
+        need(w.histpanel.img.count() == 3 and 'Otočeno doleva' in w.qa['undo'].text(), 'historie úprav')
+        w.grab().save(os.path.join(shots_dir, 'shot_history.png'))
+        w.viewer.discard_edits()
+        w.back_to_list()
+        _pump(app, 0.3)
+        return 'rychlý náhled, porovnání, karta AI, panel historie'
+    _check(rep, 'ui_tools', tools)
 
     def close():
         w.close()

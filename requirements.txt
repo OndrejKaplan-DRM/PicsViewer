@@ -9,3 +9,4 @@ numpy==2.5.5
 pydicom==3.0.2
 py7zr==1.1.4
 send2trash==2.2.0
+qtawesome==1.4.2

@@ -27,6 +27,16 @@ Výklad sporných míst (rozhodla Kristína, lze změnit):
 - Výkon (Linux, 2 jádra): 200 miniatur JPEG 2000×1500 za 0,97 s (Windows CI 0,75 s); další obrázek s předčítáním ~1 ms.
 - Standardy: etapa S2 splněna (92/96/96 %), výjimky D3, E3 (heuristiky pro JS), I2 (GPL jen x265 v binárce).
 
+## Stav k 2026-12-08 (verze 1.1.0)
+
+Zadání Ondřeje (2026-12-08): jasnější Zpět/Znovu i pro změny souborů (otočení, černobílá…), modernější a o 10 % větší
+ikony a písmo panelů, detekce AI, hezčí rychlý náhled (mezerník) oddělený od pozadí; balík ponechat; přidat porovnání
+vedle sebe, duplicity, rychlé třídění klávesami, přiřazení přípon.
+- Hotovo vše výše; 74 testů pytest (Linux), samotest rozšířen o ai_detect, icons_mdi, file_journal (Windows: obnova
+  z Koše), dupes_similar, single_instance, windows_assoc a ui_tools se snímky shot_quicklook/compare/ai/history.
+- Ikony: Material Design Icons přes QtAwesome (písmo 6 MB v balíku), 18 px; procedurální ikony zůstaly jako záloha.
+- Písmo rozhraní 8,8 b (bylo 8). Panel nástrojů má Zpět/Znovu s rozbalovacím seznamem kroků.
+
 ## Rozhodnutí (proč)
 
 | Rozhodnutí | Proč | Alternativy |
@@ -41,6 +51,13 @@ Výklad sporných míst (rozhodla Kristína, lze změnit):
 | Kontexty kláves `v:` / `b:` | písmena v seznamu hledají jméno (TC), v prohlížeči jsou zkratky (IrfanView) | jen globální zkratky |
 | Klasický styl Qt „Windows“ + paleta Win2000/XP + Tahoma 8 | vzhled TC/WinXP bez vlastních stylů | Fusion |
 | Etapa S2 | repo, veřejný release, vývoj přes více sešn | S1 |
+| Zpět ve dvou vrstvách: kroky úprav v paměti, pak deník změn souborů (`core/filejournal.py`) | Ctrl+Z vrací i uložené a souborové změny; jeden zvyk pro vše | jen paměť (uložené nejde vrátit), jen zálohy (pomalé) |
+| Deník: položka „swap“ = dvě verze cesty (na disku a v záloze), „move“, „trash“; kontrola stavu před vrácením | jednotný model pro uložení, kopii, přepsání i vytvoření; vrácení i znovu jsou symetrické; cizí změna se nepřepíše bez dotazu a odloží se do zálohy | zvláštní druh pro každou operaci |
+| Obnova z Koše čtením `$Recycle.Bin\<SID>\$I…` (Windows) a `Trash/info` (Linux) | čistý Python bez COM; ověřitelné v CI | IFileOperation přes COM |
+| Detekce AI jen z metadat (IPTC DST, C2PA, parametry generátorů), ne z pixelů | offline, rychlé, vysvětlitelné, bez modelu stovek MB; poctivě s mezemi | klasifikátor (falešné poplachy, velikost, rychle zastará) |
+| Podobné obrázky dHash 64 b + 8 pásem po 8 bitech (LSH) | práh ≤ 7 zaručeně najde kandidáty; tisíce fotek za sekundy; otisky v `thumbs.db` | pHash (pomalejší), porovnání každý s každým |
+| Přípony jen HKCU + otevřít Nastavení Windows | Windows 10/11 nedovolí programu nastavit výchozí (hash UserChoice); bez práv správce | zápis UserChoice (nefunkční), HKLM (správce) |
+| Jedna instance jen pro start s cestou (QLocalServer) | dvojklik v Průzkumníku otevře soubor ve stejném okně; obyčejné spuštění dál otevře nové okno | vždy jedna instance |
 
 ## Jak ověřit změnu ve Windows
 
@@ -60,10 +77,15 @@ Výklad sporných míst (rozhodla Kristína, lze změnit):
 - Windows SmartScreen u nepodepsaného exe (Další informace → Přesto spustit).
 - Velikost balíku 69 MB zip; zmenšit lze vynecháním zápisu HEIC (x265) nebo RAW/DICOM (numpy).
 
+- Detekce AI: SynthID a jiné neviditelné vodoznaky offline nejdou; podpis C2PA se neověřuje (jen čte); metadata
+  mizí po sociálních sítích a snímku obrazovky. Uživatel to vidí v kartě Původ / AI.
+- Vrácení trvalého smazání (Shift+Del) není možné; dialog to říká. Sloučení do existující složky se nevrací (poznámka v Historii).
+- Přiřazení přípon: poslední krok (výchozí program) udělá Ondřej v Nastavení Windows jedním kliknutím.
+
 ## Další kroky (návrhy)
 
-Viz `docs/FUNKCE.md` §8: porovnání dvou obrázků, duplicity, hodnocení do XMP, kontaktní arch, RAR přes 7-Zip,
-věrný náhled přes Office/LibreOffice, rychlé třídění do složek, asociace přípon.
+Viz `docs/FUNKCE.md` §8: hodnocení do XMP, kontaktní arch, RAR přes 7-Zip, věrný náhled přes Office/LibreOffice,
+detekce AI z pixelů, ověření podpisu C2PA.
 
 ## Deník sešn
 
@@ -71,3 +93,8 @@ věrný náhled přes Office/LibreOffice, rychlé třídění do složek, asocia
   verze 1.0.0. Chyby nalezené ve Windows: vyloučený `pydicom.examples` tiše vypnul DICOM v exe; PyInstaller `optimize=1`
   vyhazoval `assert` v samotestu i s voláním tisku uvnitř (vypadalo to jako nefunkční tisk – build je teď bez -O
   a samotest používá `need()`); `set -e` v CI ukončil krok testů bez výsledků; print `→` v cp1252.
+- **2026-12-08 (sešna 2, Kristína / Claude Opus 5.5):** verze 1.1.0 – Zpět/Znovu s historií a deníkem změn souborů
+  (včetně Koše), ikony MDI 18 px a písmo 8,8 b, detekce AI z metadat s odznaky a hledáním ve složce, nový rychlý
+  náhled, porovnání 2–4 obrázků, duplicity (SHA-1 + dHash), rychlé třídění 1–9, přiřazení přípon a jedna instance.
+  Past: `QLocalSocket.flush()` odešle data hned, pak `waitForBytesWritten()` vrátí False – nevolat flush.
+  Past: Pillow `Exif.tobytes()` už obsahuje předponu `Exif\0\0`.

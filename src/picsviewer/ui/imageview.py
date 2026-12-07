@@ -13,11 +13,30 @@ ZOOMS = [1 / 32, 1 / 24, 1 / 16, 1 / 12, 1 / 8, 1 / 6, 1 / 4, 1 / 3, 0.5, 2 / 3,
          6, 8, 12, 16, 24, 32, 48, 64]
 
 
+CZ_DIGITS = {'+': 1, 'ě': 2, 'š': 3, 'č': 4, 'ř': 5, 'ž': 6, 'ý': 7, 'á': 8, 'í': 9, 'é': 0}
+
+
+def key_digit(ev):
+    """Číslice 0–9 z klávesy bez ohledu na rozložení: horní řada (i česká +ěščřžýáíé) a numerická klávesnice."""
+    mods = ev.modifiers() & ~Qt.KeyboardModifier.KeypadModifier & ~Qt.KeyboardModifier.ShiftModifier
+    if mods != Qt.KeyboardModifier.NoModifier:
+        return None
+    k = ev.key()
+    if Qt.Key.Key_0 <= k <= Qt.Key.Key_9:
+        return k - Qt.Key.Key_0
+    vk = ev.nativeVirtualKey()
+    if 0x30 <= vk <= 0x39 or 0x60 <= vk <= 0x69:     # Windows VK_0–VK_9, VK_NUMPAD0–9
+        return vk & 0x0F
+    t = ev.text().lower()
+    return CZ_DIGITS.get(t) if t else None
+
+
 class ImageView(QWidget):
     action = Signal(str)                 # id akce (kontext v:)
     pixel_info = Signal(object)          # (x, y, QColor) nebo None
     zoom_changed = Signal(float)
     selection_changed = Signal(object)   # QRect v souřadnicích obrázku nebo None
+    view_changed = Signal()              # zvětšení nebo posun (synchronizace v porovnání)
 
     def __init__(self, keymap, parent=None):
         super().__init__(parent)
@@ -50,6 +69,7 @@ class ImageView(QWidget):
                                     timeout=lambda: self.hide_cursor and self.setCursor(Qt.CursorShape.BlankCursor))
         self._right_press = None
         self._checker_pm = self._make_checker()
+        self.digit_handler = None     # rychlé třídění: číslice 0–9 jdou sem místo zkratek
 
     # ---------- obsah ----------
     def set_image(self, img: QImage | None, fit_img: QImage | None = None, keep_view=False):
@@ -129,6 +149,29 @@ class ImageView(QWidget):
         if z < 1:
             self._smooth_timer.start()
         self.zoom_changed.emit(z)
+        self.view_changed.emit()
+        self.update()
+
+    def view_rel(self):
+        """Pohled nezávislý na rozlišení: (zvětšení vůči přizpůsobení, posun jako podíl velikosti obrázku)."""
+        if self.img is None or self.img.isNull():
+            return None
+        w, h = self.img.width() * self.zoom, self.img.height() * self.zoom
+        return self.zoom / self.fit_zoom('fit'), self.offset.x() / w, self.offset.y() / h
+
+    def set_view_rel(self, rel):
+        if self.img is None or self.img.isNull() or rel is None:
+            return
+        rz, rx, ry = rel
+        z = max(ZOOMS[0], min(ZOOMS[-1], rz * self.fit_zoom('fit')))
+        self.zoom = z
+        self._user_zoomed = True
+        self.offset = QPointF(rx * self.img.width() * z, ry * self.img.height() * z)
+        self._clamp()
+        self._scaled = None
+        if z < 1:
+            self._smooth_timer.start()
+        self.zoom_changed.emit(z)
         self.update()
 
     def zoom_step(self, direction, anchor=None):
@@ -180,6 +223,7 @@ class ImageView(QWidget):
     def pan(self, dx, dy):
         self.offset += QPointF(dx, dy)
         self._clamp()
+        self.view_changed.emit()
         self.update()
 
     def to_image(self, pos):
@@ -427,6 +471,11 @@ class ImageView(QWidget):
 
     # ---------- klávesy ----------
     def keyPressEvent(self, ev):
+        if self.digit_handler is not None:
+            d = key_digit(ev)
+            if d is not None:
+                self.digit_handler(d)
+                return
         seq = event_to_seq(ev)
         if seq == 'Z' and not ev.isAutoRepeat():
             self._loupe = True

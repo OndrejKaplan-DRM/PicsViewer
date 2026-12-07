@@ -4,14 +4,23 @@
 Otočení JPEG se při uložení zapíše bezztrátově jako příznak EXIF, pokud nebyla jiná úprava.
 """
 from PySide6.QtCore import QTimer, Signal
-from PySide6.QtWidgets import QVBoxLayout, QWidget
+from PySide6.QtWidgets import QLabel, QVBoxLayout, QWidget
 
 from ..core import imageio, jpegexif, meta, saveimg
 from .decoder import DecodeService
 from .imageview import ImageView
 from .thumbloader import pil_to_qimage
 
-UNDO_LIMIT = 12
+class EditState:
+    """Jeden krok historie úprav: popis, obrázek a co se s ním stalo (kvůli bezztrátovému JPEG)."""
+    __slots__ = ('label', 'img', 'geom', 'pixel')
+
+    def __init__(self, label, img, geom=(), pixel=False):
+        self.label, self.img, self.geom, self.pixel = label, img, list(geom), pixel
+
+    def mb(self):
+        im = self.img
+        return im.width * im.height * max(1, len(im.getbands())) * (2 if im.mode in ('I;16', 'I', 'F', 'RGB;16') else 1) / 2**20
 
 
 class ViewerPane(QWidget):
@@ -19,6 +28,7 @@ class ViewerPane(QWidget):
     current_changed = Signal(object)      # Entry
     action = Signal(str)
     loaded = Signal(object)               # Result
+    history_changed = Signal()
 
     def __init__(self, keymap, settings, parent=None):
         super().__init__(parent)
@@ -26,20 +36,25 @@ class ViewerPane(QWidget):
         self.view = ImageView(keymap, self)
         lay = QVBoxLayout(self)
         lay.setContentsMargins(0, 0, 0, 0)
+        lay.setSpacing(0)
         lay.addWidget(self.view)
+        self.sortbar = QLabel()      # rychlé třídění: cíle kláves 1–9
+        self.sortbar.setWordWrap(True)
+        self.sortbar.setStyleSheet('QLabel{background:#fff8d6;color:#202020;border-top:1px solid #c8b060;padding:3px 6px}')
+        self.sortbar.hide()
+        lay.addWidget(self.sortbar)
         self.decoder = DecodeService(settings.get('perf.cache_mb'))
         self.decoder.done.connect(self._on_done)
         self.files = []
         self.index = -1
         self.page = 0
         self.result = None
-        self.cur = None            # aktuální (upravený) PIL obrázek
-        self.undo, self.redo = [], []
-        self.geom_ops, self.pixel_edit = [], False
+        self.hist, self.hpos = [], 0   # historie úprav aktuálního obrázku; hist[0] = jak je na disku
         self.anim_doc, self.anim_frame = None, 0
         self.anim_timer = QTimer(self, singleShot=True, timeout=self._anim_tick)
         self.slide_timer = QTimer(self, timeout=self._slide_tick)
         self.fullscreen = False
+        self.journal = None        # FileJournal, nastaví hlavní okno
         self.view.action.connect(self.action)
         self.view.zoom_changed.connect(lambda z: self._emit_status())
         self.apply_settings()
@@ -87,8 +102,7 @@ class ViewerPane(QWidget):
         self.stop_animation()
         self.index, self.page = i, page
         self.result = None
-        self.cur = None
-        self.undo, self.redo, self.geom_ops, self.pixel_edit = [], [], [], False
+        self._set_history([])
         e = self.files[i]
         self.current_changed.emit(e)
         r = self.decoder.cached(e, page)
@@ -127,7 +141,7 @@ class ViewerPane(QWidget):
             self.view.set_image(None)
             self.view.set_message(f'{r.entry.name}\n\n{r.error}')
         else:
-            self.cur = r.pil
+            self._set_history([EditState('Původní obrázek', r.pil)])
             self.view.set_image(r.qimg, r.fit, keep_view=keep)
             portrait_doc = (r.doc is not None and r.doc.kind in ('office', 'text', 'epub', 'pdf')
                             and r.qimg.height() > r.qimg.width() * 1.2)
@@ -195,7 +209,7 @@ class ViewerPane(QWidget):
             self.stop_animation()
             return
         self.anim_frame = i
-        self.cur = frame
+        self.hist, self.hpos = [EditState('Původní obrázek', frame)], 0   # snímek animace = výchozí stav
         self.view.set_image(pil_to_qimage(frame), None, keep_view=True)
         self._emit_status()
 
@@ -236,26 +250,53 @@ class ViewerPane(QWidget):
         else:
             self.step(1)
 
-    # ---------- úpravy ----------
+    # ---------- úpravy a jejich historie ----------
+    @property
+    def cur(self):
+        return self.hist[self.hpos].img if self.hist else None
+
+    @property
+    def geom_ops(self):
+        return self.hist[self.hpos].geom if self.hist else []
+
+    @property
+    def pixel_edit(self):
+        return self.hist[self.hpos].pixel if self.hist else False
+
+    @property
+    def modified(self):
+        return self.hpos > 0
+
+    def _set_history(self, hist, pos=0):
+        self.hist, self.hpos = hist, pos
+        self.history_changed.emit()
+
     def can_edit(self):
-        return self.cur is not None and self.result is not None and not self.result.error
+        r = self.result
+        return self.cur is not None and r is not None and not r.error and not r.draft
 
     def apply(self, fn, label, geom=None, refit=True):
         if not self.can_edit():
             return False
         self.stop_animation()
-        if len(self.undo) >= UNDO_LIMIT:
-            self.undo.pop(0)
-        self.undo.append((self.cur, list(self.geom_ops), self.pixel_edit))
-        self.redo.clear()
-        self.cur = fn(self.cur)
-        if geom:
-            self.geom_ops.append(geom)
-        else:
-            self.pixel_edit = True
+        st = self.hist[self.hpos]
+        new = EditState(label, fn(st.img), st.geom + [geom] if geom else st.geom, st.pixel or not geom)
+        del self.hist[self.hpos + 1:]
+        self.hist.append(new)
+        self.hpos += 1
+        self._trim()
         self._refresh(refit)
-        self.action.emit(f'status:{label}')
+        self.history_changed.emit()
+        self.action.emit(f'status:{label} – Ctrl+Z vrátí')
         return True
+
+    def _trim(self):
+        """Původní stav zůstává vždy; nejstarší mezikroky ustoupí limitu počtu a paměti."""
+        steps = self.settings.get('edit.undo_steps')
+        cap = self.settings.get('edit.undo_mb')
+        while len(self.hist) > 2 and (len(self.hist) - 1 > steps or sum(h.mb() for h in self.hist[1:]) > cap):
+            del self.hist[1]
+            self.hpos -= 1
 
     def _refresh(self, refit=True):
         disp = imageio.to_display(self.cur, self.settings.get('view.color_manage'))
@@ -263,29 +304,39 @@ class ViewerPane(QWidget):
         self._update_overlay()
         self._emit_status()
 
+    def goto_state(self, i):
+        """Skok na libovolný krok historie (panel Historie, rozbalovací nabídka Zpět/Znovu)."""
+        if not self.hist or not 0 <= i < len(self.hist) or i == self.hpos:
+            return False
+        geom_changed = self.hist[i].img.size != self.cur.size
+        self.hpos = i
+        self._refresh(refit=geom_changed)
+        self.history_changed.emit()
+        return True
+
     def undo_step(self):
-        if not self.undo:
-            return
-        self.redo.append((self.cur, list(self.geom_ops), self.pixel_edit))
-        self.cur, self.geom_ops, self.pixel_edit = self.undo.pop()
-        self._refresh()
+        """Vrátí krok úprav. False = v paměti není co vracet (volající zkusí deník souborů)."""
+        if self.hpos == 0:
+            return False
+        label = self.hist[self.hpos].label
+        self.goto_state(self.hpos - 1)
+        self.action.emit(f'status:Vráceno: {label}  (Ctrl+Y znovu)')
+        return True
 
     def redo_step(self):
-        if not self.redo:
-            return
-        self.undo.append((self.cur, list(self.geom_ops), self.pixel_edit))
-        self.cur, self.geom_ops, self.pixel_edit = self.redo.pop()
-        self._refresh()
+        if self.hpos >= len(self.hist) - 1:
+            return False
+        self.goto_state(self.hpos + 1)
+        self.action.emit(f'status:Znovu: {self.hist[self.hpos].label}  (Ctrl+Z vrátí)')
+        return True
 
     def revert(self):
-        if self.result is not None and self.result.pil is not None:
-            self.cur = self.result.pil
-            self.undo, self.redo, self.geom_ops, self.pixel_edit = [], [], [], False
-            self._refresh()
+        if self.modified:
+            self.goto_state(0)
+            self.action.emit('status:Obrázek vrácen do stavu na disku (Ctrl+Y vrátí úpravy)')
 
-    @property
-    def modified(self):
-        return bool(self.undo)
+    def history_labels(self):
+        return [h.label for h in self.hist]
 
     def confirm_leave(self):
         if not self.modified or not self.settings.get('view.confirm_unsaved'):
@@ -299,8 +350,12 @@ class ViewerPane(QWidget):
             return False
         if b == QMessageBox.StandardButton.Save:
             return self.save() is not False
-        self.undo.clear()
+        self.discard_edits()
         return True
+
+    def discard_edits(self):
+        if self.hist:
+            self._set_history(self.hist[:1])
 
     def lossless_jpeg_possible(self):
         e = self.current_entry()
@@ -317,7 +372,10 @@ class ViewerPane(QWidget):
         if e.inner or not e.fmt or not e.fmt.writable:
             self.action.emit('save_as')
             return None
+        rec = self.journal.record('Uložení úprav') if self.journal else None
         try:
+            if rec:
+                rec.will_write(e.real)
             if self.lossless_jpeg_possible():
                 with open(e.real, 'rb') as fh:
                     data = fh.read()
@@ -335,14 +393,18 @@ class ViewerPane(QWidget):
                 saveimg.save(self.cur, e.real, e.fmt.write, opts, self.settings.get('files.keep_meta'),
                              pixels_oriented=self.settings.get('view.exif_rotate'))
                 how = f'{e.fmt.name}' + (f', kvalita {opts["quality"]}' if 'quality' in opts else '')
-        except OSError as ex:
+        except Exception as ex:   # noqa: BLE001 – chyba kodéru i disku se ukáže uživateli
+            if rec:
+                rec.commit()
             from PySide6.QtWidgets import QMessageBox
             QMessageBox.warning(self, 'Uložení se nezdařilo', f'{e.real}\n\n{ex}')
             return False
-        self.undo.clear()
-        self.redo.clear()
+        if rec:
+            rec.e.label = f'Uložení ({", ".join(h.label for h in self.hist[1:self.hpos + 1])[:80]})'
+            rec.commit()
+        self.discard_edits()
         self.action.emit(f'saved:{e.real}')
-        self.action.emit(f'status:Uloženo {how}: {e.name}')
+        self.action.emit(f'status:Uloženo {how}: {e.name} – Ctrl+Z vrátí soubor do stavu před uložením')
         return e.real
 
     def reload(self):

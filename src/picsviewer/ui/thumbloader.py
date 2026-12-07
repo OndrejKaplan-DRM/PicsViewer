@@ -11,7 +11,7 @@ from PIL import Image, ImageDraw
 from PySide6.QtCore import QObject, Signal
 from PySide6.QtGui import QImage
 
-from ..core import imageio, vfs
+from ..core import aidetect, imageio, vfs
 
 
 def pil_to_qimage(im) -> QImage:
@@ -35,6 +35,7 @@ class ThumbLoader(QObject):
         self.cache = cache
         self.shell = shell
         self.folder_previews = folder_previews
+        self.ai_badges = True
         self.gen = 0
         self.px = 140
         self._q = deque()
@@ -103,12 +104,18 @@ class ThumbLoader(QObject):
 
     def _make(self, e, px):
         hit = self.cache.get(e, px) if self.cache else None
+        is_img = e.kind == 'file' and e.fmt is not None and e.fmt.cat == 'image'
         if hit is not None:
+            if is_img and self.ai_badges and 'ai' not in hit[1]:
+                hit[1]['ai'] = aidetect.level_for(e)
+                self.cache.set_ai(e, px, hit[1]['ai'])
             return hit
         if e.kind == 'dir':
             img, meta = folder_preview(e, px), {}
         else:
             img, meta = imageio.thumbnail(e, px, shell=self.shell)
+            if is_img and self.ai_badges:
+                meta['ai'] = aidetect.level_for(e)
         if self.cache:
             self.cache.put(e, px, img, meta)
         return img, meta

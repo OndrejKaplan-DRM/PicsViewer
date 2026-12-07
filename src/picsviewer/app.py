@@ -78,9 +78,22 @@ def main(argv=None):
     app.setApplicationName('PicsViewer')
     app.setOrganizationName('PicsViewer')
     settings = Settings(paths.ini)
+    from .ui import instance
+    chan = instance.channel_name(paths.home)
+    start = os.path.abspath(args.path) if args.path else None
+    if start and settings.get('ui.single_instance') and instance.send_to_running(chan, start):
+        return 0      # běžící okno soubor otevřelo (dvojklik v Průzkumníku)
     from .ui.mainwin import MainWindow
-    win = MainWindow(paths, settings, start=os.path.abspath(args.path) if args.path else None)
+    win = MainWindow(paths, settings, start=start)
     win.show()
+    if settings.get('ui.single_instance'):
+        win._instance_server = instance.serve(chan, win)
+    from .core import assoc
+    if assoc.available():
+        try:
+            assoc.refresh()       # přenosný program se přesunul: opravit cestu v registru
+        except OSError:
+            pass
     if settings.load_error:
         win.status_msg('Soubor nastavení byl poškozený – použity výchozí hodnoty.', 8000)
     return app.exec()

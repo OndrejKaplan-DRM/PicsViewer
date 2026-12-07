@@ -25,7 +25,11 @@ Uživatel: Ondřej (česky, tyká, konzervativní vzhled TC/WinXP, chce rychlost
 | Úpravy (čisté funkce PIL) | `core/ops.py`; bezztrátové otočení JPEG `core/jpegexif.py` |
 | Uložení a převod režimů | `core/saveimg.py`; dávka `core/batch.py`; soubory `core/fileops.py` |
 | Windows (miniatury Průzkumníka, tapeta) | `core/winshell.py` |
-| Hlavní okno, navigace, režimy | `ui/mainwin.py`; akce `ui/act_files.py` (rozcestník `do()`), `ui/act_image.py` |
+| Hlavní okno, navigace, režimy | `ui/mainwin.py`; akce `ui/act_files.py` (rozcestník `do()`), `ui/act_image.py`, `ui/act_tools.py` |
+| Zpět/Znovu: kroky úprav (`ui/viewer.py` EditState), deník změn souborů | `core/filejournal.py` (+ `core/trash.py` obnova z Koše), UI `ui/act_undo.py` (tlačítka, panel Historie) |
+| Původ obrázku / stopy AI | `core/aidetect.py`; karta `ui/infowin.py`; hledání ve složce `ui/dlg_scan.py` |
+| Porovnání, duplicity, třídění, přípony | `ui/compare.py`, `core/dupes.py` + `ui/dlg_scan.py`, `ui/act_tools.py`, `core/assoc.py` + `ui/dlg_tools.py` |
+| Jedna instance (dvojklik v Průzkumníku) | `ui/instance.py`, zapojení v `app.py` |
 | Seznam, model, miniatury | `ui/browser.py`, `ui/filemodel.py`, `ui/thumbloader.py` |
 | Prohlížeč, plátno, dekódování s cache | `ui/viewer.py`, `ui/imageview.py`, `ui/decoder.py` |
 | Dialogy | `ui/dialogs.py`, `ui/dlg_image.py`, `ui/dlg_save.py`, `ui/dlg_settings.py`, `ui/infowin.py`, `ui/printing.py`, `ui/quicklook.py` |
@@ -43,6 +47,9 @@ Uživatel: Ondřej (česky, tyká, konzervativní vzhled TC/WinXP, chce rychlost
 - Těžké knihovny (pillow_heif, pypdfium2, rawpy, pydicom, py7zr) importovat líně uvnitř funkcí (rychlý start).
 - PDFium jen pod `imageio.PDF_LOCK`, QTextDocument pod `office.DOC_LOCK`.
 - Chyby dekodérů balit do `imageio.LoadError` s českou zprávou (`friendly_error`), nikdy nepadat.
+- Každá operace, která mění soubory, zapisuje do deníku: `with self.rec('Popis') as rec:` a `rec.will_write(cesta)` PŘED
+  zápisem, `rec.moved(src, dst)` / `rec.trashed(cesta)` / `rec.created(cesta)` PO operaci (fileops/batch berou `rec`).
+- Ikony: `ui/icons.py` (MDI přes QtAwesome, záložně kreslené); nová ikona = řádek v `MDI`.
 - Ověření ve Windows: push do `main` → po ~10 min `git fetch origin ci-results` a číst `status.txt`, `selftest.json`,
   `pytest.log`, `shot_*.png`. Stav běhu: `curl -s https://api.github.com/repos/OndrejKaplan-DRM/PicsViewer/actions/runs`.
 - Commity jako `Kristína (Claude) <noreply@anthropic.com>` s atribučními řádky ze systémové připomínky.

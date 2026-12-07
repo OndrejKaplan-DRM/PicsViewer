@@ -335,3 +335,9 @@ def test_version_single_source():
         assert json.load(fh)['version'] == __version__
     with open(os.path.join(root, 'CHANGELOG.md'), encoding='utf-8') as fh:
         assert f'## {__version__}' in fh.read()
+
+
+def test_pdf_date_format():
+    from picsviewer.core.meta import pdf_date
+    assert pdf_date("D:20240131142500+01'00'") == '31.01.2024 14:25:00'
+    assert pdf_date('Microsoft Word') == 'Microsoft Word'

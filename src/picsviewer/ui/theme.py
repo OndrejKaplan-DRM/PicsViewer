@@ -25,7 +25,7 @@ QToolTip { background: %(tip)s; color: black; border: 1px solid black; }
 '''
 
 
-def apply_theme(app: QApplication, theme='classic', font_family='Tahoma', font_size=8):
+def apply_theme(app: QApplication, theme='classic', font_family='Tahoma', font_size=8.8):
     if theme == 'system':
         keys = [k.lower() for k in QStyleFactory.keys()]
         for cand in ('windows11', 'windowsvista', 'fusion'):
@@ -55,5 +55,5 @@ def apply_theme(app: QApplication, theme='classic', font_family='Tahoma', font_s
     f = QFont(font_family) if font_family else QApplication.font()
     if font_family and not QFont(font_family).exactMatch():
         f = QApplication.font()
-    f.setPointSize(int(font_size))
+    f.setPointSizeF(float(font_size))
     app.setFont(f)

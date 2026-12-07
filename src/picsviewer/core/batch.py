@@ -67,7 +67,7 @@ def _resize(im, spec):
     return ops.resize(im, nw, nh, spec.get('filter', 'lanczos'))
 
 
-def run(job: BatchJob, progress=None):
+def run(job: BatchJob, progress=None, rec=None):
     """Provede dávku. progress(i, total, jméno) -> False = zrušit. Vrátí (výstupy, chyby)."""
     outputs, errors = [], []
     total = len(job.entries)
@@ -79,7 +79,7 @@ def run(job: BatchJob, progress=None):
             out_dir = job.out_dir or os.path.dirname(e.real if not e.inner else e.real)
             os.makedirs(out_dir, exist_ok=True)
             if job.writer is None:
-                outputs.append(_rename_only(job, e, i, total, out_dir))
+                outputs.append(_rename_only(job, e, i, total, out_dir, rec))
                 continue
             doc = imageio.open_doc(e)
             try:
@@ -93,6 +93,8 @@ def run(job: BatchJob, progress=None):
             dst = _target(out_dir, name, job.overwrite)
             if dst is None:
                 continue
+            if rec is not None:
+                rec.will_write(dst)
             saveimg.save(im, dst, job.writer, job.opts, job.keep_meta, pixels_oriented=job.exif_rotate)
             outputs.append(dst)
         except Exception as ex:   # noqa: BLE001 – jedna vadná položka nezastaví dávku
@@ -110,7 +112,7 @@ def _target(out_dir, name, policy):
     return dst
 
 
-def _rename_only(job, e, i, total, out_dir):
+def _rename_only(job, e, i, total, out_dir, rec=None):
     taken = ''
     if e.fmt and e.fmt.read == 'pil':
         taken = imageio.probe(e).get('taken', '')
@@ -118,6 +120,8 @@ def _rename_only(job, e, i, total, out_dir):
     if e.inner:
         dst = _target(out_dir, name, job.overwrite)
         if dst:
+            if rec is not None:
+                rec.will_write(dst)
             with open(dst, 'wb') as fh:
                 fh.write(vfs.read_bytes(e))
         return dst
@@ -128,7 +132,15 @@ def _rename_only(job, e, i, total, out_dir):
     if dst:
         if job.out_dir and os.path.normcase(os.path.abspath(job.out_dir)) != os.path.normcase(os.path.dirname(os.path.abspath(e.real))):
             import shutil
+            if rec is not None:
+                rec.will_write(dst)
             shutil.copy2(e.real, dst)
         else:
+            if os.path.exists(dst):
+                if rec is not None:
+                    rec.will_write(dst)
+                os.remove(dst)
             os.rename(e.real, dst)
+            if rec is not None:
+                rec.moved(e.real, dst)
     return dst

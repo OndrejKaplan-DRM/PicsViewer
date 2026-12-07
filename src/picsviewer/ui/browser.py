@@ -114,7 +114,7 @@ class BrowserPane(QStackedWidget):
                 lv.setFlow(QListView.Flow.TopToBottom)
                 lv.setItemDelegate(self.plain_delegate)
                 lv.setSpacing(0)
-                lv.setIconSize(QSize(16, 16))
+                lv.setIconSize(QSize(18, 18))
                 lv.setGridSize(QSize())
             lv.setWrapping(True)
             lv.setResizeMode(QListView.ResizeMode.Adjust)
@@ -122,7 +122,7 @@ class BrowserPane(QStackedWidget):
             lv.setUniformItemSizes(True)
             lv.setLayoutMode(QListView.LayoutMode.Batched)
             lv.setBatchSize(400)
-        self.table.setIconSize(QSize(16, 16))
+        self.table.setIconSize(QSize(18, 18))
         self._schedule_visible()
 
     def set_thumb_size(self, px):

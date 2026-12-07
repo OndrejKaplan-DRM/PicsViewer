@@ -20,3 +20,11 @@ Každý případ: kdo a proč, kroky, co musí platit (kritérium), čím je ov�
 | U14 | Zkontrolovat DICOM snímek z nemocnice | Otevřít .dcm → I | Obraz s oknem/úrovní, údaje studie (pozor na osobní údaje) | test_every_sample_renders… |
 | U15 | Smazat nepovedené fotky při prohlížení | Del → potvrdit → pokračuje další | Do Koše, prohlížeč zůstane na dalším souboru | ruční (Windows Koš) |
 | U16 | Přizpůsobit si klávesy | Nastavení → Klávesy → „Ctrl+R; v:R“ | Kolize se ohlásí před uložením | test_keymap, SettingsDialog._accept |
+| U17 | Vrátit nechtěnou úpravu (otočení, černobílá) | Ctrl+Z, nebo šipka u tlačítka Zpět → vybrat krok, nebo panel Historie (Ctrl+H) | Popis kroku v menu („Zpět: Stupně šedi“), návrat na libovolný krok | test_undo_redo_history_in_viewer |
+| U18 | Vrátit už uloženou změnu souboru | Po Ctrl+S nebo otočení v seznamu Ctrl+Z | Soubor má zase původní bajty; Ctrl+Y změnu zopakuje | test_undo_after_save_restores_file, test_browser_rotate_rename_delete_undo |
+| U19 | Vrátit omylem smazanou fotku | Del → Ctrl+Z | Soubor zpět na původním místě z Koše | test_journal (Linux), samotest file_journal (Windows Koš) |
+| U20 | Zjistit, jestli obrázek vytvořila AI | Ctrl+Shift+I nebo panel Informace → Původ (AI); ve složce Nástroje → Najít obrázky se stopami AI | Verdikt s ★, generátor, prompt, upozornění na meze | test_aidetect.py, test_ai_scan_dialog |
+| U21 | Vybrat lepší ze dvou podobných fotek | Vybrat 2–4 → Ctrl+K → zvětšit na detail (synchronně) → Do Koše u horší | Stejný výřez ve všech panelech i při různém rozlišení | test_compare_dialog_sync_diff |
+| U22 | Uklidit duplicity po zálohách z mobilu | Nástroje → Najít duplicity → Podobné obrázky → Hledat → Označené do Koše | Nejlepší kus zůstane, ostatní v Koši, vše jde vrátit | test_dupes_dialog_trash_and_undo |
+| U23 | Roztřídit fotky z dovolené do alb | Nástroje → Cíle třídění → v prohlížeči T → 1–9 (0 přeskočit) | Fotka v cílové složce, prohlížeč ukáže další; Ctrl+Z vrátí | test_quick_sort_digits_and_undo |
+| U24 | Otevírat obrázky dvojklikem v Průzkumníku | Nástroje → Pokročilé → Přiřadit přípony → Zapsat → v Nastavení Windows potvrdit | Soubor se otevře v PicsVieweru (v už běžícím okně) | samotest windows_assoc, test_single_instance_channel |

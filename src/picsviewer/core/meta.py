@@ -321,6 +321,8 @@ def gather(entry: vfs.Entry, doc=None, pil=None, shown=None):
     sections = [('Soubor', file_section(entry))]
     if pil is not None:
         sections.append(('Obrázek', image_section(pil, doc, shown)))
+        if entry.fmt is not None and entry.fmt.cat == 'image':
+            sections.append(('Původ (AI)', ai_rows(entry)))
         main, gps, every = exif_sections(pil)
         if main:
             sections.append(('Fotoaparát (EXIF)', main))
@@ -338,13 +340,31 @@ def gather(entry: vfs.Entry, doc=None, pil=None, shown=None):
             sections.append(('Dokument', [('Strany', str(doc.pages))]))
         meta = doc.info.get('pdf_meta') or doc.info.get('props') or {}
         if meta:
-            sections.append(('Vlastnosti dokumentu', [(k, str(v)) for k, v in meta.items()]))
+            sections.append(('Vlastnosti dokumentu', [(k, pdf_date(str(v))) for k, v in meta.items()]))
         if doc.kind == 'dicom':
             sections.append(('DICOM', dicom_rows(doc.info['dicom'])))
     fmt = entry.fmt
     if fmt:
         sections.append(('Formát', format_rows(fmt)))
     return sections
+
+
+def pdf_date(v):
+    """PDF datum „D:20240131142500+01'00'“ → „31.01.2024 14:25:00“; jiné hodnoty beze změny."""
+    import re
+    m = re.match(r"^D:(\d{4})(\d{2})?(\d{2})?(\d{2})?(\d{2})?(\d{2})?", v)
+    if not m:
+        return v
+    y, mo, d, h, mi, se = (m.group(i) or '00' for i in range(1, 7))
+    return f'{d if d != "00" else "01"}.{mo if mo != "00" else "01"}.{y} {h}:{mi}:{se}'
+
+
+def ai_rows(entry):
+    from . import aidetect
+    try:
+        return aidetect.analyze_entry(entry).rows()
+    except Exception as e:   # noqa: BLE001 – rozbor původu nesmí shodit panel informací
+        return [('Verdikt', f'nelze zjistit ({e})')]
 
 
 def format_rows(fmt):

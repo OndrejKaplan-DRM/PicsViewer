@@ -312,9 +312,16 @@ class BatchDialog(QDialog):
         self.s.set_raw('Batch', 'format', self.fmt.currentData())
         self.s.set_raw('Batch', 'template', self.tpl.text())
         prog = dialogs.Progress(self, 'Dávkové zpracování', len(job.entries))
-        outputs, errors = batch.run(job, prog.step)
+        mk = getattr(self.parent(), 'rec', None)
+        rec = mk('Dávkový převod' if job.writer else 'Dávkové přejmenování') if mk else None
+        try:
+            outputs, errors = batch.run(job, prog.step, rec)
+        finally:
+            if rec is not None:
+                rec.commit()
         prog.close()
-        msg = f'Hotovo: {len(outputs)} souborů' + (f', chyb: {len(errors)}' if errors else '')
+        msg = (f'Hotovo: {len(outputs)} souborů' + (f', chyb: {len(errors)}' if errors else '')
+               + ('\nCelou dávku vrátí Ctrl+Z.' if outputs and getattr(self.parent(), 'journal', None) else ''))
         box = QMessageBox(self)
         box.setWindowTitle('Dávkové zpracování')
         box.setText(msg)

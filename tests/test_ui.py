@@ -21,7 +21,7 @@ def win(qapp, samples_dir, tmp_path):
     w.show()
     pump(qapp, 0.4)
     yield w
-    w.viewer.undo.clear()
+    w.viewer.discard_edits()
     w.close()
     pump(qapp, 0.1)
 
@@ -307,3 +307,91 @@ def test_cycle_open_close_no_leak(qapp, samples_dir, tmp_path):
     print(f'\ncyklus: vlákna {threads0} -> {threading.active_count()}, halda Pythonu +{slope_kb:.1f} KB na cyklus')
     assert threading.active_count() <= threads0 + 1
     assert slope_kb < 64
+
+
+def test_undo_redo_history_in_viewer(qapp, win, samples_dir, tmp_path):
+    import shutil
+    p = str(tmp_path / 'h.png')
+    shutil.copy(os.path.join(samples_dir, 'alfa.png'), p)
+    win.open_path(p)
+    pump(qapp, 0.8)
+    v = win.viewer
+    orig = v.cur
+    win.do('grayscale')
+    win.do('rotate_right')
+    assert v.history_labels() == ['Původní obrázek', 'Stupně šedi', 'Otočeno doprava']
+    assert win.qa['undo'].isEnabled() and 'Otočeno doprava' in win.qa['undo'].text()
+    win.do('undo')
+    assert v.hpos == 1 and v.cur.size == orig.size
+    assert 'Otočeno doprava' in win.qa['redo'].text()
+    win.do('redo')
+    assert v.hpos == 2 and v.cur.size == (orig.height, orig.width)
+    v.goto_state(0)
+    assert v.cur is orig and not v.modified
+    win.do('redo')
+    win.do('revert')
+    assert v.hpos == 0
+    assert win.histpanel.img.count() == 3
+    m = __import__('PySide6.QtWidgets', fromlist=['QMenu']).QMenu()
+    win._fill_undo_menu(m, False)
+    assert any('Stupně šedi' in a.text() for a in m.actions())
+
+
+def test_undo_after_save_restores_file(qapp, win, samples_dir, tmp_path):
+    import shutil
+    p = str(tmp_path / 'u.png')
+    shutil.copy(os.path.join(samples_dir, 'alfa.png'), p)
+    before = open(p, 'rb').read()
+    win.open_path(p)
+    pump(qapp, 0.8)
+    win.do('negative')
+    win.do('save')
+    pump(qapp, 0.6)
+    assert open(p, 'rb').read() != before and not win.viewer.modified
+    assert 'Uložení' in win.qa['undo'].text()
+    win.do('undo')            # v paměti nic není → vrátí uložení souboru
+    pump(qapp, 0.6)
+    assert open(p, 'rb').read() == before
+    win.do('redo')
+    pump(qapp, 0.6)
+    assert open(p, 'rb').read() != before
+
+
+def test_browser_rotate_rename_delete_undo(qapp, win, samples_dir, tmp_path):
+    import shutil
+    d = tmp_path / 'slozka'
+    d.mkdir()
+    jpg = str(d / 'f.jpg')
+    shutil.copy(os.path.join(samples_dir, 'foto_exif.jpg'), jpg)
+    raw = open(jpg, 'rb').read()
+    win.s.set('files.confirm_delete', False)
+    win.navigate(str(d))
+    pump(qapp, 0.3)
+    assert win.browser.select_vpath(jpg)
+    win.do('rotate_right')
+    assert open(jpg, 'rb').read() != raw
+    win.do('undo')
+    assert open(jpg, 'rb').read() == raw
+    from picsviewer.core import fileops, vfs
+    with win.rec('Přejmenování') as rec:
+        dst = fileops.rename(vfs.entry_for(jpg), 'g.jpg', rec)
+    win.refresh(quiet=True)
+    win.do('undo')
+    assert os.path.exists(jpg) and not os.path.exists(dst)
+    assert win.browser.current_entry().name == 'f.jpg'
+    home_dir = os.path.join(os.path.expanduser('~'), f'.pv_ui_trash_{os.getpid()}')
+    os.makedirs(home_dir, exist_ok=True)
+    try:
+        t = os.path.join(home_dir, 'k.jpg')
+        shutil.copy(jpg, t)
+        win.navigate(home_dir)
+        pump(qapp, 0.3)
+        assert win.browser.select_vpath(t)
+        win.do('delete')
+        if os.path.exists(t):
+            pytest.skip('Koš není k dispozici')
+        assert 'Smazání' in win.qa['undo'].text()
+        win.do('undo')
+        assert os.path.exists(t)
+    finally:
+        shutil.rmtree(home_dir, ignore_errors=True)

@@ -1,7 +1,8 @@
 # Licence a původ
 
 PicsViewer (zdrojový kód v tomto repu): **MIT License**, © 2026 Ondřej Kaplan. Kód napsala AI (Claude) podle zadání
-Ondřeje Kaplana. Ikony panelu nástrojů jsou kreslené kódem (`src/picsviewer/ui/icons.py`), bez cizích souborů.
+Ondřeje Kaplana. Ikony panelu nástrojů jsou z písma Material Design Icons (přes QtAwesome); když písmo chybí,
+kreslí je kód (`src/picsviewer/ui/icons.py`).
 
 Sestavený program pro Windows obsahuje tyto knihovny (licence platí pro jejich části):
 
@@ -18,6 +19,8 @@ Sestavený program pro Windows obsahuje tyto knihovny (licence platí pro jejich
 | pydicom 3 | MIT | DICOM |
 | py7zr 1.1 | LGPL-2.1+ | archivy 7z |
 | Send2Trash 2.2 | BSD-3 | mazání do Koše |
+| QtAwesome 1.4 | MIT | ikonová písma v Qt |
+| Material Design Icons 6.9 (Pictogrammers) | Apache-2.0 | ikony panelu nástrojů a nabídek |
 
 Protože balík obsahuje x265 (GPL-2.0), šíří se sestavený program jako celek za podmínek GPL; úplný zdrojový kód je
 veřejně na https://github.com/OndrejKaplan-DRM/PicsViewer. Program je pro osobní použití, ne pro prodej.

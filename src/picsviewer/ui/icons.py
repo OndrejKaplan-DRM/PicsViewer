@@ -1,6 +1,6 @@
-"""Ikony panelu nástrojů kreslené kódem v klasickém stylu (16 px mřížka, ostré hrany, bez souborů).
+"""Ikony: moderní sada Material Design Icons (qtawesome, barevně podle skupin) se zálohou kreslenou kódem.
 
-Každá ikona je funkce nad QPainter v souřadnicích 0–16; vykreslí se pro 16, 24 a 32 px.
+Záložní ikony jsou funkce nad QPainter v souřadnicích 0–16 (klasický styl); použijí se, když písmo ikon chybí.
 """
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QBrush, QColor, QIcon, QPainter, QPen, QPixmap, QPolygonF
@@ -194,9 +194,49 @@ def _gear(p):
     p.drawEllipse(QRectF(5.5, 5.5, 5, 5))
 
 
+NAV, VIEW, EDIT, FILE, OK, BAD, GRAY, GOLD, AI = ('#1a5fb4', '#0b7a75', '#c4581a', '#2b59a6', '#2e7d32', '#c62828',
+                                                 '#4f5b66', '#d49b00', '#7b1fa2')
+MDI = {   # název ikony -> (Material Design Icons 6, barva)
+    'open': ('folder-open-outline', GOLD), 'folder': ('folder-outline', GOLD), 'newfolder': ('folder-plus-outline', GOLD),
+    'save': ('content-save-outline', FILE), 'convert': ('file-replace-outline', FILE), 'batch': ('image-multiple-outline', FILE),
+    'print': ('printer-outline', GRAY), 'rename': ('rename-box-outline', GRAY), 'copy': ('content-copy', FILE),
+    'move': ('file-move-outline', FILE), 'delete': ('delete-outline', BAD), 'edit': ('pencil-outline', EDIT),
+    'undo': ('undo', EDIT), 'redo': ('redo', EDIT), 'history': ('history', EDIT), 'filter': ('filter-outline', GRAY),
+    'rotl': ('rotate-left', EDIT), 'rotr': ('rotate-right', EDIT), 'fliph': ('flip-horizontal', EDIT),
+    'flipv': ('flip-vertical', EDIT), 'crop': ('crop', EDIT), 'resize': ('resize', EDIT),
+    'gray': ('image-filter-black-white', EDIT), 'depth': ('palette-outline', EDIT), 'enhance': ('brightness-6', EDIT),
+    'view': ('image-outline', VIEW), 'list': ('view-list-outline', GRAY), 'fullscreen': ('fullscreen', VIEW),
+    'slideshow': ('presentation-play', VIEW), 'zoomin': ('magnify-plus-outline', GRAY), 'zoomout': ('magnify-minus-outline', GRAY),
+    'fit': ('fit-to-screen-outline', GRAY), 'actual': ('numeric-1-box-outline', GRAY), 'thumbs': ('view-grid-outline', GRAY),
+    'details': ('view-list-outline', GRAY), 'listview': ('format-list-bulleted', GRAY), 'refresh': ('refresh', NAV),
+    'next': ('chevron-right', NAV), 'prev': ('chevron-left', NAV), 'first': ('page-first', NAV), 'last': ('page-last', NAV),
+    'up': ('folder-arrow-up-outline', NAV), 'back': ('arrow-left', NAV), 'forward': ('arrow-right', NAV),
+    'star': ('star', GOLD), 'info': ('information-outline', NAV), 'settings': ('cog-outline', GRAY),
+    'help': ('help-circle-outline', NAV), 'compare': ('compare', VIEW), 'dupes': ('content-duplicate', VIEW),
+    'sort': ('tag-arrow-right-outline', OK), 'ai': ('robot-outline', AI), 'assoc': ('open-in-app', GRAY),
+}
+ICON_PX = 18           # panel nástrojů (o ~10 % víc než klasických 16 px)
+
+
+def _mdi(name):
+    spec = MDI.get(name)
+    if spec is None:
+        return None
+    try:
+        import qtawesome as qta
+        mdi, color = spec
+        return qta.icon('mdi6.' + mdi, color=color, color_disabled='#a8a8a8')
+    except Exception:   # noqa: BLE001 – bez písma ikon zůstanou kreslené
+        return None
+
+
 def icon(name: str) -> QIcon:
     if name in _cache:
         return _cache[name]
+    ic = _mdi(name)
+    if ic is not None:
+        _cache[name] = ic
+        return ic
     fn = DRAW.get(name)
     ic = QIcon()
     if fn:
