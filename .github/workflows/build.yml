@@ -39,7 +39,7 @@ jobs:
           QT_QPA_PLATFORM: offscreen
         run: |
           set +e
-          python -m pytest -q -s tests > out/pytest.log 2>&1
+          python -X faulthandler -m pytest -v -s tests > out/pytest.log 2>&1
           echo "PYTEST_RC=$?" >> $GITHUB_ENV
           tail -40 out/pytest.log
           exit 0

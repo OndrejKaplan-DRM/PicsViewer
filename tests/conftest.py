@@ -32,3 +32,15 @@ def pump(app, sec):
     while time.time() - t < sec:
         app.processEvents()
         time.sleep(0.01)
+
+
+@pytest.fixture(autouse=True)
+def _cleanup_after_test():
+    """Po každém testu smazat odložené objekty Qt a uklidit cykly – pád z úklidu se pak ukáže u viníka, ne o pár testů dál."""
+    yield
+    import gc
+    from PySide6.QtCore import QEvent
+    from PySide6.QtWidgets import QApplication
+    if QApplication.instance() is not None:
+        QApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+    gc.collect()
