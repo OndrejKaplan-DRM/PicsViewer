@@ -17,8 +17,11 @@ def channel_name(home):
     return f'PicsViewer-{h}'
 
 
-def send_to_running(name, path, timeout_ms=400):
-    """True = běžící okno cestu převzalo a tento proces může skončit."""
+def send_to_running(name, path, timeout_ms=400, ack_ms=3000):
+    """True = běžící okno cestu potvrdilo a tento proces může skončit (bez potvrzení se otevře vlastní okno).
+
+    Blokující (waitFor…): volat před smyčkou událostí nebo z vedlejšího vlákna.
+    """
     from PySide6.QtNetwork import QLocalSocket
     s = QLocalSocket()
     s.connectToServer(name)
@@ -31,11 +34,15 @@ def send_to_running(name, path, timeout_ms=400):
         except (AttributeError, OSError):
             pass
     s.write(path.encode('utf-8') + b'\n')
-    ok = s.waitForBytesWritten(1000) or s.bytesToWrite() == 0
-    s.disconnectFromServer()
-    if s.state() != s.LocalSocketState.UnconnectedState:
-        s.waitForDisconnected(500)
-    return ok
+    if not (s.waitForBytesWritten(1000) or s.bytesToWrite() == 0):
+        s.abort()
+        return False
+    ack = b''
+    while b'\n' not in ack and s.waitForReadyRead(ack_ms):   # potvrzení: Windows pipe jinak data ztratí
+        ack += bytes(s.readAll())
+    ack += bytes(s.readAll())
+    s.abort()
+    return ack.startswith(b'ok')
 
 
 def serve(name, win):
@@ -57,7 +64,9 @@ def serve(name, win):
             buf.extend(bytes(c.readAll()))
             if b'\n' in buf:
                 path = bytes(buf).split(b'\n', 1)[0].decode('utf-8', 'replace').strip()
-                c.disconnectFromServer()
+                c.write(b'ok\n')
+                c.flush()
+                c.disconnectFromServer()      # počká na odeslání potvrzení
                 if path:
                     if win.isMinimized():
                         win.showNormal()

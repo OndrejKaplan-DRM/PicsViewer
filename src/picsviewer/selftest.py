@@ -305,21 +305,34 @@ def _v11(rep, app, root, work):
     _check(rep, 'dupes_similar', similar)
 
     def single():
+        """Druhé spuštění programu s cestou předá soubor tomuto procesu a skončí (jako dvojklik v Průzkumníku)."""
+        import subprocess
         from PySide6.QtWidgets import QWidget
+        from .paths import Paths
         from .ui import instance
         got = []
         w = QWidget()
         w.open_path = got.append
-        name = instance.channel_name(work) + '-st'
+        home2 = os.path.join(work, 'home_si')
+        name = instance.channel_name(Paths(home2).home)
         srv = instance.serve(name, w)
         need(srv is not None, 'server nenaslouchá')
-        need(instance.send_to_running(name, 'C:\\x\\léto.jpg'), 'odeslání selhalo')
-        t = time.time()
-        while not got and time.time() - t < 5:
-            _pump(app, 0.05)
-        srv.close()
-        need(got == ['C:\\x\\léto.jpg'], f'přijato {got}')
-        return 'cesta předána běžícímu oknu'
+        target = os.path.join(root, 'foto_exif.jpg')
+        cmd = [sys.executable] + ([] if getattr(sys, 'frozen', False) else ['-m', 'picsviewer']) + ['--home', home2, target]
+        env = dict(os.environ)
+        if not getattr(sys, 'frozen', False):
+            env['PYTHONPATH'] = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        try:
+            proc = subprocess.Popen(cmd, env=env)
+            t = time.time()
+            while proc.poll() is None and time.time() - t < 30:
+                _pump(app, 0.05)
+            if proc.poll() is None:
+                proc.kill()
+        finally:
+            srv.close()
+        need(proc.returncode == 0 and got == [target], f'návratový kód {proc.returncode}, přijato {got}')
+        return f'druhé spuštění předalo soubor a skončilo za {time.time() - t:.1f} s'
     _check(rep, 'single_instance', single)
 
     if os.name == 'nt':

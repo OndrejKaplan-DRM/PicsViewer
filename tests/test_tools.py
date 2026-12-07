@@ -161,6 +161,9 @@ def test_quick_sort_digits_and_undo(qapp, win, tmp_path):
 
 
 def test_single_instance_channel(qapp, tmp_path):
+    """Druhý proces pošle cestu běžícímu oknu a dostane potvrzení (ve stejném procesu to nejde: waitFor… drží GIL)."""
+    import subprocess
+    import sys
     from PySide6.QtWidgets import QWidget
     from picsviewer.ui import instance
     got = []
@@ -171,11 +174,22 @@ def test_single_instance_channel(qapp, tmp_path):
     w = Fake()
     name = instance.channel_name(tmp_path) + '-test'
     srv = instance.serve(name, w)
-    assert srv is not None
-    assert instance.send_to_running(name, 'C:\\Fotky\\léto.jpg')
-    assert wait(qapp, lambda: got, 5) and got == ['C:\\Fotky\\léto.jpg']
-    assert not instance.send_to_running(name + 'x', 'nic', timeout_ms=100)
-    srv.close()
+    src = os.path.join(os.path.dirname(__file__), '..', 'src')
+    code = ('import sys; from PySide6.QtCore import QCoreApplication; a = QCoreApplication([]); '
+            'from picsviewer.ui import instance; '
+            f'sys.exit(0 if instance.send_to_running({name!r}, sys.argv[1]) else 3)')
+    try:
+        assert srv is not None
+        env = dict(os.environ, PYTHONPATH=os.path.abspath(src), PYTHONUTF8='1')
+        proc = subprocess.Popen([sys.executable, '-c', code, 'C:\\Fotky\\léto.jpg'], env=env)
+        assert wait(qapp, lambda: proc.poll() is not None, 20)
+        assert proc.returncode == 0 and got == ['C:\\Fotky\\léto.jpg']
+        assert not instance.send_to_running(name + 'x', 'nic', timeout_ms=100)
+    finally:
+        if srv is not None:
+            srv.close()
+        w.deleteLater()
+        pump(qapp, 0.1)
 
 
 def test_assoc_dialog_and_ext_groups(qapp, win):
