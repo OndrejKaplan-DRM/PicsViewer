@@ -61,6 +61,8 @@ jobs:
           du -sh dist/PicsViewer > out/size.txt 2>&1 || true
           ls -la dist >> out/size.txt 2>&1 || true
           (cd dist/PicsViewer && find . -type f -size +2M -exec ls -la {} \;) >> out/size.txt 2>&1 || true
+          echo "--- Qt plugins ---" >> out/size.txt
+          (cd dist/PicsViewer/_internal && find . -path '*plugins*' -type f) >> out/size.txt 2>&1 || true
       - name: Výsledky do větve ci-results
         if: always()
         shell: bash

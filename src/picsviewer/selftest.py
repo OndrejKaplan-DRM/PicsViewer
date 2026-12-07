@@ -58,6 +58,12 @@ def run(out_json, samples_dir=None, home=None):
     return 0 if rep['summary']['ok'] else 1
 
 
+def need(cond, msg):
+    """Jako assert, ale přežije optimalizaci -O v sestaveném exe."""
+    if not cond:
+        raise AssertionError(msg)
+
+
 def _check(rep, name, fn):
     t = time.perf_counter()
     try:
@@ -167,12 +173,12 @@ def _lossless(rep, work):
             shown = getattr(ops, op)(shown)
             with Image.open(p) as b:
                 now = ImageOps.exif_transpose(b).convert('RGB')
-            assert ImageChops.difference(shown, now).getbbox() is None, f'po {op} nesedí zobrazení'
+            need(ImageChops.difference(shown, now).getbbox() is None, f'po {op} nesedí zobrazení')
         with open(p, 'rb') as fh:
             after = fh.read()
-        assert len(before) == len(after), 'velikost souboru se změnila (překódování?)'
+        need(len(before) == len(after), 'velikost souboru se změnila (překódování?)')
         n_diff = sum(1 for x, y in zip(before, after) if x != y)
-        assert n_diff <= 2, f'změnilo se {n_diff} bajtů (má jen hodnota Orientation)'
+        need(n_diff <= 2, f'změnilo se {n_diff} bajtů (má jen hodnota Orientation)')
         return f'{len(seq)} operací, zobrazení sedí, změněno {n_diff} B, data obrazu beze změny'
     _check(rep, 'lossless_jpeg_rotate', run)
 
@@ -185,13 +191,22 @@ def _printing(rep, work):
         p = os.path.join(work, 'tisk.pdf')
         items = [('a', samples.base_image()), ('b', samples.base_image(200, 400))]
         o = {'mode': 'fit', 'scale': 100, 'margin': 10, 'center': True, 'caption': True, 'auto_orient': True}
-        assert print_to_pdf(p, items, o), 'QPainter.begin selhal'
-        assert os.path.exists(p), f'PDF nevznikl; ve složce je: {sorted(os.listdir(work))[:20]}'
+        from PySide6.QtPrintSupport import QPrinter, QPrinterInfo
+        diag = {'printers': [x.printerName() for x in QPrinterInfo.availablePrinters()][:5],
+                'default_valid': QPrinter().isValid()}
+        try:
+            from PySide6.QtCore import QLibraryInfo
+            plug = os.path.join(QLibraryInfo.path(QLibraryInfo.LibraryPath.PluginsPath), 'printsupport')
+            diag['printsupport'] = sorted(os.listdir(plug)) if os.path.isdir(plug) else f'chybí {plug}'
+        except Exception as e:   # noqa: BLE001
+            diag['printsupport'] = str(e)
+        need(print_to_pdf(p, items, o), f'QPainter.begin selhal; {diag}')
+        need(os.path.exists(p), f'PDF nevznikl; ve složce je: {sorted(os.listdir(work))[:20]}')
         size = os.path.getsize(p)
-        assert size > 2000, f'PDF má jen {size} B'
+        need(size > 2000, f'PDF má jen {size} B')
         import pypdfium2 as pdfium
         n = len(pdfium.PdfDocument(p))
-        assert n == 2, f'stran {n}'
+        need(n == 2, f'stran {n}')
         return f'PDF {size} B, {n} strany'
     _check(rep, 'print_to_pdf', run)
 
@@ -203,7 +218,7 @@ def _windows(rep, root):
 
     def run():
         im = winshell.thumbnail(os.path.join(root, 'bitmapa.bmp'), 96, thumbnail_only=False)
-        assert im is not None, 'Windows nevrátil miniaturu'
+        need(im is not None, 'Windows nevrátil miniaturu')
         return f'miniatura Windows {im.size}'
     _check(rep, 'windows_shell_thumbnail', run)
 
@@ -213,7 +228,7 @@ def _windows(rep, root):
         with open(p, 'w', encoding='ascii') as fh:
             fh.write('x')
         done, errors = fileops.delete([vfs.entry_for(p)], recycle=True)
-        assert done and not errors and not os.path.exists(p), f'Koš: {errors}'
+        need(done and not errors and not os.path.exists(p), f'Koš: {errors}')
         return 'smazáno do Koše'
     _check(rep, 'windows_recycle_bin', recycle)
 
@@ -250,9 +265,9 @@ def _ui(rep, app, root, home, shots_dir):
         w.browser.select_vpath(e.vpath)
         w.activate(e)
         _pump(app, 1.0)
-        assert w.mode == 'viewer' and w.viewer.view.img is not None, 'prohlížeč nezobrazil obrázek'
+        need(w.mode == 'viewer' and w.viewer.view.img is not None, 'prohlížeč nezobrazil obrázek')
         sz = w.viewer.view.img.size()
-        assert (sz.width(), sz.height()) == (300, 400), f'EXIF orientace: {sz.width()}×{sz.height()}'
+        need((sz.width(), sz.height()) == (300, 400), f'EXIF orientace: {sz.width()}×{sz.height()}')
         t = time.perf_counter()
         for _ in range(10):
             w.do('next')
@@ -264,7 +279,7 @@ def _ui(rep, app, root, home, shots_dir):
         w.do('jump_fwd')
         _pump(app, 0.3)
         idx = w.viewer.index
-        assert idx == min(len(w.viewer.files) - 1, 50), f'PgDn skočil na {idx}'
+        need(idx == min(len(w.viewer.files) - 1, 50), f'PgDn skočil na {idx}')
         return 'zobrazení, EXIF, listování, PgDn OK'
     _check(rep, 'ui_viewer', viewer)
 
@@ -274,13 +289,13 @@ def _ui(rep, app, root, home, shots_dir):
         name = w.viewer.current_entry().name
         w.do('rotate_right')
         w.do('grayscale')
-        assert w.viewer.modified and w.viewer.cur.mode in ('L', 'LA'), 'úprava se neprovedla'
+        need(w.viewer.modified and w.viewer.cur.mode in ('L', 'LA'), 'úprava se neprovedla')
         w.do('undo')
         w.do('undo')
-        assert not w.viewer.modified, 'Zpět nevrátilo stav'
+        need(not w.viewer.modified, 'Zpět nevrátilo stav')
         w.back_to_list()
         _pump(app, 0.3)
-        assert w.mode == 'browser'
+        need(w.mode == 'browser', 'podmínka nesplněna')
         return f'otočení, šedá, 2× Zpět na {name}'
     _check(rep, 'ui_edit_undo', edit)
 
@@ -289,6 +304,6 @@ def _ui(rep, app, root, home, shots_dir):
         _pump(app, 0.3)
         from .settings import Settings
         s2 = Settings(os.path.join(home, 'config', 'PicsViewer.ini'))
-        assert s2.get_raw('State', 'last_folder'), 'nastavení se neuložilo'
+        need(s2.get_raw('State', 'last_folder'), 'nastavení se neuložilo')
         return 'nastavení uloženo'
     _check(rep, 'ui_close_save', close)

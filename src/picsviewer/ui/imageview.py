@@ -45,6 +45,10 @@ class ImageView(QWidget):
         self._mouse = None
         self._user_zoomed = False
         self._smooth_timer = QTimer(self, singleShot=True, interval=120, timeout=self._make_smooth)
+        self.hide_cursor = False      # na celé obrazovce schovat kurzor po 2 s klidu
+        self._cursor_timer = QTimer(self, singleShot=True, interval=2000,
+                                    timeout=lambda: self.hide_cursor and self.setCursor(Qt.CursorShape.BlankCursor))
+        self._right_press = None
         self._checker_pm = self._make_checker()
 
     # ---------- obsah ----------
@@ -321,6 +325,8 @@ class ImageView(QWidget):
     def mousePressEvent(self, ev):
         self.setFocus()
         shift = bool(ev.modifiers() & Qt.KeyboardModifier.ShiftModifier)
+        if ev.button() == Qt.MouseButton.RightButton:
+            self._right_press = ev.position()
         if ev.button() == Qt.MouseButton.RightButton or (ev.button() == Qt.MouseButton.LeftButton and shift):
             ip = self.to_image(ev.position())
             if ip is not None:
@@ -339,6 +345,10 @@ class ImageView(QWidget):
     def mouseMoveEvent(self, ev):
         pos = ev.position()
         self._mouse = pos
+        if self.hide_cursor:
+            if self.cursor().shape() == Qt.CursorShape.BlankCursor:
+                self.unsetCursor()
+            self._cursor_timer.start()
         if self._drag is not None:
             d = self.dpr()
             delta = pos - self._drag
@@ -359,6 +369,13 @@ class ImageView(QWidget):
         self._emit_pixel(pos)
 
     def mouseReleaseEvent(self, ev):
+        if ev.button() == Qt.MouseButton.RightButton and self._right_press is not None:
+            moved = (ev.position() - self._right_press).manhattanLength()
+            self._right_press = None
+            if moved < 4:   # pravé tlačítko bez tažení = kontextové menu, s tažením = výběr
+                self._sel_start = None
+                self.action.emit('ctxmenu')
+                return
         if self._sel_start is not None:
             self._sel_start = None
             if self.sel is not None and (self.sel.width() < 2 or self.sel.height() < 2):

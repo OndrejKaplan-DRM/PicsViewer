@@ -18,6 +18,9 @@ class FileActions:
         if aid.startswith('saved:'):
             self._after_save(aid[6:])
             return
+        if aid == 'ctxmenu':
+            self._viewer_menu()
+            return
         if aid.startswith('sortkey:'):
             _, key, desc = aid.split(':')
             self.sort_by(key, bool(int(desc)))
@@ -357,6 +360,18 @@ class FileActions:
             self.favs.set_items(favs)
 
     # ---------- kontextové menu ----------
+    def _viewer_menu(self):
+        from PySide6.QtGui import QCursor
+        m = QMenu(self)
+        ids = ['back_to_list', 'fullscreen', '-', 'zoom_toggle', 'zoom_fit', 'zoom_100', '-', 'rotate_left',
+               'rotate_right', 'flip_h', 'crop', 'resize', 'color_depth', 'grayscale', 'enhance', '-', 'undo', 'save',
+               'save_as', 'print', 'copy', '-', 'info', 'edit_ext', 'open_default', 'delete']
+        for aid in ids:
+            m.addSeparator() if aid == '-' else m.addAction(self.qa[aid])
+        self.qa['crop'].setEnabled(self.viewer.view.sel is not None)
+        m.exec(QCursor.pos())
+        self.qa['crop'].setEnabled(True)
+
     def _browser_menu(self, pos):
         m = QMenu(self)
         e = self.browser.current_entry()

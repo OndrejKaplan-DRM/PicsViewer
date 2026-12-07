@@ -387,6 +387,11 @@ class ViewerPane(QWidget):
 
     def set_fullscreen(self, on):
         self.fullscreen = on
+        self.view.hide_cursor = on
+        if on:
+            self.view._cursor_timer.start()
+        else:
+            self.view.unsetCursor()
         self.apply_settings()
         self._update_overlay()
 

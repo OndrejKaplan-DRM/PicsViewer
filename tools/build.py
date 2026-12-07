@@ -76,7 +76,7 @@ hidden = {hidden!r} + collect_submodules('pydicom') + collect_submodules('pillow
 datas = collect_data_files('pydicom') + collect_data_files('pypdfium2_raw', include_py_files=False)
 datas += [({info!r}, 'picsviewer')]
 a = Analysis([{os.path.join(ROOT, 'tools', 'pv_entry.py')!r}], pathex=[{SRC!r}], hiddenimports=hidden, datas=datas,
-             excludes={EXCLUDE_MODULES!r}, noarchive=False, optimize=1)
+             excludes={EXCLUDE_MODULES!r}, noarchive=False, optimize=0)
 drop = re.compile({DROP_BINARIES.pattern!r}, re.I)
 a.binaries = [b for b in a.binaries if not drop.search(b[0])]
 a.datas = [d for d in a.datas if not drop.search(d[0]) and '/translations/' not in d[0].replace(chr(92), '/')
