@@ -207,7 +207,7 @@ def _printing(rep, work):
         import pypdfium2 as pdfium
         n = len(pdfium.PdfDocument(p))
         need(n == 2, f'stran {n}')
-        return f'PDF {size} B, {n} strany'
+        return f'PDF {size} B, {n} strany; tiskárny: {diag["printers"]}, výchozí platná: {diag["default_valid"]}'
     _check(rep, 'print_to_pdf', run)
 
 

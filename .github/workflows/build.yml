@@ -63,6 +63,18 @@ jobs:
           (cd dist/PicsViewer && find . -type f -size +2M -exec ls -la {} \;) >> out/size.txt 2>&1 || true
           echo "--- Qt plugins ---" >> out/size.txt
           (cd dist/PicsViewer/_internal && find . -path '*plugins*' -type f) >> out/size.txt 2>&1 || true
+      - name: Release
+        if: env.SELFTEST_RC == '0' && env.PYTEST_RC == '0'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          Z=dist/PicsViewer-${VERSION}-win64.zip
+          if gh release view "v${VERSION}" > /dev/null 2>&1; then
+            gh release upload "v${VERSION}" "$Z" "$Z.sha256" --clobber
+          else
+            gh release create "v${VERSION}" "$Z" "$Z.sha256" --title "PicsViewer ${VERSION}" --notes-file CHANGELOG.md --target "${GITHUB_SHA}"
+          fi
       - name: Výsledky do větve ci-results
         if: always()
         shell: bash
@@ -82,18 +94,6 @@ jobs:
           git commit -qm "CI ${GITHUB_RUN_ID} ${GITHUB_SHA::7}"
           git push -f origin ci-results
           exit 0
-      - name: Release
-        if: env.SELFTEST_RC == '0' && env.PYTEST_RC == '0'
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          Z=dist/PicsViewer-${VERSION}-win64.zip
-          if gh release view "v${VERSION}" > /dev/null 2>&1; then
-            gh release upload "v${VERSION}" "$Z" "$Z.sha256" --clobber
-          else
-            gh release create "v${VERSION}" "$Z" "$Z.sha256" --title "PicsViewer ${VERSION}" --notes-file CHANGELOG.md --target "${GITHUB_SHA}"
-          fi
       - name: Výsledek
         shell: bash
         run: test "${PYTEST_RC}" = "0" && test "${SELFTEST_RC}" = "0"
