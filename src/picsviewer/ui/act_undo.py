@@ -57,8 +57,11 @@ class HistoryPanel(QWidget):
         self.files = QListWidget()
         self.files.itemDoubleClicked.connect(self._file_clicked)
         row = QHBoxLayout()
-        for cmd, text in (('undo', '◄ Zpět'), ('redo', 'Znovu ►'), ('journal_clear', 'Vymazat…')):
+        from . import icons
+        for cmd, text in (('undo', 'Zpět'), ('redo', 'Znovu'), ('journal_clear', 'Vymazat…')):
             b = QPushButton(text)
+            if cmd in ('undo', 'redo'):
+                b.setIcon(icons.icon(cmd))
             b.clicked.connect(lambda _=False, c=cmd: self.command.emit(c))
             row.addWidget(b)
         lay.addWidget(self.l_img)

@@ -38,6 +38,12 @@ vedle sebe, duplicity, rychlé třídění klávesami, přiřazení přípon.
   v panelu; procedurální ikony zůstaly jako záloha. QtAwesome zamítnuto: ve Windows kopíruje písma do profilu
   uživatele a zapisuje je do registru (nepřenosné) a kreslí přes Python engine.
 - Písmo rozhraní 8,8 b (bylo 8). Panel nástrojů má Zpět/Znovu s rozbalovacím seznamem kroků.
+- Ověřeno ve Windows Server 2025 (CI): 74 testů, samotest exe včetně obnovy z Koše, zápisu/odebrání přípon v HKCU,
+  předání souboru druhým spuštěním exe (0,3 s), snímky shot_quicklook/compare/ai/history. Zip 69 MB.
+- Pád ve Windows při vývoji (vyřešeno): access violation v `QLocale::uiLanguages` (WinRT) při práci QFileSystemModel.
+  cdb ukázal adresu v uvolněné `Windows.Globalization.dll`: vlákno Koše (SHFileOperation) jako poslední ukončilo COM
+  procesu a Windows DLL uvolnil. Oprava: `winshell.keep_com_alive()` (CoIncrementMTAUsage) při startu programu,
+  samotestu i testů; Koš ve Windows vlastním SHFileOperationW ve vlákně (send2trash při importu volá WMI).
 
 ## Rozhodnutí (proč)
 
@@ -59,7 +65,7 @@ vedle sebe, duplicity, rychlé třídění klávesami, přiřazení přípon.
 | Detekce AI jen z metadat (IPTC DST, C2PA, parametry generátorů), ne z pixelů | offline, rychlé, vysvětlitelné, bez modelu stovek MB; poctivě s mezemi | klasifikátor (falešné poplachy, velikost, rychle zastará) |
 | Podobné obrázky dHash 64 b + 8 pásem po 8 bitech (LSH) | práh ≤ 7 zaručeně najde kandidáty; tisíce fotek za sekundy; otisky v `thumbs.db` | pHash (pomalejší), porovnání každý s každým |
 | Přípony jen HKCU + otevřít Nastavení Windows | Windows 10/11 nedovolí programu nastavit výchozí (hash UserChoice); bez práv správce | zápis UserChoice (nefunkční), HKLM (správce) |
-| Jedna instance jen pro start s cestou (QLocalServer) | dvojklik v Průzkumníku otevře soubor ve stejném okně; obyčejné spuštění dál otevře nové okno | vždy jedna instance |
+| Jedna instance jen pro start s cestou (QLocalServer, odpověď „ok“; bez potvrzení se otevře vlastní okno) | dvojklik v Průzkumníku otevře soubor ve stejném okně; obyčejné spuštění dál otevře nové okno | vždy jedna instance |
 
 ## Jak ověřit změnu ve Windows
 
@@ -100,3 +106,6 @@ detekce AI z pixelů, ověření podpisu C2PA.
   náhled, porovnání 2–4 obrázků, duplicity (SHA-1 + dHash), rychlé třídění 1–9, přiřazení přípon a jedna instance.
   Past: `QLocalSocket.flush()` odešle data hned, pak `waitForBytesWritten()` vrátí False – nevolat flush.
   Past: Pillow `Exif.tobytes()` už obsahuje předponu `Exif\0\0`.
+  Past: PySide `waitFor…` drží GIL – test jedné instance musí posílat z druhého procesu. Past: QtAwesome ve Windows
+  instaluje písma do profilu uživatele (zamítnuto, vlastní podmnožina písma). Past: pád Qt po ukončení COM procesu
+  (viz výše); diagnostika: krok CI „Diagnostika pádu (cdb)“ spustí pytest pod cdb a vypíše nativní zásobník.

@@ -80,7 +80,7 @@ class QuickLook(QObject):
         self.view.bg = QColor(CARD_BG)
         self.view.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.view.setAttribute(Qt.WidgetAttribute.WA_OpaquePaintEvent, False)
-        hint = QLabel('←  →  ↑  ↓ listovat     Enter otevřít     mezerník nebo Esc zavřít     kolečko + Ctrl zvětšit')
+        hint = QLabel('šipky listují   ·   Enter otevře   ·   mezerník / Esc zavře')
         hint.setStyleSheet('color:#7d8794;background:transparent;font-size:8pt')
         hint.setAlignment(Qt.AlignmentFlag.AlignCenter)
         lay.addLayout(head)

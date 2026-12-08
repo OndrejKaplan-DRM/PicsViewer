@@ -15,7 +15,10 @@
 - **Duplicity:** stejné soubory i podobné fotky (dHash), nejlepší kus zůstane, ostatní do Koše / jinam (vratně).
 - **Rychlé třídění (T, pak 1–9, 0 přeskočí)** do připravených složek; funguje i s českou horní řadou.
 - **Přiřazení přípon** (jen pro uživatele, bez správce) a otevření souboru z Průzkumníku v už běžícím okně.
-- Moderní barevné ikony (Material Design) o 10 % větší, písmo panelů 8,8 b; data PDF v Informacích čitelně.
+- Moderní barevné ikony (Material Design, vlastní podmnožina písma 7 kB) o 10 % větší, písmo panelů 8,8 b;
+  data PDF v Informacích čitelně.
+- Windows: mazání do Koše vlastním voláním ve vedlejším vlákně a COM procesu držený naživu (oprava pádu Qt, který se
+  projevil v testech po mazání do Koše).
 
 ## 1.0.0 – 2026-12-07
 

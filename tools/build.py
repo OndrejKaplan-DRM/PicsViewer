@@ -25,7 +25,10 @@ EXCLUDE_MODULES = [
     'certifi', 'chardet', 'charset_normalizer', 'requests', 'urllib3', 'setuptools', 'pkg_resources',
 ]
 DROP_BINARIES = re.compile(r'(opengl32sw|Qt6Quick|Qt6Qml|Qt6Pdf|Qt6VirtualKeyboard|Qt6OpenGL|qtvirtualkeyboard|'
-                           r'qwebgl|qtuiotouch|Qt6Designer|Qt6Sql|qsqlite)', re.I)
+                           r'qwebgl|qtuiotouch|Qt6Designer|Qt6Sql|qsqlite|'
+                           # QtNetwork jen kvůli QLocalServer (jedna instance): bez TLS a síťových informací
+                           r'qopensslbackend|qschannelbackend|qcertonlybackend|qnetworklistmanager|'
+                           r'libssl-3-x64|libcrypto-3-x64)', re.I)
 
 
 def version():
