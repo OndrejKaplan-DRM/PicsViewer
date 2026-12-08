@@ -12,6 +12,8 @@ if sys.platform == 'win32':
     # z knihoven už COM hlavního vlákna nerozhodí (offscreen Qt nemá OleInitialize, viz core/trash.py).
     import platform
     platform.uname()
+    from picsviewer.core import winshell
+    winshell.keep_com_alive()      # COM procesu nesmí skončit s vláknem Koše (viz core/winshell.py)
 
 
 @pytest.fixture(scope='session')

@@ -72,6 +72,8 @@ def main(argv=None):
     except OSError:
         pass
     sys.excepthook = _excepthook(str(paths.log))
+    from .core import winshell
+    winshell.keep_com_alive()
     QGuiApplication.setHighDpiScaleFactorRoundingPolicy(Qt.HighDpiScaleFactorRoundingPolicy.PassThrough)
     app = QApplication(sys.argv[:1])
     _czech_qt(app)

@@ -13,6 +13,24 @@ IS_WIN = os.name == 'nt'
 _tls = threading.local()
 
 
+_mta_cookie = []
+
+
+def keep_com_alive():
+    """Drží COM procesu naživu (CoIncrementMTAUsage). Bez toho poslední vlákno, které COM ukončí (např. mazání do
+    Koše přes SHFileOperation), uvolní i Windows.Globalization.dll, na kterou má Qt uložený ukazatel z
+    QLocale::uiLanguages (WinRT) – další práce QFileSystemModel pak spadne (access violation, zjištěno cdb v CI).
+    Volat jednou při startu; bez účinku mimo Windows."""
+    if not IS_WIN or _mta_cookie:
+        return
+    try:
+        cookie = ctypes.c_void_p()
+        if ctypes.windll.ole32.CoIncrementMTAUsage(ctypes.byref(cookie)) == 0:
+            _mta_cookie.append(cookie)
+    except (AttributeError, OSError):
+        pass
+
+
 def open_default(path: str):
     if IS_WIN:
         os.startfile(path)   # noqa: S606 – otevření přidruženým programem je záměr

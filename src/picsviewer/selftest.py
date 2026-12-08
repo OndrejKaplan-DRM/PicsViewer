@@ -22,6 +22,8 @@ def _pump(app, sec):
 def run(out_json, samples_dir=None, home=None):
     os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen' if not sys.platform.startswith('win') else 'windows')
     plat = platform.platform()   # před Qt: dotaz WMI zakládá a ruší COM (viz core/trash.py)
+    from .core import winshell
+    winshell.keep_com_alive()
     from PySide6.QtWidgets import QApplication
     app = QApplication.instance() or QApplication(['PicsViewer'])
     from . import __version__, samples
