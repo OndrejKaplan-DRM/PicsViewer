@@ -8,12 +8,29 @@ import datetime
 import os
 import shutil
 import sys
+import threading
 from urllib.parse import unquote
 
 
 def send(path):
+    """Do Koše. Ve Windows ve vlastním vlákně: SHFileOperation si v hlavním vlákně zakládá a ruší COM, a tím
+    rozbil Qt (pád v QLocale::uiLanguages → WinRT při příští práci QFileSystemModel; nalezeno přes cdb v CI)."""
     from send2trash import send2trash
-    send2trash(path)
+    if sys.platform != 'win32':
+        send2trash(path)
+        return
+    err = []
+
+    def run():
+        try:
+            send2trash(path)
+        except Exception as e:   # noqa: BLE001 – předá se volajícímu
+            err.append(e)
+    t = threading.Thread(target=run, name='kos', daemon=True)
+    t.start()
+    t.join()
+    if err:
+        raise err[0]
 
 
 def restore(path, since=0.0):
