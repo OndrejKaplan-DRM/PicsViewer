@@ -7,6 +7,11 @@ import pytest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'src'))
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
+if sys.platform == 'win32':
+    # platform.uname() se ve Windows ptá WMI (COM). Zavolat dřív než Qt: výsledek se uloží a pozdější volání
+    # z knihoven už COM hlavního vlákna nerozhodí (offscreen Qt nemá OleInitialize, viz core/trash.py).
+    import platform
+    platform.uname()
 
 
 @pytest.fixture(scope='session')

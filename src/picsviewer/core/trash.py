@@ -13,17 +13,22 @@ from urllib.parse import unquote
 
 
 def send(path):
-    """Do Koše. Ve Windows ve vlastním vlákně: SHFileOperation si v hlavním vlákně zakládá a ruší COM, a tím
-    rozbil Qt (pád v QLocale::uiLanguages → WinRT při příští práci QFileSystemModel; nalezeno přes cdb v CI)."""
-    from send2trash import send2trash
+    """Do Koše. Ve Windows vlastní SHFileOperationW ve vedlejším vlákně, ne send2trash.
+
+    Proč (zjištěno přes cdb v CI): import send2trash volá platform.version() → dotaz WMI, který v hlavním vlákně
+    založí a zruší COM; Windows pak uvolní Windows.Globalization.dll, na kterou má Qt uložený ukazatel
+    (QLocale::uiLanguages přes WinRT), a příští práce QFileSystemModel spadne. Vedlejší vlákno COM hlavního vlákna
+    nechá být.
+    """
     if sys.platform != 'win32':
+        from send2trash import send2trash
         send2trash(path)
         return
     err = []
 
     def run():
         try:
-            send2trash(path)
+            _win_recycle(path)
         except Exception as e:   # noqa: BLE001 – předá se volajícímu
             err.append(e)
     t = threading.Thread(target=run, name='kos', daemon=True)
@@ -31,6 +36,26 @@ def send(path):
     t.join()
     if err:
         raise err[0]
+
+
+def _win_recycle(path):
+    import ctypes
+    from ctypes import wintypes
+
+    class SHFILEOPSTRUCTW(ctypes.Structure):
+        _fields_ = [('hwnd', wintypes.HWND), ('wFunc', wintypes.UINT), ('pFrom', wintypes.LPCWSTR),
+                    ('pTo', wintypes.LPCWSTR), ('fFlags', ctypes.c_ushort), ('fAnyOperationsAborted', wintypes.BOOL),
+                    ('hNameMappings', ctypes.c_void_p), ('lpszProgressTitle', wintypes.LPCWSTR)]
+    fo_delete, flags = 3, 0x0004 | 0x0010 | 0x0040 | 0x0400   # SILENT | NOCONFIRMATION | ALLOWUNDO | NOERRORUI
+    full = os.path.abspath(path)
+    if not os.path.lexists(full):
+        raise FileNotFoundError(full)
+    op = SHFILEOPSTRUCTW(None, fo_delete, full + '\0', None, flags, False, None, None)   # dvě nuly na konci
+    rc = ctypes.windll.shell32.SHFileOperationW(ctypes.byref(op))
+    if rc or op.fAnyOperationsAborted:
+        raise OSError(rc or 1, f'Koš odmítl smazat soubor (kód {rc:#x})', full)
+    if os.path.lexists(full):
+        raise OSError(f'Soubor zůstal na místě (Koš na této jednotce možná není): {full}')
 
 
 def restore(path, since=0.0):

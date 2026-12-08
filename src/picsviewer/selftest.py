@@ -21,6 +21,7 @@ def _pump(app, sec):
 
 def run(out_json, samples_dir=None, home=None):
     os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen' if not sys.platform.startswith('win') else 'windows')
+    plat = platform.platform()   # před Qt: dotaz WMI zakládá a ruší COM (viz core/trash.py)
     from PySide6.QtWidgets import QApplication
     app = QApplication.instance() or QApplication(['PicsViewer'])
     from . import __version__, samples
@@ -29,7 +30,7 @@ def run(out_json, samples_dir=None, home=None):
     work = os.path.realpath(tempfile.mkdtemp(prefix='pvtest_'))   # Windows: TEMP bývá krátké jméno RUNNER~1
     samples_dir = samples_dir or os.path.join(work, 'samples')
     home = home or os.path.join(work, 'home')
-    rep = {'version': __version__, 'python': sys.version.split()[0], 'platform': platform.platform(),
+    rep = {'version': __version__, 'python': sys.version.split()[0], 'platform': plat,
            'frozen': bool(getattr(sys, 'frozen', False)), 'checks': {}, 'formats': {}, 'timing_ms': {}}
     t0 = time.perf_counter()
     try:
@@ -89,7 +90,7 @@ EXPECTED_SAMPLES = ['ai_c2pa.jpg', 'ai_parametry.png', 'alfa.png', 'anim.gif', '
                     'readme.md', 'rychly.qoi', 'sede16.png', 'sgi.sgi', 'stary.pcx', 'tabulka.xlsx', 'text.odt',
                     'textura.dds', 'textura.tga', 'vektor.svg']
 OPTIONAL_MODULES = ['pillow_heif', 'pillow_jxl', 'pypdfium2', 'rawpy', 'numpy', 'pydicom', 'pydicom.pixels', 'py7zr',
-                    'send2trash', 'PySide6.QtSvg', 'PySide6.QtPrintSupport', 'PIL.ImageCms', 'PIL.AvifImagePlugin',
+                    'PySide6.QtSvg', 'PySide6.QtPrintSupport', 'PIL.ImageCms', 'PIL.AvifImagePlugin',
                     'qtawesome', 'PySide6.QtNetwork']
 
 
