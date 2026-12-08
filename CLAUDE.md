@@ -49,7 +49,8 @@ Uživatel: Ondřej (česky, tyká, konzervativní vzhled TC/WinXP, chce rychlost
 - Chyby dekodérů balit do `imageio.LoadError` s českou zprávou (`friendly_error`), nikdy nepadat.
 - Každá operace, která mění soubory, zapisuje do deníku: `with self.rec('Popis') as rec:` a `rec.will_write(cesta)` PŘED
   zápisem, `rec.moved(src, dst)` / `rec.trashed(cesta)` / `rec.created(cesta)` PO operaci (fileops/batch berou `rec`).
-- Ikony: `ui/icons.py` (MDI přes QtAwesome, záložně kreslené); nová ikona = řádek v `MDI`.
+- Ikony: `ui/icons.py` (MDI z podmnožiny písma, záložně kreslené); nová ikona = řádek v `MDI`, pak
+  `python tools/make_icon_font.py` (jen vývoj: fonttools + qtawesome jako zdroj písma).
 - Ověření ve Windows: push do `main` → po ~10 min `git fetch origin ci-results` a číst `status.txt`, `selftest.json`,
   `pytest.log`, `shot_*.png`. Stav běhu: `curl -s https://api.github.com/repos/OndrejKaplan-DRM/PicsViewer/actions/runs`.
 - Commity jako `Kristína (Claude) <noreply@anthropic.com>` s atribučními řádky ze systémové připomínky.

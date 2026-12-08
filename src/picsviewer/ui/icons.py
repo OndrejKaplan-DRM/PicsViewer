@@ -1,4 +1,4 @@
-"""Ikony: moderní sada Material Design Icons (qtawesome, barevně podle skupin) se zálohou kreslenou kódem.
+"""Ikony: Material Design Icons z přibalené podmnožiny písma (resources/mdi6-subset.ttf), barevně podle skupin.
 
 Záložní ikony jsou funkce nad QPainter v souřadnicích 0–16 (klasický styl); použijí se, když písmo ikon chybí.
 """
@@ -218,16 +218,62 @@ MDI = {   # název ikony -> (Material Design Icons 6, barva)
 ICON_PX = 18           # panel nástrojů (o ~10 % víc než klasických 16 px)
 
 
+SIZES = (16, 18, 20, 24, 32, 48)
+_family = []
+
+
+def _font_family():
+    """Rodina písma MDI z přibalené podmnožiny (jen pro tento proces, nic se neinstaluje do systému)."""
+    if not _family:
+        import os
+        from PySide6.QtGui import QFontDatabase
+        path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'resources', 'mdi6-subset.ttf')
+        try:
+            with open(path, 'rb') as fh:
+                fid = QFontDatabase.addApplicationFontFromData(fh.read())
+            fams = QFontDatabase.applicationFontFamilies(fid) if fid >= 0 else []
+        except OSError:
+            fams = []
+        _family.append(fams[0] if fams else '')
+    return _family[0]
+
+
+def _glyph(family, code, color, size, dpr):
+    from PySide6.QtGui import QColor, QFont
+    pm = QPixmap(round(size * dpr), round(size * dpr))
+    pm.setDevicePixelRatio(dpr)
+    pm.fill(Qt.GlobalColor.transparent)
+    p = QPainter(pm)
+    p.setRenderHint(QPainter.RenderHint.Antialiasing)
+    p.setRenderHint(QPainter.RenderHint.TextAntialiasing)
+    f = QFont(family)
+    f.setPixelSize(size)
+    f.setStyleStrategy(QFont.StyleStrategy.NoFontMerging)
+    p.setFont(f)
+    p.setPen(QColor(color))
+    p.drawText(QRectF(0, 0, size, size), int(Qt.AlignmentFlag.AlignCenter), chr(code))
+    p.end()
+    return pm
+
+
 def _mdi(name):
+    """Barevná ikona z písma Material Design Icons: hotové obrázky pro běžné velikosti (žádný engine v Pythonu)."""
     spec = MDI.get(name)
     if spec is None:
         return None
-    try:
-        import qtawesome as qta
-        mdi, color = spec
-        return qta.icon('mdi6.' + mdi, color=color, color_disabled='#a8a8a8')
-    except Exception:   # noqa: BLE001 – bez písma ikon zůstanou kreslené
+    from .mdi_codes import CODES
+    family = _font_family()
+    code = CODES.get(spec[0])
+    if not family or code is None:
         return None
+    from PySide6.QtGui import QGuiApplication
+    scr = QGuiApplication.primaryScreen()
+    dpr = max(1.0, scr.devicePixelRatio() if scr else 1.0)
+    ic = QIcon()
+    for size in SIZES:
+        ic.addPixmap(_glyph(family, code, spec[1], size, dpr), QIcon.Mode.Normal)
+        ic.addPixmap(_glyph(family, code, '#a8a8a8', size, dpr), QIcon.Mode.Disabled)
+    return ic
 
 
 def icon(name: str) -> QIcon:

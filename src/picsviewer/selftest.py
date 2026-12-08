@@ -91,7 +91,7 @@ EXPECTED_SAMPLES = ['ai_c2pa.jpg', 'ai_parametry.png', 'alfa.png', 'anim.gif', '
                     'textura.dds', 'textura.tga', 'vektor.svg']
 OPTIONAL_MODULES = ['pillow_heif', 'pillow_jxl', 'pypdfium2', 'rawpy', 'numpy', 'pydicom', 'pydicom.pixels', 'py7zr',
                     'PySide6.QtSvg', 'PySide6.QtPrintSupport', 'PIL.ImageCms', 'PIL.AvifImagePlugin',
-                    'qtawesome', 'PySide6.QtNetwork']
+                    'PySide6.QtNetwork']
 
 
 def _imports(rep):
@@ -258,7 +258,7 @@ def _v11(rep, app, root, work):
         from .ui import icons
         ic = icons._mdi('undo')
         need(ic is not None and not ic.isNull(), 'písmo ikon MDI chybí v balíku')
-        return 'ikony MDI z QtAwesome'
+        return 'ikony z přibaleného písma MDI'
     _check(rep, 'icons_mdi', mdi)
 
     def journal():

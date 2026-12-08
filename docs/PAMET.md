@@ -34,7 +34,9 @@ ikony a písmo panelů, detekce AI, hezčí rychlý náhled (mezerník) oddělen
 vedle sebe, duplicity, rychlé třídění klávesami, přiřazení přípon.
 - Hotovo vše výše; 74 testů pytest (Linux), samotest rozšířen o ai_detect, icons_mdi, file_journal (Windows: obnova
   z Koše), dupes_similar, single_instance, windows_assoc a ui_tools se snímky shot_quicklook/compare/ai/history.
-- Ikony: Material Design Icons přes QtAwesome (písmo 6 MB v balíku), 18 px; procedurální ikony zůstaly jako záloha.
+- Ikony: Material Design Icons jako podmnožina písma 7 kB (`tools/make_icon_font.py`), hotové obrázky 16–48 px, 18 px
+  v panelu; procedurální ikony zůstaly jako záloha. QtAwesome zamítnuto: ve Windows kopíruje písma do profilu
+  uživatele a zapisuje je do registru (nepřenosné) a kreslí přes Python engine.
 - Písmo rozhraní 8,8 b (bylo 8). Panel nástrojů má Zpět/Znovu s rozbalovacím seznamem kroků.
 
 ## Rozhodnutí (proč)

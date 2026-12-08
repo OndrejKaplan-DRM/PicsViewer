@@ -68,14 +68,13 @@ def make_icon(path):
 
 def write_spec(icon, info):
     hidden = ['pillow_heif', 'pillow_jxl', 'pypdfium2', 'pypdfium2_raw', 'rawpy', 'pydicom', 'py7zr', 'send2trash',
-              'PIL.ImageCms', 'PySide6.QtSvg', 'PySide6.QtPrintSupport', 'PySide6.QtNetwork',
-              'qtawesome', 'qtawesome.iconic_font']
+              'PIL.ImageCms', 'PySide6.QtSvg', 'PySide6.QtPrintSupport', 'PySide6.QtNetwork']
     spec = f'''# Vygenerováno tools/build.py – needitovat ručně
 from PyInstaller.utils.hooks import collect_submodules, collect_data_files
 import re
 hidden = {hidden!r} + collect_submodules('pydicom') + collect_submodules('pillow_heif')
 datas = collect_data_files('pydicom') + collect_data_files('pypdfium2_raw', include_py_files=False)
-datas += collect_data_files('qtawesome')
+datas += [({os.path.join(SRC, 'picsviewer', 'resources')!r}, 'picsviewer/resources')]
 datas += [({info!r}, 'picsviewer')]
 a = Analysis([{os.path.join(ROOT, 'tools', 'pv_entry.py')!r}], pathex=[{SRC!r}], hiddenimports=hidden, datas=datas,
              excludes={EXCLUDE_MODULES!r}, noarchive=False, optimize=0)

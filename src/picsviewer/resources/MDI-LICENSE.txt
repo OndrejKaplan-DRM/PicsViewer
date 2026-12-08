@@ -1,0 +1,5 @@
+mdi6-subset.ttf – podmnožina písma Material Design Icons 6.9.96 (52 znaků) pro ikony PicsViewer.
+
+Material Design Icons © Pictogrammers (https://pictogrammers.com/library/mdi/),
+licence Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Podmnožinu vytvořil skript tools/make_icon_font.py (fontTools); znaky nejsou měněné.
