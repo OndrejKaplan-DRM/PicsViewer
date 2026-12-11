@@ -6,7 +6,7 @@ import os
 import re
 import shutil
 
-from . import vfs
+from . import vfs, xmpmeta
 
 INVALID = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
 RESERVED = {'CON', 'PRN', 'AUX', 'NUL', *(f'COM{i}' for i in range(1, 10)), *(f'LPT{i}' for i in range(1, 10))}
@@ -84,6 +84,30 @@ def transfer(entries, dst_dir: str, move=False, ask=None, progress=None, rec=Non
 
 
 def _transfer_one(e, dst, move, rec):
+    sides = xmpmeta.companions(e.real) if e.kind == 'file' and not e.inner else []
+    _transfer_path(e, dst, move, rec)
+    carry_sidecars(sides, e.real, dst, move, rec)
+
+
+def carry_sidecars(sides, src, dst, move, rec=None):
+    """Vedlejší .xmp (hodnocení, štítky) jde se souborem: přesun, kopie i přejmenování."""
+    for side in sides:
+        sdst = xmpmeta.companion_name(side, src, dst)
+        if os.path.normcase(os.path.abspath(sdst)) == os.path.normcase(os.path.abspath(side)):
+            continue
+        if rec is not None:
+            rec.will_write(sdst)
+        if move:
+            if os.path.isfile(sdst):
+                os.remove(sdst)
+            shutil.move(side, sdst)
+            if rec is not None:
+                rec.moved(side, sdst)
+        else:
+            shutil.copy2(side, sdst)
+
+
+def _transfer_path(e, dst, move, rec):
     existed = os.path.exists(dst)
     is_dir = e.kind == 'dir'
     if is_dir and existed and move:
@@ -131,9 +155,12 @@ def rename(entry, new_name: str, rec=None) -> str:
     dst = os.path.join(os.path.dirname(entry.real), new_name)
     if os.path.exists(dst) and os.path.normcase(dst) != os.path.normcase(entry.real):
         raise FileExistsError(f'Soubor „{new_name}“ už existuje.')
+    sides = xmpmeta.companions(entry.real) if entry.kind == 'file' else []
     os.rename(entry.real, dst)
     if rec is not None:
         rec.moved(entry.real, dst)
+    carry_sidecars([s for s in sides if not os.path.exists(xmpmeta.companion_name(s, entry.real, dst))],
+                   entry.real, dst, True, rec)
     return dst
 
 
@@ -156,15 +183,17 @@ def delete(entries, recycle=True, rec=None):
             errors.append(f'{e.name}: uvnitř archivu nelze mazat')
             continue
         try:
-            if recycle:
-                from . import trash
-                trash.send(e.real)
-                if rec is not None:
-                    rec.trashed(e.real)
-            elif os.path.isdir(e.real):
-                shutil.rmtree(e.real)
-            else:
-                os.remove(e.real)
+            sides = xmpmeta.companions(e.real) if e.kind == 'file' and not e.inner else []
+            for path in [e.real] + sides:
+                if recycle:
+                    from . import trash
+                    trash.send(path)
+                    if rec is not None:
+                        rec.trashed(path)
+                elif os.path.isdir(path):
+                    shutil.rmtree(path)
+                else:
+                    os.remove(path)
             done.append(e.real)
         except Exception as ex:   # noqa: BLE001 – send2trash hází vlastní výjimky
             errors.append(f'{e.name}: {ex}')

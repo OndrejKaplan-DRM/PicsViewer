@@ -214,6 +214,7 @@ MDI = {   # název ikony -> (Material Design Icons 6, barva)
     'star': ('star', GOLD), 'info': ('information-outline', NAV), 'settings': ('cog-outline', GRAY),
     'help': ('help-circle-outline', NAV), 'compare': ('compare', VIEW), 'dupes': ('content-duplicate', VIEW),
     'sort': ('tag-arrow-right-outline', OK), 'ai': ('robot-outline', AI), 'assoc': ('open-in-app', GRAY),
+    'tag': ('tag-outline', GOLD), 'sheet': ('view-dashboard-outline', VIEW),
 }
 ICON_PX = 18           # panel nástrojů (o ~10 % víc než klasických 16 px)
 

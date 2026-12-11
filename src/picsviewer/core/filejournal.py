@@ -5,6 +5,7 @@ Záznam = jedna akce uživatele (může zahrnovat víc souborů), skládá se z 
           Pokrývá uložení přes soubor, otočení, přepsání při kopii i nově vytvořený soubor.
   move  – přesun nebo přejmenování src → path
   trash – smazání do Koše; vrácení = obnova z Koše, znovu = opět do Koše
+  meta  – hodnocení a štítky v XMP uvnitř souboru: pamatuje si jen pole před a po (bez kopie celého souboru)
 Vrácení prochází položky pozpátku, znovu provedení popředu. Před oběma se ověří, že dotčené cesty jsou
 ve stavu, v jakém je akce zanechala (velikost a čas změny); jinak ConflictError a volající se zeptá.
 Deník přežije restart (journal.json ve složce cache/undo).
@@ -28,10 +29,11 @@ class ConflictError(Exception):
 
 @dataclass
 class Item:
-    op: str                    # swap | move | trash
+    op: str                    # swap | move | trash | meta
     path: str
     src: str = ''              # move: původní cesta
     backup: str = ''           # swap: druhá verze souboru
+    data: str = ''             # meta: JSON {before, after, keep_mtime}
 
 
 @dataclass
@@ -99,6 +101,12 @@ class Recorder:
 
     def moved(self, src, dst):
         self.e.items.append(Item('move', dst, src=src))
+
+    def meta(self, path, before, after, keep_mtime=True):
+        """Změna hodnocení a štítků v souboru (volat PO zápisu); before/after = (hodnocení, značka, štítky)."""
+        self.e.items.append(Item('meta', path, data=json.dumps(
+            {'before': [before[0], before[1], list(before[2])], 'after': [after[0], after[1], list(after[2])],
+             'keep_mtime': bool(keep_mtime)}, ensure_ascii=False)))
 
     def trashed(self, path):
         self.e.items.append(Item('trash', path))
@@ -232,6 +240,11 @@ class FileJournal:
                 trash.restore(it.path, since=e.time - 5)
             else:
                 trash.send(it.path)
+        elif it.op == 'meta':
+            from . import xmpmeta
+            d = json.loads(it.data)
+            r, lab, kw = d['before' if undo else 'after']
+            xmpmeta.write_embedded(it.path, r, lab, kw, d.get('keep_mtime', True))
 
     def _check(self, e, expected):
         problems = []

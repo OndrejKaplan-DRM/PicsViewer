@@ -48,7 +48,7 @@ SCHEMA = {
     'browse.folders_first': Opt('bool', True, 'Složky před soubory', 'Procházení'),
     'browse.sort_key': Opt('choice', 'name', 'Řadit podle', 'Procházení',
                            C('name=Jména (přirozeně: 2 < 10)', 'date=Data změny', 'size=Velikosti',
-                             'type=Typu', 'dims=Rozměrů', 'taken=Data pořízení (EXIF)')),
+                             'type=Typu', 'dims=Rozměrů', 'taken=Data pořízení (EXIF)', 'rating=Hodnocení ★')),
     'browse.sort_desc': Opt('bool', False, 'Řadit sestupně', 'Procházení'),
     'browse.show_all': Opt('bool', False, 'Zobrazit i nepodporované soubory', 'Procházení'),
     'browse.show_hidden': Opt('bool', False, 'Zobrazit skryté a systémové soubory', 'Procházení'),
@@ -92,6 +92,15 @@ SCHEMA = {
     'files.editor2': Opt('str', '', 'Druhý editor (Shift+F4)', 'Soubory'),
     'files.clip_name': Opt('str', 'Schranka_{datum}.png', 'Jméno souboru při vložení obrázku ze schránky',
                            'Soubory'),
+    'files.sevenzip': Opt('str', '', 'Program 7-Zip pro RAR a CBR (prázdné = najít sám)', 'Soubory', level=3,
+                          tip='Cesta k 7z.exe. Bez nastavení se hledá vedle programu, v registru a v Program Files.'),
+    'tags.mode': Opt('choice', 'embed', 'Hodnocení a štítky ukládat', 'Soubory',
+                     C('embed=do souboru (JPEG, PNG, WebP), jinak vedle do .xmp', 'sidecar=vždy vedle do jméno.xmp'),
+                     level=1, tip='Do souboru se zapíše jen blok XMP, obraz se nepřekóduje. Vedlejší .xmp čte '
+                     'Lightroom, Bridge a darktable; hvězdičky v souboru ukáže i Průzkumník Windows.'),
+    'tags.keep_mtime': Opt('bool', True, 'Hodnocení a štítky nemění datum změny souboru', 'Soubory',
+                           tip='Řazení podle data zůstane. Pozor: zálohovací program, který porovnává jen datum '
+                           'a velikost (robocopy, FreeFileSync), pak změnu nemusí poznat.'),
     # --- Zpět a znovu ---
     'edit.undo_steps': Opt('int', 30, 'Počet kroků Zpět u úprav obrázku', 'Soubory', min=1, max=200),
     'edit.undo_mb': Opt('int', 1500, 'Paměť pro kroky Zpět (MB)', 'Soubory', min=100, max=16000, level=3),
@@ -114,6 +123,19 @@ SCHEMA = {
     'print.center': Opt('bool', True, 'Vycentrovat', 'Tisk'),
     'print.caption': Opt('bool', False, 'Vytisknout jméno souboru pod obrázek', 'Tisk'),
     'print.margin_mm': Opt('int', 10, 'Okraje (mm)', 'Tisk', min=0, max=50),
+    'sheet.cols': Opt('int', 5, 'Kontaktní arch: sloupců', 'Tisk', min=1, max=20),
+    'sheet.rows': Opt('int', 6, 'Kontaktní arch: řádků', 'Tisk', min=1, max=30),
+    'sheet.gap_mm': Opt('int', 3, 'Kontaktní arch: mezera mezi obrázky (mm)', 'Tisk', min=0, max=30),
+    'sheet.caption': Opt('choice', 'name', 'Kontaktní arch: popisek', 'Tisk',
+                         C('none=Bez popisku', 'name=Jméno', 'name_date=Jméno a datum',
+                           'full=Jméno, rozměry, velikost a datum')),
+    'sheet.stars': Opt('bool', True, 'Kontaktní arch: hvězdičky hodnocení u jména', 'Tisk'),
+    'sheet.header': Opt('bool', True, 'Kontaktní arch: záhlaví (složka, datum, strana)', 'Tisk'),
+    'sheet.fill': Opt('bool', False, 'Kontaktní arch: vyplnit buňku (oříznout okraje obrázku)', 'Tisk'),
+    'sheet.paper': Opt('choice', 'A4', 'Kontaktní arch: papír', 'Tisk', C('A4=A4', 'A3=A3', 'A5=A5', 'Letter=Letter')),
+    'sheet.orient': Opt('choice', 'auto', 'Kontaktní arch: orientace', 'Tisk',
+                        C('auto=Podle mřížky', 'portrait=Na výšku', 'landscape=Na šířku')),
+    'sheet.img_dpi': Opt('int', 150, 'Kontaktní arch: rozlišení při uložení do obrázků (DPI)', 'Tisk', min=50, max=600),
 }
 
 GROUPS = ['Vzhled', 'Procházení', 'Prohlížení', 'Soubory', 'Výkon', 'Tisk']

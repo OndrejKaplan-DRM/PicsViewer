@@ -391,7 +391,7 @@ class ViewerPane(QWidget):
                 src = self.result.doc._pil if self.result.doc is not None else None
                 opts = saveimg.same_format_opts(src, e.fmt.write) if src is not None else saveimg.default_opts(e.fmt.write)
                 saveimg.save(self.cur, e.real, e.fmt.write, opts, self.settings.get('files.keep_meta'),
-                             pixels_oriented=self.settings.get('view.exif_rotate'))
+                             pixels_oriented=self.settings.get('view.exif_rotate'), same_file=True)
                 how = f'{e.fmt.name}' + (f', kvalita {opts["quality"]}' if 'quality' in opts else '')
         except Exception as ex:   # noqa: BLE001 – chyba kodéru i disku se ukáže uživateli
             if rec:

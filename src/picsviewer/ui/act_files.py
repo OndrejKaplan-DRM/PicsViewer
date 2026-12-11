@@ -63,7 +63,7 @@ class FileActions:
             'rebuild_thumbs': self.act_rebuild_thumbs,
         }
         for aid, key in (('sort_name', 'name'), ('sort_type', 'type'), ('sort_date', 'date'), ('sort_size', 'size'),
-                         ('sort_dims', 'dims'), ('sort_taken', 'taken')):
+                         ('sort_dims', 'dims'), ('sort_taken', 'taken'), ('sort_rating', 'rating')):
             h[aid] = lambda k=key: self.sort_by(k)
         for aid, dock in self.docks.items():
             h[aid] = lambda d=dock: d.setVisible(not d.isVisible())
@@ -71,6 +71,7 @@ class FileActions:
             h[aid] = lambda: None   # přepíná QAction toggled
         h.update(self._image_handlers())
         h.update(self._tool_handlers())
+        h.update(self._tag_handlers())
         return h
 
     # ---------- výběr cílů ----------
@@ -374,10 +375,11 @@ class FileActions:
         from PySide6.QtGui import QCursor
         m = QMenu(self)
         ids = ['back_to_list', 'fullscreen', '-', 'zoom_toggle', 'zoom_fit', 'zoom_100', '-', 'rotate_left',
-               'rotate_right', 'flip_h', 'crop', 'resize', 'color_depth', 'grayscale', 'enhance', '-', 'undo', 'save',
+               'rotate_right', 'flip_h', 'crop', 'resize', 'color_depth', 'grayscale', 'enhance', '-', 'rate',
+               'undo', 'save',
                'save_as', 'print', 'copy', '-', 'info', 'edit_ext', 'open_default', 'delete']
         for aid in ids:
-            m.addSeparator() if aid == '-' else m.addAction(self.qa[aid])
+            self._menu_item(m, aid)
         self.qa['crop'].setEnabled(self.viewer.view.sel is not None)
         m.exec(QCursor.pos())
         self.qa['crop'].setEnabled(True)
@@ -386,10 +388,21 @@ class FileActions:
         m = QMenu(self)
         e = self.browser.current_entry()
         ids = ['view_image', 'open_default', 'edit_ext', '-', 'copy_to', 'move_to', 'rename', 'delete', '-', 'copy', 'cut',
-               'paste', 'copy_path', '-', 'save_as', 'batch', 'print', '-', 'info', 'show_in_explorer', 'set_wallpaper',
-               '-', 'new_folder', 'fav_add', 'refresh']
+               'paste', 'copy_path', '-', 'rate', 'save_as', 'batch', 'print', 'contact_sheet', '-', 'info',
+               'show_in_explorer', 'set_wallpaper', '-', 'new_folder', 'fav_add', 'refresh']
         if e is None or e.kind in ('parent', 'dir'):
             ids = ['paste', 'new_folder', 'fav_add', 'refresh', '-', 'show_in_explorer']
         for aid in ids:
-            m.addSeparator() if aid == '-' else m.addAction(self.qa[aid])
+            self._menu_item(m, aid)
         m.exec(pos)
+
+    def _menu_item(self, m, aid):
+        if aid == '-':
+            m.addSeparator()
+        elif aid == 'rate':
+            sub = m.addMenu('Hodnocení a štítky')
+            for a in ('rate_1', 'rate_2', 'rate_3', 'rate_4', 'rate_5', 'rate_0', '-', 'label_red', 'label_yellow',
+                      'label_green', 'label_blue', 'label_purple', 'label_none', '-', 'tags_edit'):
+                sub.addSeparator() if a == '-' else sub.addAction(self.qa[a])
+        elif aid in self.qa:
+            m.addAction(self.qa[aid])

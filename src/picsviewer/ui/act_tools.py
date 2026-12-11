@@ -1,4 +1,6 @@
-"""Nástroje: porovnání vedle sebe, duplicity, původ obrázku (AI), rychlé třídění klávesami, přiřazení přípon."""
+"""Nástroje: porovnání, duplicity, původ (AI), rychlé třídění klávesami, přiřazení přípon, kontaktní arch."""
+import os
+
 from PySide6.QtWidgets import QMessageBox
 
 from ..core import fileops, vfs
@@ -11,8 +13,23 @@ class ToolActions:
         return {
             'compare': self.act_compare, 'dupes': self.act_dupes, 'ai_check': self.act_ai_check,
             'ai_scan': self.act_ai_scan, 'quick_sort': self.act_quick_sort, 'sort_targets': self.act_sort_targets,
-            'assoc': lambda: AssocDialog(self).exec(),
+            'assoc': lambda: AssocDialog(self).exec(), 'contact_sheet': self.act_contact_sheet,
         }
+
+    def act_contact_sheet(self):
+        """Arch z vybraných souborů (2+), jinak ze všech souborů složky."""
+        from .contactsheet import ContactSheetDialog
+        ents = [e for e in self.targets() if e.kind == 'file' and e.fmt is not None]
+        if len(ents) < 2:
+            ents = [e for e in self.browser.model.entries if e.kind == 'file' and e.fmt is not None]
+        if not ents:
+            self.status_msg('Ve složce nejsou obrázky pro kontaktní arch.')
+            return
+        cwd = (self.cwd or '').rstrip('/\\')
+        real = vfs.split_vpath(self.cwd)[0] if self.cwd else ''
+        folder = os.path.dirname(real) if real and not os.path.isdir(real) else real
+        ContactSheetDialog(self, self.s, ents, os.path.basename(cwd) or cwd, rec=self.rec, tags=self.tags_of,
+                           folder=folder).exec()
 
     def _scan_folder(self):
         if not self.cwd or vfs.split_vpath(self.cwd)[1] is not None:

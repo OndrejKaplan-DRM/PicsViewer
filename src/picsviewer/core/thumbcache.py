@@ -4,6 +4,7 @@
 občas ořízne podle posledního použití.
 """
 import io
+import json
 import os
 import sqlite3
 import threading
@@ -13,7 +14,7 @@ from PIL import Image
 
 SCHEMA = '''CREATE TABLE IF NOT EXISTS thumbs (
     key TEXT PRIMARY KEY, mtime REAL, size INTEGER, w INTEGER, h INTEGER, taken TEXT, pages INTEGER,
-    data BLOB, atime REAL, ai INTEGER)'''
+    data BLOB, atime REAL, ai INTEGER, xmp TEXT)'''
 META_KEYS = ('w', 'h', 'taken', 'pages', 'ai')
 HASHES = 'CREATE TABLE IF NOT EXISTS hashes (key TEXT PRIMARY KEY, mtime REAL, size INTEGER, dhash INTEGER)'
 
@@ -34,6 +35,8 @@ class ThumbCache:
                 cols = {r[1] for r in c.execute('PRAGMA table_info(thumbs)')}
                 if 'ai' not in cols:      # cache z verze 1.0: doplnit sloupec, staré řádky dopočítá načítač
                     c.execute('ALTER TABLE thumbs ADD COLUMN ai INTEGER')
+                if 'xmp' not in cols:     # 1.2: hodnocení a štítky z XMP uvnitř souboru
+                    c.execute('ALTER TABLE thumbs ADD COLUMN xmp TEXT')
                 c.commit()
             except sqlite3.Error:
                 self.enabled = False
@@ -58,13 +61,19 @@ class ThumbCache:
         if not self.enabled:
             return None
         try:
-            row = self._conn().execute('SELECT mtime, size, w, h, taken, pages, ai, data FROM thumbs WHERE key=?',
+            row = self._conn().execute('SELECT mtime, size, w, h, taken, pages, ai, data, xmp FROM thumbs WHERE key=?',
                                        (self.key(entry, px),)).fetchone()
         except sqlite3.Error:
             return None
         if not row or abs(row[0] - entry.mtime) > 0.001 or row[1] != entry.size:
             return None
         meta = {k: v for k, v in zip(META_KEYS, row[2:7]) if v is not None and (v or k == 'ai')}
+        if row[8] is not None:
+            try:
+                r, lab, kw = json.loads(row[8])
+                meta['xmp'] = (int(r), str(lab), tuple(kw))
+            except (ValueError, TypeError):
+                pass
         if row[7] is None:
             return None, meta
         try:
@@ -86,10 +95,11 @@ class ThumbCache:
         with self._wlock:
             try:
                 c = self._conn()
-                c.execute('INSERT OR REPLACE INTO thumbs (key, mtime, size, w, h, taken, pages, data, atime, ai) '
-                          'VALUES (?,?,?,?,?,?,?,?,?,?)',
+                c.execute('INSERT OR REPLACE INTO thumbs (key, mtime, size, w, h, taken, pages, data, atime, ai, xmp) '
+                          'VALUES (?,?,?,?,?,?,?,?,?,?,?)',
                           (self.key(entry, px), entry.mtime, entry.size, meta.get('w'), meta.get('h'),
-                           meta.get('taken'), meta.get('pages'), data, time.time(), meta.get('ai')))
+                           meta.get('taken'), meta.get('pages'), data, time.time(), meta.get('ai'),
+                           _xmp_json(meta.get('xmp'))))
                 c.commit()
                 self._writes += 1
                 if self._writes % 500 == 0:
@@ -134,6 +144,31 @@ class ThumbCache:
             except sqlite3.Error:
                 pass
 
+    def set_xmp(self, entry, px, tags):
+        if not self.enabled:
+            return
+        with self._wlock:
+            try:
+                c = self._conn()
+                c.execute('UPDATE thumbs SET xmp=? WHERE key=?', (_xmp_json(tags), self.key(entry, px)))
+                c.commit()
+            except sqlite3.Error:
+                pass
+
+    def file_rewritten(self, vpath, mtime, size, tags):
+        """Po zápisu hodnocení do souboru: obraz se nezměnil, miniatury platí dál s novým časem a velikostí."""
+        if not self.enabled:
+            return
+        p = vpath.lower() if os.name == 'nt' else vpath
+        with self._wlock:
+            try:
+                c = self._conn()
+                c.execute('UPDATE thumbs SET mtime=?, size=?, xmp=? WHERE key >= ? AND key < ?',
+                          (mtime, size, _xmp_json(tags), p + '|', p + '}'))
+                c.commit()
+            except sqlite3.Error:
+                pass
+
     def prune(self):
         try:
             c = self._conn()
@@ -174,3 +209,7 @@ class ThumbCache:
             return os.path.getsize(self.path)
         except OSError:
             return 0
+
+
+def _xmp_json(tags):
+    return None if tags is None else json.dumps([tags[0], tags[1], list(tags[2])], ensure_ascii=False)

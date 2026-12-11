@@ -7,7 +7,7 @@ from PySide6.QtCore import QItemSelectionModel, QSize, QTimer, Signal
 from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import QAbstractItemView, QHeaderView, QListView, QStackedWidget, QStyledItemDelegate, QTreeView
 
-from .filemodel import COLS, ENTRY_ROLE, FileModel, ThumbDelegate
+from .filemodel import COLS, ENTRY_ROLE, SORT_OF_COL, FileModel, ThumbDelegate
 from .keys import event_to_seq
 
 
@@ -86,7 +86,7 @@ class BrowserPane(QStackedWidget):
         t.header().sectionClicked.connect(self._header_clicked)
         t.header().setStretchLastSection(False)
         t.header().setSectionResizeMode(0, QHeaderView.ResizeMode.Interactive)
-        for i, w in enumerate((300, 80, 110, 90, 115, 115, 60)):
+        for i, w in enumerate((300, 78, 80, 110, 90, 115, 115, 60, 200)):
             t.setColumnWidth(i, w)
         self.addWidget(self.list)
         self.addWidget(self.table)
@@ -183,8 +183,7 @@ class BrowserPane(QStackedWidget):
         self.current_changed.emit(cur.data(ENTRY_ROLE) if cur.isValid() else None)
 
     def _header_clicked(self, col):
-        key = {'name': 'name', 'size': 'size', 'type': 'type', 'dims': 'dims', 'mtime': 'date', 'taken': 'taken',
-               'attrs': 'name'}[COLS[col][0]]
+        key = SORT_OF_COL[COLS[col][0]]
         desc = not self.model.sort_desc if self.model.sort_key == key else False
         self.action.emit(f'sortkey:{key}:{int(desc)}')
 

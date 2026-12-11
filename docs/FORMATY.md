@@ -54,10 +54,11 @@
 | Text | .txt .md .log .ini .cfg .json .xml .html .htm .yaml .yml .toml .py .js .css .c .h .cpp .cs .java .sql .bat .cmd .ps1 .sh .tex .srt | Textový soubor | text | – | – | – | strany |
 | ZIP / CBZ | .zip .cbz | Archiv | archive | – | ne | – | – |
 | 7-Zip / CB7 | .7z .cb7 | Archiv | archive | – | ne | – | – |
+| RAR / CBR | .rar .cbr | Archiv | archive | – | ne | – | – |
 | TAR | .tar .tgz .tbz2 .txz .gz .bz2 .xz | Archiv | archive | – | ne | – | – |
 | Video | .mp4 .m4v .mov .avi .mkv .wmv .webm .mpg .mpeg .3gp .flv .ts | Jiný soubor (náhled Windows) | shell | – | ano | – | anim |
 | Starý Office | .doc .xls .ppt .vsd .pub | Jiný soubor (náhled Windows) | shell | – | – | – | – |
 
-53 formátů, 170 přípon, zápis do 21 formátů.
+54 formátů, 172 přípon, zápis do 21 formátů.
 
 Čtečky: `pil` Pillow (+ pillow-heif, pillow-jxl), `pilwin` Pillow jen ve Windows, `pilgs` Pillow + Ghostscript, `svg` QtSvg, `pdf` PDFium, `raw` LibRaw, `dicom` pydicom, `office`/`epub`/`text` vlastní sazba (docrender), `archive` vfs, `shell` miniatura Windows.

@@ -49,7 +49,9 @@ CODES = {
     'rotate-right': 0xF0467,
     'star': 0xF04CE,
     'tag-arrow-right-outline': 0xF1730,
+    'tag-outline': 0xF04FC,
     'undo': 0xF054C,
+    'view-dashboard-outline': 0xF0A1D,
     'view-grid-outline': 0xF11D9,
     'view-list-outline': 0xF148B,
 }

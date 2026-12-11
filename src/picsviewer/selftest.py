@@ -47,6 +47,8 @@ def run(out_json, samples_dir=None, home=None):
         _printing(rep, work)
         _windows(rep, samples_dir)
         _v11(rep, app, samples_dir, work)
+        from . import selftest_v12
+        selftest_v12.run(rep, samples_dir, work, os.path.dirname(os.path.abspath(out_json)))
         _ui(rep, app, samples_dir, home, os.path.dirname(os.path.abspath(out_json)))
     except Exception:   # noqa: BLE001 – samotest musí vždy zapsat výsledek
         rep['fatal'] = traceback.format_exc()
@@ -84,10 +86,12 @@ def _check(rep, name, fn):
 
 
 EXPECTED_FAIL = {'postscript.eps'}   # bez Ghostscriptu se nevykreslí (správně hlásí chybu)
-EXPECTED_SAMPLES = ['ai_c2pa.jpg', 'ai_parametry.png', 'alfa.png', 'anim.gif', 'anim.png', 'anim.webp', 'archiv.7z', 'archiv.tar.gz', 'bitmapa.bmp',
+EXPECTED_SAMPLES = ['ai_c2pa.jpg', 'ai_parametry.png', 'alfa.png', 'anim.gif', 'anim.png', 'anim.webp', 'archiv.7z',
+                    'archiv.tar.gz', 'bitmapa.bmp',
                     'bitmapa.xbm', 'cmyk.jpg', 'ct.dcm', 'data.csv', 'dokument.pdf', 'dopis.docx', 'dve_strany.tif',
                     'format.rtf', 'fotky.zip', 'foto.avif', 'foto.heic', 'foto.jp2', 'foto.jxl', 'foto.webp',
-                    'foto_exif.jpg', 'ikona.icns', 'ikona.ico', 'kniha.epub', 'komiks.cbz', 'netpbm.pbm', 'netpbm.pgm',
+                    'foto_exif.jpg', 'ikona.icns', 'ikona.ico', 'kniha.epub', 'komiks.cbr', 'komiks.cbz', 'netpbm.pbm',
+                    'netpbm.pgm',
                     'netpbm.ppm', 'obyc.jpg', 'paint.msp', 'postscript.eps', 'poznamka.txt', 'prezentace.pptx',
                     'readme.md', 'rychly.qoi', 'sede16.png', 'sgi.sgi', 'stary.pcx', 'tabulka.xlsx', 'text.odt',
                     'textura.dds', 'textura.tga', 'vektor.svg']
@@ -110,8 +114,10 @@ def _imports(rep):
 
 def _formats(rep, root):
     from .core import imageio, meta, vfs
+    from .core import sevenzip
+    no7z = not sevenzip.find(vfs.SEVENZIP_PATH[0])
     for e in sorted(vfs.list_dir(root, parent_entry=False), key=lambda x: x.name):
-        r = {'expected_fail': e.name in EXPECTED_FAIL}
+        r = {'expected_fail': e.name in EXPECTED_FAIL or (no7z and e.ext in ('.rar', '.cbr'))}
         t = time.perf_counter()
         try:
             th, m = imageio.thumbnail(e, 128)
@@ -463,6 +469,27 @@ def _ui(rep, app, root, home, shots_dir):
         _pump(app, 0.3)
         return 'rychlý náhled, porovnání, karta AI, panel historie'
     _check(rep, 'ui_tools', tools)
+
+    def rating():
+        from .core import xmpmeta
+        for name, aids in (('obyc.jpg', ('rate_4', 'label_red')), ('foto.webp', ('rate_2', 'label_green')),
+                           ('alfa.png', ('rate_5',))):
+            e = next(x for x in w.browser.model.entries if x.name == name)
+            w.browser.select_vpath(e.vpath)
+            for aid in aids:
+                w.do(aid)
+        need(xmpmeta.read(os.path.join(root, 'obyc.jpg')).rating == 4, 'hodnocení se nezapsalo')
+        w.do('undo')
+        need(xmpmeta.read(os.path.join(root, 'alfa.png')).rating == 0, 'Ctrl+Z nevrátilo hodnocení')
+        w.do('redo')
+        _pump(app, 0.5)
+        w.grab().save(os.path.join(shots_dir, 'shot_rating.png'))
+        w.set_view_mode('details')
+        _pump(app, 0.4)
+        w.grab().save(os.path.join(shots_dir, 'shot_rating_details.png'))
+        w.set_view_mode('thumbs')
+        return 'Alt+číslice: hvězdičky a barvy v souboru, Zpět/Znovu, miniatury i Podrobnosti'
+    _check(rep, 'ui_rating', rating)
 
     def close():
         w.close()

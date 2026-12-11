@@ -93,7 +93,7 @@ class ImageActions:
                 im = imageio.render(doc, 0, exif_rotate=True)
                 src = doc._pil
                 saveimg.save(GEOM[aid](im), e.real, e.fmt.write, saveimg.same_format_opts(src, e.fmt.write),
-                             self.s.get('files.keep_meta'))
+                             self.s.get('files.keep_meta'), same_file=True)
                 doc.close()
             except Exception as ex:   # noqa: BLE001
                 errors.append(f'{e.name}: {ex}')

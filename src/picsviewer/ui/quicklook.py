@@ -146,6 +146,9 @@ class QuickLook(QObject):
         text = '   ·   '.join(x for x in parts if x)
         if ai >= 3:
             text += '   ·   <span style="color:#d7a6ff"><b>AI</b> ' + ('vytvořeno' if ai >= 4 else 'upraveno') + '</span>'
+        r = (m.get('tags') or (0,))[0]
+        if r:
+            text += f'   ·   <span style="color:#ffc83d">{"★" * r}</span>'
         self.info.setText(text)
 
     def _done(self, r):

@@ -15,6 +15,7 @@ Klávesa s předponou `v:` platí jen v prohlížeči obrázku, `b:` jen v sezna
 | Uložit jako / převést formát… | `Ctrl+Shift+S`; `F9`; `v:S` | Ú1 na očích | `save_as` |
 | Dávkový převod a přejmenování… | `Ctrl+B`; `v:B` | Ú2 menu | `batch` |
 | Tisk… | `Ctrl+P` | Ú1 na očích | `print` |
+| Kontaktní arch… | `Ctrl+Shift+K` | Ú2 menu | `contact_sheet` |
 | Přejmenovat | `F2` | Ú1 na očích | `rename` |
 | Kopírovat do… | `F5` | Ú1 na očích | `copy_to` |
 | Přesunout do… | `F6` | Ú1 na očích | `move_to` |
@@ -67,6 +68,19 @@ Klávesa s předponou `v:` platí jen v prohlížeči obrázku, `b:` jen v sezna
 | Pokročilé › Sépie | – | Ú3 zanořené | `sepia` |
 | Pokročilé › Odstranit průhlednost (na bílé) | – | Ú3 zanořené | `flatten` |
 | Pokročilé › Odstranit metadata (EXIF, GPS) při uložení | – | Ú3 zanořené | `strip_meta` |
+| Hodnocení › ★ 1 hvězdička | `v:Alt+1`; `b:Alt+1` | Ú2 menu | `rate_1` |
+| Hodnocení › ★★ 2 hvězdičky | `v:Alt+2`; `b:Alt+2` | Ú2 menu | `rate_2` |
+| Hodnocení › ★★★ 3 hvězdičky | `v:Alt+3`; `b:Alt+3` | Ú2 menu | `rate_3` |
+| Hodnocení › ★★★★ 4 hvězdičky | `v:Alt+4`; `b:Alt+4` | Ú2 menu | `rate_4` |
+| Hodnocení › ★★★★★ 5 hvězdiček | `v:Alt+5`; `b:Alt+5` | Ú2 menu | `rate_5` |
+| Hodnocení › Bez hodnocení | `v:Alt+0`; `b:Alt+0` | Ú2 menu | `rate_0` |
+| Hodnocení › Barva: červená | `v:Alt+6`; `b:Alt+6` | Ú2 menu | `label_red` |
+| Hodnocení › Barva: žlutá | `v:Alt+7`; `b:Alt+7` | Ú2 menu | `label_yellow` |
+| Hodnocení › Barva: zelená | `v:Alt+8`; `b:Alt+8` | Ú2 menu | `label_green` |
+| Hodnocení › Barva: modrá | `v:Alt+9`; `b:Alt+9` | Ú2 menu | `label_blue` |
+| Hodnocení › Barva: fialová | – | Ú2 menu | `label_purple` |
+| Hodnocení › Bez barvy | – | Ú2 menu | `label_none` |
+| Hodnocení › Štítky (klíčová slova)… | `Ctrl+T` | Ú2 menu | `tags_edit` |
 
 ## Zobrazení
 
@@ -96,6 +110,7 @@ Klávesa s předponou `v:` platí jen v prohlížeči obrázku, `b:` jen v sezna
 | Řazení › Řadit podle velikosti | `Ctrl+F6` | Ú2 menu | `sort_size` |
 | Řazení › Řadit podle rozměrů | – | Ú3 zanořené | `sort_dims` |
 | Řazení › Řadit podle data pořízení (EXIF) | – | Ú3 zanořené | `sort_taken` |
+| Řazení › Řadit podle hodnocení ★ | – | Ú2 menu | `sort_rating` |
 | Řazení › Sestupně | `Ctrl+F8` | Ú2 menu | `sort_desc` |
 | Obnovit | `b:Ctrl+R` | Ú2 menu | `refresh` |
 | Panely › Panel složek | – | Ú2 menu | `panel_tree` |
@@ -169,4 +184,4 @@ go_back · go_forward · go_up · refresh · fav_menu · view_thumbs · view_det
 
 F1 Nápověda · F2 Přejmen. · F3 Zobrazit · F4 Upravit · F5 Kopírovat · F6 Přesunout · F7 Nová složka · F8 Smazat · F9 Převést · F11 Celá obr. · F12 Prezentace
 
-Celkem 116 operací.
+Celkem 131 operací.

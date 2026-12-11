@@ -5,11 +5,19 @@ from PySide6.QtCore import QAbstractTableModel, QMimeData, QModelIndex, QRect, Q
 from PySide6.QtGui import QColor, QFont, QIcon, QPalette, QPen
 from PySide6.QtWidgets import QApplication, QFileIconProvider, QStyle, QStyledItemDelegate
 
-from ..core import meta, vfs
+from ..core import meta, vfs, xmpmeta
 
 ENTRY_ROLE = Qt.ItemDataRole.UserRole + 1
-COLS = [('name', 'Název'), ('size', 'Velikost'), ('type', 'Typ'), ('dims', 'Rozměry'), ('mtime', 'Změněno'),
-        ('taken', 'Pořízeno'), ('attrs', 'Atributy')]
+COLS = [('name', 'Název'), ('rating', 'Hodnocení'), ('size', 'Velikost'), ('type', 'Typ'), ('dims', 'Rozměry'),
+        ('mtime', 'Změněno'), ('taken', 'Pořízeno'), ('attrs', 'Atributy'), ('tags', 'Štítky')]
+SORT_OF_COL = {'name': 'name', 'size': 'size', 'type': 'type', 'dims': 'dims', 'mtime': 'date', 'taken': 'taken',
+               'attrs': 'name', 'rating': 'rating', 'tags': 'name'}
+LABEL_COLORS = {k: c for k, (_, c) in xmpmeta.LABELS.items()}
+
+
+def tags_of(m):
+    """(hodnocení, značka, štítky) z meta položky; prázdné, když ještě nejsou načtené."""
+    return m.get('tags') or (0, '', ())
 
 
 class FileModel(QAbstractTableModel):
@@ -47,6 +55,8 @@ class FileModel(QAbstractTableModel):
                 v = (m.get('w') or 0) * (m.get('h') or 0)
             elif k == 'taken':
                 v = m.get('taken') or ''
+            elif k == 'rating':
+                v = (tags_of(m)[0], vfs.natural_key(e.name))
             else:
                 v = vfs.natural_key(e.name)
             return v
@@ -109,6 +119,9 @@ class FileModel(QAbstractTableModel):
             return self.tooltip(e)
         if role == Qt.ItemDataRole.TextAlignmentRole and col in ('size', 'dims'):
             return int(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+        if role == Qt.ItemDataRole.ForegroundRole and col == 'rating':
+            lab = tags_of(self.meta.get(e.vpath, {}))[1]
+            return QColor(LABEL_COLORS.get(lab, '#b8860b'))
         return None
 
     def _text(self, e, col):
@@ -131,6 +144,11 @@ class FileModel(QAbstractTableModel):
             return f'{t[8:10]}.{t[5:7]}.{t[0:4]} {t[11:16]}' if len(t) >= 16 else t
         if col == 'attrs':
             return ''.join(ch for bit, ch in ((1, 'r'), (2, 'h'), (4, 's'), (0x20, 'a')) if e.attrs & bit)
+        if col == 'rating':
+            r, lab, _ = tags_of(m)
+            return ('★' * r) + ('  ' + xmpmeta.LABELS[lab][0] if lab in xmpmeta.LABELS else '')
+        if col == 'tags':
+            return ', '.join(tags_of(m)[2])
         return ''
 
     def tooltip(self, e):
@@ -146,6 +164,11 @@ class FileModel(QAbstractTableModel):
         if e.kind not in ('dir',):
             lines.append(meta.short_size(e.size))
         lines.append(meta.fmt_time(e.mtime))
+        r, lab, kw = tags_of(m)
+        if r or lab:
+            lines.append(('★' * r + ' ' if r else '') + (xmpmeta.LABELS[lab][0] if lab in xmpmeta.LABELS else lab))
+        if kw:
+            lines.append('Štítky: ' + ', '.join(kw))
         return '\n'.join(lines)
 
     def icon_for(self, e):
@@ -183,9 +206,10 @@ class FileModel(QAbstractTableModel):
         self._thumb_icons.clear()
 
     def sort(self, column, order=Qt.SortOrder.AscendingOrder):
-        key = {'name': 'name', 'size': 'size', 'type': 'type', 'dims': 'dims', 'mtime': 'date',
-               'taken': 'taken', 'attrs': 'name'}[COLS[column][0]]
-        self.resort(key, order == Qt.SortOrder.DescendingOrder)
+        self.resort(SORT_OF_COL[COLS[column][0]], order == Qt.SortOrder.DescendingOrder)
+
+    def set_tags(self, vpath, tags):
+        self.set_thumb(vpath, None, {'tags': tags})
 
     def flags(self, index):
         f = super().flags(index)
@@ -282,8 +306,30 @@ class ThumbDelegate(QStyledItemDelegate):
         p.drawText(rr, Qt.AlignmentFlag.AlignCenter, label)
         p.restore()
 
+    def _rating_badge(self, p, e, box):
+        r, lab, _ = tags_of(self.model.meta.get(e.vpath, {}))
+        if lab:
+            p.fillRect(QRect(box.left() + 1, box.bottom() - 4, box.width() - 2, 4), QColor(LABEL_COLORS.get(lab, '#777')))
+        if not r:
+            return
+        p.save()
+        f = QFont(p.font())
+        f.setPointSizeF(max(7.0, f.pointSizeF()))
+        p.setFont(f)
+        text = '★' * r
+        fm = p.fontMetrics()
+        rr = QRect(box.left() + 3, box.bottom() - fm.height() - 6, fm.horizontalAdvance(text) + 6, fm.height())
+        p.setRenderHint(p.RenderHint.Antialiasing)
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(QColor(0, 0, 0, 140))
+        p.drawRoundedRect(rr, 3, 3)
+        p.setPen(QColor('#ffc83d'))
+        p.drawText(rr, Qt.AlignmentFlag.AlignCenter, text)
+        p.restore()
+
     def _badge(self, p, e, box):
         self._ai_badge(p, e, box)
+        self._rating_badge(p, e, box)
         m = self.model.meta.get(e.vpath, {})
         label = ''
         if e.kind == 'archive':
@@ -299,7 +345,7 @@ class ThumbDelegate(QStyledItemDelegate):
         p.setFont(f)
         w = p.fontMetrics().horizontalAdvance(label) + 6
         h = p.fontMetrics().height()
-        rr = QRect(box.right() - w - 2, box.bottom() - h - 2, w, h)
+        rr = QRect(box.right() - w - 2, box.bottom() - h - 6, w, h)
         p.fillRect(rr, QColor(0, 0, 0, 150))
         p.setPen(QColor('white'))
         p.drawText(rr, Qt.AlignmentFlag.AlignCenter, label)

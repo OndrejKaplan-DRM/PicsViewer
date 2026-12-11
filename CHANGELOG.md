@@ -1,5 +1,20 @@
 # Změny
 
+## 1.2.0 – 2026-12-11
+
+- **Hodnocení, barvy a štítky do XMP:** Alt+1…5 hvězdičky (Alt+0 nebo stejná klávesa znovu zruší), Alt+6…9 barevné
+  značky, Ctrl+T štítky; i pro víc vybraných souborů. Zapisuje se jako v Lightroomu a Bridge (xmp:Rating, xmp:Label,
+  dc:subject) a navíc MicrosoftPhoto:Rating / EXIF Rating pro Průzkumník. JPEG, PNG a WebP beze změny obrazu (jen
+  blok XMP), ostatní formáty a RAW do vedlejšího `jméno.xmp`, který jde se souborem při přejmenování, kopii, přesunu
+  i mazání. Datum změny souboru zůstává (volba). Zpět/Znovu bez kopie fotky.
+- Hvězdičky a barevný pruh na miniaturách, sloupce **Hodnocení** a **Štítky**, sekce v Informacích a ve stavovém řádku,
+  řazení podle hodnocení, filtr „Hodnocení: ★★★ a víc / barva…“ a `#štítek` v řádku Filtr.
+- **Kontaktní arch** (Ctrl+Shift+K): mřížka miniatur na stránky s popisky, hvězdičkami a záhlavím; živý náhled; tisk,
+  PDF nebo obrázky stran.
+- **RAR a CBR** jako složky přes nainstalovaný 7-Zip (i RAR5); bez 7-Zipu srozumitelná hláška.
+- Uložení upraveného obrázku přes původní soubor zachová hodnocení zapsané po otevření (XMP se bere z disku).
+- Skok do oblíbené složky Ctrl+1…9 je teď v kontrole kolizí kláves (dřív mimo registr akcí).
+
 ## 1.1.0 – 2026-12-08
 
 - **Zpět / Znovu srozumitelně:** kroky mají jména („Zpět: Otočeno doprava“), šipka u tlačítek ukáže seznam kroků,

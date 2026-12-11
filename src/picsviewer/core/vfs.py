@@ -111,6 +111,8 @@ class _Archive:
             self._open_zip()
         elif low.endswith(('.7z', '.cb7')):
             self._open_7z()
+        elif low.endswith(('.rar', '.cbr')) or _is_rar(path):
+            self._open_rar()
         else:
             self._open_tar()
 
@@ -153,8 +155,19 @@ class _Archive:
                     self.members[fi.filename] = (fi.uncompressed, mt)
                     self._names[fi.filename] = fi.filename
 
+    def _open_rar(self):
+        from . import sevenzip
+        self.kind = 'rar'
+        for raw, size, mt in sevenzip.list_members(self.path, SEVENZIP_PATH[0]):
+            name = raw.replace('\\', '/')
+            self.members[name] = (size, mt)
+            self._names[name] = raw
+
     def read(self, inner: str) -> bytes:
         name = self._names.get(inner, inner)
+        if self.kind == 'rar':
+            from . import sevenzip
+            return sevenzip.read(self.path, name, SEVENZIP_PATH[0])
         with self.lock:
             if self._zip:
                 return self._zip.read(name)
@@ -189,6 +202,17 @@ class _Archive:
         for h in (self._zip, self._tar):
             if h:
                 h.close()
+
+
+SEVENZIP_PATH = ['']     # nastavená cesta k 7z.exe (Nastavení → Soubory), prázdné = najít
+
+
+def _is_rar(path):
+    try:
+        with open(path, 'rb') as fh:
+            return fh.read(7) in (b'Rar!\x1a\x07\x00', b'Rar!\x1a\x07\x01')
+    except OSError:
+        return False
 
 
 def _looks_utf8(raw: bytes) -> bool:

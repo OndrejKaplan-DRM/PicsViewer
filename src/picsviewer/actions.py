@@ -33,6 +33,8 @@ ACTIONS = [
       'Převod do jiného formátu s volbou kvality a odhadem velikosti'),
     A('batch', 'Dávkový převod a přejmenování…', 'Ctrl+B; v:B', 'Soubor', 2, 'batch'),
     A('print', 'Tisk…', 'Ctrl+P', 'Soubor', 1, 'print', 'Tisk s náhledem; přizpůsobení stránce nebo skutečná velikost'),
+    A('contact_sheet', 'Kontaktní arch…', 'Ctrl+Shift+K', 'Soubor', 2, 'sheet',
+      'Mřížka miniatur na stránky: tisk, PDF nebo obrázky; z výběru (2+) nebo celé složky'),
     A('-'),
     A('rename', 'Přejmenovat', 'F2', 'Soubor', 1, 'rename'),
     A('copy_to', 'Kopírovat do…', 'F5', 'Soubor', 1, 'copy'),
@@ -86,6 +88,22 @@ ACTIONS = [
     A('sepia', 'Sépie', '', 'Obrázek/Pokročilé', 3),
     A('flatten', 'Odstranit průhlednost (na bílé)', '', 'Obrázek/Pokročilé', 3),
     A('strip_meta', 'Odstranit metadata (EXIF, GPS) při uložení', '', 'Obrázek/Pokročilé', 3, check=True),
+    A('-'),
+    A('rate_1', '★ 1 hvězdička', 'v:Alt+1; b:Alt+1', 'Obrázek/Hodnocení', 2, 'star',
+      'Hodnocení do XMP (Lightroom, Bridge, Průzkumník); stejná klávesa znovu hodnocení zruší'),
+    A('rate_2', '★★ 2 hvězdičky', 'v:Alt+2; b:Alt+2', 'Obrázek/Hodnocení', 2),
+    A('rate_3', '★★★ 3 hvězdičky', 'v:Alt+3; b:Alt+3', 'Obrázek/Hodnocení', 2),
+    A('rate_4', '★★★★ 4 hvězdičky', 'v:Alt+4; b:Alt+4', 'Obrázek/Hodnocení', 2),
+    A('rate_5', '★★★★★ 5 hvězdiček', 'v:Alt+5; b:Alt+5', 'Obrázek/Hodnocení', 2),
+    A('rate_0', 'Bez hodnocení', 'v:Alt+0; b:Alt+0', 'Obrázek/Hodnocení', 2),
+    A('label_red', 'Barva: červená', 'v:Alt+6; b:Alt+6', 'Obrázek/Hodnocení', 2),
+    A('label_yellow', 'Barva: žlutá', 'v:Alt+7; b:Alt+7', 'Obrázek/Hodnocení', 2),
+    A('label_green', 'Barva: zelená', 'v:Alt+8; b:Alt+8', 'Obrázek/Hodnocení', 2),
+    A('label_blue', 'Barva: modrá', 'v:Alt+9; b:Alt+9', 'Obrázek/Hodnocení', 2),
+    A('label_purple', 'Barva: fialová', '', 'Obrázek/Hodnocení', 2),
+    A('label_none', 'Bez barvy', '', 'Obrázek/Hodnocení', 2),
+    A('tags_edit', 'Štítky (klíčová slova)…', 'Ctrl+T', 'Obrázek/Hodnocení', 2, 'tag',
+      'Štítky do XMP (dc:subject); filtr #štítek v řádku Filtr'),
     # --- Zobrazení ---
     A('view_image', 'Zobrazit obrázek', 'F3', 'Zobrazení', 1, 'view'),
     A('back_to_list', 'Zpět na seznam souborů', 'v:Esc', 'Zobrazení', 2, 'list'),
@@ -114,6 +132,7 @@ ACTIONS = [
     A('sort_size', 'Řadit podle velikosti', 'Ctrl+F6', 'Zobrazení/Řazení', 2, check=True),
     A('sort_dims', 'Řadit podle rozměrů', '', 'Zobrazení/Řazení', 3, check=True),
     A('sort_taken', 'Řadit podle data pořízení (EXIF)', '', 'Zobrazení/Řazení', 3, check=True),
+    A('sort_rating', 'Řadit podle hodnocení ★', '', 'Zobrazení/Řazení', 2, check=True),
     A('sort_desc', 'Sestupně', 'Ctrl+F8', 'Zobrazení/Řazení', 2, check=True),
     A('-'),
     A('refresh', 'Obnovit', 'b:Ctrl+R', 'Zobrazení', 2, 'refresh'),
@@ -181,6 +200,7 @@ FKEYS = [('F1', 'keys_help', 'Nápověda'), ('F2', 'rename', 'Přejmen.'), ('F3'
          ('F11', 'fullscreen', 'Celá obr.'), ('F12', 'slideshow', 'Prezentace')]
 
 BY_ID = {a.id: a for a in ACTIONS if a.id != '-'}
+FAV_KEYS = [f'Ctrl+{i}' for i in range(1, 10)]     # skok do oblíbené složky 1–9 (mainwin, mimo registr akcí)
 
 
 def split_key(k):
@@ -227,6 +247,8 @@ class Keymap:
                 out.append(f'{seq} [{ctx}]: ' + ', '.join(ids))
             if ctx in 'vb' and ('g', seq) in self._index:
                 out.append(f'{seq}: globální {self._index[("g", seq)]} zastíní {ctx}:{ids}')
+            if seq in _FAV:
+                out.append(f'{seq} [{ctx}]: {ids} koliduje se skokem do oblíbené složky')
         return out
 
 
@@ -255,3 +277,4 @@ def norm(seq: str) -> str:
 _NAMED = {n.lower(): n for n in ('Space', 'Esc', 'Del', 'PgUp', 'PgDown', 'Home', 'End', 'Left', 'Right', 'Up', 'Down',
                                  'Return', 'Enter', 'Backspace', 'Tab', 'Ins', *(f'F{i}' for i in range(1, 25)))}
 _NAMED.update({'escape': 'Esc', 'delete': 'Del', 'pagedown': 'PgDown', 'pageup': 'PgUp', 'insert': 'Ins'})
+_FAV = {norm(k) for k in FAV_KEYS}

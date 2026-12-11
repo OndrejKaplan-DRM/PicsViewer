@@ -107,6 +107,16 @@ def prepare(im: Image.Image, writer: str, keep_meta=True, pixels_oriented=True):
                     extra['exif'] = ex.tobytes()
             except Exception:   # noqa: BLE001
                 pass
+        xmp = im.info.get('xmp') or im.info.get('XML:com.adobe.xmp')   # hodnocení a štítky (XMP) zůstanou
+        if xmp:
+            xb = xmp if isinstance(xmp, bytes) else str(xmp).encode('utf-8')
+            if writer in ('JPEG', 'WEBP', 'AVIF'):
+                extra['xmp'] = xb
+            elif writer == 'PNG':
+                from PIL.PngImagePlugin import PngInfo
+                pi = PngInfo()
+                pi.add_itxt('XML:com.adobe.xmp', xb.decode('utf-8', 'replace'))
+                extra['pnginfo'] = pi
         if 'dpi' in im.info and writer in ('JPEG', 'PNG', 'TIFF', 'BMP', 'PCX'):
             extra['dpi'] = tuple(float(v) for v in (im.info['dpi'] if isinstance(im.info['dpi'], tuple)
                                                     else (im.info['dpi'], im.info['dpi'])))
@@ -126,13 +136,24 @@ def encode(im: Image.Image, writer: str, opts=None, keep_meta=True, pixels_orien
 
 
 def save(im: Image.Image, path: str, writer: str | None = None, opts=None, keep_meta=True,
-         pixels_oriented=True) -> int:
-    """Uloží atomicky (dočasný soubor + přejmenování). Vrátí velikost v bajtech."""
+         pixels_oriented=True, same_file=False) -> int:
+    """Uloží atomicky (dočasný soubor + přejmenování). Vrátí velikost v bajtech.
+
+    same_file: přepisuje se původní soubor – XMP (hodnocení, štítky) se vezme čerstvě z disku, ne z načtení.
+    """
     if writer is None:
         f = formatdb.for_name(path)
         if not f or not f.writable:
             raise ValueError(f'Do formátu „{os.path.splitext(path)[1]}“ neumím zapisovat.')
         writer = f.write
+    if same_file and keep_meta and os.path.isfile(path):
+        try:
+            from .aidetect import read_blocks
+            fresh = read_blocks(path).xmp
+            if fresh and fresh[0] != im.info.get('xmp'):
+                im.info['xmp'] = fresh[0]
+        except (OSError, ValueError):
+            pass
     data = encode(im, writer, opts, keep_meta, pixels_oriented)
     tmp = path + '.pvtmp'
     with open(tmp, 'wb') as fh:

@@ -341,3 +341,21 @@ def test_pdf_date_format():
     from picsviewer.core.meta import pdf_date
     assert pdf_date("D:20240131142500+01'00'") == '31.01.2024 14:25:00'
     assert pdf_date('Microsoft Word') == 'Microsoft Word'
+
+
+def test_rar_cbr_via_7zip(samples_dir):
+    from picsviewer.core import sevenzip
+    out = sevenzip.parse_slt('Path = a\\b.jpg\nFolder = -\nSize = 12\nModified = 2025-12-06 06:46:40.0000000\n\n'
+                             'Path = a\nFolder = +\nSize = 0\n\n'
+                             'Path = c.txt\nSize = x\nAttributes = A\n')
+    assert [(p, s) for p, s, _ in out] == [('a\\b.jpg', 12), ('c.txt', 0)] and out[0][2] > 0
+    cbr = os.path.join(samples_dir, 'komiks.cbr')
+    if not sevenzip.find():
+        with pytest.raises(OSError, match='7-Zip'):
+            vfs.list_dir(cbr)
+        pytest.skip('7-Zip není nainstalovaný')
+    names = [e.name for e in vfs.list_dir(cbr)]
+    assert names == ['..', 'bonus', 'strana_01.jpg', 'strana_02.jpg']
+    e = vfs.entry_for(os.path.join(cbr, 'bonus', 'obalka.jpg'))
+    assert e.in_archive and len(vfs.read_bytes(e)) == e.size
+    assert imageio.thumbnail(vfs.entry_for(cbr), 64)[0] is not None      # obálka komiksu = první obrázek

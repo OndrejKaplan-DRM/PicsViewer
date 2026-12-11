@@ -1,6 +1,6 @@
 # Seznam funkcí PicsViewer
 
-Stav k verzi 1.1.0 (2026-12-08). **Ú1** = na očích (panel nástrojů, F-klávesy, běžná klávesa), **Ú2** = hlavní menu,
+Stav k verzi 1.2.0 (2026-12-11). **Ú1** = na očích (panel nástrojů, F-klávesy, běžná klávesa), **Ú2** = hlavní menu,
 **Ú3** = zanořené (podmenu Pokročilé, Nastavení). ✓ hotovo a otestováno · ◐ hotovo, bez automatického testu ·
 ☐ návrh do dalších verzí. Konkrétní klávesy: [OPERACE.md](OPERACE.md), formáty: [FORMATY.md](FORMATY.md).
 
@@ -51,6 +51,7 @@ qimgv – skok do další složky; macOS Quick Look – mezerník.
 | Nedávné složky | Ú2 | ◐ |
 | Další / předchozí složka (Ctrl+Shift+PgDn/PgUp) | Ú3 | ◐ |
 | Archivy ZIP, CBZ, 7z, TAR(.gz/.bz2/.xz) jako složky, české názvy z Windows (CP852) | Ú1 | ✓ test_archives |
+| RAR a CBR (i RAR5) jako složky přes nainstalovaný 7-Zip (nebo 7z.exe + 7z.dll vedle programu / v `Boy\7-Zip`); bez 7-Zipu srozumitelná hláška; cesta v Nastavení → Soubory | Ú1 | ✓ test_rar_cbr_via_7zip, CI rar_7zip |
 | F2 přejmenovat, F5 kopírovat, F6 přesunout (oblíbené a poslední cíle), F7 nová složka | Ú1 | ✓ test_fileops |
 | Del do Koše, Shift+Del trvale, potvrzení; konflikty jmen (přepsat/přeskočit/přejmenovat, pro všechny) | Ú1 | ✓ |
 | Rozbalení z archivu (F5 z archivu) | Ú2 | ✓ test_extract_from_archive |
@@ -123,6 +124,19 @@ qimgv – skok do další složky; macOS Quick Look – mezerník.
 | Duplicity: stejné soubory (velikost → otisk → SHA-1) i podobné fotky (dHash, přísnost 0–7, otisky v cache), skupiny se zvýrazněným nejlepším kusem, označit vše kromě nejlepšího, náhled, porovnat skupinu, do Koše / přesunout (jde vrátit) | Ú2 | ✓ test_dupes_core, test_dupes_dialog_trash_and_undo |
 | Rychlé třídění (T v prohlížeči): 1–9 = přesunout / kopírovat do připravené složky a ukázat další, 0 = přeskočit; funguje s českou horní řadou i numerickou klávesnicí; lišta s cíli; každý krok vrátí Ctrl+Z | Ú2 | ✓ test_quick_sort_digits_and_undo |
 
+## 5c. Hodnocení, barvy a štítky (XMP)
+
+| Funkce | Úroveň | Stav |
+|---|---|---|
+| Hodnocení 1–5 ★ (Alt+1…5, Alt+0 zruší, stejná klávesa znovu zruší), barevné značky (Alt+6…9 červená, žlutá, zelená, modrá; fialová a „bez barvy“ v menu), štítky Ctrl+T s nedávnými štítky; i pro víc vybraných souborů najednou | Ú1 | ✓ test_ui_rate_label_tags_filter_undo |
+| Zápis jako Lightroom / Bridge: xmp:Rating, xmp:Label, dc:subject; navíc MicrosoftPhoto:Rating a EXIF Rating, ať hvězdičky ukáže i Průzkumník; cizí pole XMP zůstanou | — | ✓ test_foreign_xmp_and_exif_rating_kept |
+| JPEG, PNG, WebP: jen výměna bloku XMP, obraz se nepřekóduje, datum změny zůstane (volba); ostatní formáty a RAW do vedlejšího `jméno.xmp`; volba „vždy vedle“ | Ú2 | ✓ test_embed_roundtrip_lossless, test_sidecar_formats_and_mode |
+| Vedlejší .xmp jde se souborem při přejmenování, kopii, přesunu, dávce a mazání; RAW + JPEG se stejným jménem sdílený .xmp nechá na místě | — | ✓ test_sidecar_follows_rename_move_delete |
+| Zpět / Znovu: deník si u změn v souboru pamatuje jen pole před a po (žádná kopie fotky) | Ú1 | ✓ test_journal_meta_undo_redo_without_copy |
+| Zobrazení: hvězdičky a barevný pruh na miniaturách, sloupce Hodnocení a Štítky v Podrobnostech, sekce v Informacích, stavový řádek, rychlý náhled; řazení podle hodnocení | Ú1 | ✓ CI shot_rating, shot_rating_details |
+| Filtr: rozbalovací „Hodnocení: vše / ★★★ a víc / bez hodnocení / barva…“ vedle řádku Filtr; `#štítek` v řádku Filtr | Ú1 | ✓ test_filter_logic |
+| Uložení upraveného obrázku přes původní soubor vezme hodnocení čerstvě z disku (neztratí se) | — | ✓ test_embed… (saveimg same_file) |
+
 ## 6. Ukládání, převody, tisk
 
 | Funkce | Úroveň | Stav |
@@ -131,6 +145,7 @@ qimgv – skok do další složky; macOS Quick Look – mezerník.
 | Uložit jako / převést (F9, S): formát, volby, živý odhad velikosti a bitů na pixel, zachovat / odstranit metadata | Ú1 | ✓ |
 | Dávkový převod a přejmenování (Ctrl+B): formát, kvalita, zmenšení, šablona {jmeno} {n} {porizeno} {datum}, ukázka jmen | Ú2 | ✓ test_batch_convert_and_rename |
 | Tisk s náhledem: přizpůsobit stránce / skutečná velikost podle DPI / měřítko, okraje, orientace podle obrázku, jméno pod obrázkem, víc souborů = víc stran | Ú1 | ✓ test_print_to_pdf |
+| Kontaktní arch (Ctrl+Shift+K): mřížka sloupců × řádků, mezery, papír A3–A5/Letter, orientace, popisky (jméno, datum, rozměry, velikost) s hvězdičkami, záhlaví se stranou, vyplnit buňku; živý náhled; tisk, náhled tisku, PDF, obrázky stran JPEG/PNG; z výběru (2+) nebo celé složky | Ú2 | ✓ test_sheet.py, CI contact_sheet + shot_sheet |
 
 ## 7. Konfigurace a přenositelnost
 
@@ -149,9 +164,8 @@ qimgv – skok do další složky; macOS Quick Look – mezerník.
 
 ## 8. Návrhy do dalších verzí (☐)
 
-- ☐ Hodnocení / štítky do XMP a filtr podle nich.
-- ☐ Kontaktní arch (více miniatur na stránku tisku).
 - ☐ Věrný náhled DOCX/XLSX přes nainstalovaný Office nebo LibreOffice (volitelné, pomalé).
-- ☐ RAR/CBR přes 7z.exe, pokud je nainstalovaný 7-Zip.
+- ☐ Sada „Boy“: menu „Otevřít v…“ pro PDF-boy, OCR-boy a Paint-Boy podle `nastroj.json` v sourozeneckých složkách.
+- ☐ Štítky jako strom (lr:hierarchicalSubject), hromadné přejmenování štítku ve složce.
 - ☐ Detekce AI z pixelů (model klasifikátoru) – zatím jen metadata; ověření podpisu C2PA offline (knihovna c2pa).
 - ☐ Mazání z Koše a trvalé smazání vratně (dnes vrací jen mazání do Koše).

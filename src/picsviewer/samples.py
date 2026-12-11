@@ -164,6 +164,29 @@ def _archives(root, rgb):
             z.writestr(jpg, 'sedm/foto.jpg')
     except Exception:   # noqa: BLE001
         pass
+    with open(os.path.join(root, 'komiks.cbr'), 'wb') as fh:
+        fh.write(rar4_stored([('strana_01.jpg', jpg), ('strana_02.jpg', jpg), ('bonus/obalka.jpg', jpg)]))
+
+
+def rar4_stored(files, mtime=1765000000):
+    """Archiv RAR 4 bez komprese (metoda „store“) – formát je volně popsaný, ke čtení stačí 7-Zip."""
+    import struct
+    import time
+    import zlib
+
+    def hdr(htype, flags, body):
+        rest = struct.pack('<BHH', htype, flags, 7 + len(body)) + body
+        return struct.pack('<H', zlib.crc32(rest) & 0xFFFF) + rest
+    lt = time.localtime(mtime)
+    dos = ((lt.tm_year - 1980) << 25) | (lt.tm_mon << 21) | (lt.tm_mday << 16) | (lt.tm_hour << 11) \
+        | (lt.tm_min << 5) | (lt.tm_sec // 2)
+    out = b'Rar!\x1a\x07\x00' + hdr(0x73, 0, struct.pack('<HI', 0, 0))
+    for name, data in files:
+        nb = name.replace('/', '\\').encode('ascii')
+        body = struct.pack('<IIBIIBBHI', len(data), len(data), 2, zlib.crc32(data) & 0xFFFFFFFF, dos, 20, 0x30,
+                           len(nb), 0x20) + nb
+        out += hdr(0x74, 0x8000, body) + data
+    return out + hdr(0x7B, 0x4000, b'')
 
 
 def _dicom(path):

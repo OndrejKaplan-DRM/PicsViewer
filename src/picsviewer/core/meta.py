@@ -317,8 +317,29 @@ def dicom_rows(ds):
 
 
 # ---------- celek ----------
+def tags_rows(entry):
+    """Hodnocení, barva a štítky z XMP (soubor nebo vedlejší .xmp); prázdné = nic není nastaveno."""
+    if entry.inner or entry.fmt is None or entry.fmt.cat not in ('image', 'raw'):
+        return []
+    from . import xmpmeta
+    t = xmpmeta.read(entry.real)
+    if not (t.rating or t.label or t.keywords):
+        return []
+    rows = [('Hodnocení', t.stars() or 'bez hodnocení')]
+    if t.label:
+        rows.append(('Barva', xmpmeta.LABELS.get(t.label, (t.label,))[0]))
+    if t.keywords:
+        rows.append(('Štítky', ', '.join(t.keywords)))
+    rows.append(('Uloženo', 'v souboru (XMP)' if t.source == 'soubor' else 'vedle v ' + os.path.basename(
+        xmpmeta.find_sidecar(entry.real))))
+    return rows
+
+
 def gather(entry: vfs.Entry, doc=None, pil=None, shown=None):
     sections = [('Soubor', file_section(entry))]
+    tr = tags_rows(entry)
+    if tr:
+        sections.append(('Hodnocení a štítky', tr))
     if pil is not None:
         sections.append(('Obrázek', image_section(pil, doc, shown)))
         if entry.fmt is not None and entry.fmt.cat == 'image':

@@ -45,6 +45,21 @@ vedle sebe, duplicity, rychlé třídění klávesami, přiřazení přípon.
   procesu a Windows DLL uvolnil. Oprava: `winshell.keep_com_alive()` (CoIncrementMTAUsage) při startu programu,
   samotestu i testů; Koš ve Windows vlastním SHFileOperationW ve vlákně (send2trash při importu volá WMI).
 
+## Stav k 2026-12-11 (verze 1.2.0)
+
+Zadání Ondřeje (2026-12-11): AI na miniaturách nechat (2a), detekce AI dál jen z metadat (bez odpovědi = beze změny);
+další krok a) hodnocení hvězdičkami a štítky do XMP + b) kontaktní arch pro tisk + c) RAR/CBR přes 7-Zip; zarovnat
+se standardy, předávka, aktualizace skillů.
+- Hotovo a), b), c); testy: `tests/test_xmp.py` (7), `tests/test_sheet.py` (3), `test_rar_cbr_via_7zip`; samotest
+  `selftest_v12.py` (xmp_embed, xmp_undo_sidecar, contact_sheet, rar_7zip) a v `_ui` krok ui_rating se snímky
+  shot_rating, shot_rating_details, shot_sheet.
+- Klávesy hodnocení **Alt+číslice** (ne Ctrl): Ctrl+1…9 už patří oblíbeným složkám (bylo mimo registr akcí, kolizi
+  odhalil až test; teď `actions.FAV_KEYS` v `Keymap.collisions()`). Alt+číslice čte `ui/keys.py` podle VK, takže
+  funguje i česká horní řada; při rychlém třídění jdou holé číslice na třídění a Alt+číslice na hodnocení.
+- 7-Zip se nebalí (LGPL + omezení unRAR); hledá se v Nastavení, vedle programu, v `7-Zip` / `7zip` podsložce
+  programu i jeho rodiče (sada Boy), v registru, Program Files a PATH. Vzorek `komiks.cbr` je ručně složený RAR 4
+  „stored“ (`samples.rar4_stored`), ověřený 7-Zipem i knihovnou rarfile.
+
 ## Rozhodnutí (proč)
 
 | Rozhodnutí | Proč | Alternativy |
@@ -65,6 +80,11 @@ vedle sebe, duplicity, rychlé třídění klávesami, přiřazení přípon.
 | Detekce AI jen z metadat (IPTC DST, C2PA, parametry generátorů), ne z pixelů | offline, rychlé, vysvětlitelné, bez modelu stovek MB; poctivě s mezemi | klasifikátor (falešné poplachy, velikost, rychle zastará) |
 | Podobné obrázky dHash 64 b + 8 pásem po 8 bitech (LSH) | práh ≤ 7 zaručeně najde kandidáty; tisíce fotek za sekundy; otisky v `thumbs.db` | pHash (pomalejší), porovnání každý s každým |
 | Přípony jen HKCU + otevřít Nastavení Windows | Windows 10/11 nedovolí programu nastavit výchozí (hash UserChoice); bez práv správce | zápis UserChoice (nefunkční), HKLM (správce) |
+| Hodnocení a štítky v XMP uvnitř JPEG/PNG/WebP (výměna bloku bez překódování), jinak vedlejší `jméno.xmp` | kompatibilní s Lightroomem, Bridge, darktable i Průzkumníkem (MicrosoftPhoto:Rating, EXIF Rating); hodnocení putuje se souborem | vlastní databáze (nepřenosná, jiné programy ji nevidí), vždy .xmp (Lightroom u JPEG vedlejší .xmp nečte) |
+| Datum změny se při zápisu hodnocení zachová (volba `tags.keep_mtime`) | řazení podle data se při hodnocení nerozhází, soubor „neposkočí“ na konec | změnit datum (zálohy podle data+velikosti by změnu poznaly; riziko popsané v tipu volby) |
+| Deník: položka `meta` = jen pole před a po | hodnocení 300 fotek nezkopíruje 300 × 8 MB do `cache\undo` (flashka) | `swap` s kopií celého souboru |
+| Kontaktní arch kreslí jedna funkce `paint_page` pro tisk, PDF, obrázky i náhled | stejný výsledek všude, testovatelné bez tiskárny | QPrintPreview jen pro tisk |
+| RAR přes externí 7-Zip | čtení RAR5 bez vlastní implementace; licence unRAR nedovoluje balit dekodér bez omezení | rarfile + unrar.dll (další binárka), py7zr (RAR neumí) |
 | Jedna instance jen pro start s cestou (QLocalServer, odpověď „ok“; bez potvrzení se otevře vlastní okno) | dvojklik v Průzkumníku otevře soubor ve stejném okně; obyčejné spuštění dál otevře nové okno | vždy jedna instance |
 
 ## Jak ověřit změnu ve Windows
@@ -77,9 +97,16 @@ vedle sebe, duplicity, rychlé třídění klávesami, přiřazení přípon.
 
 ## Známé meze a otevřené body
 
-- RAW bez reálného vzorku (generátor RAW neexistuje) – ověřit na fotce z fotoaparátu.
+- RAW bez reálného vzorku (generátor RAW neexistuje) – ověřit na fotce z fotoaparátu (i vedlejší .xmp k RAW).
 - Ctrl+1…9 na české klávesnici: řešeno čtením VK kódu ve `ui/keys.py` jen pro widgety; globální QAction spoléhá na Qt.
-  Ověřit u Ondřeje.
+  Ověřit u Ondřeje. Totéž Alt+0…9 (hodnocení) – čte se ve widgetu podle VK, mělo by fungovat; ověřit naživo.
+- Hodnocení: Průzkumník Windows ukazuje hvězdičky jen u formátů, kterým rozumí jeho obslužná rutina metadat (JPEG,
+  TIFF, HEIC…; u PNG a WebP ne, i když XMP v souboru je). Rozšířené XMP v JPEG (> 64 kB) se nečte ani nepíše
+  (pak se zapíše do vedlejšího .xmp).
+- Zálohovací program porovnávající jen datum + velikost (robocopy, FreeFileSync) nemusí poznat změnu hodnocení, když
+  se nezměnila velikost (3 → 4 hvězdičky). Volba „Hodnocení a štítky nemění datum změny“ to vypne.
+- Kontaktní arch nečte miniatury z cache (`thumbs.db` má 140 px, na tisk málo) – 300 fotek ≈ 10 s načítání.
+- RAR s heslem neotevře (hláška); RAR potřebuje 7-Zip u Ondřeje (nebo 7z.exe + 7z.dll vedle programu).
 - EPS/PS jen s nainstalovaným Ghostscriptem (hlásí to česky). WMF/EMF jen ve Windows.
 - Věrnost DOCX/PPTX je základní (text, nadpisy, tabulky, obrázky, pozice tvarů); složité rozvržení ne.
 - Windows SmartScreen u nepodepsaného exe (Další informace → Přesto spustit).
@@ -92,8 +119,8 @@ vedle sebe, duplicity, rychlé třídění klávesami, přiřazení přípon.
 
 ## Další kroky (návrhy)
 
-Viz `docs/FUNKCE.md` §8: hodnocení do XMP, kontaktní arch, RAR přes 7-Zip, věrný náhled přes Office/LibreOffice,
-detekce AI z pixelů, ověření podpisu C2PA.
+Viz `docs/FUNKCE.md` §8: sada Boy („Otevřít v…“ podle `nastroj.json`), věrný náhled přes Office/LibreOffice,
+štítky jako strom, detekce AI z pixelů, ověření podpisu C2PA.
 
 ## Deník sešn
 
@@ -109,3 +136,9 @@ detekce AI z pixelů, ověření podpisu C2PA.
   Past: PySide `waitFor…` drží GIL – test jedné instance musí posílat z druhého procesu. Past: QtAwesome ve Windows
   instaluje písma do profilu uživatele (zamítnuto, vlastní podmnožina písma). Past: pád Qt po ukončení COM procesu
   (viz výše); diagnostika: krok CI „Diagnostika pádu (cdb)“ spustí pytest pod cdb a vypíše nativní zásobník.
+- **2026-12-11 (sešna 3, Kristína / Claude Opus 5.5):** verze 1.2.0 – hodnocení, barvy a štítky do XMP (soubor
+  i vedlejší .xmp, Zpět bez kopie, filtr, sloupce, miniatury), kontaktní arch (tisk/PDF/obrázky), RAR/CBR přes 7-Zip.
+  Past: Ctrl+1…9 bylo obsazené oblíbenými mimo registr akcí – hodnocení na Ctrl+číslicích by v seznamu tiše skákalo
+  do oblíbených (odhalil UI test). Past: aidetect vrací u TIFF EXIF jako `PIL.Image.Exif`, u JPEG jako bajty.
+  Past: Pillow neukládá XMP do PNG parametrem `xmp=` (jen JPEG/WebP/AVIF) – PNG přes `PngInfo.add_itxt`.
+

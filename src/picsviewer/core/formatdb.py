@@ -198,6 +198,9 @@ FORMATS = [
       '', 'komentář archivu', '1989', 'Archiv ZIP (Deflate). Obsah se prochází jako složka; CBZ = komiks.'),
     F('7z', '7-Zip / CB7', '.7z .cb7', 'archive', 'archive', None, 'ne', False, False, False,
       '', '', '1999', 'Archiv 7-Zip (LZMA/LZMA2). Obsah se prochází jako složka.'),
+    F('rar', 'RAR / CBR', '.rar .cbr', 'archive', 'archive', None, 'ne', False, False, False,
+      '', 'komentář archivu', '1993', 'Archiv RAR (i RAR5); CBR = komiks. Čte se přes nainstalovaný 7-Zip '
+      '(7-zip.org) nebo 7z.exe + 7z.dll vedle programu; archivy s heslem neotevře.'),
     F('tar', 'TAR', '.tar .tgz .tbz2 .txz .gz .bz2 .xz', 'archive', 'archive', None, 'ne', False, False, False,
       '', '', '1979', 'Unixový archiv, případně komprimovaný gzip/bzip2/xz.'),
     # --- ostatní: náhled přes Windows ---

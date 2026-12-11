@@ -11,7 +11,7 @@ from PIL import Image, ImageDraw
 from PySide6.QtCore import QObject, Signal
 from PySide6.QtGui import QImage
 
-from ..core import aidetect, imageio, vfs
+from ..core import aidetect, imageio, vfs, xmpmeta
 
 
 def pil_to_qimage(im) -> QImage:
@@ -104,21 +104,47 @@ class ThumbLoader(QObject):
 
     def _make(self, e, px):
         hit = self.cache.get(e, px) if self.cache else None
-        is_img = e.kind == 'file' and e.fmt is not None and e.fmt.cat == 'image'
+        is_img = e.kind == 'file' and e.fmt is not None and e.fmt.cat in ('image', 'raw')
         if hit is not None:
-            if is_img and self.ai_badges and 'ai' not in hit[1]:
+            if is_img and self.ai_badges and 'ai' not in hit[1] and e.fmt.cat == 'image':
                 hit[1]['ai'] = aidetect.level_for(e)
                 self.cache.set_ai(e, px, hit[1]['ai'])
-            return hit
+            if is_img and 'xmp' not in hit[1]:
+                hit[1]['xmp'] = embedded_tags(e)
+                self.cache.set_xmp(e, px, hit[1]['xmp'])
+            return hit[0], with_tags(e, hit[1]) if is_img else hit[1]
         if e.kind == 'dir':
             img, meta = folder_preview(e, px), {}
         else:
             img, meta = imageio.thumbnail(e, px, shell=self.shell)
-            if is_img and self.ai_badges:
+            if is_img and self.ai_badges and e.fmt.cat == 'image':
                 meta['ai'] = aidetect.level_for(e)
+            if is_img:
+                meta['xmp'] = embedded_tags(e)
         if self.cache:
             self.cache.put(e, px, img, meta)
-        return img, meta
+        return img, with_tags(e, meta) if is_img else meta
+
+
+def embedded_tags(e):
+    """Hodnocení a štítky z XMP uvnitř souboru (do cache); soubory v archivu nemají."""
+    if e.inner:
+        return (0, '', ())
+    try:
+        return xmpmeta.to_meta(xmpmeta.read_embedded(e.real))
+    except Exception:   # noqa: BLE001
+        return (0, '', ())
+
+
+def with_tags(e, meta):
+    """meta['tags'] = vedlejší .xmp (čte se vždy čerstvě, mění ho i jiné programy), jinak XMP ze souboru."""
+    m = dict(meta)
+    side = '' if e.inner else xmpmeta.find_sidecar(e.real)
+    if side:
+        m['tags'] = xmpmeta.to_meta(xmpmeta.read_sidecar(side))
+    else:
+        m['tags'] = m.get('xmp') or (0, '', ())
+    return m
 
 
 def folder_preview(e, px, max_scan=60):

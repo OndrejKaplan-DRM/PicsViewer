@@ -7,12 +7,13 @@ from PySide6.QtGui import QAction, QActionGroup, QKeySequence
 from PySide6.QtWidgets import QComboBox, QDockWidget, QLineEdit, QMainWindow, QMessageBox, QStackedWidget, QToolBar
 
 from .. import __version__
-from ..actions import ACTIONS, BY_ID, FKEYS, MENU_ORDER, TOOLBAR, Keymap
+from ..actions import ACTIONS, BY_ID, FAV_KEYS, FKEYS, MENU_ORDER, TOOLBAR, Keymap
 from ..core import vfs
 from ..core.thumbcache import ThumbCache
 from . import icons, theme
 from .act_files import FileActions
 from .act_image import ImageActions
+from .act_tags import TagActions
 from .act_tools import ToolActions
 from .act_undo import HistoryPanel, UndoActions
 from .sidepanels import SidePanels
@@ -22,10 +23,10 @@ from .thumbloader import ThumbLoader
 from .viewer import ViewerPane
 
 SORTS = {'sort_name': 'name', 'sort_type': 'type', 'sort_date': 'date', 'sort_size': 'size', 'sort_dims': 'dims',
-         'sort_taken': 'taken'}
+         'sort_taken': 'taken', 'sort_rating': 'rating'}
 
 
-class MainWindow(FileActions, ImageActions, UndoActions, ToolActions, SidePanels, QMainWindow):
+class MainWindow(FileActions, ImageActions, UndoActions, ToolActions, TagActions, SidePanels, QMainWindow):
     def __init__(self, paths, settings, start=None):
         super().__init__()
         self.paths, self.s = paths, settings
@@ -120,9 +121,9 @@ class MainWindow(FileActions, ImageActions, UndoActions, ToolActions, SidePanels
         grp2 = QActionGroup(self)
         for aid in SORTS:
             grp2.addAction(self.qa[aid])
-        for i in range(1, 10):
+        for i, k in enumerate(FAV_KEYS, 1):
             qa = QAction(self)
-            qa.setShortcut(QKeySequence(f'Ctrl+{i}'))
+            qa.setShortcut(QKeySequence(k))
             qa.triggered.connect(lambda _=False, n=i: self.go_favorite(n))
             self.addAction(qa)
 
@@ -175,7 +176,7 @@ class MainWindow(FileActions, ImageActions, UndoActions, ToolActions, SidePanels
         self.address.lineEdit().returnPressed.connect(lambda: self.open_path(self.address.currentText().strip()))
         self.address.activated.connect(lambda i: self.open_path(self.address.itemText(i)))
         self.filter_edit = QLineEdit()
-        self.filter_edit.setPlaceholderText('Filtr: část jména nebo *.jpg;*.png')
+        self.filter_edit.setPlaceholderText('Filtr: část jména, *.jpg;*.png nebo #štítek')
         self.filter_edit.setClearButtonEnabled(True)
         self.filter_edit.setMaximumWidth(260)
         self._filter_timer = QTimer(self, singleShot=True, interval=250, timeout=lambda: self.refresh(quiet=True))
@@ -183,6 +184,7 @@ class MainWindow(FileActions, ImageActions, UndoActions, ToolActions, SidePanels
         ab.addWidget(self.address)
         ab.addSeparator()
         ab.addWidget(self.filter_edit)
+        self._build_tag_filter(ab)
         self.addToolBar(ab)
         self.tb_address = ab
         fb = QToolBar('Funkční klávesy', self)
@@ -243,6 +245,10 @@ class MainWindow(FileActions, ImageActions, UndoActions, ToolActions, SidePanels
         self.qa['keep_zoom'].setChecked(s.get('view.keep_zoom'))
         self.tree.set_hidden(s.get('browse.show_hidden'))
         self.loader.folder_previews = s.get('browse.folder_previews')
+        if vfs.SEVENZIP_PATH[0] != s.get('files.sevenzip'):
+            from ..core import sevenzip
+            vfs.SEVENZIP_PATH[0] = s.get('files.sevenzip')
+            sevenzip.reset()
         self.loader.ai_badges = self.browser.delegate.ai_badges = s.get('browse.ai_badges')
         self.loader.shell = s.get('perf.shell_thumbs')
         self.cache.enabled = s.get('perf.thumb_cache') and self.cache.enabled or (s.get('perf.thumb_cache') and initial)
@@ -354,10 +360,11 @@ class MainWindow(FileActions, ImageActions, UndoActions, ToolActions, SidePanels
         self._status_browser()
 
     def _apply_filter(self, entries):
+        entries = self._tag_filter(entries)
         pat = self.filter_edit.text().strip() if hasattr(self, 'filter_edit') else ''
-        if not pat:
+        pats = [p.strip().lower() for p in pat.split(';') if p.strip() and not p.strip().startswith('#')]
+        if not pats:
             return entries
-        pats = [p.strip().lower() for p in pat.split(';') if p.strip()]
         wild = any(ch in pat for ch in '*?[')
         out = []
         for e in entries:

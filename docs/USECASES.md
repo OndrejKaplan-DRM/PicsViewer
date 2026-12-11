@@ -28,3 +28,7 @@ Každý případ: kdo a proč, kroky, co musí platit (kritérium), čím je ov�
 | U22 | Uklidit duplicity po zálohách z mobilu | Nástroje → Najít duplicity → Podobné obrázky → Hledat → Označené do Koše | Nejlepší kus zůstane, ostatní v Koši, vše jde vrátit | test_dupes_dialog_trash_and_undo |
 | U23 | Roztřídit fotky z dovolené do alb | Nástroje → Cíle třídění → v prohlížeči T → 1–9 (0 přeskočit) | Fotka v cílové složce, prohlížeč ukáže další; Ctrl+Z vrátí | test_quick_sort_digits_and_undo |
 | U24 | Otevírat obrázky dvojklikem v Průzkumníku | Nástroje → Pokročilé → Přiřadit přípony → Zapsat → v Nastavení Windows potvrdit | Soubor se otevře v PicsVieweru (v už běžícím okně) | samotest windows_assoc, test_single_instance_channel |
+| U25 | Vybrat nejlepší fotky z dovolené | V prohlížeči listovat šipkami, Alt+1…5 hvězdičky, Alt+6 červená = „do alba“ → v seznamu Hodnocení: ★★★★ a víc | Jen vybrané fotky; hvězdičky vidí Lightroom i Průzkumník | test_ui_rate_label_tags_filter_undo |
+| U26 | Označit fotky štítkem a později je najít | Vybrat fotky → Ctrl+T → „Praha, rodina“ → později do Filtru `#praha` | Ve složce jen fotky se štítkem | test_ui_rate_label_tags_filter_undo |
+| U27 | Vytisknout přehled fotek pro babičku / do šanonu | Ctrl+Shift+K → 4 × 5, popisek Jméno a datum → Tisk nebo Uložit jako PDF | Strany s mřížkou miniatur, jmény a datem | test_pdf_and_page_images |
+| U28 | Číst komiks v RAR (CBR) | Dvojklik na .cbr (nainstalovaný 7-Zip) → Enter na první stranu → šipky | Strany jako obrázky ve složce | test_rar_cbr_via_7zip |

@@ -55,6 +55,7 @@ class SidePanels:
 
     def _viewer_current(self, e):
         self.setWindowTitle(f'{e.name} – PicsViewer {__version__}')
+        self._viewer_tags_status()
         if self.browser.current_entry() is None or self.browser.current_entry().vpath != e.vpath:
             self.browser.select_vpath(e.vpath)
 
@@ -80,7 +81,17 @@ class SidePanels:
                         name=e.name if e else '',
                         dims=f"{mm['w']} × {mm['h']}" if mm.get('w') else '',
                         size=meta.short_size(e.size) if e and e.kind not in ('dir', 'parent') else '',
-                        sel=f'vybráno {len(sel)} ({meta.short_size(sum(x.size for x in sel))})' if len(sel) > 1 else '')
+                        sel=f'vybráno {len(sel)} ({meta.short_size(sum(x.size for x in sel))})' if len(sel) > 1
+                        else self._tags_text(mm.get('tags')))
+
+    @staticmethod
+    def _tags_text(t):
+        if not t:
+            return ''
+        r, lab, kw = t
+        from ..core.xmpmeta import LABELS
+        return '  ·  '.join((['★' * r] if r else []) + ([LABELS[lab][0]] if lab in LABELS else [])
+                            + ([', '.join(kw)] if kw else []))
 
     def _pixel_status(self, info):
         if info is None:
@@ -90,7 +101,10 @@ class SidePanels:
         self.status.set(pixel=f'{x}, {y}  RGB {c.red()},{c.green()},{c.blue()}  {c.name().upper()}')
 
     def _sel_status(self, r):
-        self.status.set(sel=f'výběr {r.width()} × {r.height()} od {r.x()}, {r.y()}' if r else '')
+        if r:
+            self.status.set(sel=f'výběr {r.width()} × {r.height()} od {r.x()}, {r.y()}')
+        else:
+            self._viewer_tags_status()
 
     # ---------- menu historie / oblíbených ----------
     def _fill_recent(self):

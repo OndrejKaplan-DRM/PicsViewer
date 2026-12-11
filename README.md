@@ -33,6 +33,9 @@ Windows 10 nebo 11, 64 bitů. Windows SmartScreen může při prvním spuštěn�
 | Ctrl+Shift+I | původ obrázku (stopy AI) | původ obrázku (stopy AI) |
 | Ctrl+K | porovnat vybrané 2–4 obrázky | porovnat s dalším |
 | T, pak 1–9 / 0 | | rychlé třídění do složek / přeskočit |
+| Alt+1…5, Alt+0 | hodnocení ★ vybraných / zrušit | hodnocení ★ / zrušit |
+| Alt+6…9, Ctrl+T | barva červená/žlutá/zelená/modrá, štítky | totéž |
+| Ctrl+Shift+K | kontaktní arch (tisk, PDF, obrázky) | kontaktní arch složky |
 | F1 | všechny klávesy a funkce | |
 
 Úplný seznam: [docs/OPERACE.md](docs/OPERACE.md). Funkce podle priorit: [docs/FUNKCE.md](docs/FUNKCE.md).

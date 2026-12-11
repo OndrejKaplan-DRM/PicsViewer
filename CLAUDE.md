@@ -29,11 +29,14 @@ Uživatel: Ondřej (česky, tyká, konzervativní vzhled TC/WinXP, chce rychlost
 | Zpět/Znovu: kroky úprav (`ui/viewer.py` EditState), deník změn souborů | `core/filejournal.py` (+ `core/trash.py` obnova z Koše), UI `ui/act_undo.py` (tlačítka, panel Historie) |
 | Původ obrázku / stopy AI | `core/aidetect.py`; karta `ui/infowin.py`; hledání ve složce `ui/dlg_scan.py` |
 | Porovnání, duplicity, třídění, přípony | `ui/compare.py`, `core/dupes.py` + `ui/dlg_scan.py`, `ui/act_tools.py`, `core/assoc.py` + `ui/dlg_tools.py` |
+| Hodnocení ★, barvy, štítky (XMP v souboru / vedlejší .xmp) | jádro `core/xmpmeta.py`; akce, filtr, dialog `ui/act_tags.py`; deník položka `meta` v `core/filejournal.py`; .xmp jde se souborem `fileops.carry_sidecars` |
+| Kontaktní arch (tisk, PDF, obrázky stran) | `ui/contactsheet.py` (grid → paint_page → výstupy) |
+| RAR / CBR přes externí 7-Zip | `core/sevenzip.py`, napojení `core/vfs.py` (`_open_rar`) |
 | Jedna instance (dvojklik v Průzkumníku) | `ui/instance.py`, zapojení v `app.py` |
 | Seznam, model, miniatury | `ui/browser.py`, `ui/filemodel.py`, `ui/thumbloader.py` |
 | Prohlížeč, plátno, dekódování s cache | `ui/viewer.py`, `ui/imageview.py`, `ui/decoder.py` |
 | Dialogy | `ui/dialogs.py`, `ui/dlg_image.py`, `ui/dlg_save.py`, `ui/dlg_settings.py`, `ui/infowin.py`, `ui/printing.py`, `ui/quicklook.py` |
-| Vzorky formátů a samotest exe | `src/picsviewer/samples.py`, `src/picsviewer/selftest.py` |
+| Vzorky formátů a samotest exe | `src/picsviewer/samples.py`, `src/picsviewer/selftest.py` (+ `selftest_v12.py`) |
 | Sestavení, generované dokumenty | `tools/build.py`, `tools/gen_docs.py` |
 | CI Windows | `.github/workflows/build.yml` → větev `ci-results` (status.txt, selftest.json, pytest.log, snímky) |
 
@@ -47,6 +50,8 @@ Uživatel: Ondřej (česky, tyká, konzervativní vzhled TC/WinXP, chce rychlost
 - Těžké knihovny (pillow_heif, pypdfium2, rawpy, pydicom, py7zr) importovat líně uvnitř funkcí (rychlý start).
 - PDFium jen pod `imageio.PDF_LOCK`, QTextDocument pod `office.DOC_LOCK`.
 - Chyby dekodérů balit do `imageio.LoadError` s českou zprávou (`friendly_error`), nikdy nepadat.
+- Hodnocení a štítky jen přes `xmpmeta.write(..., rec=rec)`: v souboru = položka `meta` (bez kopie), vedlejší .xmp = `swap`.
+  Zkratky Ctrl+1…9 patří oblíbeným složkám (`actions.FAV_KEYS`, hlídá `Keymap.collisions()`).
 - Každá operace, která mění soubory, zapisuje do deníku: `with self.rec('Popis') as rec:` a `rec.will_write(cesta)` PŘED
   zápisem, `rec.moved(src, dst)` / `rec.trashed(cesta)` / `rec.created(cesta)` PO operaci (fileops/batch berou `rec`).
 - Ikony: `ui/icons.py` (MDI z podmnožiny písma, záložně kreslené); nová ikona = řádek v `MDI`, pak

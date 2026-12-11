@@ -32,6 +32,9 @@ class NullRecorder:
     def commit(self):
         return None
 
+    def meta(self, path, before, after, keep_mtime=True):
+        pass
+
     def __enter__(self):
         return self
 
@@ -229,6 +232,7 @@ class UndoActions:
         except OSError as ex:
             QMessageBox.warning(self, 'Zpět' if undo else 'Znovu', f'{j.describe(e)}\n\n{ex}')
             return False
+        self._tags_reload([it.path for it in e.items])
         first = e.items[0]
         focus = first.src if (undo and first.op == 'move') else first.path
         self._after_journal(focus)
