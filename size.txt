@@ -1,0 +1,43 @@
+172M	dist/PicsViewer
+total 68833
+drwxr-xr-x 1 runneradmin 197121        0 Dec 11 02:16 .
+drwxr-xr-x 1 runneradmin 197121        0 Dec 11 02:14 ..
+drwxr-xr-x 1 runneradmin 197121        0 Dec 11 02:15 PicsViewer
+-rw-r--r-- 1 runneradmin 197121 70477128 Dec 11 02:16 PicsViewer-1.2.0-win64.zip
+-rw-r--r-- 1 runneradmin 197121       94 Dec 11 02:16 PicsViewer-1.2.0-win64.zip.sha256
+-rwxr-xr-x 1 runneradmin 197121 7618977 Dec 11 02:15 ./PicsViewer.exe
+-rwxr-xr-x 1 runneradmin 197121 5231472 Dec 11 02:15 ./_internal/libcrypto-3.dll
+-rwxr-xr-x 1 runneradmin 197121 2221568 Dec 11 02:15 ./_internal/libheif-4b43c3b67a78628d49f433321cfa382f.dll
+-rwxr-xr-x 1 runneradmin 197121 2652160 Dec 11 02:15 ./_internal/libstdc++-6-5a48b730593dccfc96ec866a41503db3.dll
+-rwxr-xr-x 1 runneradmin 197121 22658560 Dec 11 02:15 ./_internal/libx265-217-2e0e7b68fcae2b35c80284fe8b149b78.dll
+-rwxr-xr-x 1 runneradmin 197121 3855872 Dec 11 02:15 ./_internal/numpy/_core/_multiarray_umath.cp312-win_amd64.pyd
+-rwxr-xr-x 1 runneradmin 197121 20589568 Dec 11 02:15 ./_internal/numpy.libs/libscipy_openblas64_-4e39871015dc1470c682dc512497ee22.dll
+-rwxr-xr-x 1 runneradmin 197121 7893504 Dec 11 02:15 ./_internal/PIL/_avif.cp312-win_amd64.pyd
+-rwxr-xr-x 1 runneradmin 197121 2662400 Dec 11 02:15 ./_internal/PIL/_imaging.cp312-win_amd64.pyd
+-rwxr-xr-x 1 runneradmin 197121 2250752 Dec 11 02:15 ./_internal/PIL/_imagingft.cp312-win_amd64.pyd
+-rwxr-xr-x 1 runneradmin 197121 6218625 Dec 11 02:15 ./_internal/pillow_jxl_plugin.libs/libjxl-fadd25290a2bb8f3356e6f968309c321.dll
+-rwxr-xr-x 1 runneradmin 197121 2667040 Dec 11 02:15 ./_internal/pillow_jxl_plugin.libs/libstdc++-6-ebc77bcf2ce877711afa356c299947b2.dll
+-rwxr-xr-x 1 runneradmin 197121 7835648 Dec 11 02:15 ./_internal/pypdfium2_raw/pdfium.dll
+-rwxr-xr-x 1 runneradmin 197121 10501944 Dec 11 02:15 ./_internal/PySide6/Qt6Core.dll
+-rwxr-xr-x 1 runneradmin 197121 9795896 Dec 11 02:15 ./_internal/PySide6/Qt6Gui.dll
+-rwxr-xr-x 1 runneradmin 197121 6488376 Dec 11 02:15 ./_internal/PySide6/Qt6Widgets.dll
+-rwxr-xr-x 1 runneradmin 197121 3518776 Dec 11 02:15 ./_internal/PySide6/QtCore.pyd
+-rwxr-xr-x 1 runneradmin 197121 3940664 Dec 11 02:15 ./_internal/PySide6/QtGui.pyd
+-rwxr-xr-x 1 runneradmin 197121 4910904 Dec 11 02:15 ./_internal/PySide6/QtWidgets.pyd
+-rwxr-xr-x 1 runneradmin 197121 6945272 Dec 11 02:15 ./_internal/python312.dll
+--- Qt plugins ---
+./PySide6/plugins/iconengines/qsvgicon.dll
+./PySide6/plugins/imageformats/qgif.dll
+./PySide6/plugins/imageformats/qicns.dll
+./PySide6/plugins/imageformats/qico.dll
+./PySide6/plugins/imageformats/qjpeg.dll
+./PySide6/plugins/imageformats/qsvg.dll
+./PySide6/plugins/imageformats/qtga.dll
+./PySide6/plugins/imageformats/qtiff.dll
+./PySide6/plugins/imageformats/qwbmp.dll
+./PySide6/plugins/imageformats/qwebp.dll
+./PySide6/plugins/platforms/qdirect2d.dll
+./PySide6/plugins/platforms/qminimal.dll
+./PySide6/plugins/platforms/qoffscreen.dll
+./PySide6/plugins/platforms/qwindows.dll
+./PySide6/plugins/styles/qmodernwindowsstyle.dll

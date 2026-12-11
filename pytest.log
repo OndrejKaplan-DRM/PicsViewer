@@ -1,0 +1,98 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.1.1, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\PicsViewer\PicsViewer
+plugins: platformdirs-4.14.9
+collecting ... collected 85 items
+
+tests/test_aidetect.py::test_samples PASSED
+tests/test_aidetect.py::test_comfyui_invoke_novelai_swarm PASSED
+tests/test_aidetect.py::test_midjourney_description_and_compressed_itxt_xmp PASSED
+tests/test_aidetect.py::test_google_credit_and_aigc_in_jpeg PASSED
+tests/test_aidetect.py::test_exif_usercomment_sd_and_software PASSED
+tests/test_aidetect.py::test_camera_with_ai_edit_still_flags_edit PASSED
+tests/test_aidetect.py::test_c2pa_without_ai_and_webp PASSED
+tests/test_aidetect.py::test_weak_hints_and_camera_override PASSED
+tests/test_aidetect.py::test_robust_on_garbage_and_rows PASSED
+tests/test_core.py::test_every_sample_renders_and_has_thumbnail PASSED
+tests/test_core.py::test_multipage_and_animation PASSED
+tests/test_core.py::test_exif_orientation_applied PASSED
+tests/test_core.py::test_format_db_consistency PASSED
+tests/test_core.py::test_archives PASSED
+tests/test_core.py::test_natural_sort PASSED
+tests/test_core.py::test_settings_roundtrip_and_bad_values PASSED
+tests/test_core.py::test_keymap PASSED
+tests/test_core.py::test_orientation_algebra PASSED
+tests/test_core.py::test_lossless_rotate_file PASSED
+tests/test_core.py::test_ops_all_modes[RGB] PASSED
+tests/test_core.py::test_ops_all_modes[RGBA] PASSED
+tests/test_core.py::test_ops_all_modes[L] PASSED
+tests/test_core.py::test_ops_all_modes[P] PASSED
+tests/test_core.py::test_ops_all_modes[1] PASSED
+tests/test_core.py::test_ops_all_modes[I;16] PASSED
+tests/test_core.py::test_ops_all_modes[CMYK] PASSED
+tests/test_core.py::test_ops_all_modes[LA] PASSED
+tests/test_core.py::test_fit_size PASSED
+tests/test_core.py::test_save_matrix_and_meta PASSED
+tests/test_core.py::test_jpeg_quality_estimate PASSED
+tests/test_core.py::test_same_format_opts_keeps_quality PASSED
+tests/test_core.py::test_meta_sections PASSED
+tests/test_core.py::test_batch_convert_and_rename PASSED
+tests/test_core.py::test_fileops PASSED
+tests/test_core.py::test_extract_from_archive PASSED
+tests/test_core.py::test_thumbcache PASSED
+tests/test_core.py::test_text_decoding PASSED
+tests/test_core.py::test_png_text_chunks_shown PASSED
+tests/test_core.py::test_icc_color_management PASSED
+tests/test_core.py::test_large_bytes_io_roundtrip PASSED
+tests/test_core.py::test_generated_docs_up_to_date PASSED
+tests/test_core.py::test_version_single_source PASSED
+tests/test_core.py::test_pdf_date_format PASSED
+tests/test_core.py::test_rar_cbr_via_7zip PASSED
+tests/test_journal.py::test_overwrite_undo_redo PASSED
+tests/test_journal.py::test_create_move_and_move_over_existing PASSED
+tests/test_journal.py::test_new_action_drops_undone_and_describe PASSED
+tests/test_journal.py::test_conflict_detected_and_force_keeps_both PASSED
+tests/test_journal.py::test_persistence_and_clear PASSED
+tests/test_journal.py::test_prune_by_size PASSED
+tests/test_journal.py::test_trash_restore_roundtrip PASSED
+tests/test_journal.py::test_windows_recycle_info_parsing PASSED
+tests/test_sheet.py::test_grid_layout PASSED
+tests/test_sheet.py::test_pdf_and_page_images PASSED
+tests/test_sheet.py::test_dialog_preview_and_settings PASSED
+tests/test_tools.py::test_dupes_core PASSED
+tests/test_tools.py::test_dhash_cache_roundtrip PASSED
+tests/test_tools.py::test_dupes_dialog_trash_and_undo PASSED
+tests/test_tools.py::test_ai_scan_dialog PASSED
+tests/test_tools.py::test_compare_dialog_sync_diff PASSED
+tests/test_tools.py::test_quick_sort_digits_and_undo PASSED
+tests/test_tools.py::test_single_instance_channel PASSED
+tests/test_tools.py::test_assoc_dialog_and_ext_groups PASSED
+tests/test_ui.py::test_browse_thumbs_modes_sort PASSED
+tests/test_ui.py::test_enter_archive_and_back PASSED
+tests/test_ui.py::test_viewer_navigation_keys PASSED
+tests/test_ui.py::test_multipage_pdf_and_animation PASSED
+tests/test_ui.py::test_edit_crop_resize_depth_save PASSED
+tests/test_ui.py::test_lossless_rotate_in_viewer PASSED
+tests/test_ui.py::test_dialogs_construct PASSED
+tests/test_ui.py::test_quicklook_and_fullscreen PASSED
+tests/test_ui.py::test_favorites_and_settings_persist PASSED
+tests/test_ui.py::test_print_to_pdf PASSED
+tests/test_ui.py::test_performance_folder 
+miniatury 200 ks: 0.82 s, další obrázek medián 1 ms, max 1 ms
+PASSED
+tests/test_ui.py::test_cycle_open_close_no_leak 
+cyklus: vlákna 1 -> 1, halda Pythonu +9.6 KB na cyklus
+PASSED
+tests/test_ui.py::test_undo_redo_history_in_viewer PASSED
+tests/test_ui.py::test_undo_after_save_restores_file PASSED
+tests/test_ui.py::test_browser_rotate_rename_delete_undo PASSED
+tests/test_xmp.py::test_embed_roundtrip_lossless PASSED
+tests/test_xmp.py::test_foreign_xmp_and_exif_rating_kept PASSED
+tests/test_xmp.py::test_sidecar_formats_and_mode PASSED
+tests/test_xmp.py::test_journal_meta_undo_redo_without_copy PASSED
+tests/test_xmp.py::test_sidecar_follows_rename_move_delete PASSED
+tests/test_xmp.py::test_filter_logic PASSED
+tests/test_xmp.py::test_ui_rate_label_tags_filter_undo PASSED
+
+======================== 85 passed in 73.63s (0:01:13) ========================

@@ -1,0 +1,1204 @@
+{
+ "version": "1.2.0",
+ "python": "3.12.10",
+ "platform": "Windows-2025Server-10.0.26100-SP0",
+ "frozen": true,
+ "checks": {
+  "imports": {
+   "ok": true,
+   "detail": "13 modulů",
+   "error": "{}"
+  },
+  "samples_complete": {
+   "ok": true,
+   "detail": "47 vzorků",
+   "error": ""
+  },
+  "conversions": {
+   "ok": true,
+   "detail": "105 převodů OK",
+   "ms": 1168
+  },
+  "lossless_jpeg_rotate": {
+   "ok": true,
+   "detail": "6 operací, zobrazení sedí, změněno 1 B, data obrazu beze změny",
+   "ms": 13
+  },
+  "print_to_pdf": {
+   "ok": true,
+   "detail": "PDF 94612 B, 2 strany; tiskárny: ['Microsoft Print to PDF'], výchozí platná: True",
+   "ms": 222
+  },
+  "windows_shell_thumbnail": {
+   "ok": true,
+   "detail": "miniatura Windows (96, 96)",
+   "ms": 43
+  },
+  "windows_recycle_bin": {
+   "ok": true,
+   "detail": "smazáno do Koše",
+   "ms": 27
+  },
+  "ai_detect": {
+   "ok": true,
+   "detail": "Stable Diffusion (AUTOMATIC1111 / Forge); ChatGPT (OpenAI); TestCam Model X, 1/125 s, f/2.8, ISO 200",
+   "ms": 1
+  },
+  "icons_mdi": {
+   "ok": true,
+   "detail": "ikony z přibaleného písma MDI",
+   "ms": 5
+  },
+  "file_journal": {
+   "ok": true,
+   "detail": "uložení zpět/znovu, obnova z Koše",
+   "ms": 19
+  },
+  "dupes_similar": {
+   "ok": true,
+   "detail": "3 podobné obrázky v 1 skupině",
+   "ms": 8
+  },
+  "single_instance": {
+   "ok": true,
+   "detail": "druhé spuštění předalo soubor a skončilo za 0.2 s",
+   "ms": 210
+  },
+  "windows_assoc": {
+   "ok": true,
+   "detail": "zápis a odebrání HKCU (\"D:\\a\\PicsViewer\\PicsViewer\\dist\\PicsViewer\\PicsViewer.exe\" \"%1\")",
+   "ms": 3
+  },
+  "xmp_embed": {
+   "ok": true,
+   "detail": "XMP v souboru, obraz i EXIF beze změny: foto_exif.jpg, alfa.png, foto.webp",
+   "ms": 12
+  },
+  "xmp_undo_sidecar": {
+   "ok": true,
+   "detail": "Zpět/Znovu bez kopie souboru; vedlejší .xmp jde s přejmenováním",
+   "ms": 8
+  },
+  "contact_sheet": {
+   "ok": true,
+   "detail": "42 souborů → 2 stran PDF (1531 kB) a PNG",
+   "ms": 862
+  },
+  "rar_7zip": {
+   "ok": true,
+   "detail": "RAR přes C:\\Program Files\\7-Zip\\7z.exe: ['bonus', 'strana_01.jpg', 'strana_02.jpg']",
+   "ms": 0
+  },
+  "ui_browser": {
+   "ok": true,
+   "detail": "48 položek, 46 miniatur",
+   "ms": 939
+  },
+  "ui_viewer": {
+   "ok": true,
+   "detail": "zobrazení, EXIF, listování, PgDn OK",
+   "ms": 2420
+  },
+  "ui_edit_undo": {
+   "ok": true,
+   "detail": "otočení, šedá, 2× Zpět na ai_c2pa.jpg",
+   "ms": 830
+  },
+  "ui_tools": {
+   "ok": true,
+   "detail": "rychlý náhled, porovnání, karta AI, panel historie",
+   "ms": 4138
+  },
+  "ui_rating": {
+   "ok": true,
+   "detail": "Alt+číslice: hvězdičky a barvy v souboru, Zpět/Znovu, miniatury i Podrobnosti",
+   "ms": 1034
+  },
+  "ui_close_save": {
+   "ok": true,
+   "detail": "nastavení uloženo",
+   "ms": 318
+  }
+ },
+ "formats": {
+  "ai_c2pa.jpg": {
+   "expected_fail": false,
+   "thumb": [
+    128,
+    80
+   ],
+   "kind": "image",
+   "pages": 1,
+   "animated": false,
+   "mode": "RGB",
+   "size": [
+    320,
+    200
+   ],
+   "sections": [
+    "Soubor",
+    "Obrázek",
+    "Původ (AI)",
+    "Další metadata",
+    "Formát"
+   ],
+   "ok": true,
+   "ms": 24.6
+  },
+  "ai_parametry.png": {
+   "expected_fail": false,
+   "thumb": [
+    128,
+    80
+   ],
+   "kind": "image",
+   "pages": 1,
+   "animated": false,
+   "mode": "RGB",
+   "size": [
+    320,
+    200
+   ],
+   "sections": [
+    "Soubor",
+    "Obrázek",
+    "Původ (AI)",
+    "Další metadata",
+    "Formát"
+   ],
+   "ok": true,
+   "ms": 1.2
+  },
+  "alfa.png": {
+   "expected_fail": false,
+   "thumb": [
+    128,
+    80
+   ],
+   "kind": "image",
+   "pages": 1,
+   "animated": false,
+   "mode": "RGBA",
+   "size": [
+    320,
+    200
+   ],
+   "sections": [
+    "Soubor",
+    "Obrázek",
+    "Původ (AI)",
+    "Formát"
+   ],
+   "ok": true,
+   "ms": 1.1
+  },
+  "anim.gif": {
+   "expected_fail": false,
+   "thumb": [
+    120,
+    80
+   ],
+   "kind": "image",
+   "pages": 4,
+   "animated": true,
+   "mode": "P",
+   "size": [
+    120,
+    80
+   ],
+   "sections": [
+    "Soubor",
+    "Obrázek",
+    "Původ (AI)",
+    "Formát"
+   ],
+   "ok": true,
+   "ms": 1.2
+  },
+  "anim.png": {
+   "expected_fail": false,
+   "thumb": [
+    120,
+    80
+   ],
+   "kind": "image",
+   "pages": 4,
+   "animated": true,
+   "mode": "RGB",
+   "size": [
+    120,
+    80
+   ],
+   "sections": [
+    "Soubor",
+    "Obrázek",
+    "Původ (AI)",
+    "Další metadata",
+    "Formát"
+   ],
+   "ok": true,
+   "ms": 0.6
+  },
+  "anim.webp": {
+   "expected_fail": false,
+   "thumb": [
+    120,
+    80
+   ],
+   "kind": "image",
+   "pages": 4,
+   "animated": true,
+   "mode": "RGBA",
+   "size": [
+    120,
+    80
+   ],
+   "sections": [
+    "Soubor",
+    "Obrázek",
+    "Původ (AI)",
+    "Další metadata",
+    "Formát"
+   ],
+   "ok": true,
+   "ms": 1.2
+  },
+  "archiv.7z": {
+   "expected_fail": false,
+   "thumb": [
+    128,
+    80
+   ],
+   "kind": "archive",
+   "pages": 1,
+   "animated": false,
+   "mode": "RGB",
+   "size": [
+    320,
+    200
+   ],
+   "sections": [
+    "Soubor",
+    "Náhled",
+    "Formát"
+   ],
+   "ok": true,
+   "ms": 4.2
+  },
+  "archiv.tar.gz": {
+   "expected_fail": false,
+   "thumb": [
+    128,
+    80
+   ],
+   "kind": "archive",
+   "pages": 1,
+   "animated": false,
+   "mode": "RGB",
+   "size": [
+    320,
+    200
+   ],
+   "sections": [
+    "Soubor",
+    "Náhled",
+    "Formát"
+   ],
+   "ok": true,
+   "ms": 1.5
+  },
+  "bitmapa.bmp": {
+   "expected_fail": false,
+   "thumb": [
+    128,
+    80
+   ],
+   "kind": "image",
+   "pages": 1,
+   "animated": false,
+   "mode": "RGB",
+   "size": [
+    320,
+    200
+   ],
+   "sections": [
+    "Soubor",
+    "Obrázek",
+    "Původ (AI)",
+    "Formát"
+   ],
+   "ok": true,
+   "ms": 1.3
+  },
+  "bitmapa.xbm": {
+   "expected_fail": false,
+   "thumb": [
+    128,
+    80
+   ],
+   "kind": "image",
+   "pages": 1,
+   "animated": false,
+   "mode": "1",
+   "size": [
+    320,
+    200
+   ],
+   "sections": [
+    "Soubor",
+    "Obrázek",
+    "Původ (AI)",
+    "Formát"
+   ],
+   "ok": true,
+   "ms": 1.3
+  },
+  "cmyk.jpg": {
+   "expected_fail": false,
+   "thumb": [
+    128,
+    80
+   ],
+   "kind": "image",
+   "pages": 1,
+   "animated": false,
+   "mode": "CMYK",
+   "size": [
+    320,
+    200
+   ],
+   "sections": [
+    "Soubor",
+    "Obrázek",
+    "Původ (AI)",
+    "Formát"
+   ],
+   "ok": true,
+   "ms": 1.8
+  },
+  "ct.dcm": {
+   "expected_fail": false,
+   "thumb": [
+    96,
+    64
+   ],
+   "kind": "dicom",
+   "pages": 1,
+   "animated": false,
+   "mode": "L",
+   "size": [
+    96,
+    64
+   ],
+   "sections": [
+    "Soubor",
+    "Náhled",
+    "DICOM",
+    "Formát"
+   ],
+   "ok": true,
+   "ms": 1.6
+  },
+  "data.csv": {
+   "expected_fail": false,
+   "thumb": [
+    128,
+    103
+   ],
+   "kind": "text",
+   "pages": 1,
+   "animated": false,
+   "mode": "RGB",
+   "size": [
+    240,
+    194
+   ],
+   "sections": [
+    "Soubor",
+    "Náhled",
+    "Formát"
+   ],
+   "ok": true,
+   "ms": 323.4
+  },
+  "dokument.pdf": {
+   "expected_fail": false,
+   "thumb": [
+    128,
+    80
+   ],
+   "kind": "pdf",
+   "pages": 2,
+   "animated": false,
+   "mode": "RGB",
+   "size": [
+    2400,
+    1500
+   ],
+   "sections": [
+    "Soubor",
+    "Náhled",
+    "Dokument",
+    "Vlastnosti dokumentu",
+    "Formát"
+   ],
+   "ok": true,
+   "ms": 14.9
+  },
+  "dopis.docx": {
+   "expected_fail": false,
+   "thumb": [
+    128,
+    109
+   ],
+   "kind": "office",
+   "pages": 1,
+   "animated": false,
+   "mode": "RGB",
+   "size": [
+    1365,
+    1929
+   ],
+   "sections": [
+    "Soubor",
+    "Náhled",
+    "Vlastnosti dokumentu",
+    "Formát"
+   ],
+   "ok": true,
+   "ms": 45.3
+  },
+  "dve_strany.tif": {
+   "expected_fail": false,
+   "thumb": [
+    128,
+    80
+   ],
+   "kind": "image",
+   "pages": 2,
+   "animated": false,
+   "mode": "RGB",
+   "size": [
+    320,
+    200
+   ],
+   "sections": [
+    "Soubor",
+    "Obrázek",
+    "Původ (AI)",
+    "Další metadata",
+    "Všechny značky EXIF",
+    "Formát"
+   ],
+   "ok": true,
+   "ms": 4.2
+  },
+  "format.rtf": {
+   "expected_fail": false,
+   "thumb": [
+    128,
+    109
+   ],
+   "kind": "text",
+   "pages": 1,
+   "animated": false,
+   "mode": "RGB",
+   "size": [
+    1365,
+    1929
+   ],
+   "sections": [
+    "Soubor",
+    "Náhled",
+    "Formát"
+   ],
+   "ok": true,
+   "ms": 2324.7
+  },
+  "fotky.zip": {
+   "expected_fail": false,
+   "thumb": [
+    128,
+    80
+   ],
+   "kind": "archive",
+   "pages": 1,
+   "animated": false,
+   "mode": "RGB",
+   "size": [
+    320,
+    200
+   ],
+   "sections": [
+    "Soubor",
+    "Náhled",
+    "Formát"
+   ],
+   "ok": true,
+   "ms": 2.1
+  },
+  "foto.avif": {
+   "expected_fail": false,
+   "thumb": [
+    128,
+    80
+   ],
+   "kind": "image",
+   "pages": 1,
+   "animated": false,
+   "mode": "RGBA",
+   "size": [
+    320,
+    200
+   ],
+   "sections": [
+    "Soubor",
+    "Obrázek",
+    "Původ (AI)",
+    "Další metadata",
+    "Formát"
+   ],
+   "ok": true,
+   "ms": 6.4
+  },
+  "foto.heic": {
+   "expected_fail": false,
+   "thumb": [
+    128,
+    80
+   ],
+   "kind": "image",
+   "pages": 1,
+   "animated": false,
+   "mode": "RGB",
+   "size": [
+    320,
+    200
+   ],
+   "sections": [
+    "Soubor",
+    "Obrázek",
+    "Původ (AI)",
+    "Další metadata",
+    "Formát"
+   ],
+   "ok": true,
+   "ms": 8.6
+  },
+  "foto.jp2": {
+   "expected_fail": false,
+   "thumb": [
+    128,
+    80
+   ],
+   "kind": "image",
+   "pages": 1,
+   "animated": false,
+   "mode": "RGB",
+   "size": [
+    320,
+    200
+   ],
+   "sections": [
+    "Soubor",
+    "Obrázek",
+    "Původ (AI)",
+    "Další metadata",
+    "Formát"
+   ],
+   "ok": true,
+   "ms": 20.6
+  },
+  "foto.jxl": {
+   "expected_fail": false,
+   "thumb": [
+    128,
+    80
+   ],
+   "kind": "image",
+   "pages": 1,
+   "animated": false,
+   "mode": "RGB",
+   "size": [
+    320,
+    200
+   ],
+   "sections": [
+    "Soubor",
+    "Obrázek",
+    "Původ (AI)",
+    "Formát"
+   ],
+   "ok": true,
+   "ms": 12.6
+  },
+  "foto.webp": {
+   "expected_fail": false,
+   "thumb": [
+    128,
+    80
+   ],
+   "kind": "image",
+   "pages": 1,
+   "animated": false,
+   "mode": "RGB",
+   "size": [
+    320,
+    200
+   ],
+   "sections": [
+    "Soubor",
+    "Obrázek",
+    "Původ (AI)",
+    "Další metadata",
+    "Formát"
+   ],
+   "ok": true,
+   "ms": 3.1
+  },
+  "foto_exif.jpg": {
+   "expected_fail": false,
+   "thumb": [
+    96,
+    128
+   ],
+   "kind": "image",
+   "pages": 1,
+   "animated": false,
+   "mode": "RGB",
+   "size": [
+    300,
+    400
+   ],
+   "sections": [
+    "Soubor",
+    "Obrázek",
+    "Původ (AI)",
+    "Fotoaparát (EXIF)",
+    "GPS",
+    "Všechny značky EXIF",
+    "Formát"
+   ],
+   "ok": true,
+   "ms": 4.8
+  },
+  "ikona.icns": {
+   "expected_fail": false,
+   "thumb": [
+    128,
+    128
+   ],
+   "kind": "image",
+   "pages": 1,
+   "animated": false,
+   "mode": "RGBA",
+   "size": [
+    1024,
+    1024
+   ],
+   "sections": [
+    "Soubor",
+    "Obrázek",
+    "Původ (AI)",
+    "Další metadata",
+    "Formát"
+   ],
+   "ok": true,
+   "ms": 28.0
+  },
+  "ikona.ico": {
+   "expected_fail": false,
+   "thumb": [
+    48,
+    30
+   ],
+   "kind": "image",
+   "pages": 1,
+   "animated": false,
+   "mode": "RGBA",
+   "size": [
+    48,
+    30
+   ],
+   "sections": [
+    "Soubor",
+    "Obrázek",
+    "Původ (AI)",
+    "Další metadata",
+    "Formát"
+   ],
+   "ok": true,
+   "ms": 1.2
+  },
+  "kniha.epub": {
+   "expected_fail": false,
+   "thumb": [
+    85,
+    128
+   ],
+   "kind": "epub",
+   "pages": 2,
+   "animated": false,
+   "mode": "RGB",
+   "size": [
+    200,
+    300
+   ],
+   "sections": [
+    "Soubor",
+    "Náhled",
+    "Dokument",
+    "Formát"
+   ],
+   "ok": true,
+   "ms": 16.6
+  },
+  "komiks.cbr": {
+   "expected_fail": false,
+   "thumb": [
+    128,
+    80
+   ],
+   "kind": "archive",
+   "pages": 1,
+   "animated": false,
+   "mode": "RGB",
+   "size": [
+    320,
+    200
+   ],
+   "sections": [
+    "Soubor",
+    "Náhled",
+    "Formát"
+   ],
+   "ok": true,
+   "ms": 48.0
+  },
+  "komiks.cbz": {
+   "expected_fail": false,
+   "thumb": [
+    128,
+    80
+   ],
+   "kind": "archive",
+   "pages": 1,
+   "animated": false,
+   "mode": "RGB",
+   "size": [
+    320,
+    200
+   ],
+   "sections": [
+    "Soubor",
+    "Náhled",
+    "Formát"
+   ],
+   "ok": true,
+   "ms": 1.3
+  },
+  "netpbm.pbm": {
+   "expected_fail": false,
+   "thumb": [
+    128,
+    80
+   ],
+   "kind": "image",
+   "pages": 1,
+   "animated": false,
+   "mode": "1",
+   "size": [
+    320,
+    200
+   ],
+   "sections": [
+    "Soubor",
+    "Obrázek",
+    "Původ (AI)",
+    "Formát"
+   ],
+   "ok": true,
+   "ms": 1.2
+  },
+  "netpbm.pgm": {
+   "expected_fail": false,
+   "thumb": [
+    128,
+    80
+   ],
+   "kind": "image",
+   "pages": 1,
+   "animated": false,
+   "mode": "L",
+   "size": [
+    320,
+    200
+   ],
+   "sections": [
+    "Soubor",
+    "Obrázek",
+    "Původ (AI)",
+    "Formát"
+   ],
+   "ok": true,
+   "ms": 1.2
+  },
+  "netpbm.ppm": {
+   "expected_fail": false,
+   "thumb": [
+    128,
+    80
+   ],
+   "kind": "image",
+   "pages": 1,
+   "animated": false,
+   "mode": "RGB",
+   "size": [
+    320,
+    200
+   ],
+   "sections": [
+    "Soubor",
+    "Obrázek",
+    "Původ (AI)",
+    "Formát"
+   ],
+   "ok": true,
+   "ms": 1.2
+  },
+  "obyc.jpg": {
+   "expected_fail": false,
+   "thumb": [
+    128,
+    80
+   ],
+   "kind": "image",
+   "pages": 1,
+   "animated": false,
+   "mode": "RGB",
+   "size": [
+    320,
+    200
+   ],
+   "sections": [
+    "Soubor",
+    "Obrázek",
+    "Původ (AI)",
+    "Formát"
+   ],
+   "ok": true,
+   "ms": 2.9
+  },
+  "paint.msp": {
+   "expected_fail": false,
+   "thumb": [
+    128,
+    80
+   ],
+   "kind": "image",
+   "pages": 1,
+   "animated": false,
+   "mode": "1",
+   "size": [
+    320,
+    200
+   ],
+   "sections": [
+    "Soubor",
+    "Obrázek",
+    "Původ (AI)",
+    "Formát"
+   ],
+   "ok": true,
+   "ms": 1.0
+  },
+  "postscript.eps": {
+   "expected_fail": true,
+   "ok": false,
+   "error": "OSError: Unable to locate Ghostscript on paths",
+   "ms": 82.7
+  },
+  "poznamka.txt": {
+   "expected_fail": false,
+   "thumb": [
+    128,
+    109
+   ],
+   "kind": "text",
+   "pages": 1,
+   "animated": false,
+   "mode": "RGB",
+   "size": [
+    1365,
+    1929
+   ],
+   "sections": [
+    "Soubor",
+    "Náhled",
+    "Formát"
+   ],
+   "ok": true,
+   "ms": 27.4
+  },
+  "prezentace.pptx": {
+   "expected_fail": false,
+   "thumb": [
+    128,
+    72
+   ],
+   "kind": "office",
+   "pages": 1,
+   "animated": false,
+   "mode": "RGB",
+   "size": [
+    1280,
+    720
+   ],
+   "sections": [
+    "Soubor",
+    "Náhled",
+    "Formát"
+   ],
+   "ok": true,
+   "ms": 13.0
+  },
+  "readme.md": {
+   "expected_fail": false,
+   "thumb": [
+    128,
+    109
+   ],
+   "kind": "text",
+   "pages": 1,
+   "animated": false,
+   "mode": "RGB",
+   "size": [
+    1365,
+    1929
+   ],
+   "sections": [
+    "Soubor",
+    "Náhled",
+    "Formát"
+   ],
+   "ok": true,
+   "ms": 31.6
+  },
+  "rychly.qoi": {
+   "expected_fail": false,
+   "thumb": [
+    128,
+    80
+   ],
+   "kind": "image",
+   "pages": 1,
+   "animated": false,
+   "mode": "RGBA",
+   "size": [
+    320,
+    200
+   ],
+   "sections": [
+    "Soubor",
+    "Obrázek",
+    "Původ (AI)",
+    "Formát"
+   ],
+   "ok": true,
+   "ms": 7.4
+  },
+  "sede16.png": {
+   "expected_fail": false,
+   "thumb": [
+    64,
+    64
+   ],
+   "kind": "image",
+   "pages": 1,
+   "animated": false,
+   "mode": "I;16",
+   "size": [
+    64,
+    64
+   ],
+   "sections": [
+    "Soubor",
+    "Obrázek",
+    "Původ (AI)",
+    "Formát"
+   ],
+   "ok": true,
+   "ms": 0.6
+  },
+  "sgi.sgi": {
+   "expected_fail": false,
+   "thumb": [
+    128,
+    80
+   ],
+   "kind": "image",
+   "pages": 1,
+   "animated": false,
+   "mode": "RGB",
+   "size": [
+    320,
+    200
+   ],
+   "sections": [
+    "Soubor",
+    "Obrázek",
+    "Původ (AI)",
+    "Formát"
+   ],
+   "ok": true,
+   "ms": 1.4
+  },
+  "stary.pcx": {
+   "expected_fail": false,
+   "thumb": [
+    128,
+    80
+   ],
+   "kind": "image",
+   "pages": 1,
+   "animated": false,
+   "mode": "RGB",
+   "size": [
+    320,
+    200
+   ],
+   "sections": [
+    "Soubor",
+    "Obrázek",
+    "Původ (AI)",
+    "Formát"
+   ],
+   "ok": true,
+   "ms": 1.3
+  },
+  "tabulka.xlsx": {
+   "expected_fail": false,
+   "thumb": [
+    128,
+    77
+   ],
+   "kind": "office",
+   "pages": 1,
+   "animated": false,
+   "mode": "RGB",
+   "size": [
+    304,
+    183
+   ],
+   "sections": [
+    "Soubor",
+    "Náhled",
+    "Formát"
+   ],
+   "ok": true,
+   "ms": 40.0
+  },
+  "text.odt": {
+   "expected_fail": false,
+   "thumb": [
+    96,
+    128
+   ],
+   "kind": "office",
+   "pages": 1,
+   "animated": false,
+   "mode": "RGB",
+   "size": [
+    1365,
+    1929
+   ],
+   "sections": [
+    "Soubor",
+    "Náhled",
+    "Formát"
+   ],
+   "ok": true,
+   "ms": 13.1
+  },
+  "textura.dds": {
+   "expected_fail": false,
+   "thumb": [
+    128,
+    80
+   ],
+   "kind": "image",
+   "pages": 1,
+   "animated": false,
+   "mode": "RGBA",
+   "size": [
+    320,
+    200
+   ],
+   "sections": [
+    "Soubor",
+    "Obrázek",
+    "Původ (AI)",
+    "Formát"
+   ],
+   "ok": true,
+   "ms": 119.1
+  },
+  "textura.tga": {
+   "expected_fail": false,
+   "thumb": [
+    128,
+    80
+   ],
+   "kind": "image",
+   "pages": 1,
+   "animated": false,
+   "mode": "RGB",
+   "size": [
+    320,
+    200
+   ],
+   "sections": [
+    "Soubor",
+    "Obrázek",
+    "Původ (AI)",
+    "Další metadata",
+    "Formát"
+   ],
+   "ok": true,
+   "ms": 1.5
+  },
+  "vektor.svg": {
+   "expected_fail": false,
+   "thumb": [
+    128,
+    77
+   ],
+   "kind": "svg",
+   "pages": 1,
+   "animated": false,
+   "mode": "RGBA",
+   "size": [
+    2400,
+    1440
+   ],
+   "sections": [
+    "Soubor",
+    "Náhled",
+    "Formát"
+   ],
+   "ok": true,
+   "ms": 16.3
+  }
+ },
+ "timing_ms": {
+  "thumbs_all": 722,
+  "next_x10": 579,
+  "total": 16247
+ },
+ "summary": {
+  "checks_failed": [],
+  "formats_failed": [],
+  "formats_ok": 46,
+  "ok": true
+ }
+}
