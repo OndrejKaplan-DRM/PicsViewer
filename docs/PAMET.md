@@ -56,6 +56,9 @@ se standardy, předávka, aktualizace skillů.
 - Klávesy hodnocení **Alt+číslice** (ne Ctrl): Ctrl+1…9 už patří oblíbeným složkám (bylo mimo registr akcí, kolizi
   odhalil až test; teď `actions.FAV_KEYS` v `Keymap.collisions()`). Alt+číslice čte `ui/keys.py` podle VK, takže
   funguje i česká horní řada; při rychlém třídění jdou holé číslice na třídění a Alt+číslice na hodnocení.
+- Ověřeno ve Windows Server 2025 (CI běh 48696331691, commit d689c13): 85 testů, samotest exe 46 formátů OK včetně
+  `komiks.cbr` přes `C:\Program Files\7-Zip\7z.exe`; xmp_embed, xmp_undo_sidecar, contact_sheet (42 souborů → 2 strany
+  PDF, 1531 kB), ui_rating se snímky. Release v1.2.0: zip 70 477 128 B (1.1.0: 70 411 362 B).
 - 7-Zip se nebalí (LGPL + omezení unRAR); hledá se v Nastavení, vedle programu, v `7-Zip` / `7zip` podsložce
   programu i jeho rodiče (sada Boy), v registru, Program Files a PATH. Vzorek `komiks.cbr` je ručně složený RAR 4
   „stored“ (`samples.rar4_stored`), ověřený 7-Zipem i knihovnou rarfile.
