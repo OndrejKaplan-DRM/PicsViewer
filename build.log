@@ -1,0 +1,132 @@
+285 INFO: PyInstaller: 6.22.3, contrib hooks: 2026.11
+285 INFO: Python: 3.12.10
+307 INFO: Platform: Windows-2025Server-10.0.26100-SP0
+307 INFO: Python environment: C:\hostedtoolcache\windows\Python\3.12.10\x64
+309 INFO: Removing temporary files and cleaning cache in C:\Users\runneradmin\AppData\Local\pyinstaller
+1206 INFO: Module search paths (PYTHONPATH):
+['D:\\a\\PicsViewer\\PicsViewer',
+ 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\python312.zip',
+ 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\DLLs',
+ 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib',
+ 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64',
+ 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages',
+ 'D:\\a\\PicsViewer\\PicsViewer\\tools',
+ 'D:\\a\\PicsViewer\\PicsViewer\\src']
+1501 INFO: Appending 'datas' from .spec
+1509 INFO: checking Analysis
+1509 INFO: Building Analysis because Analysis-00.toc is non existent
+1509 INFO: Looking for Python shared library...
+1509 INFO: Using Python shared library: C:\hostedtoolcache\windows\Python\3.12.10\x64\python312.dll
+1509 INFO: Running Analysis Analysis-00.toc
+1509 INFO: Target bytecode optimization level: 0
+1509 INFO: Initializing module dependency graph...
+1511 INFO: Initializing module graph hook caches...
+1527 INFO: Analyzing modules for base_library.zip ...
+2627 INFO: Processing standard module hook 'hook-encodings.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+2992 INFO: Processing standard module hook 'hook-math.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+3978 INFO: Processing standard module hook 'hook-pickle.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+4897 INFO: Processing standard module hook 'hook-heapq.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+5394 INFO: Caching module dependency graph...
+5434 INFO: Analyzing D:\a\PicsViewer\PicsViewer\tools\pv_entry.py
+5484 INFO: Processing standard module hook 'hook-PySide6.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+5646 INFO: Processing standard module hook 'hook-shiboken6.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+5808 INFO: Processing standard module hook 'hook-PySide6.QtNetwork.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+8117 INFO: Processing standard module hook 'hook-PySide6.QtCore.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+11292 INFO: Processing standard module hook 'hook-PySide6.QtWidgets.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+14313 INFO: Processing standard module hook 'hook-PySide6.QtGui.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+44359 INFO: Processing standard module hook 'hook-platform.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+44381 INFO: Processing standard module hook 'hook-_ctypes.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+44390 INFO: Processing standard module hook 'hook-PIL.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+44494 INFO: Processing standard module hook 'hook-PIL.Image.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+44774 INFO: Processing standard module hook 'hook-numpy.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+45114 INFO: Processing pre-safe-import-module hook 'hook-typing_extensions.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+45116 INFO: SetuptoolsInfo: initializing cached setuptools info...
+46068 INFO: Processing standard module hook 'hook-sysconfig.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+46298 INFO: Processing standard module hook 'hook-webbrowser.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+47417 INFO: Processing standard module hook 'hook-multiprocessing.util.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+47514 INFO: Processing standard module hook 'hook-xml.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+47807 INFO: Processing standard module hook 'hook-difflib.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+47997 INFO: Processing standard module hook 'hook-psutil.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+48160 INFO: Processing standard module hook 'hook-xml.etree.cElementTree.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+48332 INFO: Processing standard module hook 'hook-PIL.ImageFilter.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+48683 INFO: Processing pre-safe-import-module hook 'hook-packaging.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+48875 INFO: Processing pre-safe-import-module hook 'hook-importlib_metadata.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+48875 INFO: Setuptools: 'importlib_metadata' appears to be a setuptools-vendored copy - creating alias to 'setuptools._vendor.importlib_metadata'!
+48927 INFO: Processing standard module hook 'hook-Cryptodome.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+49462 INFO: Processing pre-safe-import-module hook 'hook-backports.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+49462 INFO: Setuptools: 'backports' appears to be a partial setuptools-vendored copy - extending search paths to ['C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\setuptools\\_vendor\\backports', 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\backports']!
+49468 INFO: Processing standard module hook 'hook-backports.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+49705 INFO: Processing standard module hook 'hook-pydicom.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+51604 INFO: Processing standard module hook 'hook-pypdfium2.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+51624 INFO: Processing standard module hook 'hook-pypdfium2_raw.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+51874 INFO: Processing standard module hook 'hook-PySide6.QtSvg.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+52272 INFO: Processing standard module hook 'hook-rawpy.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+52373 INFO: Processing pre-safe-import-module hook 'hook-win32com.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\pre_safe_import_module'
+52424 INFO: Processing pre-safe-import-module hook 'hook-gi.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+52488 INFO: Processing standard module hook 'hook-PySide6.QtPrintSupport.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+53233 INFO: Processing standard module hook 'hook-sqlite3.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+53694 INFO: Processing standard module hook 'hook-cv2.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+54193 INFO: Analyzing hidden import 'pydicom.cli'
+54193 INFO: Analyzing hidden import 'pydicom.cli.codify'
+54208 INFO: Analyzing hidden import 'pydicom.cli.show'
+54213 INFO: Analyzing hidden import 'pydicom.dicomio'
+54213 INFO: Analyzing hidden import 'pydicom.encoders'
+54215 INFO: Analyzing hidden import 'pydicom.env_info'
+54217 INFO: Analyzing hidden import 'pydicom.fileset'
+54283 INFO: Analyzing hidden import 'pydicom.pixel_data_handlers.util'
+54287 INFO: Analyzing hidden import 'pydicom.pixels.decoders.gdcm'
+54290 INFO: Analyzing hidden import 'pydicom.pixels.decoders.pillow'
+54294 INFO: Analyzing hidden import 'pydicom.pixels.decoders.pyjpegls'
+54294 INFO: Analyzing hidden import 'pydicom.pixels.decoders.pylibjpeg'
+54298 INFO: Analyzing hidden import 'pydicom.pixels.decoders.rle'
+54302 INFO: Analyzing hidden import 'pydicom.pixels.encoders.gdcm'
+54306 INFO: Analyzing hidden import 'pydicom.pixels.encoders.native'
+54310 INFO: Analyzing hidden import 'pydicom.pixels.encoders.pyjpegls'
+54310 INFO: Analyzing hidden import 'pydicom.pixels.encoders.pylibjpeg'
+54314 INFO: Analyzing hidden import 'pydicom.sr'
+56194 INFO: Analyzing hidden import 'pydicom.util.dump'
+56198 INFO: Analyzing hidden import 'pydicom.util.fixer'
+56200 INFO: Analyzing hidden import 'pydicom.util.leanread'
+56206 INFO: Analyzing hidden import 'pillow_heif.HeifImagePlugin'
+56206 INFO: Processing module hooks (post-graph stage)...
+56474 INFO: Processing standard module hook 'hook-PIL.SpiderImagePlugin.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+56586 INFO: Performing binary vs. data reclassification (383 entries)
+56660 INFO: Looking for ctypes DLLs
+56751 INFO: Analyzing run-time hooks ...
+56755 INFO: Including run-time hook 'pyi_rth_inspect.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+56758 INFO: Including run-time hook 'pyi_rth_pkgutil.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+56759 INFO: Including run-time hook 'pyi_rth_multiprocessing.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+56762 INFO: Including run-time hook 'pyi_rth_pyside6.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+56763 INFO: Processing pre-find-module-path hook 'hook-_pyi_rth_utils.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks\\pre_find_module_path'
+56764 INFO: Processing standard module hook 'hook-_pyi_rth_utils.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+56784 INFO: Creating base_library.zip...
+56806 INFO: Looking for dynamic libraries
+57627 INFO: Extra DLL search directories (AddDllDirectory): ['C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\shiboken6', 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\numpy.libs', 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\cv2\\../../x64/vc17/bin', 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\pillow_jxl_plugin.libs', 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages']
+57627 INFO: Extra DLL search directories (PATH): ['C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\cv2\\../../x64/vc17/bin']
+59996 INFO: Warnings written to D:\a\PicsViewer\PicsViewer\build\work\PicsViewer\warn-PicsViewer.txt
+60066 INFO: Graph cross-reference written to D:\a\PicsViewer\PicsViewer\build\work\PicsViewer\xref-PicsViewer.html
+60113 INFO: checking PYZ
+60113 INFO: Building PYZ because PYZ-00.toc is non existent
+60113 INFO: Building PYZ (ZlibArchive) D:\a\PicsViewer\PicsViewer\build\work\PicsViewer\PYZ-00.pyz
+61034 INFO: Building PYZ (ZlibArchive) D:\a\PicsViewer\PicsViewer\build\work\PicsViewer\PYZ-00.pyz completed successfully.
+61060 INFO: checking PKG
+61060 INFO: Building PKG because PKG-00.toc is non existent
+61060 INFO: Building PKG (CArchive) PicsViewer.pkg
+61080 INFO: Building PKG (CArchive) PicsViewer.pkg completed successfully.
+61080 INFO: Bootloader C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\site-packages\PyInstaller\bootloader\Windows-64bit-intel\runw.exe
+61080 INFO: checking EXE
+61080 INFO: Building EXE because EXE-00.toc is non existent
+61080 INFO: Building EXE from EXE-00.toc
+61080 INFO: Copying bootloader EXE to D:\a\PicsViewer\PicsViewer\build\work\PicsViewer\PicsViewer.exe
+61082 INFO: Copying icon to EXE
+61084 INFO: Copying 0 resources to EXE
+61084 INFO: Embedding manifest in EXE
+61085 INFO: Appending PKG archive to EXE
+61089 INFO: Fixing EXE headers
+61200 INFO: Building EXE from EXE-00.toc completed successfully.
+61206 INFO: checking COLLECT
+61206 INFO: Building COLLECT because COLLECT-00.toc is non existent
+61206 INFO: Building COLLECT COLLECT-00.toc
+61631 INFO: Building COLLECT COLLECT-00.toc completed successfully.
+61643 INFO: Build complete! The results are available in: D:\a\PicsViewer\PicsViewer\dist
+Hotovo: D:\a\PicsViewer\PicsViewer\dist\PicsViewer (268.9 MB), D:\a\PicsViewer\PicsViewer\dist\PicsViewer-1.4.0-win64.zip (101.3 MB)
