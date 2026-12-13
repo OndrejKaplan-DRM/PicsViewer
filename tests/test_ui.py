@@ -133,10 +133,13 @@ def test_edit_crop_resize_depth_save(qapp, win, samples_dir, tmp_path):
     v.apply(lambda im: __import__('picsviewer.core.ops', fromlist=['x']).resize(im, 50, 25), 'x')
     v.apply(lambda im: __import__('picsviewer.core.ops', fromlist=['x']).color_depth(im, '8'), 'y')
     assert v.cur.mode == 'P'
-    assert v.save() == p
+    orig = open(p, 'rb').read()
+    v2 = str(tmp_path / 'edit_v02.png')
+    assert v.save() == v2                 # výchozí: nová verze vedle originálu, originál beze změny
     pump(qapp, 0.5)
-    back = Image.open(p)
+    back = Image.open(v2)
     assert back.size == (50, 25) and back.mode == 'P'
+    assert open(p, 'rb').read() == orig
     assert not v.modified
 
 
@@ -151,8 +154,9 @@ def test_lossless_rotate_in_viewer(qapp, win, samples_dir, tmp_path):
     assert win.viewer.lossless_jpeg_possible()
     win.do('save')
     pump(qapp, 0.5)
-    after = open(p, 'rb').read()
+    after = open(str(tmp_path / 'r_v02.jpg'), 'rb').read()
     assert len(after) == len(raw) and sum(a != b for a, b in zip(raw, after)) == 1
+    assert open(p, 'rb').read() == raw
 
 
 def test_dialogs_construct(qapp, win, samples_dir):
@@ -342,6 +346,7 @@ def test_undo_after_save_restores_file(qapp, win, samples_dir, tmp_path):
     p = str(tmp_path / 'u.png')
     shutil.copy(os.path.join(samples_dir, 'alfa.png'), p)
     before = open(p, 'rb').read()
+    win.s.set('files.save_mode', 'overwrite')
     win.open_path(p)
     pump(qapp, 0.8)
     win.do('negative')

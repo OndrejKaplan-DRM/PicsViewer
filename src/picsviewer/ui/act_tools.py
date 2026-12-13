@@ -14,7 +14,48 @@ class ToolActions:
             'compare': self.act_compare, 'dupes': self.act_dupes, 'ai_check': self.act_ai_check,
             'ai_scan': self.act_ai_scan, 'quick_sort': self.act_quick_sort, 'sort_targets': self.act_sort_targets,
             'assoc': lambda: AssocDialog(self).exec(), 'contact_sheet': self.act_contact_sheet,
+            'problem': self.act_problem, 'versions': self.act_versions, 'before_after': self.act_before_after,
+            'save_over': self.act_save_over,
         }
+
+    # ---------- bezpečí (1.3) ----------
+    def act_problem(self):
+        from .problem import ProblemDialog
+        ProblemDialog(self).exec()
+
+    def act_before_after(self):
+        if self.mode != 'viewer' and not self.enter_viewer():
+            self.status_msg('Před / po: otevřete obrázek (F3).')
+            return
+        self.viewer.before_after()
+
+    def act_save_over(self):
+        if self.mode != 'viewer' or not self.viewer.modified:
+            self.status_msg('Uložit přes originál: nejdřív upravte obrázek v prohlížeči.')
+            return
+        e = self.viewer.current_entry()
+        if QMessageBox.question(self, 'Uložit přes originál',
+                                f'Přepsat soubor „{e.name}“ upravenou verzí?\n\nPůvodní podoba se uloží do zálohy '
+                                '(BackUp) a Ctrl+Z ji vrátí.') != QMessageBox.StandardButton.Yes:
+            return
+        self.viewer.save(overwrite=True)
+
+    def act_versions(self):
+        """Originál a jeho verze Foto_vNN: porovnat originál s nejnovějšími (nejvýš 4 obrázky)."""
+        from ..core import versions
+        cur = self.viewer.current_entry() if self.mode == 'viewer' else next(iter(self.targets()), None)
+        if cur is None or cur.kind != 'file' or cur.inner:
+            self.status_msg('Verze: vyberte soubor na disku.')
+            return
+        sib = versions.siblings(cur.real)
+        if len(sib) < 2:
+            self.status_msg(f'{cur.name}: zatím žádné verze. Ctrl+S po úpravě uloží {os.path.basename(versions.next_path(cur.real))}.')
+            return
+        pick = [sib[0]] + sib[1:][-3:]
+        ents = [vfs.entry_for(p) for _n, p in pick]
+        self.status_msg('Verze: ' + ', '.join(f'{versions.label(p)} {os.path.basename(p)}' for _n, p in sib))
+        from .compare import CompareDialog
+        CompareDialog(self, [e for e in ents if e is not None]).exec()
 
     def act_contact_sheet(self):
         """Arch z vybraných souborů (2+), jinak ze všech souborů složky."""

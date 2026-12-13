@@ -8,7 +8,7 @@ from PySide6.QtWidgets import QComboBox, QDockWidget, QLineEdit, QMainWindow, QM
 
 from .. import __version__
 from ..actions import ACTIONS, BY_ID, FAV_KEYS, FKEYS, MENU_ORDER, TOOLBAR, Keymap
-from ..core import vfs
+from ..core import activity, vfs
 from ..core.thumbcache import ThumbCache
 from . import icons, theme
 from .act_files import FileActions
@@ -322,6 +322,8 @@ class MainWindow(FileActions, ImageActions, UndoActions, ToolActions, TagActions
             self.fwd_hist.clear()
         changed = prev_cwd is None or os.path.normcase(prev_cwd) != os.path.normcase(vpath)
         self.cwd = vpath
+        if changed:
+            activity.get().log('slozka', os.path.basename(vpath.rstrip('/\\')) or vpath, vpath, souboru=len(entries))
         sb = self.browser.view().verticalScrollBar().value() if keep_scroll else None
         if changed:
             self.browser.model.clear_thumbs()

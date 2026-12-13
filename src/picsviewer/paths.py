@@ -2,8 +2,19 @@
 
 Pořadí: proměnná PICSVIEWER_HOME > složka programu (exe) > při spuštění ze zdrojáků <repo>/portable.
 Když do složky programu nejde zapisovat (např. Program Files), použije se %APPDATA%/PicsViewer.
+
+Pracovní složky programu (jasná jména, 1.3):
+    config/          nastavení (PicsViewer.ini)
+    cache/           miniatury (thumbs.db) – lze kdykoli smazat
+    BackUp/          zálohy pro Zpět / Znovu (dříve cache/undo; přesune se samo)
+    PracovniDenik/   co se s programem dělo, den po dni (core/activity.py)
+    Logy/            technické záznamy: chyby, pády, časy startu
+    Archiv/          sbalené staré deníky a logy (zip po měsících)
+    Docasne/         dočasné soubory; maže se při startu
 """
+import json
 import os
+import shutil
 import sys
 from pathlib import Path
 
@@ -49,8 +60,38 @@ class Paths:
         self.config = self.home / 'config'
         self.cache = self.home / 'cache'
         self.portable = self.home != _user_fallback()
-        for d in (self.config, self.cache):
+        self.backup = self.home / 'BackUp'
+        self.denik = self.home / 'PracovniDenik'
+        self.logs = self.home / 'Logy'
+        self.archive = self.home / 'Archiv'
+        self.temp = self.home / 'Docasne'
+        for d in (self.config, self.cache, self.logs, self.denik):
             d.mkdir(parents=True, exist_ok=True)
+        self._migrate_undo()
+
+    def _migrate_undo(self):
+        """1.2 → 1.3: cache/undo → BackUp, cesty záloh v journal.json se přepíšou."""
+        old = self.cache / 'undo'
+        if not old.is_dir() or self.backup.exists():
+            return
+        try:
+            shutil.move(str(old), str(self.backup))
+            idx = self.backup / 'journal.json'
+            if idx.exists():
+                raw = json.loads(idx.read_text(encoding='utf-8'))
+                a, b = str(old), str(self.backup)
+                for e in raw:
+                    for it in e.get('items', []):
+                        if it.get('backup', '').startswith(a):
+                            it['backup'] = b + it['backup'][len(a):]
+                idx.write_text(json.dumps(raw, ensure_ascii=False), encoding='utf-8')
+        except (OSError, ValueError):
+            pass
+
+    def clean_temp(self):
+        shutil.rmtree(self.temp, ignore_errors=True)
+        self.temp.mkdir(parents=True, exist_ok=True)
+        return self.temp
 
     @property
     def ini(self) -> Path:
@@ -62,4 +103,12 @@ class Paths:
 
     @property
     def log(self) -> Path:
-        return self.cache / 'PicsViewer.log'
+        return self.logs / 'chyby.log'
+
+    @property
+    def crash_log(self) -> Path:
+        return self.logs / 'pady.log'
+
+    @property
+    def start_log(self) -> Path:
+        return self.logs / 'start.log'

@@ -3,10 +3,12 @@
 Úpravy pracují nad obrázkem v plném rozlišení a původním režimu barev (16 b zůstane 16 b).
 Otočení JPEG se při uložení zapíše bezztrátově jako příznak EXIF, pokud nebyla jiná úprava.
 """
+import os
+
 from PySide6.QtCore import QTimer, Signal
 from PySide6.QtWidgets import QLabel, QVBoxLayout, QWidget
 
-from ..core import imageio, jpegexif, meta, saveimg
+from ..core import activity, imageio, jpegexif, meta, saveimg, versions, vfs
 from .decoder import DecodeService
 from .imageview import ImageView
 from .thumbloader import pil_to_qimage
@@ -102,6 +104,7 @@ class ViewerPane(QWidget):
         self.stop_animation()
         self.index, self.page = i, page
         self.result = None
+        self.view.ba_off()
         self._set_history([])
         e = self.files[i]
         self.current_changed.emit(e)
@@ -288,6 +291,8 @@ class ViewerPane(QWidget):
         self._refresh(refit)
         self.history_changed.emit()
         self.action.emit(f'status:{label} – Ctrl+Z vrátí')
+        e = self.current_entry()
+        activity.get().log('uprava', label, e.real if e else '')
         return True
 
     def _trim(self):
@@ -343,7 +348,10 @@ class ViewerPane(QWidget):
             return True
         from PySide6.QtWidgets import QMessageBox
         e = self.current_entry()
-        b = QMessageBox.question(self, 'Neuložené změny', f'Obrázek „{e.name if e else ""}“ byl upraven.\nUložit změny?',
+        how = ('přes otevřený soubor' if self.settings.get('files.save_mode') == 'overwrite' or not e
+               else f'jako {os.path.basename(versions.next_path(e.real))} (originál zůstane)')
+        b = QMessageBox.question(self, 'Neuložené změny',
+                                 f'Obrázek „{e.name if e else ""}“ byl upraven.\nUložit změny {how}?',
                                  QMessageBox.StandardButton.Save | QMessageBox.StandardButton.Discard
                                  | QMessageBox.StandardButton.Cancel, QMessageBox.StandardButton.Save)
         if b == QMessageBox.StandardButton.Cancel:
@@ -363,8 +371,10 @@ class ViewerPane(QWidget):
                 and not self.pixel_edit and self.settings.get('files.jpeg_lossless_rotate')
                 and self.settings.get('view.exif_rotate'))
 
-    def save(self):
-        """Uloží do stejného souboru. Vrátí cestu, None (není co / nejde) nebo False (chyba)."""
+    def save(self, overwrite=None):
+        """Uloží úpravy. Výchozí (files.save_mode = version) jako novou verzi vedle originálu (Foto_v02.jpg),
+        originál zůstane nedotčený; overwrite=True přepíše otevřený soubor (Zpět ho vrátí).
+        Vrátí cestu, None (není co / nejde) nebo False (chyba)."""
         e = self.current_entry()
         if e is None or not self.modified:
             self.action.emit('status:Není co uložit')
@@ -372,40 +382,93 @@ class ViewerPane(QWidget):
         if e.inner or not e.fmt or not e.fmt.writable:
             self.action.emit('save_as')
             return None
-        rec = self.journal.record('Uložení úprav') if self.journal else None
+        if overwrite is None:
+            overwrite = self.settings.get('files.save_mode') == 'overwrite'
+        target = e.real if overwrite else versions.next_path(e.real)
+        steps = ', '.join(h.label for h in self.hist[1:self.hpos + 1])[:80]
+        rec = self.journal.record('Uložení úprav' if overwrite else 'Nová verze') if self.journal else None
         try:
             if rec:
-                rec.will_write(e.real)
+                rec.quiet = True
+                rec.will_write(target)
             if self.lossless_jpeg_possible():
                 with open(e.real, 'rb') as fh:
                     data = fh.read()
                 cur = imageio.exif_orientation(self.result.doc._pil) if self.result.doc and self.result.doc._pil else 1
                 new = jpegexif.compose_ops(cur, self.geom_ops)
                 out = jpegexif.set_orientation_bytes(data, new)
-                with open(e.real + '.pvtmp', 'wb') as fh:
+                with open(target + '.pvtmp', 'wb') as fh:
                     fh.write(out)
-                import os
-                os.replace(e.real + '.pvtmp', e.real)
+                os.replace(target + '.pvtmp', target)
                 how = 'bezztrátově (EXIF)'
             else:
                 src = self.result.doc._pil if self.result.doc is not None else None
                 opts = saveimg.same_format_opts(src, e.fmt.write) if src is not None else saveimg.default_opts(e.fmt.write)
-                saveimg.save(self.cur, e.real, e.fmt.write, opts, self.settings.get('files.keep_meta'),
-                             pixels_oriented=self.settings.get('view.exif_rotate'), same_file=True)
+                if not overwrite and self.settings.get('files.keep_meta'):
+                    self._fresh_xmp(e.real)
+                saveimg.save(self.cur, target, e.fmt.write, opts, self.settings.get('files.keep_meta'),
+                             pixels_oriented=self.settings.get('view.exif_rotate'), same_file=overwrite)
                 how = f'{e.fmt.name}' + (f', kvalita {opts["quality"]}' if 'quality' in opts else '')
         except Exception as ex:   # noqa: BLE001 – chyba kodéru i disku se ukáže uživateli
             if rec:
                 rec.commit()
+            activity.get().log('chyba', f'Uložení se nezdařilo: {ex}', target)
             from PySide6.QtWidgets import QMessageBox
-            QMessageBox.warning(self, 'Uložení se nezdařilo', f'{e.real}\n\n{ex}')
+            QMessageBox.warning(self, 'Uložení se nezdařilo', f'{target}\n\n{ex}')
             return False
         if rec:
-            rec.e.label = f'Uložení ({", ".join(h.label for h in self.hist[1:self.hpos + 1])[:80]})'
+            rec.e.label = (f'Uložení ({steps})' if overwrite else f'Nová verze {os.path.basename(target)} ({steps})')
             rec.commit()
+        activity.get().log('ulozeno' if overwrite else 'verze', f'{steps} → {os.path.basename(target)} ({how})', target,
+                           z=e.real, kroky=steps)
         self.discard_edits()
-        self.action.emit(f'saved:{e.real}')
-        self.action.emit(f'status:Uloženo {how}: {e.name} – Ctrl+Z vrátí soubor do stavu před uložením')
-        return e.real
+        self.action.emit(f'saved:{target}')
+        if overwrite:
+            self.action.emit(f'status:Uloženo {how}: {e.name} – Ctrl+Z vrátí soubor do stavu před uložením')
+        else:
+            self.action.emit(f'status:Uloženo jako {os.path.basename(target)} ({how}); originál {e.name} beze změny')
+        return target
+
+    def before_after(self):
+        """Klávesa O: porovnat PŘED / PO. PŘED = stav před úpravami, jinak originál otevřené verze Foto_vNN."""
+        e = self.current_entry()
+        if e is None or self.view.img is None:
+            return None
+        if self.view.ba_img is None:
+            img, title = None, 'PŘED'
+            if self.modified:
+                img = pil_to_qimage(imageio.to_display(self.hist[0].img, self.settings.get('view.color_manage')))
+                title = 'PŘED (na disku)'
+            elif not e.inner and versions.split(e.real)[2] > 1 and versions.original_of(e.real):
+                orig = versions.original_of(e.real)
+                try:
+                    doc = imageio.open_doc(vfs.entry_for(orig))
+                    im = imageio.render(doc, 0, exif_rotate=self.settings.get('view.exif_rotate'))
+                    doc.close()
+                    img = pil_to_qimage(imageio.to_display(im, self.settings.get('view.color_manage')))
+                    title = f'ORIGINÁL {os.path.basename(orig)}'
+                except imageio.LoadError:
+                    img = None
+            if img is None:
+                self.action.emit('status:Před / po: zatím není s čím porovnat – udělejte úpravu, nebo otevřete verzi Foto_v02…')
+                return None
+            self.view.set_before(img, title)
+        mode = self.view.ba_cycle()
+        if mode is None:
+            self.view.ba_off()
+        from .beforeafter import LABELS
+        self.action.emit(f'status:{LABELS[mode]}  (O přepne dál)')
+        return mode
+
+    def _fresh_xmp(self, path):
+        """Nová verze nese hodnocení a štítky originálu v podobě, jakou mají na disku teď (ne při otevření)."""
+        try:
+            from ..core.aidetect import read_blocks
+            fresh = read_blocks(path).xmp
+            if fresh:
+                self.cur.info['xmp'] = fresh[0]
+        except (OSError, ValueError):
+            pass
 
     def reload(self):
         e = self.current_entry()

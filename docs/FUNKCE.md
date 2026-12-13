@@ -137,6 +137,14 @@ qimgv – skok do další složky; macOS Quick Look – mezerník.
 | Filtr: rozbalovací „Hodnocení: vše / ★★★ a víc / bez hodnocení / barva…“ vedle řádku Filtr; `#štítek` v řádku Filtr | Ú1 | ✓ test_filter_logic |
 | Uložení upraveného obrázku přes původní soubor vezme hodnocení čerstvě z disku (neztratí se) | — | ✓ test_embed… (saveimg same_file) |
 
+## 5d. Bezpečí a pořádek (1.3)
+
+- ☑ Ctrl+S = nová verze `Foto_v02.jpg` vedle originálu, bez řetězení názvů; Uložit přes originál jen vědomě.
+- ☑ Verze souboru (Shift+V): originál a nejnovější verze v porovnání.
+- ☑ Před / po (O): příčná čára tažená myší, dva snímky vedle sebe; u verze proti originálu.
+- ☑ Mám problém (Shift+F1): co se dělo, kam zmizel soubor, vrátit změnu, stav a úklid, balíček s popisem problému.
+- ☑ Pracovní složky BackUp, PracovniDenik, Logy, Archiv, Docasne; měsíční archivace deníku; měření startu.
+
 ## 6. Ukládání, převody, tisk
 
 | Funkce | Úroveň | Stav |
@@ -163,6 +171,9 @@ qimgv – skok do další složky; macOS Quick Look – mezerník.
 | Samotest exe (`--selftest`), záznam chyb do `cache\PicsViewer.log` | — | ✓ CI |
 
 ## 8. Návrhy do dalších verzí (☐)
+
+- ☐ Etapy E2–E7 podle `docs/ROZVAHA_1.3.md`: staré fotky a chytrá poznámka, pakl a deník use casů, tutoriály,
+  názorné OCR přes OCR-boy, rozpoznání druhu obsahu, vektorizace schémat a map.
 
 - ☐ Věrný náhled DOCX/XLSX přes nainstalovaný Office nebo LibreOffice (volitelné, pomalé).
 - ☐ Sada „Boy“: menu „Otevřít v…“ pro PDF-boy, OCR-boy a Paint-Boy podle `nastroj.json` v sourozeneckých složkách.

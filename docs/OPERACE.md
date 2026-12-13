@@ -12,6 +12,8 @@ Klávesa s předponou `v:` platí jen v prohlížeči obrázku, `b:` jen v sezna
 | Otevřít soubor… | `Ctrl+O` | Ú2 menu | `open_file` |
 | Otevřít složku… | `Ctrl+Shift+O` | Ú2 menu | `open_folder` |
 | Uložit | `Ctrl+S` | Ú1 na očích | `save` |
+| Pokročilé › Uložit přes originál | – | Ú3 zanořené | `save_over` |
+| Verze souboru… | `v:Shift+V`; `b:Shift+V` | Ú2 menu | `versions` |
 | Uložit jako / převést formát… | `Ctrl+Shift+S`; `F9`; `v:S` | Ú1 na očích | `save_as` |
 | Dávkový převod a přejmenování… | `Ctrl+B`; `v:B` | Ú2 menu | `batch` |
 | Tisk… | `Ctrl+P` | Ú1 na očích | `print` |
@@ -36,6 +38,7 @@ Klávesa s předponou `v:` platí jen v prohlížeči obrázku, `b:` jen v sezna
 | Zpět | `Ctrl+Z` | Ú1 na očích | `undo` |
 | Znovu | `Ctrl+Y`; `Ctrl+Shift+Z` | Ú1 na očích | `redo` |
 | Vrátit všechny úpravy obrázku | – | Ú2 menu | `revert` |
+| Před / po (čára, vedle sebe) | `v:O` | Ú1 na očích | `before_after` |
 | Historie › Vymazat historii změn souborů… | – | Ú3 zanořené | `journal_clear` |
 | Kopírovat (soubory / obrázek) | `Ctrl+C` | Ú2 menu | `copy` |
 | Vyjmout soubory | `Ctrl+X` | Ú2 menu | `cut` |
@@ -173,15 +176,16 @@ Klávesa s předponou `v:` platí jen v prohlížeči obrázku, `b:` jen v sezna
 | Operace | Klávesy | Úroveň | Id |
 |---|---|---|---|
 | Klávesové zkratky | `F1` | Ú2 menu | `keys_help` |
+| Mám problém… | `Shift+F1` | Ú1 na očích | `problem` |
 | Podporované formáty… | – | Ú2 menu | `formats_help` |
 | O programu PicsViewer | – | Ú2 menu | `about` |
 
 ## Panel nástrojů
 
-go_back · go_forward · go_up · refresh · fav_menu · view_thumbs · view_details · view_image · fullscreen · slideshow · zoom_in · zoom_out · zoom_fit · zoom_100 · undo · redo · rotate_left · rotate_right · crop · resize · save · save_as · print · info · ai_check · compare · delete · settings
+go_back · go_forward · go_up · refresh · fav_menu · view_thumbs · view_details · view_image · fullscreen · slideshow · zoom_in · zoom_out · zoom_fit · zoom_100 · undo · redo · rotate_left · rotate_right · crop · resize · save · save_as · print · before_after · info · ai_check · compare · delete · settings · problem
 
 ## Lišta funkčních kláves
 
 F1 Nápověda · F2 Přejmen. · F3 Zobrazit · F4 Upravit · F5 Kopírovat · F6 Přesunout · F7 Nová složka · F8 Smazat · F9 Převést · F11 Celá obr. · F12 Prezentace
 
-Celkem 131 operací.
+Celkem 135 operací.

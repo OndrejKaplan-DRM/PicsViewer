@@ -1,5 +1,21 @@
 # Změny
 
+## 1.3.0 – 2026-12-13
+
+- **Ochrana originálu a verze bez řetězení:** Ctrl+S uloží úpravy jako novou verzi vedle originálu (`Foto_v02.jpg`,
+  pak `Foto_v03.jpg` – nikdy `Foto_v02_v02`); originál zůstane nedotčený. Číslo je vždy nejvyšší existující + 1, takže
+  smazaná verze se nepřepíše. Přes originál jen vědomě (Soubor → Pokročilé → Uložit přes originál, s potvrzením) nebo
+  volbou v Nastavení → Soubory. **Verze souboru** (Shift+V) porovná originál s nejnovějšími verzemi.
+- **Před / po (klávesa O, tlačítko v panelu):** příčná čára přes jeden snímek (táhne se myší), pak dva snímky vedle
+  sebe, pak vypnuto. Na otevřené verzi `Foto_vNN` porovná s originálem; po ořezu nebo otočení rovnou vedle sebe.
+- **Mám problém (Shift+F1, záchranný kruh v panelu):** Co se dělo (hledání v pracovním deníku), Kam zmizel soubor
+  (stopa přejmenování, přesunů, verzí a mazání, kde je soubor teď), Vrátit změnu (až po zvolený krok), Stav a úklid
+  (velikosti složek, časy startu), Popsat problém (zip s popisem, deníkem a záznamy chyb; nic se neposílá).
+- **Pracovní složky s jasnými jmény** vedle programu: `BackUp` (zálohy pro Zpět; dřív `cache\undo`, přesune se samo),
+  `PracovniDenik` (den po dni, čitelné v Poznámkovém bloku), `Logy` (chyby, pády, `start.log`), `Archiv` (dny deníku
+  starší než 30 dní se sbalí do zipu po měsících), `Docasne` (maže se při startu).
+- Čas startu se měří a zapisuje (Logy\start.log, Mám problém → Stav a úklid).
+
 ## 1.2.0 – 2026-12-11
 
 - **Hodnocení, barvy a štítky do XMP:** Alt+1…5 hvězdičky (Alt+0 nebo stejná klávesa znovu zruší), Alt+6…9 barevné

@@ -115,7 +115,7 @@ class UndoActions:
         self.journal = None
         if s.get('files.journal'):
             try:
-                self.journal = FileJournal(self.paths.cache / 'undo', s.get('files.journal_mb'))
+                self.journal = FileJournal(self.paths.backup, s.get('files.journal_mb'))
                 self.journal.listeners.append(self._undo_ui)
             except OSError:
                 self.journal = None

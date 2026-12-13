@@ -7,6 +7,7 @@ from PySide6.QtCore import QPointF, QRect, QRectF, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QBrush, QColor, QCursor, QFont, QImage, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import QWidget
 
+from .beforeafter import BeforeAfterMixin
 from .keys import event_to_seq
 
 ZOOMS = [1 / 32, 1 / 24, 1 / 16, 1 / 12, 1 / 8, 1 / 6, 1 / 4, 1 / 3, 0.5, 2 / 3, 0.75, 1, 1.25, 1.5, 2, 3, 4,
@@ -31,7 +32,7 @@ def key_digit(ev):
     return CZ_DIGITS.get(t) if t else None
 
 
-class ImageView(QWidget):
+class ImageView(BeforeAfterMixin, QWidget):
     action = Signal(str)                 # id akce (kontext v:)
     pixel_info = Signal(object)          # (x, y, QColor) nebo None
     zoom_changed = Signal(float)
@@ -70,6 +71,7 @@ class ImageView(QWidget):
         self._right_press = None
         self._checker_pm = self._make_checker()
         self.digit_handler = None     # rychlé třídění: číslice 0–9 jdou sem místo zkratek
+        self._ba_init()
 
     # ---------- obsah ----------
     def set_image(self, img: QImage | None, fit_img: QImage | None = None, keep_view=False):
@@ -256,7 +258,9 @@ class ImageView(QWidget):
     def paintEvent(self, _ev):
         p = QPainter(self)
         p.fillRect(self.rect(), self.bg)
-        if self.img is not None and not self.img.isNull():
+        if self.ba_active() and self.ba_mode == 'side':
+            self.ba_paint_side(p)
+        elif self.img is not None and not self.img.isNull():
             r = self.image_rect()
             if self.checker and self.img.hasAlphaChannel():
                 p.fillRect(r.intersected(QRectF(self.rect())), QBrush(self._checker_pm))
@@ -274,6 +278,8 @@ class ImageView(QWidget):
             else:
                 p.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform, self.smooth_up and self.zoom > 1)
                 self._draw_visible(p, r)
+            if self.ba_active() and self.ba_mode == 'split':
+                self.ba_paint_split(p)
             self._paint_selection(p)
             if self._loupe and self._mouse is not None:
                 self._paint_loupe(p)
@@ -377,6 +383,8 @@ class ImageView(QWidget):
                 self._sel_start = ip
                 self.sel = None
         elif ev.button() == Qt.MouseButton.LeftButton:
+            if self.ba_press(ev.position()):
+                return
             if ev.modifiers() & Qt.KeyboardModifier.AltModifier:
                 self._copy_color(ev.position())
                 return
@@ -393,6 +401,8 @@ class ImageView(QWidget):
             if self.cursor().shape() == Qt.CursorShape.BlankCursor:
                 self.unsetCursor()
             self._cursor_timer.start()
+        if self.ba_move(pos):
+            return
         if self._drag is not None:
             d = self.dpr()
             delta = pos - self._drag
@@ -413,6 +423,8 @@ class ImageView(QWidget):
         self._emit_pixel(pos)
 
     def mouseReleaseEvent(self, ev):
+        if self.ba_release():
+            return
         if ev.button() == Qt.MouseButton.RightButton and self._right_press is not None:
             moved = (ev.position() - self._right_press).manhattanLength()
             self._right_press = None

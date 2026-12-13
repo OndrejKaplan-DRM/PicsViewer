@@ -28,7 +28,12 @@ ACTIONS = [
     # --- Soubor ---
     A('open_file', 'Otevřít soubor…', 'Ctrl+O', 'Soubor', 2, 'open'),
     A('open_folder', 'Otevřít složku…', 'Ctrl+Shift+O', 'Soubor', 2, 'folder'),
-    A('save', 'Uložit', 'Ctrl+S', 'Soubor', 1, 'save', 'Uloží upravený obrázek (otočení JPEG bezztrátově)'),
+    A('save', 'Uložit', 'Ctrl+S', 'Soubor', 1, 'save',
+      'Uloží úpravy jako novou verzi Foto_v02.jpg vedle originálu (originál zůstane); volba v Nastavení → Soubory'),
+    A('save_over', 'Uložit přes originál', '', 'Soubor/Pokročilé', 3, '',
+      'Přepíše otevřený soubor; Ctrl+Z ho vrátí ze zálohy'),
+    A('versions', 'Verze souboru…', 'v:Shift+V; b:Shift+V', 'Soubor', 2, 'history',
+      'Originál a všechny jeho verze Foto_vNN vedle sebe; otevřít, porovnat s originálem'),
     A('save_as', 'Uložit jako / převést formát…', 'Ctrl+Shift+S; F9; v:S', 'Soubor', 1, 'convert',
       'Převod do jiného formátu s volbou kvality a odhadem velikosti'),
     A('batch', 'Dávkový převod a přejmenování…', 'Ctrl+B; v:B', 'Soubor', 2, 'batch'),
@@ -55,6 +60,8 @@ ACTIONS = [
       'Vrátí poslední úpravu obrázku, a když žádná není, poslední změnu souboru (uložení, otočení, přejmenování…)'),
     A('redo', 'Znovu', 'Ctrl+Y; Ctrl+Shift+Z', 'Úpravy', 1, 'redo'),
     A('revert', 'Vrátit všechny úpravy obrázku', '', 'Úpravy', 2),
+    A('before_after', 'Před / po (čára, vedle sebe)', 'v:O', 'Úpravy', 1, 'beforeafter',
+      'Porovná úpravy s originálem: příčná čára (táhne se myší), dva snímky vedle sebe, vypnuto'),
     A('journal_clear', 'Vymazat historii změn souborů…', '', 'Úpravy/Historie', 3),
     A('-'),
     A('copy', 'Kopírovat (soubory / obrázek)', 'Ctrl+C', 'Úpravy', 2),
@@ -185,6 +192,8 @@ ACTIONS = [
     A('rebuild_thumbs', 'Znovu vytvořit miniatury složky', '', 'Nástroje/Pokročilé', 3),
     # --- Nápověda ---
     A('keys_help', 'Klávesové zkratky', 'F1', 'Nápověda', 2, 'help'),
+    A('problem', 'Mám problém…', 'Shift+F1', 'Nápověda', 1, 'problem',
+      'Co se dělo, kam zmizel soubor, jak vrátit změnu; balíček s popisem problému'),
     A('formats_help', 'Podporované formáty…', '', 'Nápověda', 2),
     A('about', 'O programu PicsViewer', '', 'Nápověda', 2),
 ]
@@ -193,7 +202,7 @@ MENU_ORDER = ['Soubor', 'Úpravy', 'Obrázek', 'Zobrazení', 'Přejít', 'Oblíb
 TOOLBAR = ['go_back', 'go_forward', 'go_up', 'refresh', '|', 'fav_menu', '|', 'view_thumbs', 'view_details',
            '|', 'view_image', 'fullscreen', 'slideshow', '|', 'zoom_in', 'zoom_out', 'zoom_fit', 'zoom_100',
            '|', 'undo', 'redo', '|', 'rotate_left', 'rotate_right', 'crop', 'resize', '|', 'save', 'save_as', 'print', '|',
-           'info', 'ai_check', 'compare', 'delete', 'settings']
+           'before_after', '|', 'info', 'ai_check', 'compare', 'delete', 'settings', 'problem']
 FKEYS = [('F1', 'keys_help', 'Nápověda'), ('F2', 'rename', 'Přejmen.'), ('F3', 'view_image', 'Zobrazit'),
          ('F4', 'edit_ext', 'Upravit'), ('F5', 'copy_to', 'Kopírovat'), ('F6', 'move_to', 'Přesunout'),
          ('F7', 'new_folder', 'Nová složka'), ('F8', 'delete', 'Smazat'), ('F9', 'save_as', 'Převést'),

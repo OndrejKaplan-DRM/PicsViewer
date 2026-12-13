@@ -63,6 +63,20 @@ se standardy, předávka, aktualizace skillů.
   programu i jeho rodiče (sada Boy), v registru, Program Files a PATH. Vzorek `komiks.cbr` je ručně složený RAR 4
   „stored“ (`samples.rar4_stored`), ověřený 7-Zipem i knihovnou rarfile.
 
+## Stav k 2026-12-13 (verze 1.3.0)
+
+Zadání Ondřeje (2026-12-13 21:58): velké (tutoriály, pakl 50 souborů, chytré poznámky, staré fotky, názorné OCR se
+schvalováním, před/po, verzování, logy a „Mám problém“, vektorizace schémat a map). Rozpad do etap E1–E7 a meze
+vektorizace: `docs/ROZVAHA_1.3.md`. Otevřené volby a/b/c (bez odpovědi platí doporučené a): OCR čte OCR-boy, pakl do
+nového soukromého repa `Boy-UseCases` (založit až po jeho ano), verze vedle originálu, podsložka `_PicsViewer`,
+OpenCV ano, pořadí E1→E7.
+- Hotovo E1: verze `Foto_vNN` (`core/versions.py`), Ctrl+S = nová verze, Uložit přes originál s potvrzením, Verze
+  souboru (Shift+V), Před / po (O; `ui/beforeafter.py`), pracovní deník (`core/activity.py`, zapisuje i deník souborů),
+  Mám problém (Shift+F1; `ui/problem.py`), složky BackUp / PracovniDenik / Logy / Archiv / Docasne (`paths.py`,
+  migrace `cache/undo` → `BackUp`), čas startu do `Logy/start.log`.
+- Testy: `tests/test_safety.py` (8); samotest `selftest_v13.py` krok ui_safety_13 se snímky shot_beforeafter,
+  shot_beforeafter_side, shot_problem, shot_problem_lost.
+
 ## Rozhodnutí (proč)
 
 | Rozhodnutí | Proč | Alternativy |
@@ -88,6 +102,10 @@ se standardy, předávka, aktualizace skillů.
 | Deník: položka `meta` = jen pole před a po | hodnocení 300 fotek nezkopíruje 300 × 8 MB do `cache\undo` (flashka) | `swap` s kopií celého souboru |
 | Kontaktní arch kreslí jedna funkce `paint_page` pro tisk, PDF, obrázky i náhled | stejný výsledek všude, testovatelné bez tiskárny | QPrintPreview jen pro tisk |
 | RAR přes externí 7-Zip | čtení RAR5 bez vlastní implementace; licence unRAR nedovoluje balit dekodér bez omezení | rarfile + unrar.dll (další binárka), py7zr (RAR neumí) |
+| Ctrl+S = nová verze `Foto_v02.jpg` vedle originálu (volba `files.save_mode`) | Ondřej chce ochranu proti nechtěnému přeuložení a jasný systém iterací bez řetězení názvů; originál je vždy po ruce pro před/po | přepis s Zpět (zůstal jako volba), verze v podsložce (čeká na jeho volbu 3b) |
+| Číslo verze = nejvyšší existující + 1 (napříč příponami) | smazaná verze se nikdy nepřepíše novou se stejným jménem; převod do TIFF nezačne znovu od v02 | první volné číslo |
+| Pracovní deník jako text po dnech (tabulátory + JSON podrobnosti) | čitelné v Poznámkovém bloku i strojově; den = jeden soubor, archivace po měsících do zipu | SQLite (nečitelné bez programu), jeden rostoucí soubor |
+| Balíček „Popsat problém“ jen jako zip ve složce Logy | nic se neposílá ven; obsahuje cesty souborů – uživatel rozhodne, komu ho dá | odeslání e-mailem/na server |
 | Jedna instance jen pro start s cestou (QLocalServer, odpověď „ok“; bez potvrzení se otevře vlastní okno) | dvojklik v Průzkumníku otevře soubor ve stejném okně; obyčejné spuštění dál otevře nové okno | vždy jedna instance |
 
 ## Jak ověřit změnu ve Windows

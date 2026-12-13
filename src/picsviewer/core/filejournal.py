@@ -18,7 +18,7 @@ import time
 import uuid
 from dataclasses import asdict, dataclass, field
 
-from . import trash
+from . import activity, trash
 
 MAX_ENTRIES = 100
 
@@ -78,6 +78,7 @@ class Recorder:
         self.e = Entry(uuid.uuid4().hex[:12], label, [], time.time())
         self.dir = os.path.join(journal.folder, self.e.id)
         self.skipped = 0
+        self.quiet = False         # volající zapíše do pracovního deníku vlastní, podrobnější řádek
 
     def _slot(self, path):
         os.makedirs(self.dir, exist_ok=True)
@@ -114,7 +115,7 @@ class Recorder:
     def commit(self):
         if self.skipped:
             self.e.note = f'{self.skipped} sloučených složek nejde vrátit'
-        return self.j._commit(self.e)
+        return self.j._commit(self.e, self.quiet)
 
     def cancel(self):
         shutil.rmtree(self.dir, ignore_errors=True)
@@ -168,7 +169,7 @@ class FileJournal:
     def record(self, label):
         return Recorder(self, label)
 
-    def _commit(self, e):
+    def _commit(self, e, quiet=False):
         if not e.items:
             shutil.rmtree(os.path.join(self.folder, e.id), ignore_errors=True)
             return None
@@ -181,7 +182,16 @@ class FileJournal:
                 self._drop_files(self.entries.pop(0))
             self._prune()
         self._changed()
+        if not quiet:
+            self._log('zmena', e)
         return e
+
+    def _log(self, kind, e):
+        it = e.items[0]
+        data = {'polozek': len(e.items), 'popis': self.describe(e, with_time=False)}
+        if it.op == 'move':
+            data['z'] = it.src
+        activity.get().log(kind, e.label, it.path, **data)
 
     # ---------- dotazy ----------
     def last_done(self):
@@ -208,6 +218,7 @@ class FileJournal:
         e.undone = True
         e.before = {p: _state(p) for p in e.paths}
         self._changed()
+        self._log('vraceno', e)
         return e
 
     def redo(self, entry=None, force=False):
@@ -221,6 +232,7 @@ class FileJournal:
         e.undone = False
         e.after = {p: _state(p) for p in e.paths}
         self._changed()
+        self._log('znovu', e)
         return e
 
     def _apply(self, e, it, undo):

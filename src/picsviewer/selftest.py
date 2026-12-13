@@ -491,6 +491,9 @@ def _ui(rep, app, root, home, shots_dir):
         return 'Alt+číslice: hvězdičky a barvy v souboru, Zpět/Znovu, miniatury i Podrobnosti'
     _check(rep, 'ui_rating', rating)
 
+    from . import selftest_v13
+    selftest_v13.run_ui(rep, app, w, shots_dir)
+
     def close():
         w.close()
         _pump(app, 0.3)

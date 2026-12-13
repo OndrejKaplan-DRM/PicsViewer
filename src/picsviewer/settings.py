@@ -86,6 +86,13 @@ SCHEMA = {
     'files.confirm_delete': Opt('bool', True, 'Potvrzovat mazání', 'Soubory'),
     'files.jpeg_lossless_rotate': Opt('bool', True, 'Otočení JPEG ukládat bezztrátově (příznak EXIF)',
                                       'Soubory', level=1),
+    'files.save_mode': Opt('choice', 'version', 'Uložit (Ctrl+S) upravený obrázek', 'Soubory',
+                           C('version=jako novou verzi vedle originálu (Foto_v02.jpg), originál nechat',
+                             'overwrite=přes otevřený soubor (Ctrl+Z ho vrátí)'), level=1,
+                           tip='Verze se neřetězí: z Foto_v02.jpg vznikne Foto_v03.jpg. Přes originál vždy uloží '
+                           'Soubor → Pokročilé → Uložit přes originál.'),
+    'diary.keep_days': Opt('int', 30, 'Pracovní deník: dny ve složce, starší sbalit do Archivu', 'Soubory',
+                           min=3, max=3650, level=3),
     'files.keep_meta': Opt('bool', True, 'Při ukládání zachovat EXIF a profil ICC', 'Soubory'),
     'files.editor': Opt('str', 'mspaint.exe', 'Externí editor (F4)', 'Soubory', level=1,
                         tip='Příkaz nebo cesta k programu; soubor se předá jako parametr.'),
@@ -105,7 +112,7 @@ SCHEMA = {
     'edit.undo_steps': Opt('int', 30, 'Počet kroků Zpět u úprav obrázku', 'Soubory', min=1, max=200),
     'edit.undo_mb': Opt('int', 1500, 'Paměť pro kroky Zpět (MB)', 'Soubory', min=100, max=16000, level=3),
     'files.journal': Opt('bool', True, 'Pamatovat si změny souborů, aby šly vrátit (Ctrl+Z)', 'Soubory', level=1,
-                         tip='Uložení, otočení, přejmenování, přesun, kopie i mazání do Koše; zálohy v cache\\undo.'),
+                         tip='Uložení, otočení, přejmenování, přesun, kopie i mazání do Koše; zálohy ve složce BackUp.'),
     'files.journal_mb': Opt('int', 2048, 'Místo na disku pro zálohy vrácení (MB)', 'Soubory', min=50, max=100000,
                             level=3),
     # --- Výkon ---

@@ -6,7 +6,10 @@ import argparse
 import faulthandler
 import os
 import sys
+import time
 import traceback
+
+T0 = time.perf_counter()
 
 from . import __version__
 
@@ -29,6 +32,8 @@ def _excepthook(log_path):
                 fh.write(text + '\n')
         except OSError:
             pass
+        from .core import activity
+        activity.get().log('chyba', f'{t.__name__}: {v}', '', zaznam=os.path.basename(log_path))
         sys.__stderr__ and sys.__stderr__.write(text)
         from PySide6.QtWidgets import QApplication, QMessageBox
         if QApplication.instance():
@@ -52,6 +57,23 @@ def _czech_qt(app):
     return False
 
 
+def _log_start(paths, act, win):
+    """Čas od spuštění procesu po první vykreslení okna – do Logy/start.log a do pracovního deníku."""
+    from PySide6.QtCore import QTimer
+
+    def done():
+        ms = round((time.perf_counter() - T0) * 1000)
+        win.start_ms = ms
+        act.log('start', f'PicsViewer {__version__} spuštěn za {ms} ms', win.cwd or '', ms=ms)
+        try:
+            with open(paths.start_log, 'a', encoding='utf-8') as fh:
+                fh.write(f'{time.strftime("%Y-%m-%d %H:%M:%S")}\t{__version__}\t{ms} ms\n')
+        except OSError:
+            pass
+        QTimer.singleShot(3000, lambda: act.housekeeping() and act.log('uklid', 'Staré dny deníku sbaleny do Archivu'))
+    QTimer.singleShot(0, done)
+
+
 def main(argv=None):
     args = _parse(sys.argv[1:] if argv is None else argv)
     if args.version:
@@ -68,10 +90,13 @@ def main(argv=None):
     from .settings import Settings
     paths = Paths(args.home)
     try:
-        faulthandler.enable(open(paths.cache / 'crash.log', 'a', encoding='utf-8'))   # noqa: SIM115
+        faulthandler.enable(open(paths.crash_log, 'a', encoding='utf-8'))   # noqa: SIM115
     except OSError:
         pass
     sys.excepthook = _excepthook(str(paths.log))
+    from .core import activity
+    act = activity.install(activity.Activity(paths.denik, paths.archive))
+    paths.clean_temp()
     from .core import winshell
     winshell.keep_com_alive()
     QGuiApplication.setHighDpiScaleFactorRoundingPolicy(Qt.HighDpiScaleFactorRoundingPolicy.PassThrough)
@@ -80,6 +105,7 @@ def main(argv=None):
     app.setApplicationName('PicsViewer')
     app.setOrganizationName('PicsViewer')
     settings = Settings(paths.ini)
+    act.keep_days = settings.get('diary.keep_days')
     from .ui import instance
     chan = instance.channel_name(paths.home)
     start = os.path.abspath(args.path) if args.path else None
@@ -88,6 +114,7 @@ def main(argv=None):
     from .ui.mainwin import MainWindow
     win = MainWindow(paths, settings, start=start)
     win.show()
+    _log_start(paths, act, win)
     if settings.get('ui.single_instance'):
         win._instance_server = instance.serve(chan, win)
     from .core import assoc
