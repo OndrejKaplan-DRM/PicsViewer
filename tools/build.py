@@ -28,7 +28,9 @@ DROP_BINARIES = re.compile(r'(opengl32sw|Qt6Quick|Qt6Qml|Qt6Pdf|Qt6VirtualKeyboa
                            r'qwebgl|qtuiotouch|Qt6Designer|Qt6Sql|qsqlite|'
                            # QtNetwork jen kvůli QLocalServer (jedna instance): bez TLS a síťových informací
                            r'qopensslbackend|qschannelbackend|qcertonlybackend|qnetworklistmanager|'
-                           r'libssl-3-x64|libcrypto-3-x64)', re.I)
+                           r'libssl-3-x64|libcrypto-3-x64|'
+                           # OpenCV jen na obrázky: video (FFmpeg, 41 MB) se nepoužívá
+                           r'opencv_videoio_ffmpeg)', re.I)
 
 
 def version():

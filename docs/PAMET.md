@@ -89,6 +89,7 @@ OpenCV ano, pořadí E1→E7.
   `ui/dlg_oldphoto.py`; OpenCV `find` → `extract` → `restore` → `save`).
 - Testy: `tests/test_notes.py` (6), `tests/test_oldphoto.py` (4); samotest `selftest_v14.py` krok ui_notes_photos_14
   (snímek shot_oldphoto, import cv2 v exe). Celkem 103 testů.
+- Balík: OpenCV přidal ~47 MB zipu (70,5 → 118 MB; cv2.pyd 90 MB, FFmpeg 41 MB se od 1.4.0 vyhazuje).
 - Zbývá z E2: zadní strana fotky, 16bitový TIFF ze 16bitového skenu, ověření na skutečných skenech Ondřejova táty.
 
 ## Rozhodnutí (proč)
