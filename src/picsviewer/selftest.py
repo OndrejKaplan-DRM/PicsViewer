@@ -95,7 +95,7 @@ EXPECTED_SAMPLES = ['ai_c2pa.jpg', 'ai_parametry.png', 'alfa.png', 'anim.gif', '
                     'netpbm.ppm', 'obyc.jpg', 'paint.msp', 'postscript.eps', 'poznamka.txt', 'prezentace.pptx',
                     'readme.md', 'rychly.qoi', 'sede16.png', 'sgi.sgi', 'stary.pcx', 'tabulka.xlsx', 'text.odt',
                     'textura.dds', 'textura.tga', 'vektor.svg']
-OPTIONAL_MODULES = ['pillow_heif', 'pillow_jxl', 'pypdfium2', 'rawpy', 'numpy', 'pydicom', 'pydicom.pixels', 'py7zr',
+OPTIONAL_MODULES = ['pillow_heif', 'pillow_jxl', 'pypdfium2', 'rawpy', 'numpy', 'pydicom', 'pydicom.pixels', 'py7zr', 'cv2',
                     'PySide6.QtSvg', 'PySide6.QtPrintSupport', 'PIL.ImageCms', 'PIL.AvifImagePlugin',
                     'PySide6.QtNetwork']
 
@@ -493,6 +493,8 @@ def _ui(rep, app, root, home, shots_dir):
 
     from . import selftest_v13
     selftest_v13.run_ui(rep, app, w, shots_dir)
+    from . import selftest_v14
+    selftest_v14.run_ui(rep, app, w, shots_dir)
 
     def close():
         w.close()

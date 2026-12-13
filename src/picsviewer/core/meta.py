@@ -340,6 +340,9 @@ def gather(entry: vfs.Entry, doc=None, pil=None, shown=None):
     tr = tags_rows(entry)
     if tr:
         sections.append(('Hodnocení a štítky', tr))
+    nr = note_rows(entry)
+    if nr:
+        sections.append(('Poznámka', nr))
     if pil is not None:
         sections.append(('Obrázek', image_section(pil, doc, shown)))
         if entry.fmt is not None and entry.fmt.cat == 'image':
@@ -368,6 +371,22 @@ def gather(entry: vfs.Entry, doc=None, pil=None, shown=None):
     if fmt:
         sections.append(('Formát', format_rows(fmt)))
     return sections
+
+
+def note_rows(entry):
+    """Chytré poznámky k souboru (složka _PicsViewer/PracovniPoznamky vedle fotky)."""
+    if entry.inner is not None or entry.kind != 'file':
+        return []
+    from . import notes
+    try:
+        ns = notes.find(entry.real)
+    except OSError:
+        return []
+    rows = []
+    for n in ns:
+        rows.append(('Text', n.text.strip()[:400]))
+        rows.append(('Změněno', n.changed + (f' · souborů {len(n.files)}' if len(n.files) > 1 else '')))
+    return rows
 
 
 def pdf_date(v):

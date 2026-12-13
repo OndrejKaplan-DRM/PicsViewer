@@ -18,6 +18,7 @@ Sestavený program pro Windows obsahuje tyto knihovny (licence platí pro jejich
 | numpy 2.5 (OpenBLAS) | BSD-3 | data pro RAW a DICOM |
 | pydicom 3 | MIT | DICOM |
 | py7zr 1.1 | LGPL-2.1+ | archivy 7z |
+| OpenCV (opencv-python-headless) 5.1 | Apache-2.0 | digitalizace starých fotek (hledání fotek na skenu, narovnání, odšumění) |
 | 7-Zip (Igor Pavlov) – **není součástí balíku**, volá se nainstalovaný `7z.exe` | LGPL-2.1+ s omezením unRAR | čtení RAR a CBR |
 | Send2Trash 2.2 | BSD-3 | mazání do Koše |
 | Material Design Icons 6.9 (Pictogrammers) | Apache-2.0 | ikony panelu nástrojů a nabídek (podmnožina písma, `resources/MDI-LICENSE.txt`) |

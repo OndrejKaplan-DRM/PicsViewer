@@ -72,6 +72,7 @@ class FileActions:
         h.update(self._image_handlers())
         h.update(self._tool_handlers())
         h.update(self._tag_handlers())
+        h.update(self._note_handlers())
         return h
 
     # ---------- výběr cílů ----------
@@ -402,7 +403,7 @@ class FileActions:
         elif aid == 'rate':
             sub = m.addMenu('Hodnocení a štítky')
             for a in ('rate_1', 'rate_2', 'rate_3', 'rate_4', 'rate_5', 'rate_0', '-', 'label_red', 'label_yellow',
-                      'label_green', 'label_blue', 'label_purple', 'label_none', '-', 'tags_edit'):
+                      'label_green', 'label_blue', 'label_purple', 'label_none', '-', 'tags_edit', 'note'):
                 sub.addSeparator() if a == '-' else sub.addAction(self.qa[a])
         elif aid in self.qa:
             m.addAction(self.qa[aid])

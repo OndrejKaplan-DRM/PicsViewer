@@ -194,6 +194,7 @@ class TagActions:
     def _viewer_tags_status(self):
         e = self.viewer.current_entry()
         if e is None or e.inner or not e.fmt or e.fmt.cat not in ('image', 'raw'):
-            self.status.set(sel='')
+            self.status.set(sel=self.note_mark(e))
             return
-        self.status.set(sel=self._tags_text(self.tags_of(e)))
+        t = '  ·  '.join(x for x in (self._tags_text(self.tags_of(e)), self.note_mark(e)) if x)
+        self.status.set(sel=t)

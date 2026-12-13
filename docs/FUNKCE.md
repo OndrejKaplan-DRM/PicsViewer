@@ -145,6 +145,12 @@ qimgv – skok do další složky; macOS Quick Look – mezerník.
 - ☑ Mám problém (Shift+F1): co se dělo, kam zmizel soubor, vrátit změnu, stav a úklid, balíček s popisem problému.
 - ☑ Pracovní složky BackUp, PracovniDenik, Logy, Archiv, Docasne; měsíční archivace deníku; měření startu.
 
+## 5e. Staré fotky a poznámky (1.4)
+
+- ☑ Chytrá poznámka (Ctrl+N): text v `_PicsViewer\PracovniPoznamky`, vazba jméno → obsah → obraz, jde se souborem.
+- ☑ Digitalizace starých fotek (Ctrl+Shift+G): více fotek na skenu, narovnání, ořez, šetrná úprava, PNG/JPEG/TIFF.
+- ☐ Zadní strana fotky (spárovat druhý sken, nápis jako poznámka), 16bitový TIFF ze 16bitového skenu.
+
 ## 6. Ukládání, převody, tisk
 
 | Funkce | Úroveň | Stav |

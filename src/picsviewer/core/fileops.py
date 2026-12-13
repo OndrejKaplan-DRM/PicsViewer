@@ -6,7 +6,7 @@ import os
 import re
 import shutil
 
-from . import vfs, xmpmeta
+from . import notes, vfs, xmpmeta
 
 INVALID = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
 RESERVED = {'CON', 'PRN', 'AUX', 'NUL', *(f'COM{i}' for i in range(1, 10)), *(f'LPT{i}' for i in range(1, 10))}
@@ -87,6 +87,17 @@ def _transfer_one(e, dst, move, rec):
     sides = xmpmeta.companions(e.real) if e.kind == 'file' and not e.inner else []
     _transfer_path(e, dst, move, rec)
     carry_sidecars(sides, e.real, dst, move, rec)
+    if e.kind == 'file' and not e.inner:
+        carry_note(e.real, dst, move, rec)
+
+
+def carry_note(src, dst, move, rec=None):
+    """Chytrá poznámka jde se souborem; chyba poznámky nesmí shodit operaci se souborem."""
+    try:
+        notes.carry(src, dst, move, rec)
+    except OSError as ex:
+        from . import activity
+        activity.get().log('varovani', f'Poznámku se nepodařilo přenést: {ex}', src)
 
 
 def carry_sidecars(sides, src, dst, move, rec=None):
@@ -161,6 +172,8 @@ def rename(entry, new_name: str, rec=None) -> str:
         rec.moved(entry.real, dst)
     carry_sidecars([s for s in sides if not os.path.exists(xmpmeta.companion_name(s, entry.real, dst))],
                    entry.real, dst, True, rec)
+    if entry.kind == 'file':
+        carry_note(entry.real, dst, True, rec)
     return dst
 
 

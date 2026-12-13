@@ -13,6 +13,7 @@ from ..core.thumbcache import ThumbCache
 from . import icons, theme
 from .act_files import FileActions
 from .act_image import ImageActions
+from .act_notes import NoteActions
 from .act_tags import TagActions
 from .act_tools import ToolActions
 from .act_undo import HistoryPanel, UndoActions
@@ -26,7 +27,7 @@ SORTS = {'sort_name': 'name', 'sort_type': 'type', 'sort_date': 'date', 'sort_si
          'sort_taken': 'taken', 'sort_rating': 'rating'}
 
 
-class MainWindow(FileActions, ImageActions, UndoActions, ToolActions, TagActions, SidePanels, QMainWindow):
+class MainWindow(FileActions, ImageActions, UndoActions, ToolActions, TagActions, NoteActions, SidePanels, QMainWindow):
     def __init__(self, paths, settings, start=None):
         super().__init__()
         self.paths, self.s = paths, settings

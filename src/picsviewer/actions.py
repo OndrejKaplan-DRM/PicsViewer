@@ -111,6 +111,8 @@ ACTIONS = [
     A('label_none', 'Bez barvy', '', 'Obrázek/Hodnocení', 2),
     A('tags_edit', 'Štítky (klíčová slova)…', 'Ctrl+T', 'Obrázek/Hodnocení', 2, 'tag',
       'Štítky do XMP (dc:subject); filtr #štítek v řádku Filtr'),
+    A('note', 'Poznámka k fotce…', 'Ctrl+N; v:N', 'Obrázek/Hodnocení', 2, 'note',
+      'Textová poznámka k fotce nebo k více vybraným; uloží se do _PicsViewer\\PracovniPoznamky a pozná fotku i po přejmenování'),
     # --- Zobrazení ---
     A('view_image', 'Zobrazit obrázek', 'F3', 'Zobrazení', 1, 'view'),
     A('back_to_list', 'Zpět na seznam souborů', 'v:Esc', 'Zobrazení', 2, 'list'),
@@ -179,6 +181,8 @@ ACTIONS = [
     A('ai_check', 'Původ obrázku – stopy AI…', 'Ctrl+Shift+I', 'Nástroje', 1, 'ai',
       'Značky AI v metadatech: IPTC Digital Source Type, C2PA, parametry generátorů (Stable Diffusion, Midjourney…)'),
     A('ai_scan', 'Najít obrázky se stopami AI ve složce…', '', 'Nástroje', 2),
+    A('old_photos', 'Digitalizace starých fotek…', 'Ctrl+Shift+G', 'Nástroje', 2, 'oldphoto',
+      'Najde fotky na skenu, narovná je, ořízne a šetrně upraví (vybledlé barvy, nádech); originál skenu zůstane'),
     A('compare', 'Porovnat vedle sebe…', 'Ctrl+K', 'Nástroje', 1, 'compare',
       'V seznamu vyberte 2–4 obrázky (Ctrl+klik); v prohlížeči se porovná s dalším'),
     A('dupes', 'Najít duplicity a podobné fotky…', '', 'Nástroje', 2, 'dupes'),

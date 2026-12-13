@@ -81,6 +81,16 @@ OpenCV ano, pořadí E1→E7.
 - Testy: `tests/test_safety.py` (8); samotest `selftest_v13.py` krok ui_safety_13 se snímky shot_beforeafter,
   shot_beforeafter_side, shot_problem, shot_problem_lost.
 
+## Stav k 2026-12-14 (verze 1.4.0)
+
+- Pakl E3 v repu `Boy-UseCases` (soukromé, plná kontrola): 55 souborů s pravdou, generátor, deník use casů U1–U8.
+- Hotovo E2: chytrá poznámka (`core/notes.py`, `ui/act_notes.py`; formát `PicsViewer poznámka 1`, vazba jméno →
+  SHA-256 → dHash ≤ 6 + datum pořízení; přenos `fileops.carry_note`), digitalizace starých fotek (`core/oldphoto.py`,
+  `ui/dlg_oldphoto.py`; OpenCV `find` → `extract` → `restore` → `save`).
+- Testy: `tests/test_notes.py` (6), `tests/test_oldphoto.py` (4); samotest `selftest_v14.py` krok ui_notes_photos_14
+  (snímek shot_oldphoto, import cv2 v exe). Celkem 103 testů.
+- Zbývá z E2: zadní strana fotky, 16bitový TIFF ze 16bitového skenu, ověření na skutečných skenech Ondřejova táty.
+
 ## Rozhodnutí (proč)
 
 | Rozhodnutí | Proč | Alternativy |
@@ -148,6 +158,11 @@ Viz `docs/FUNKCE.md` §8: sada Boy („Otevřít v…“ podle `nastroj.json`), 
 štítky jako strom, detekce AI z pixelů, ověření podpisu C2PA.
 
 ## Deník sešn
+
+- **2026-12-13/14 (sešna 5, Kristína / Claude Opus 5.5):** 1.3.1 iterace verzí, pakl Boy-UseCases (AHISTO přes HTTP
+  Range z 50 GB zipu, FS ČR tiskopisy s oficiální EN verzí), 1.4.0 poznámky a staré fotky. Past: OpenCV 5
+  `minAreaRect` vrací úhel −90…0 (4.x 0…90) – normalizovat na ±45 s prohozením stran. Past: Wikimedia Commons vrací
+  ze sandboxu 429 i na soubory (sdílená adresa).
 
 - **2026-12-07 (sešna 1, Kristína / Claude Opus 5.5):** návrh, jádro, UI, 45 testů, samotest exe, CI Windows,
   verze 1.0.0. Chyby nalezené ve Windows: vyloučený `pydicom.examples` tiše vypnul DICOM v exe; PyInstaller `optimize=1`

@@ -1,5 +1,17 @@
 # Změny
 
+## 1.4.0 – 2026-12-14
+
+- **Chytrá poznámka k fotce** (Ctrl+N, v prohlížeči N; Obrázek → Hodnocení): textová poznámka k jedné nebo více
+  fotkám, uložená jako čitelný text do `_PicsViewer\PracovniPoznamky` ve složce fotky. Fotku pozná podle jména,
+  po přejmenování mimo program podle obsahu (SHA-256) a po přeuložení podle obrazu (dHash + datum pořízení); jde se
+  souborem při přejmenování, kopii, přesunu i dávce. Ukazuje se ve stavovém řádku (✎) a v panelu Informace;
+  uložení i smazání vrátí Ctrl+Z.
+- **Digitalizace starých fotek** (Ctrl+Shift+G, Nástroje): na skenu najde všechny fotky (bílé i černé víko skeneru),
+  ukáže je červenými očíslovanými rámečky, narovná (natočení ±45°), ořízne a šetrně upraví (jen narovnat / jemně /
+  středně / výrazně: úrovně po kanálech, vybledlost, zčásti barevný nádech, u silnějších jemné odšumění). Před / po
+  vedle sebe, uložení do PNG, JPEG 95 % 4:4:4 nebo TIFF se zachovaným DPI a profilem ICC; originál skenu se nemění,
+  Ctrl+Z uložené fotky odstraní. Používá OpenCV (přibaleno).
 ## 1.3.1 – 2026-12-13
 
 - **Verze s řadami a iteracemi** (volba Ondřeje 3a): první úprava originálu `Foto_v02.0.jpg`, další úprava téže verze

@@ -35,12 +35,14 @@ Uživatel: Ondřej (česky, tyká, konzervativní vzhled TC/WinXP, chce rychlost
 | Pracovní deník (PracovniDenik/RRRR-MM-DD.txt), okno Mám problém | `core/activity.py` (`activity.get().log(druh, text, cesta, **data)`), `ui/problem.py` |
 | Verze `Foto_vNN` bez řetězení, Ctrl+S = nová verze | `core/versions.py`, `ui/viewer.py` `save(overwrite=None)` |
 | Před / po (čára, vedle sebe) | `ui/beforeafter.py` (mixin ImageView), `viewer.before_after()` |
+| Chytrá poznámka (`_PicsViewer/PracovniPoznamky`, vazba jméno → SHA-256 → dHash) | `core/notes.py`, `ui/act_notes.py`, přenos `fileops.carry_note` |
+| Digitalizace starých fotek (OpenCV: najít, narovnat, oříznout, šetrně upravit) | `core/oldphoto.py`, `ui/dlg_oldphoto.py` |
 | Rozvaha a etapy zadání 2026-12-13 | `docs/ROZVAHA_1.3.md` |
 | Jedna instance (dvojklik v Průzkumníku) | `ui/instance.py`, zapojení v `app.py` |
 | Seznam, model, miniatury | `ui/browser.py`, `ui/filemodel.py`, `ui/thumbloader.py` |
 | Prohlížeč, plátno, dekódování s cache | `ui/viewer.py`, `ui/imageview.py`, `ui/decoder.py` |
 | Dialogy | `ui/dialogs.py`, `ui/dlg_image.py`, `ui/dlg_save.py`, `ui/dlg_settings.py`, `ui/infowin.py`, `ui/printing.py`, `ui/quicklook.py` |
-| Vzorky formátů a samotest exe | `src/picsviewer/samples.py`, `src/picsviewer/selftest.py` (+ `selftest_v12.py`, `selftest_v13.py`) |
+| Vzorky formátů a samotest exe | `src/picsviewer/samples.py`, `src/picsviewer/selftest.py` (+ `selftest_v12.py`, `selftest_v13.py`, `selftest_v14.py`) |
 | Sestavení, generované dokumenty | `tools/build.py`, `tools/gen_docs.py` |
 | CI Windows | `.github/workflows/build.yml` → větev `ci-results` (status.txt, selftest.json, pytest.log, snímky) |
 
@@ -51,7 +53,7 @@ Uživatel: Ondřej (česky, tyká, konzervativní vzhled TC/WinXP, chce rychlost
 - Klávesy: bez předpony = globální QAction; `v:` jen prohlížeč, `b:` jen seznam. `Keymap.collisions()` musí být prázdné
   (test_keymap). Ctrl+Alt nepoužívat (AltGr na české klávesnici).
 - Po změně `actions.py` nebo `formatdb.py`: `python tools/gen_docs.py` (test hlídá aktuálnost docs).
-- Těžké knihovny (pillow_heif, pypdfium2, rawpy, pydicom, py7zr) importovat líně uvnitř funkcí (rychlý start).
+- Těžké knihovny (pillow_heif, pypdfium2, rawpy, pydicom, py7zr, cv2) importovat líně uvnitř funkcí (rychlý start).
 - PDFium jen pod `imageio.PDF_LOCK`, QTextDocument pod `office.DOC_LOCK`.
 - Chyby dekodérů balit do `imageio.LoadError` s českou zprávou (`friendly_error`), nikdy nepadat.
 - Složky programu: `config`, `cache` (miniatury), `BackUp` (deník Zpět), `PracovniDenik`, `Logy`, `Archiv`, `Docasne`

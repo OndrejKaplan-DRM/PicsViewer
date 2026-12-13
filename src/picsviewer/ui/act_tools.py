@@ -15,8 +15,20 @@ class ToolActions:
             'ai_scan': self.act_ai_scan, 'quick_sort': self.act_quick_sort, 'sort_targets': self.act_sort_targets,
             'assoc': lambda: AssocDialog(self).exec(), 'contact_sheet': self.act_contact_sheet,
             'problem': self.act_problem, 'versions': self.act_versions, 'before_after': self.act_before_after,
-            'save_over': self.act_save_over,
+            'save_over': self.act_save_over, 'old_photos': self.act_old_photos,
         }
+
+    def act_old_photos(self, run=True):
+        """Digitalizace starých fotek: vybrané skeny (nebo otevřený obrázek)."""
+        ents = [e for e in self._real_targets('digitalizaci') if e.kind == 'file' and e.fmt and e.fmt.cat in ('image', 'raw')]
+        if not ents:
+            self.status_msg('Digitalizace: vyberte sken (nebo více skenů) se starými fotkami.')
+            return None
+        from .dlg_oldphoto import OldPhotoDialog
+        dlg = OldPhotoDialog(self, ents)
+        if run:
+            dlg.exec()
+        return dlg
 
     # ---------- bezpečí (1.3) ----------
     def act_problem(self):

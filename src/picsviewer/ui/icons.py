@@ -152,6 +152,8 @@ DRAW = {
     'settings': lambda p: _gear(p),
     'help': lambda p: (_circle(p, 'y'), _text(p, '?', 'k', bold=True)),
     'problem': lambda p: (_circle(p, 'r'), _text(p, '!', 'w', bold=True)),
+    'note': lambda p: (rect(p, 3, 1, 10, 14, 'y'), line(p, 5, 5, 11, 5, 'k', 1), line(p, 5, 8, 11, 8, 'k', 1)),
+    'oldphoto': lambda p: (rect(p, 2, 3, 12, 10, 'lg'), line(p, 2, 13, 14, 3, 'r', 2)),
     'beforeafter': lambda p: (rect(p, 1, 2, 7, 12, 'lg'), rect(p, 8, 2, 7, 12, 'sky'), line(p, 8, 0, 8, 16, 'r', 2)),
     'app': lambda p: (rect(p, 0, 1, 16, 14, 'w', 'k'), picture(p, 2, 3, 12, 10)),
 }
@@ -218,6 +220,7 @@ MDI = {   # název ikony -> (Material Design Icons 6, barva)
     'sort': ('tag-arrow-right-outline', OK), 'ai': ('robot-outline', AI), 'assoc': ('open-in-app', GRAY),
     'tag': ('tag-outline', GOLD), 'sheet': ('view-dashboard-outline', VIEW),
     'beforeafter': ('compare-horizontal', EDIT), 'problem': ('lifebuoy', BAD),
+    'note': ('note-text-outline', GOLD), 'oldphoto': ('image-auto-adjust', EDIT),
 }
 ICON_PX = 18           # panel nástrojů (o ~10 % víc než klasických 16 px)
 

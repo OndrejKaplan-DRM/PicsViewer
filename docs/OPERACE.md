@@ -84,6 +84,7 @@ Klávesa s předponou `v:` platí jen v prohlížeči obrázku, `b:` jen v sezna
 | Hodnocení › Barva: fialová | – | Ú2 menu | `label_purple` |
 | Hodnocení › Bez barvy | – | Ú2 menu | `label_none` |
 | Hodnocení › Štítky (klíčová slova)… | `Ctrl+T` | Ú2 menu | `tags_edit` |
+| Hodnocení › Poznámka k fotce… | `Ctrl+N`; `v:N` | Ú2 menu | `note` |
 
 ## Zobrazení
 
@@ -162,6 +163,7 @@ Klávesa s předponou `v:` platí jen v prohlížeči obrázku, `b:` jen v sezna
 | Technické info o formátu… | `v:Shift+I` | Ú2 menu | `format_info` |
 | Původ obrázku – stopy AI… | `Ctrl+Shift+I` | Ú1 na očích | `ai_check` |
 | Najít obrázky se stopami AI ve složce… | – | Ú2 menu | `ai_scan` |
+| Digitalizace starých fotek… | `Ctrl+Shift+G` | Ú2 menu | `old_photos` |
 | Porovnat vedle sebe… | `Ctrl+K` | Ú1 na očích | `compare` |
 | Najít duplicity a podobné fotky… | – | Ú2 menu | `dupes` |
 | Rychlé třídění do složek (1–9) | `v:T` | Ú2 menu | `quick_sort` |
@@ -188,4 +190,4 @@ go_back · go_forward · go_up · refresh · fav_menu · view_thumbs · view_det
 
 F1 Nápověda · F2 Přejmen. · F3 Zobrazit · F4 Upravit · F5 Kopírovat · F6 Přesunout · F7 Nová složka · F8 Smazat · F9 Převést · F11 Celá obr. · F12 Prezentace
 
-Celkem 135 operací.
+Celkem 137 operací.

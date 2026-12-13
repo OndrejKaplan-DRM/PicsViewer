@@ -70,7 +70,7 @@ def make_icon(path):
 
 
 def write_spec(icon, info):
-    hidden = ['pillow_heif', 'pillow_jxl', 'pypdfium2', 'pypdfium2_raw', 'rawpy', 'pydicom', 'py7zr', 'send2trash',
+    hidden = ['pillow_heif', 'pillow_jxl', 'pypdfium2', 'pypdfium2_raw', 'rawpy', 'pydicom', 'py7zr', 'send2trash', 'cv2',
               'PIL.ImageCms', 'PySide6.QtSvg', 'PySide6.QtPrintSupport', 'PySide6.QtNetwork']
     spec = f'''# Vygenerováno tools/build.py – needitovat ručně
 from PyInstaller.utils.hooks import collect_submodules, collect_data_files

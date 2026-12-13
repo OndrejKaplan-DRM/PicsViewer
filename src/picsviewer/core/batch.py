@@ -130,7 +130,7 @@ def _rename_only(job, e, i, total, out_dir, rec=None):
         return dst
     dst = _target(out_dir, name, job.overwrite)
     if dst:
-        from .fileops import carry_sidecars
+        from .fileops import carry_note, carry_sidecars
         from .xmpmeta import companions
         sides = companions(e.real)
         if job.out_dir and os.path.normcase(os.path.abspath(job.out_dir)) != os.path.normcase(os.path.dirname(os.path.abspath(e.real))):
@@ -147,4 +147,5 @@ def _rename_only(job, e, i, total, out_dir, rec=None):
             if rec is not None:
                 rec.moved(e.real, dst)
         carry_sidecars(sides, e.real, dst, os.path.exists(e.real) is False, rec)
+        carry_note(e.real, dst, os.path.exists(e.real) is False, rec)
     return dst
