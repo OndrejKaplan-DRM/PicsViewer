@@ -134,7 +134,7 @@ def test_edit_crop_resize_depth_save(qapp, win, samples_dir, tmp_path):
     v.apply(lambda im: __import__('picsviewer.core.ops', fromlist=['x']).color_depth(im, '8'), 'y')
     assert v.cur.mode == 'P'
     orig = open(p, 'rb').read()
-    v2 = str(tmp_path / 'edit_v02.png')
+    v2 = str(tmp_path / 'edit_v02.0.png')
     assert v.save() == v2                 # výchozí: nová verze vedle originálu, originál beze změny
     pump(qapp, 0.5)
     back = Image.open(v2)
@@ -154,7 +154,7 @@ def test_lossless_rotate_in_viewer(qapp, win, samples_dir, tmp_path):
     assert win.viewer.lossless_jpeg_possible()
     win.do('save')
     pump(qapp, 0.5)
-    after = open(str(tmp_path / 'r_v02.jpg'), 'rb').read()
+    after = open(str(tmp_path / 'r_v02.0.jpg'), 'rb').read()
     assert len(after) == len(raw) and sum(a != b for a, b in zip(raw, after)) == 1
     assert open(p, 'rb').read() == raw
 

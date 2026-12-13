@@ -1,5 +1,11 @@
 # Změny
 
+## 1.3.1 – 2026-12-13
+
+- **Verze s řadami a iteracemi** (volba Ondřeje 3a): první úprava originálu `Foto_v02.0.jpg`, další úprava téže verze
+  `Foto_v02.1.jpg`, `Foto_v02.2.jpg`…, nová úprava z originálu `Foto_v03.0.jpg`. Ze jména je vidět, z čeho verze
+  vznikla. Starší `Foto_v02.jpg` z 1.3.0 platí jako `v02.0`.
+
 ## 1.3.0 – 2026-12-13
 
 - **Ochrana originálu a verze bez řetězení:** Ctrl+S uloží úpravy jako novou verzi vedle originálu (`Foto_v02.jpg`,

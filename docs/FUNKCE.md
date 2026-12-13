@@ -139,7 +139,7 @@ qimgv – skok do další složky; macOS Quick Look – mezerník.
 
 ## 5d. Bezpečí a pořádek (1.3)
 
-- ☑ Ctrl+S = nová verze `Foto_v02.jpg` vedle originálu, bez řetězení názvů; Uložit přes originál jen vědomě.
+- ☑ Ctrl+S = nová verze `Foto_v02.0.jpg` vedle originálu, z verze iterace `_v02.1`, bez řetězení názvů; Uložit přes originál jen vědomě.
 - ☑ Verze souboru (Shift+V): originál a nejnovější verze v porovnání.
 - ☑ Před / po (O): příčná čára tažená myší, dva snímky vedle sebe; u verze proti originálu.
 - ☑ Mám problém (Shift+F1): co se dělo, kam zmizel soubor, vrátit změnu, stav a úklid, balíček s popisem problému.

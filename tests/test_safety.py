@@ -13,24 +13,30 @@ from picsviewer.core import activity, versions
 
 
 # ---------- verze ----------
-def test_versions_no_chaining(tmp_path):
+def test_versions_series_and_iterations(tmp_path):
     p = tmp_path / 'Foto.jpg'
     p.write_bytes(b'x')
-    assert versions.split(str(p))[1:3] == ('Foto', 1)
-    v2 = versions.next_path(str(p))
-    assert os.path.basename(v2) == 'Foto_v02.jpg'
-    open(v2, 'wb').write(b'x')
-    assert os.path.basename(versions.next_path(v2)) == 'Foto_v03.jpg'        # ne Foto_v02_v02
-    assert os.path.basename(versions.next_path(str(p))) == 'Foto_v03.jpg'    # z originálu taky další volné
-    (tmp_path / 'Foto_v07.png').write_bytes(b'x')                            # mezera a jiná přípona
-    assert os.path.basename(versions.next_path(v2, '.tif')) == 'Foto_v08.tif'
+    nm = lambda q: os.path.basename(q)                                     # noqa: E731
+    assert versions.split(str(p))[1:3] == ('Foto', (1, 0))
+    v20 = versions.next_path(str(p))
+    assert nm(v20) == 'Foto_v02.0.jpg'
+    open(v20, 'wb').write(b'x')
+    v21 = versions.next_path(v20)
+    assert nm(v21) == 'Foto_v02.1.jpg'                                    # iterace téže řady, ne Foto_v02.0_v02.0
+    open(v21, 'wb').write(b'x')
+    assert nm(versions.next_path(v20)) == 'Foto_v02.2.jpg'                # z kterékoli iterace další volná
+    assert nm(versions.next_path(str(p))) == 'Foto_v03.0.jpg'             # z originálu nová řada
+    (tmp_path / 'Foto_v07.png').write_bytes(b'x')                         # stará značka 1.3.0 = v07.0, jiná přípona
+    assert nm(versions.next_path(str(p), '.tif')) == 'Foto_v08.0.tif'
+    assert nm(versions.next_path(str(tmp_path / 'Foto_v07.png'))) == 'Foto_v07.1.png'
     assert versions.original_of(str(tmp_path / 'Foto_v07.png')) == str(p)
-    assert versions.label(v2) == 'verze 2' and versions.label(str(p)) == 'originál'
-    (tmp_path / 'Foto - kopie.jpg').write_bytes(b'x')                        # cizí jména se nepočítají
-    assert [n for n, _ in versions.siblings(str(p))] == [1, 2, 7]
-    (tmp_path / 'Foto_v99.jpg').write_bytes(b'x')
-    assert os.path.basename(versions.next_path(str(p))) == 'Foto_v100.jpg'
-    assert versions.split(str(tmp_path / '_v02.jpg'))[1:3] == ('_v02', 1)  # samotná značka není verze
+    assert versions.label(v21) == 'verze 2.1' and versions.label(str(p)) == 'originál'
+    (tmp_path / 'Foto - kopie.jpg').write_bytes(b'x')                     # cizí jména se nepočítají
+    assert [n for n, _ in versions.siblings(str(p))] == [(1, 0), (2, 0), (2, 1), (7, 0)]
+    (tmp_path / 'Foto_v99.0.jpg').write_bytes(b'x')
+    assert nm(versions.next_path(str(p))) == 'Foto_v100.0.jpg'
+    assert versions.split(str(tmp_path / '_v02.jpg'))[2] == (1, 0)          # samotná značka bez jména není verze
+    assert not versions.is_version(str(p)) and versions.is_version(v21)
 
 
 # ---------- pracovní deník ----------
@@ -124,14 +130,14 @@ def test_version_iterations_and_undo(qapp, win, samples_dir, tmp_path):
     win.do('negative')
     win.do('save')
     pump(qapp, 0.6)
-    v2 = p.replace('Foto.png', 'Foto_v02.png')
+    v2 = p.replace('Foto.png', 'Foto_v02.0.png')
     assert os.path.exists(v2) and open(p, 'rb').read() == orig
     assert win.viewer.current_entry().real == v2           # pokračuje se na nové verzi
     win.do('grayscale')
     win.do('save')
     pump(qapp, 0.6)
-    v3 = p.replace('Foto.png', 'Foto_v03.png')
-    assert os.path.exists(v3) and not os.path.exists(p.replace('Foto.png', 'Foto_v02_v02.png'))
+    v3 = p.replace('Foto.png', 'Foto_v02.1.png')
+    assert os.path.exists(v3) and not os.path.exists(p.replace('Foto.png', 'Foto_v02.0_v02.0.png'))
     kinds = [e['kind'] for e in activity.get().read(1)]
     assert kinds.count('verze') == 2 and 'uprava' in kinds
     win.do('undo')                                         # v paměti nic → vrátí vznik v03 (soubor zmizí)
@@ -171,7 +177,7 @@ def test_before_after_on_version_compares_original(qapp, win, samples_dir, tmp_p
     win.do('negative')
     win.do('save')
     pump(qapp, 0.8)
-    assert win.viewer.current_entry().name == 'Foto_v02.png' and not win.viewer.modified
+    assert win.viewer.current_entry().name == 'Foto_v02.0.png' and not win.viewer.modified
     assert win.viewer.before_after() == 'split'
     assert win.viewer.view.ba_title.startswith('ORIGINÁL Foto.png')
 

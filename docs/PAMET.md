@@ -70,6 +70,10 @@ schvalováním, před/po, verzování, logy a „Mám problém“, vektorizace s
 vektorizace: `docs/ROZVAHA_1.3.md`. Otevřené volby a/b/c (bez odpovědi platí doporučené a): OCR čte OCR-boy, pakl do
 nového soukromého repa `Boy-UseCases` (založit až po jeho ano), verze vedle originálu, podsložka `_PicsViewer`,
 OpenCV ano, pořadí E1→E7.
+- Ondřej 2026-12-13 23:10 odpověděl: 1a, 2a (založit repo, natahat co nejhorší soubory z internetu, OCR megasety
+  s pravdou, 80 % česky / 20 % anglicky, účetní, daňové, platové, schémata, mapy, katastr, staré noviny; pravda nejdřív
+  oficiální přepis, pak OCR-boy), 3a s iteracemi `_v02.0/.1/.2`, 4a (`_PicsViewer` s podsložkami `_backup`, `_input`,
+  `_output`, `_logs`, `_temp` podle potřeby), 5a OpenCV, 6a.
 - Hotovo E1: verze `Foto_vNN` (`core/versions.py`), Ctrl+S = nová verze, Uložit přes originál s potvrzením, Verze
   souboru (Shift+V), Před / po (O; `ui/beforeafter.py`), pracovní deník (`core/activity.py`, zapisuje i deník souborů),
   Mám problém (Shift+F1; `ui/problem.py`), složky BackUp / PracovniDenik / Logy / Archiv / Docasne (`paths.py`,
@@ -102,7 +106,7 @@ OpenCV ano, pořadí E1→E7.
 | Deník: položka `meta` = jen pole před a po | hodnocení 300 fotek nezkopíruje 300 × 8 MB do `cache\undo` (flashka) | `swap` s kopií celého souboru |
 | Kontaktní arch kreslí jedna funkce `paint_page` pro tisk, PDF, obrázky i náhled | stejný výsledek všude, testovatelné bez tiskárny | QPrintPreview jen pro tisk |
 | RAR přes externí 7-Zip | čtení RAR5 bez vlastní implementace; licence unRAR nedovoluje balit dekodér bez omezení | rarfile + unrar.dll (další binárka), py7zr (RAR neumí) |
-| Ctrl+S = nová verze `Foto_v02.jpg` vedle originálu (volba `files.save_mode`) | Ondřej chce ochranu proti nechtěnému přeuložení a jasný systém iterací bez řetězení názvů; originál je vždy po ruce pro před/po | přepis s Zpět (zůstal jako volba), verze v podsložce (čeká na jeho volbu 3b) |
+| Ctrl+S = nová verze `Foto_v02.0.jpg` vedle originálu (volba `files.save_mode`); z verze další iterace `_v02.1`, z originálu nová řada `_v03.0` (Ondřej 2026-12-13, 3a: „_v02.0, .1, .2“) | Ondřej chce ochranu proti nechtěnému přeuložení a jasný systém iterací bez řetězení názvů; originál je vždy po ruce pro před/po | přepis s Zpět (zůstal jako volba), verze v podsložce (čeká na jeho volbu 3b) |
 | Číslo verze = nejvyšší existující + 1 (napříč příponami) | smazaná verze se nikdy nepřepíše novou se stejným jménem; převod do TIFF nezačne znovu od v02 | první volné číslo |
 | Pracovní deník jako text po dnech (tabulátory + JSON podrobnosti) | čitelné v Poznámkovém bloku i strojově; den = jeden soubor, archivace po měsících do zipu | SQLite (nečitelné bez programu), jeden rostoucí soubor |
 | Balíček „Popsat problém“ jen jako zip ve složce Logy | nic se neposílá ven; obsahuje cesty souborů – uživatel rozhodne, komu ho dá | odeslání e-mailem/na server |

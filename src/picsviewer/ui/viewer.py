@@ -372,7 +372,7 @@ class ViewerPane(QWidget):
                 and self.settings.get('view.exif_rotate'))
 
     def save(self, overwrite=None):
-        """Uloží úpravy. Výchozí (files.save_mode = version) jako novou verzi vedle originálu (Foto_v02.jpg),
+        """Uloží úpravy. Výchozí (files.save_mode = version) jako novou verzi vedle originálu (Foto_v02.0.jpg),
         originál zůstane nedotčený; overwrite=True přepíše otevřený soubor (Zpět ho vrátí).
         Vrátí cestu, None (není co / nejde) nebo False (chyba)."""
         e = self.current_entry()
@@ -430,7 +430,7 @@ class ViewerPane(QWidget):
         return target
 
     def before_after(self):
-        """Klávesa O: porovnat PŘED / PO. PŘED = stav před úpravami, jinak originál otevřené verze Foto_vNN."""
+        """Klávesa O: porovnat PŘED / PO. PŘED = stav před úpravami, jinak originál otevřené verze Foto_vRR.I."""
         e = self.current_entry()
         if e is None or self.view.img is None:
             return None
@@ -439,7 +439,7 @@ class ViewerPane(QWidget):
             if self.modified:
                 img = pil_to_qimage(imageio.to_display(self.hist[0].img, self.settings.get('view.color_manage')))
                 title = 'PŘED (na disku)'
-            elif not e.inner and versions.split(e.real)[2] > 1 and versions.original_of(e.real):
+            elif not e.inner and versions.is_version(e.real) and versions.original_of(e.real):
                 orig = versions.original_of(e.real)
                 try:
                     doc = imageio.open_doc(vfs.entry_for(orig))
@@ -450,7 +450,7 @@ class ViewerPane(QWidget):
                 except imageio.LoadError:
                     img = None
             if img is None:
-                self.action.emit('status:Před / po: zatím není s čím porovnat – udělejte úpravu, nebo otevřete verzi Foto_v02…')
+                self.action.emit('status:Před / po: zatím není s čím porovnat – udělejte úpravu, nebo otevřete verzi Foto_v02.0…')
                 return None
             self.view.set_before(img, title)
         mode = self.view.ba_cycle()
