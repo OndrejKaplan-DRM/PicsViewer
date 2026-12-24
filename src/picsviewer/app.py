@@ -21,6 +21,7 @@ def _parse(argv):
     p.add_argument('--selftest', metavar='JSON', help='otestuje formáty a okno, výsledek zapíše do JSON a skončí')
     p.add_argument('--samples', metavar='SLOŽKA', help='složka se vzorky pro --selftest')
     p.add_argument('--version', action='store_true')
+    p.add_argument('--bench-start', action='store_true', help=argparse.SUPPRESS)  # změří start a skončí (CI)
     return p.parse_args(argv)
 
 
@@ -57,7 +58,7 @@ def _czech_qt(app):
     return False
 
 
-def _log_start(paths, act, win):
+def _log_start(paths, act, win, quit_after=False):
     """Čas od spuštění procesu po první vykreslení okna – do Logy/start.log a do pracovního deníku."""
     from PySide6.QtCore import QTimer
 
@@ -70,6 +71,9 @@ def _log_start(paths, act, win):
                 fh.write(f'{time.strftime("%Y-%m-%d %H:%M:%S")}\t{__version__}\t{ms} ms\n')
         except OSError:
             pass
+        if quit_after:
+            QTimer.singleShot(300, win.close)
+            return
         QTimer.singleShot(3000, lambda: act.housekeeping() and act.log('uklid', 'Staré dny deníku sbaleny do Archivu'))
     QTimer.singleShot(0, done)
 
@@ -109,13 +113,13 @@ def main(argv=None):
     from .ui import instance
     chan = instance.channel_name(paths.home)
     start = os.path.abspath(args.path) if args.path else None
-    if start and settings.get('ui.single_instance') and instance.send_to_running(chan, start):
+    if start and not args.bench_start and settings.get('ui.single_instance') and instance.send_to_running(chan, start):
         return 0      # běžící okno soubor otevřelo (dvojklik v Průzkumníku)
     from .ui.mainwin import MainWindow
     win = MainWindow(paths, settings, start=start)
     win.show()
-    _log_start(paths, act, win)
-    if settings.get('ui.single_instance'):
+    _log_start(paths, act, win, quit_after=args.bench_start)
+    if settings.get('ui.single_instance') and not args.bench_start:
         win._instance_server = instance.serve(chan, win)
     from .core import assoc
     if assoc.available():

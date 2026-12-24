@@ -1,0 +1,161 @@
+"""Hledání funkcí (Ctrl+Shift+F): každá akce, i zanořená v Pokročilém, a každá volba Nastavení podle slova.
+
+Bez ikon navíc: nabídka se otevře jen na požádání. Hledá se bez diakritiky a podle začátků slov v názvu,
+cestě v menu, tipu a v synonymech (co lidé hledají jinými slovy: „OCR“, „zmenšit“, „vodoznak“…).
+"""
+import unicodedata
+
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QColor
+from PySide6.QtWidgets import QDialog, QLabel, QLineEdit, QListWidget, QListWidgetItem, QVBoxLayout
+
+from ..actions import ACTIONS
+from ..settings import SCHEMA
+
+# Slova, kterými lidé funkci hledají, když neznají její název v programu.
+SYNONYMA = {
+    'resize': 'zmenšit zvětšit velikost rozlišení pixely změnit velikost',
+    'crop': 'oříznout výřez ořez',
+    'rotate_left': 'otočit doleva natočit',
+    'rotate_right': 'otočit doprava natočit',
+    'save_as': 'převést konvertovat formát jpg png webp pdf export exportovat',
+    'batch': 'hromadně dávka přejmenovat mnoho souborů najednou',
+    'delete': 'odstranit vymazat koš',
+    'undo': 'vrátit krok zpět omyl obnovit',
+    'compare': 'rozdíl porovnat dva obrázky',
+    'dupes': 'duplicity stejné fotky podobné',
+    'settings': 'možnosti předvolby konfigurace',
+    'print': 'vytisknout tiskárna',
+    'contact_sheet': 'náhledy tisk mřížka pdf arch',
+    'note': 'komentář poznámka popisek',
+    'old_photos': 'sken skenování staré fotky album narovnat oříznout',
+    'ocr': 'ocr text rozpoznat přečíst vytáhnout text sken dokument',
+    'info': 'exif metadata vlastnosti informace',
+    'ai_check': 'ai umělá inteligence vygenerováno původ',
+    'problem': 'chyba nefunguje pomoc podpora hlášení',
+    'keys_help': 'klávesy zkratky nápověda',
+    'versions': 'historie verze originál',
+    'set_wallpaper': 'tapeta plocha pozadí',
+    'fullscreen': 'celá obrazovka',
+}
+
+
+def fold(s):
+    """Malá písmena bez diakritiky – „Oříznout“ najde i „oriznout“."""
+    s = unicodedata.normalize('NFKD', s or '').lower()
+    return ''.join(c for c in s if not unicodedata.combining(c))
+
+
+def _words(s):
+    return [w for w in ''.join(c if c.isalnum() else ' ' for c in fold(s)).split() if w]
+
+
+def entries():
+    """Všechny položky k hledání: (druh, id, název, cesta, klávesy, tip)."""
+    out = []
+    for a in ACTIONS:
+        if a.id == '-' or not a.label:
+            continue
+        keys = ', '.join(k for k in a.keys if ':' not in k[:2]) or ', '.join(k[2:] for k in a.keys)
+        out.append(('akce', a.id, a.label.rstrip('…'), a.menu.replace('/', ' › '), keys, a.tip))
+    for key, opt in SCHEMA.items():
+        out.append(('volba', key, opt.label, 'Nastavení › ' + opt.group, '', opt.tip))
+    return out
+
+
+def score(query, entry):
+    """0 = nenalezeno. Každé slovo dotazu musí začínat některé slovo položky (nebo v něm být)."""
+    q = _words(query)
+    if not q:
+        return 1
+    kind, eid, label, path, _keys, tip = entry
+    lw = _words(label)
+    other = _words(path) + _words(tip) + _words(SYNONYMA.get(eid, '')) + _words(eid.replace('_', ' '))
+    total = 0
+    for w in q:
+        if any(x.startswith(w) for x in lw):
+            total += 10
+        elif any(x.startswith(w) for x in other):
+            total += 4
+        elif any(w in x for x in lw + other):
+            total += 1
+        else:
+            return 0
+    return total + (2 if kind == 'akce' else 0)
+
+
+def search(query, items=None, limit=60):
+    items = entries() if items is None else items
+    hits = [(score(query, e), i, e) for i, e in enumerate(items)]
+    hits = [h for h in hits if h[0] > 0]
+    hits.sort(key=lambda h: (-h[0], h[1]))
+    return [h[2] for h in hits[:limit]]
+
+
+class Palette(QDialog):
+    def __init__(self, win):
+        super().__init__(win)
+        self.win = win
+        self.setWindowTitle('Najít funkci')
+        self.resize(620, 440)
+        lay = QVBoxLayout(self)
+        self.edit = QLineEdit()
+        self.edit.setPlaceholderText('Napište, co chcete udělat: otočit, oříznout, převést do PDF, OCR, tapeta…')
+        self.list = QListWidget()
+        self.hint = QLabel('Enter spustí, šipky vybírají, Esc zavře. Šedá položka teď nejde použít.')
+        self.hint.setStyleSheet('color: #555')
+        lay.addWidget(self.edit)
+        lay.addWidget(self.list, 1)
+        lay.addWidget(self.hint)
+        self.items = entries()
+        self.edit.textChanged.connect(self.refresh)
+        self.edit.returnPressed.connect(self.run_current)
+        self.list.itemActivated.connect(lambda _it: self.run_current())
+        self.edit.installEventFilter(self)
+        self.refresh('')
+
+    def eventFilter(self, obj, ev):
+        if obj is self.edit and ev.type() == ev.Type.KeyPress and ev.key() in (Qt.Key.Key_Down, Qt.Key.Key_Up,
+                                                                             Qt.Key.Key_PageDown, Qt.Key.Key_PageUp):
+            self.list.keyPressEvent(ev)
+            return True
+        return super().eventFilter(obj, ev)
+
+    def refresh(self, text=None):
+        text = self.edit.text() if text is None else text
+        self.list.clear()
+        qa = getattr(self.win, 'qa', {})
+        for e in search(text, self.items):
+            kind, eid, label, path, keys, tip = e
+            right = f'   [{keys}]' if keys else ''
+            it = QListWidgetItem(f'{label}   — {path}{right}')
+            it.setData(Qt.ItemDataRole.UserRole, (kind, eid))
+            if tip:
+                it.setToolTip(tip)
+            if kind == 'akce' and eid in qa and not qa[eid].isEnabled():
+                it.setForeground(QColor('#999'))
+            self.list.addItem(it)
+        if self.list.count():
+            self.list.setCurrentRow(0)
+
+    def current(self):
+        it = self.list.currentItem()
+        return it.data(Qt.ItemDataRole.UserRole) if it else None
+
+    def run_current(self):
+        cur = self.current()
+        if not cur:
+            return
+        kind, eid = cur
+        self.accept()
+        if kind == 'volba':
+            self.win.act_settings(focus_key=eid)
+            return
+        qa = getattr(self.win, 'qa', {})
+        if eid in qa:
+            if not qa[eid].isEnabled():
+                self.win.status_msg('Tuto funkci teď nejde použít (např. chybí otevřený obrázek nebo výběr).')
+                return
+            qa[eid].trigger()
+        else:
+            self.win.do(eid)

@@ -100,7 +100,10 @@ class ThumbLoader(QObject):
                     continue
                 self._done.add(e.vpath)
                 self._queued.discard(e.vpath)
-            self.ready.emit(e.vpath, pil_to_qimage(img) if img is not None else None, meta, gen)
+            try:
+                self.ready.emit(e.vpath, pil_to_qimage(img) if img is not None else None, meta, gen)
+            except RuntimeError:     # okno se zavřelo, než miniatura doběhla
+                return
 
     def _make(self, e, px):
         hit = self.cache.get(e, px) if self.cache else None

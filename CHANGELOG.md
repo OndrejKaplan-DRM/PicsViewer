@@ -1,5 +1,18 @@
 # Změny
 
+## 1.5.0 – 2026-12-25
+
+- **Přečíst text (OCR)** (Ctrl+Shift+T; Nástroje): čte sourozenec OCR-boy, PicsViewer ukazuje, co se právě děje – šedé
+  řádky čekají, červený rámeček se čte, oranžový bliká při opakovaném čtení, zelená slova jsou jistá, žlutá sporná.
+  Vedle běží záznam kroků a co na řádku viděl který motor. Dvě rychlosti: pečlivé (výchozí) a rychlé.
+- **Kontrola sporných slov jako Najít/Nahradit:** Enter schválí a skočí na další, F3 další, Ctrl+Enter schválí všechna stejná,
+  tlačítka nabízejí jiná možná čtení a hláška vysvětlí, proč je slovo sporné. Kliknutím do obrázku jde opravit každé slovo.
+- **Výstup:** Word (sporná slova žlutě a s komentářem), Excel (jen když jsou v dokumentu tabulky, čísla jako čísla), TXT
+  a zpráva o čtení ve složce `_PicsViewer\_output` vedle souboru. Originál se nemění, k uložené kontrole jde se vrátit.
+- Čte se víc vybraných souborů za sebou; z prohlížeče i jen výběr nebo obrázek s úpravami.
+- **Najít funkci** (Ctrl+Shift+F; Nápověda): stačí napsat, co je potřeba („otočit“, „do pdf“, „tapeta“), i bez háčků.
+- Zavření okna dřív, než se dodělají miniatury, už nepíše chybu do záznamu.
+
 ## 1.4.0 – 2026-12-14
 
 - **Chytrá poznámka k fotce** (Ctrl+N, v prohlížeči N; Obrázek → Hodnocení): textová poznámka k jedné nebo více

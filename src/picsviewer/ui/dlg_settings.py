@@ -35,6 +35,7 @@ class SettingsDialog(QDialog):
         self.keys_changed = False
         lay = QVBoxLayout(self)
         tabs = QTabWidget()
+        self.tabs = tabs
         self.widgets = {}
         for g in GROUPS:
             page = QWidget()
@@ -68,6 +69,20 @@ class SettingsDialog(QDialog):
         bb.button(QDialogButtonBox.StandardButton.RestoreDefaults).setText('Výchozí hodnoty')
         bb.button(QDialogButtonBox.StandardButton.RestoreDefaults).clicked.connect(self._defaults)
         lay.addWidget(bb)
+
+    def focus(self, key):
+        """Otevře kartu s volbou a dá na ni kurzor (z hledání funkcí)."""
+        w = self.widgets.get(key)
+        if w is None:
+            return
+        g = SCHEMA[key].group
+        if g in GROUPS:
+            self.tabs.setCurrentIndex(GROUPS.index(g))
+        sc = self.tabs.currentWidget()
+        if hasattr(sc, 'ensureWidgetVisible'):
+            sc.ensureWidgetVisible(w)
+        w.setFocus()
+        w.setStyleSheet('background: #ffffb0')
 
     def _widget(self, key, opt, value=None):
         v = self.s.get(key) if value is None else value

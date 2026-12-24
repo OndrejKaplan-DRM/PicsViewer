@@ -101,6 +101,14 @@ SCHEMA = {
                            'Soubory'),
     'files.sevenzip': Opt('str', '', 'Program 7-Zip pro RAR a CBR (prázdné = najít sám)', 'Soubory', level=3,
                           tip='Cesta k 7z.exe. Bez nastavení se hledá vedle programu, v registru a v Program Files.'),
+    'files.ocrboy': Opt('str', '', 'Program OCR-boy pro čtení textu (prázdné = najít sám)', 'Soubory', level=3,
+                        tip='Cesta k OCRboy-cli.exe nebo ke složce s nastroj.json. Bez nastavení se hledá ve společné '
+                            'složce Boy\\ vedle PicsVieweru.'),
+    'ocr.profile': Opt('choice', 'plny', 'Čtení textu (OCR)', 'Soubory',
+                       C('plny=Pečlivé – oba motory na každém řádku (doporučeno)', 'rychly=Rychlé – asi 2× rychlejší'),
+                       tip='Pečlivé čtení je pomalejší, ale méně se mýlí v číslech a diakritice.'),
+    'ocr.nazorne': Opt('bool', True, 'Průběh čtení textu ukazovat názorně (rámečky, čtené řádky, hlasování motorů)', 'Soubory',
+                       tip='Vypnuto = výsledek se ukáže hned po dočtení. Samotné čtení je stejně rychlé.'),
     'tags.mode': Opt('choice', 'embed', 'Hodnocení a štítky ukládat', 'Soubory',
                      C('embed=do souboru (JPEG, PNG, WebP), jinak vedle do .xmp', 'sidecar=vždy vedle do jméno.xmp'),
                      level=1, tip='Do souboru se zapíše jen blok XMP, obraz se nepřekóduje. Vedlejší .xmp čte '

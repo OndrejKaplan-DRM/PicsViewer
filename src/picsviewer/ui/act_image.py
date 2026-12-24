@@ -38,6 +38,7 @@ class ImageActions:
             'loupe': lambda: self.status_msg('Lupa: v prohlížeči podržte klávesu Z'),
             'info': self.act_info, 'format_info': self.act_format_info, 'settings': self.act_settings,
             'keys_help': lambda: dialogs.KeysHelp(self, self.keymap).exec(),
+            'palette': self.act_palette,
             'formats_help': lambda: dialogs.FormatsDialog(self).exec(),
             'about': lambda: dialogs.about(self, self.paths),
         })
@@ -263,9 +264,18 @@ class ImageActions:
         e = self.viewer.current_entry() if self.mode == 'viewer' else self.browser.current_entry()
         dialogs.FormatsDialog(self, e.fmt if e and e.fmt else None).exec()
 
-    def act_settings(self):
+    def act_palette(self, run=True):
+        from .palette import Palette
+        d = Palette(self)
+        if run:
+            d.exec()
+        return d
+
+    def act_settings(self, focus_key=None):
         from .dlg_settings import SettingsDialog
         d = SettingsDialog(self, self.s, self.keymap)
+        if focus_key:
+            d.focus(focus_key)
         if d.exec():
             from ..actions import Keymap
             self.keymap = Keymap(self.s.section('Keys'))

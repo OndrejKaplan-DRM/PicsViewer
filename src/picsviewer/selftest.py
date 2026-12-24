@@ -34,6 +34,7 @@ def run(out_json, samples_dir=None, home=None):
     home = home or os.path.join(work, 'home')
     rep = {'version': __version__, 'python': sys.version.split()[0], 'platform': plat,
            'frozen': bool(getattr(sys, 'frozen', False)), 'checks': {}, 'formats': {}, 'timing_ms': {}}
+    os.makedirs(os.path.dirname(os.path.abspath(out_json)), exist_ok=True)
     t0 = time.perf_counter()
     try:
         _imports(rep)
@@ -495,6 +496,8 @@ def _ui(rep, app, root, home, shots_dir):
     selftest_v13.run_ui(rep, app, w, shots_dir)
     from . import selftest_v14
     selftest_v14.run_ui(rep, app, w, shots_dir)
+    from . import selftest_v15
+    selftest_v15.run_ui(rep, app, w, shots_dir)
 
     def close():
         w.close()

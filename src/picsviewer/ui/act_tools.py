@@ -15,7 +15,7 @@ class ToolActions:
             'ai_scan': self.act_ai_scan, 'quick_sort': self.act_quick_sort, 'sort_targets': self.act_sort_targets,
             'assoc': lambda: AssocDialog(self).exec(), 'contact_sheet': self.act_contact_sheet,
             'problem': self.act_problem, 'versions': self.act_versions, 'before_after': self.act_before_after,
-            'save_over': self.act_save_over, 'old_photos': self.act_old_photos,
+            'save_over': self.act_save_over, 'old_photos': self.act_old_photos, 'ocr': self.act_ocr,
         }
 
     def act_old_photos(self, run=True):
@@ -28,6 +28,29 @@ class ToolActions:
         dlg = OldPhotoDialog(self, ents)
         if run:
             dlg.exec()
+        return dlg
+
+    def act_ocr(self, run=True):
+        """Přečíst text (OCR-boy): vybrané soubory, nebo otevřený obrázek tak, jak je vidět (s úpravami nebo jen výřez)."""
+        ents = [e for e in self.targets() if e.kind == 'file' and e.fmt and e.fmt.cat in ('image', 'raw', 'pdf')]
+        if not ents:
+            self.status_msg('Přečíst text: vyberte obrázek, sken nebo PDF.')
+            return None
+        if self._ocr is not None and not self._ocr.close():      # rozdělaná kontrola: dotaz, jestli uložit
+            return None
+        image, label, v = None, '', self.viewer
+        if self.mode == 'viewer' and v.can_edit():
+            sel = v.view.sel
+            if sel is not None and sel.width() > 20 and sel.height() > 10:
+                image = v.cur.crop((sel.x(), sel.y(), sel.x() + sel.width(), sel.y() + sel.height()))
+                label = f'{ents[0].name} (výřez {sel.width()} × {sel.height()})'
+            elif v.modified:
+                image, label = v.cur, f'{ents[0].name} (s úpravami)'
+        from .dlg_ocr import OcrDialog
+        dlg = self._ocr = OcrDialog(self, ents, image, label)
+        if run:
+            dlg.show()
+            dlg.open_or_start()
         return dlg
 
     # ---------- bezpečí (1.3) ----------

@@ -51,3 +51,22 @@ def _cleanup_after_test():
     if QApplication.instance() is not None:
         QApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
     gc.collect()
+
+
+@pytest.fixture()
+def win(qapp, samples_dir, tmp_path):
+    """Hlavní okno nad složkou vzorků s vlastní domovskou složkou (testy může přepsat vlastním)."""
+    from picsviewer.core import activity
+    from picsviewer.paths import Paths
+    from picsviewer.settings import Settings
+    from picsviewer.ui.mainwin import MainWindow
+    paths = Paths(str(tmp_path / 'home'))
+    activity.install(activity.Activity(paths.denik, paths.archive))
+    w = MainWindow(paths, Settings(paths.ini), start=samples_dir)
+    w.resize(1200, 800)
+    w.show()
+    pump(qapp, 0.4)
+    yield w
+    w.close()
+    pump(qapp, 0.1)
+    activity.install(None)

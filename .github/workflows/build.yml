@@ -66,6 +66,15 @@ jobs:
           $p = Start-Process -FilePath "dist\PicsViewer\PicsViewer.exe" -ArgumentList "--selftest", "out\selftest.json" -Wait -PassThru
           "SELFTEST_RC=$($p.ExitCode)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           if (Test-Path out\selftest.json) { Get-Content out\selftest.json -TotalCount 5 }
+      - name: Čas startu hotového exe (5 spuštění)
+        if: env.PYTEST_RC == '0'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path out\starthome | Out-Null
+          for ($i = 0; $i -lt 5; $i++) {
+            $p = Start-Process -FilePath "dist\PicsViewer\PicsViewer.exe" -ArgumentList "--home", "out\starthome", "--bench-start", "tests" -Wait -PassThru
+          }
+          Get-Content out\starthome\Logy\start.log | Tee-Object -FilePath out\start.txt
       - name: Velikost a obsah balíku
         if: always()
         shell: bash
@@ -84,6 +93,7 @@ jobs:
           Z=dist/PicsViewer-${VERSION}-win64.zip
           if gh release view "v${VERSION}" > /dev/null 2>&1; then
             gh release upload "v${VERSION}" "$Z" "$Z.sha256" --clobber
+            gh release edit "v${VERSION}" --notes-file CHANGELOG.md
           else
             gh release create "v${VERSION}" "$Z" "$Z.sha256" --title "PicsViewer ${VERSION}" --notes-file CHANGELOG.md --target "${GITHUB_SHA}"
           fi
