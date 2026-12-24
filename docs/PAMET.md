@@ -83,7 +83,7 @@ OpenCV ano, pořadí E1→E7.
 
 ## Stav k 2026-12-14 (verze 1.4.0)
 
-- Pakl E3 v repu `Boy-UseCases` (soukromé, plná kontrola): 55 souborů s pravdou, generátor, deník use casů U1–U8.
+- Pakl E3 v repu `Boy-UseCases` (mělo být soukromé, 2026-12-24 zjištěno, že je veřejné; stav ověřit přes `gh api … --jq .private`): 55 souborů s pravdou, generátor, deník use casů U1–U8.
 - Hotovo E2: chytrá poznámka (`core/notes.py`, `ui/act_notes.py`; formát `PicsViewer poznámka 1`, vazba jméno →
   SHA-256 → dHash ≤ 6 + datum pořízení; přenos `fileops.carry_note`), digitalizace starých fotek (`core/oldphoto.py`,
   `ui/dlg_oldphoto.py`; OpenCV `find` → `extract` → `restore` → `save`).
@@ -152,6 +152,16 @@ OpenCV ano, pořadí E1→E7.
   mizí po sociálních sítích a snímku obrazovky. Uživatel to vidí v kartě Původ / AI.
 - Vrácení trvalého smazání (Shift+Del) není možné; dialog to říká. Sloučení do existující složky se nevrací (poznámka v Historii).
 - Přiřazení přípon: poslední krok (výchozí program) udělá Ondřej v Nastavení Windows jedním kliknutím.
+
+## Kde začít příště (2026-12-24)
+
+Verze 1.4.0 je vydaná, etapy E1 a E2 hotové, E3 (pakl) má verzi 1. Kontrola 2026-12-24: audit S2 bez regresí, deník úplný; testy
+se ten den nepouštěly (poslední doklad je Windows CI verze 1.4.0: 103 testů, samotest 25/25).
+
+1. Dodělat E2: zadní strana fotky, 16bitový TIFF, ověření digitalizace na skutečném skenu (čeká se na sken od Ondřeje).
+2. Pustit digitalizaci a narovnání proti paklu (`Boy-UseCases/USECASES_LOG.md` U1 a U7) a čísla tam zapsat; pakl zatím nikdo neměřil.
+3. Potom E4 (tutoriály), E5 (názorné OCR se schvalováním přes OCR-boy, smlouva 1), E6, E7 podle `docs/ROZVAHA_1.3.md`.
+4. Neověřeno člověkem na T460: tažení příčky Před / po myší, Ctrl+1…9 a Alt+0…9 na české klávesnici, RAW, rychlost.
 
 ## Další kroky (návrhy)
 
