@@ -22,7 +22,8 @@ Uživatel: Ondřej (česky, tyká, konzervativní vzhled TC/WinXP, chce rychlost
 | Načítání, vykreslení stran, miniatury, převod pro obrazovku | `core/imageio.py` |
 | Dokumenty bez Office (HTML → QTextDocument) | `core/docrender.py`, `core/office.py` |
 | Archivy jako složky (ZIP/7z/TAR, CP852) | `core/vfs.py` |
-| Metadata a info | `core/meta.py`; údaje, které by uložení ztratilo (háčky v EXIF, TIFF, texty PNG, IPTC), `core/photoinfo.py` |
+| Metadata a info | `core/meta.py`; údaje, které by uložení ztratilo (háčky v EXIF, TIFF, texty PNG, IPTC, bloky JPEG XL), `core/photoinfo.py` |
+| Popis a datum fotky: zápis, čtení od jiných programů, „léto 1974“ | `core/popis.py` (`when`, `facts`, `read`, `taken`); slovník XMP `xmpmeta.SAID`, `about()` |
 | Úpravy (čisté funkce PIL) | `core/ops.py`; bezztrátové otočení JPEG `core/jpegexif.py` |
 | Uložení a převod režimů | `core/saveimg.py`; dávka `core/batch.py`; soubory `core/fileops.py` |
 | Windows (miniatury Průzkumníka, tapeta) | `core/winshell.py` |
@@ -39,7 +40,7 @@ Uživatel: Ondřej (česky, tyká, konzervativní vzhled TC/WinXP, chce rychlost
 | Před / po (čára, vedle sebe) | `ui/beforeafter.py` (mixin ImageView), `viewer.before_after()` |
 | Chytrá poznámka (`_PicsViewer/PracovniPoznamky`, vazba jméno → SHA-256 → dHash) | `core/notes.py`, `ui/act_notes.py`, přenos `fileops.carry_note` |
 | Staré fotky: jádro (OpenCV) | `core/fotonalez.py` (najít fotky na skenu i na stránce alba), `core/oldphoto.py` (rámeček `Frame`, přitažení k okraji, výřez, oživení, uložení), `core/fotopamet.py` (rámečky z minula, `target()` = kam smí uložit opravenou fotku) |
-| Staré fotky: okno | `ui/fotky/`: `dlg_oldphoto.py`, `oldphotoview.py` (plátno s rámečky a lupou), `oldphotoedit.py` (úpravy rámečků), `oldphotojob.py` (vlákna), `oldphotosave.py`, `curtain.py` (před a po s čárou) |
+| Staré fotky: okno | `ui/fotky/`: `dlg_oldphoto.py`, `oldphotoview.py` (plátno s rámečky a lupou), `oldphotoedit.py` (úpravy rámečků), `oldphotolist.py` (seznam fotek), `oldphototext.py` (popis a datum), `oldphotojob.py` (vlákna), `oldphotosave.py`, `curtain.py` (před a po s čárou) |
 | Plátno s přiblížením a posunem pro nová okna | `ui/zoomview.py` (`ZoomView`, krok `STEP`) |
 | Čtení textu přes OCR-boy | `core/ocrboy.py` (hledání a spuštění), `core/ocrmodel.py` (model, sporná slova), `core/ocrexport.py` (Word, Excel, TXT), okno `ui/cteni/`: `dlg_ocr.py`, `ocrjob.py`, `ocrrun.py`, `ocrcanvas.py`, `ocrreview.py` |
 | Řada Boy: popis `nastroj.json`, hledání sourozenců, „Otevřít v…“ (Ctrl+J), přepínače `--vykres`, `--stare-fotky` | `core/suite.py`, `ui/act_open.py`, `ui/instance.py` (`then_do`); dohoda v PDF-boy `docs/SADA_BOY.md` |
@@ -105,6 +106,8 @@ Uživatel: Ondřej (česky, tyká, konzervativní vzhled TC/WinXP, chce rychlost
 - Mazat jen přes `ui/deleting.py`, v jádru `trash.available` → `trash.send`, jinak `rec.remove` (záloha programu).
 - Ctrl+S nikdy tiše nepřepíše originál (výchozí `files.save_mode = version`); testy, které ověřují přepis, nastaví
   `overwrite` výslovně.
+- Popis v PNG patří jen do XMP: Průzkumník Windows EXIF v PNG nečte ani nemění, starý text by tam zůstal navždy (`tests/test_pruzkumnik.py`,
+  běží jen ve Windows). U PNG má i datum z XMP přednost před EXIF, u ostatních formátů je to naopak.
 - Hodnocení a štítky jen přes `xmpmeta.write(..., rec=rec)`: v souboru = položka `meta` (bez kopie), vedlejší .xmp = `swap`.
   Zkratky Ctrl+1…9 patří oblíbeným složkám (`actions.FAV_KEYS`, hlídá `Keymap.collisions()`).
 - Výsledek z vlákna na pozadí smí být starší než poslední zápis: po zápisu štítků volat `loader.tags_written(vpath)`, novou

@@ -1,5 +1,21 @@
 # Změny
 
+## 1.11.0 (2026-12-26)
+
+- **Popis a datum staré fotky přímo v souboru.** V okně Digitalizace starých fotek jsou pod náhledem políčka „Kdo a kde“ a „Kdy“
+  (F2, Enter jde na další fotku). Datum stačí zhruba: „1974“, „léto 1974“, „24. 12. 1968“, „konec 60. let“; řádek pod políčky hned
+  řekne, co z něj program pochopil. Tlačítko I ostatním dá stejný popis nebo datum dalším fotkám na skenu a co se psalo dřív, se
+  nabídne. Zápis jde do JPEG, PNG i TIFF.
+- **Vidí ho i ostatní programy.** Průzkumník Windows ukáže popis jako název fotky a datum jako datum pořízení. Změna názvu nebo data
+  v Průzkumníku se zase ukáže v PicsVieweru.
+- **Karta Informace má nahoře oddíl Popis:** text, název, komentář a datum, i když je zapsal jiný program (ACDSee, Lightroom, Průzkumník,
+  IPTC, vedlejší .xmp). Háčky a čárky v popisech dosud ukazovala rozbitě. U přibližného data řekne, že den není známý.
+- Opraveno, **ztráta údajů:** úprava, otočení nebo převod fotky v TIFF a JPEG XL smazaly údaje od jiných programů uložené v XMP (popis,
+  hodnocení, štítky a datum z Lightroomu), u TIFF a PNG i údaje IPTC.
+- Opraveno: hodnocení a štítky uvnitř velkého sbaleného TIFF nebyly v seznamu vidět a nové hodnocení zakrylo dosavadní štítky.
+- Opraveno: zrnitá fotka se v nejvyšší kvalitě s plnými barvami (4:4:4) do JPEG neuložila, skončilo to chybou.
+- Opraveno: fotka bez polohy dostávala do EXIF prázdnou část GPS a EXIF v JPEG XL jiné programy podle normy nepřečetly.
+
 ## 1.10.0 (2026-12-25)
 
 - **Staré fotky se najdou i na skutečných stránkách alba** (Nástroje → Digitalizace starých fotek, Ctrl+Shift+G): na kartonu se

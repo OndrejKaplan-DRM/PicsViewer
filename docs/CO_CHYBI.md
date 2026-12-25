@@ -1,13 +1,14 @@
 # Co PicsViewer zatím neumí nebo není ověřené
 
-Stav k 1.10.0 (2026-12-25). Poctivý seznam proti zadání z 13. a 24. 12.; co se udělá, se odsud smaže.
+Stav k 1.11.0 (2026-12-26). Poctivý seznam proti zadání z 13. a 24. 12.; co se udělá, se odsud smaže.
 
 ## Chybí celé
 
 | Co | Poznámka |
 |---|---|
 | Výkres: otevření DXF | zatím se do něj jen ukládá |
-| Staré fotky: zadní strana s popiskem, datum a popis do fotky, uložení v 16 bitech | sken s 16 bity se otevře a uloží v 8 bitech na barvu |
+| Staré fotky: zadní strana s popiskem, uložení v 16 bitech | sken s 16 bity se otevře a uloží v 8 bitech na barvu |
+| Popis a datum pro obyčejnou fotku ve složce | píšou se zatím jen v okně Digitalizace starých fotek; u ostatních fotek jde o poznámku (Ctrl+N) a štítky |
 | Pořadí souborů stejné jako v okně Průzkumníka, dvojice RAW + JPEG, formát EXR | z rešerše stížností na prohlížeče |
 
 ## Umí jen zčásti
@@ -18,6 +19,8 @@ Stav k 1.10.0 (2026-12-25). Poctivý seznam proti zadání z 13. a 24. 12.; co s
 - Fotka zvlněné mapy: rohy vyjdou i o několik bodů vedle, protože papír není rovný. Sken je přesný na desetiny bodu.
 - Staré fotky: výřez sedí na okraj fotky v průměru na půl bodu, u asi 2 % stran na skládaných skenech je vedle o víc než 3 body
   (z 1000). Stín fotky širší než 9 bodů z 1000 může zůstat na kraji výřezu. Obojí jde opravit rukou.
+- Popis, datum a štítky se nepřenesou do JPEG 2000, GIF, BMP a dalších formátů, které na ně nemají místo. Při převodu mezi formáty
+  se nepřenese IPTC (starší popisky z redakčních programů); EXIF a XMP ano.
 - Přepis popisků přes OCR-boy: na šesti cvičných výkresech přečetl správně 71 ze 78, sám zapsal 65 a mezi nimi žádný špatně.
   Zbytek čeká na schválení. Nejslabší je rozmazaná fotka schématu, tam se schvaluje skoro všechno (značka Ω se plete s 0).
   Popisky psané rukou sám nezapisuje, jen navrhuje: na jedné skutečné fotce vyšel správně první návrh u 7 ze 14 a další 4

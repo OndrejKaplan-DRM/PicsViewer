@@ -158,6 +158,8 @@ načítání a ukládání, nic omylem nepřepsat ani nesmazat, vše dohledateln
 | Výkres: vlastní hledání os čar (OpenCV a numpy) | na úpravy jsou potřeba osy, kružnice a tloušťky, ne obrysy; nic navíc v balíku | potrace a autotrace (obrysy, GPL), naučený model (velikost, bez českých dat) |
 | Výkres se ukládá jako SVG se stavem v `<metadata>` | otevře ho prohlížeč i Inkscape, po cizí úpravě platí tvary ze souboru | vlastní formát (nikdo jiný ho nepřečte), DXF (neunese předlohu a změny) |
 | DXF ve verzi R12 | čte ho každý CAD, píše se bez knihovny | novější DXF přes ezdxf (další závislost, tloušťky čar navíc) |
+| Popis staré fotky v EXIF i XMP, v PNG jen v XMP | Průzkumník Windows v PNG část EXIF vůbec nečte a při změně názvu přepíše jen XMP; druhý výtisk popisu by se rozešel (změřeno ve Windows) | v PNG obojí (po změně v Průzkumníku by se ukazoval starý text) |
+| Přibližné datum: do EXIF celý den ve 12:00, do XMP `photoshop:DateCreated` jen to, co je známé („1974“) | EXIF neúplné datum neumí a bez něj by se fotka nezařadila; poledne neposune den ani při převodu času | nepsat datum (nejde řadit), psát 1. 1. (vypadá jako skutečné) |
 
 ## Jak ověřit změnu ve Windows
 
@@ -193,11 +195,23 @@ Seznam pro Ondřeje (co chybí proti zadání): `docs/CO_CHYBI.md`. Tady jsou te
 - Vrácení trvalého smazání (Shift+Del) není možné; dialog to říká. Sloučení do existující složky se nevrací (poznámka v Historii).
 - Přiřazení přípon: poslední krok (výchozí program) udělá Ondřej v Nastavení Windows jedním kliknutím.
 
-## Kde začít příště (2026-12-25)
+## Kde začít příště (2026-12-26)
 
 Etapy E1 až E7 mají hotový základ, stav vydání je v `CHANGELOG.md` a na stránce Releases, mezery v `docs/CO_CHYBI.md`.
 
-**Stav 2026-12-25 v noci:** poslední vydání je **1.10.0, staré fotky na skutečných stránkách alba**. Na větvi `sada` je totéž.
+**Stav 2026-12-26 v noci:** poslední vydání je **1.11.0, popis a datum přímo ve staré fotce**. Na větvi `sada` je totéž.
+
+Co je v 1.11.0:
+
+- `core/popis.py`: datum z běžného zápisu (`when`), údaje do souboru (`facts`), čtení popisu od jakéhokoli programu (`read`, `taken`).
+  Políčka v okně jsou v `ui/fotky/oldphototext.py`, text je součást rámečku (Zpět i paměť na disku).
+- Co dělá Průzkumník, je změřené ve Windows přes jeho vlastní rozhraní (`tests/test_pruzkumnik.py`): JPEG a TIFF čte z EXIF i XMP, PNG jen
+  z XMP (datum z `exif:DateTimeOriginal`, ne z `photoshop:DateCreated`), WebP na serveru neukáže nic.
+- Údaje od jiných programů: XMP z TIFF a JPEG XL se dosud úpravou ztratilo. Zásuvný modul pro JPEG XL ho vůbec nečte, proto je
+  v `imageio._register_jxl` vlastní třída; údaje sbalené přes brotli rozbalí `photoinfo.jxl` (brotli přichází s py7zr).
+- Pillow odhaduje paměť pro optimalizovaný JPEG podle počtu bodů. Zrnitá fotka se nevešla (kvalita 94 a víc, 4:4:4), `saveimg._save_to` to
+  zkusí podruhé s dostatkem místa.
+- Tutoriály přebírá samostatné vlákno (větev `claude/project-thread-1nbtq6`): balíček `ui/ukazky/` nahradí `ui/tutorial/`.
 
 Co je v 1.10.0:
 
@@ -233,7 +247,8 @@ výkresech paklu 71 ze 78 správně, 65 zapsaných samo a žádný z nich špatn
 
 1. Výkres: čisté kružnice z ruční kresby, otevření DXF. Z E6 chybí rozlišení schéma × plán × mapa; tabulky bez linek se čtou jako
    text. Chybí skutečné katastrální mapy a výkresy na zkoušku (čeká se na ně od Ondřeje).
-2. Staré fotky: popis a datum rovnou do uložené fotky (EXIF, XMP), zadní strana fotky (`_rub`), vyzkoušet na skenu od Ondřeje.
+2. Staré fotky: zadní strana fotky (`_rub`), vyzkoušet na skenu od Ondřeje. Popis a datum pro kteroukoli fotku ve složce bez překódování
+   (`xmpmeta.write` už umí hodnocení a štítky), jméno souboru podle popisu.
 3. Z rešerše stížností na prohlížeče chybí: pořadí souborů stejné jako v okně Průzkumníku, dvojice RAW + JPEG, EXR.
 4. Neověřeno člověkem na T460: start a rychlost, tažení příčky Před / po, RAW, čtení textu se skutečným OCR-boyem ve Windows
    (v CI hraje jeho roli napodobenina, v Linuxu běžel skutečný).
@@ -244,6 +259,9 @@ Viz `docs/FUNKCE.md` §8: věrný náhled přes Office/LibreOffice,
 štítky jako strom, detekce AI z pixelů, ověření podpisu C2PA.
 
 ## Deník sešn
+
+- **2026-12-26 v noci (sešna 6):** 1.11.0. Co dělá cizí program, neodhadovat: teprve zkouška ve Windows ukázala, že Průzkumník v PNG EXIF
+  nečte. Ztrátu cizích údajů u TIFF našla až zkouška „zapiš jako jiný program, uprav, přečti“, vlastní údaje vždycky prošly.
 
 - **2026-12-25 v noci (sešna 6):** 1.10.0. Zkouška, která skutečnou cestou neprojde, nic neříká: klávesy se od začátku zkoušely hotovými
   událostmi Qt, a přitom na české klávesnici ve Windows nefungovaly. Po smazání „nepoužité“ metody nestačí testy okolo ní.
