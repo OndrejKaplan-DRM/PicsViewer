@@ -277,10 +277,13 @@ def test_sideways_page_is_reviewed_upright(qapp, tmp_path, deg, zpet):
     lezi.save(tmp_path / 'lezi.png')
     word = {'text': 'Faktura', 'box': [v * 72 / 96 for v in lezi.getbbox()]}
     job = ocrjob.OcrJob(None, vfs.entry_for(str(tmp_path / 'lezi.png')), str(tmp_path / 'prace'))
-    job.pages = [ocrmodel.Page({'strana': 1, 'otoceni': deg, 'radky': [{'slova': [word]}]}, {'prep': {'body': {'dpi': 96}}})]
-    im, k = job.page_image(1)
-    assert im.size == rovne.size and im.convert('L').getbbox() == (40, 60, 140, 90)
-    assert [round(v * k) for v in job.seen(job.pages[0].words()[0])] == [40, 60, 140, 90]
+    # `otoceni` je první odhad OCR-boye a umí být o 180° vedle, skutečné otočení je v krocích úprav
+    for odhad, kroky in ((deg, []), ((deg + 180) % 360, [{'k': 'scale', 's': 2}, {'k': 'rot90', 'deg': deg}])):
+        full = {'prep': {'body': {'dpi': 96}, 'geom': kroky}}
+        job._full, job.pages = {}, [ocrmodel.Page({'strana': 1, 'otoceni': odhad, 'radky': [{'slova': [word]}]}, full)]
+        im, k = job.page_image(1)
+        assert im.size == rovne.size and im.convert('L').getbbox() == (40, 60, 140, 90)
+        assert [round(v * k) for v in job.seen(job.pages[0].words()[0])] == [40, 60, 140, 90]
 
 
 def test_qimage_and_pacing(qapp):

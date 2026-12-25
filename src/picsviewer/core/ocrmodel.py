@@ -54,7 +54,6 @@ class Page:
     def __init__(self, contract, full=None, index=0):
         self.no = int(contract.get('strana', index + 1))
         self.size = contract.get('rozmer') or [0, 0]
-        self.turn = int(contract.get('otoceni') or 0) % 360     # o kolik proti směru hodin se strana ležící na boku otočila ke čtení
         self.light = contract.get('semafor', '')
         self.steps = contract.get('kroky') or []
         self.checks = contract.get('kontroly') or []
@@ -71,7 +70,12 @@ class Page:
                 self.by_key[word.key] = word
             self.lines.append(row)
         self._full = full or {}
-        body = (self._full.get('prep') or {}).get('body') or {}
+        prep = self._full.get('prep') or {}
+        body = prep.get('body') or {}
+        # O kolik proti směru hodin se strana ležící na boku otočila ke čtení. `otoceni` je jen první odhad OCR-boye: když čtení
+        # vyjde líp vzhůru nohama, otočí ji o dalších 180° a pravda je v krocích úprav.
+        steps = prep.get('geom') or []
+        self.turn = int(next((s.get('deg') for s in steps if s.get('k') == 'rot90'), 0 if steps else contract.get('otoceni')) or 0) % 360
         # U obrázku jsou body spočítané z jeho rozlišení; `rozmer` je jen odhad z rohů narovnané strany.
         self.dpi = float(body['dpi']) if body.get('dpi') and 'w' not in body else 0.0
         self._chars = {}
