@@ -201,6 +201,15 @@ def move_dir(src, dst):
         raise OSError(ex.errno, f'„{name}“ drží jiný program, složka zůstala, jak byla', src) from ex
 
 
+def stamp(path):
+    """[velikost, čas] souboru: podle nich se pozná, že ho mezitím někdo změnil. None = soubor není."""
+    try:
+        st = os.stat(path)
+        return [st.st_size, round(st.st_mtime, 3)]
+    except OSError:
+        return None
+
+
 def same_file(a, b):
     """Tentýž soubor i jinou cestou (namapovaný disk × \\\\server, odkaz, krátké jméno)."""
     try:

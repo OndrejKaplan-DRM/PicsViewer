@@ -22,14 +22,6 @@ WITH = ('icc_profile', 'transparency')                           # co patří k 
 FIELDS = {'soubor', 'jmeno', 'strana', 'kroky', 'geom', 'pixel', 'obrazek'}
 
 
-def _stamp(path):
-    try:
-        st = os.stat(path)
-        return [st.st_size, round(st.st_mtime, 3)]
-    except OSError:
-        return None
-
-
 class Draft:
     """Záloha na disku. `about`: soubor, jmeno, strana, kroky, geom, pixel, dpi, stav (velikost a čas originálu), kdy, obrazek."""
 
@@ -47,7 +39,7 @@ class Draft:
 
     def changed_since(self):
         """Uložil mezitím originál někdo jiný?"""
-        return self.about.get('stav') is not None and _stamp(self.about['soubor']) != self.about['stav']
+        return self.about.get('stav') is not None and safeio.stamp(self.about['soubor']) != self.about['stav']
 
     def drop(self):
         for p in self.base.parent.glob(self.base.name + '.*'):
@@ -79,7 +71,7 @@ class Store:
         with safeio.writing(str(out)) as tmp:
             bare.save(tmp, 'PNG', compress_level=1) if png else bare.save(tmp, 'TIFF')
         self.mine.about = {'soubor': path, 'jmeno': os.path.basename(path), 'strana': page, 'kroky': list(steps),
-                           'geom': list(geom), 'pixel': bool(pixel), 'stav': _stamp(path), 'kdy': time.time(),
+                           'geom': list(geom), 'pixel': bool(pixel), 'stav': safeio.stamp(path), 'kdy': time.time(),
                            'dpi': [float(v) for v in img.info.get('dpi') or ()], 'obrazek': out.name}
         safeio.write_bytes(f'{base}.json', json.dumps(self.mine.about, ensure_ascii=False).encode('utf-8'))
         Path(f'{base}.{"tif" if png else "png"}').unlink(missing_ok=True)
