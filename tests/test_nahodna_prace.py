@@ -9,7 +9,7 @@ import random
 
 import pytest
 
-from picsviewer.core import batch, filejournal, fileops, jpegexif, notes, saveimg, versions, vfs, xmpmeta
+from picsviewer.core import batch, filejournal, fileops, fotopamet, jpegexif, notes, oldphoto, safeio, saveimg, versions, vfs, xmpmeta
 
 FROM, TO = (int(x) for x in os.environ.get('NAHODA', '0:12').split(':'))
 STEPS = 40
@@ -25,7 +25,7 @@ class Work:
         for sub in ('', 'A', os.path.join('A', 'vnorena'), 'B'):
             os.makedirs(os.path.join(self.dir, sub))
         self.journal = filejournal.FileJournal(self.backup)
-        self.log = []
+        self.log, self.photos = [], {}                # photos: (sken, číslo) → fotka uložená z okna Staré fotky
 
     def folders(self):
         inside = [os.path.join(r, x) for r, ds, _f in os.walk(self.dir) for x in ds]
@@ -162,6 +162,29 @@ def turn(w):
         w.act(f'otočit {w.rel(es[0].real)}', run)
 
 
+def old_photos(w):
+    """Uložení fotek ze skenu v okně Staré fotky, i opakovaně: opravený výřez nahrazuje svou dřívější podobu."""
+    from PIL import Image
+    es = images(w)
+    if not es:
+        return
+    scan, folder = es[0].real, None
+    if w.rnd.random() < .5:
+        folder = os.path.join(os.path.dirname(scan), '_PicsViewer', '_output')
+        os.makedirs(folder, exist_ok=True)
+
+    def run(rec):
+        with Image.open(scan) as im:
+            pil = im.convert('RGB')
+        for i in range(1, w.rnd.randint(2, 4)):
+            fmt = w.rnd.choice(('png', 'jpeg'))
+            path, _ = fotopamet.target(scan, i, fmt, folder, 0, w.photos.get((scan, i)))
+            rec.will_write(path)
+            oldphoto.save(pil.crop((0, 0, 9 + w.rnd.randint(1, 9), 12)), path, fmt, pil)
+            w.photos[scan, i] = fotopamet.Saved(path, safeio.stamp(path), None)
+    w.act(f'staré fotky z {w.rel(scan)} do {folder and "_output"}', run)
+
+
 # ---------- otisk složky ----------
 def fingerprint(path):
     from PIL import Image
@@ -207,7 +230,7 @@ def test_zpet_a_znovu_vrati_presne_stav(tmp_path, seed):
             with open(p, 'w', encoding='utf-8') as fh:
                 fh.write(f'text {k}')
     actions = (copy_or_move, copy_or_move, folder_copy_or_move, rename, new_folder, delete, batch_rename, convert,
-               tags, tags, note, save, turn)
+               tags, tags, note, save, turn, old_photos)
     now, past, future = snapshot(w), [], []
     for step in range(STEPS * 2):
         what = w.rnd.choice(('akce', 'akce', 'zpět', 'znovu')) if step < STEPS else 'zpět'   # nakonec až na začátek
@@ -267,6 +290,26 @@ def foreign_write(w, foreign):
     w.log.append(f'jiný program {what} {w.rel(path)}: {text}')
 
 
+def photo_again(w, foreign):
+    """Fotka uložená znovu z okna Staré fotky (místo obrázku stačí text): cizí soubor přitom nesmí přepsat ani se zálohou."""
+    again, es = [p for p in w.photos if os.path.exists(p)], w.pick(1)[1]
+    if not es:
+        return
+    scan = w.rnd.choice(again) if again and w.rnd.random() < .8 else es[0].real
+
+    def run(rec):
+        path, _ = fotopamet.target(scan, 1, 'png', None, 0, w.photos.get(scan))
+        if os.path.exists(path):
+            with open(path, encoding='utf-8') as fh:
+                assert fh.read() not in foreign, f'přepsal by cizí {w.rel(path)}\n  {w.last()}'
+        rec.will_write(path)
+        with open(path, 'w', encoding='utf-8') as fh:
+            fh.write(f'fotka {len(w.log)}'.ljust(40))
+        w.photos[scan] = fotopamet.Saved(path, safeio.stamp(path), None)
+        w.log.append(f'fotka z {w.rel(scan)} do {w.rel(path)}')
+    w.act('staré fotky', run)
+
+
 def step_journal(w, undo):
     """Zpět nebo Znovu tak, jak ho dělá okno: při upozornění uživatel zvolí „Pokračovat přesto“."""
     fn, word = (w.journal.undo, 'zpět') if undo else (w.journal.redo, 'znovu')
@@ -296,7 +339,10 @@ def test_prace_jineho_programu_nikdy_nezmizi(tmp_path, seed):
 
     def foreigner(w):
         foreign_write(w, foreign)
-    actions = (copy_or_move, copy_or_move, folder_copy_or_move, rename, new_folder, delete, batch_rename, Work.restart,
+
+    def photo(w):
+        photo_again(w, foreign)
+    actions = (copy_or_move, copy_or_move, folder_copy_or_move, rename, new_folder, delete, batch_rename, Work.restart, photo, photo,
                back, back, back, again, again, foreigner, foreigner, foreigner, foreigner, foreigner)
     for _ in range(STEPS):
         w.rnd.choice(actions)(w)
