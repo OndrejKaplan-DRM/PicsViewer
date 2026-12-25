@@ -141,8 +141,14 @@ def test_ctrl_a_cislice_na_ceske_klavesnici(qapp, win, okna, samples_dir, monkey
     press(win.browser.view(), E_HACEK, CTRL, 0x32)                                      # seznam souborů
     win.open_path(sorted(glob.glob(os.path.join(samples_dir, '*.png')))[0])
     pump(qapp, .3)
-    press(win.viewer.view, Qt.Key.Key_Plus, CTRL, 0x31, '')                             # prohlížeč: klávesa +/1
-    assert went == [2, 1]
+    asked = []
+    monkeypatch.setattr(win, 'do', asked.append)
+    for favs in ([('první', samples_dir)], []):                                         # klávesa +/1: bez oblíbené složky zvětšuje
+        monkeypatch.setattr(win.s, 'favorites', lambda favs=favs: favs)
+        press(win.viewer.view, Qt.Key.Key_Plus, CTRL, 0x31, '')
+    assert went == [2, 1] and asked == ['zoom_in']
+    monkeypatch.undo()
+    monkeypatch.setattr(keys, 'BY_CODE', True)
     done = []
     for cls, name in ((VekCanvas, 'fit'), (FrameView, 'fit'), (ImageView, 'apply_fit')):
         monkeypatch.setattr(cls, name, lambda *_a, **_k: done.append(1))

@@ -506,6 +506,8 @@ def _ui(rep, app, root, home, shots_dir):
     selftest_v18.run_ui(rep, app, w, shots_dir)
     selftest_v19.run_ui(rep, app, w, shots_dir)
     selftest_v19.run_suite(rep, app, w, shots_dir)
+    from . import selftest_klavesy
+    selftest_klavesy.run_ui(rep, app, w, shots_dir)
     if os.environ.get('PICSVIEWER_SADA_SKUTECNA'):
         from . import selftest_rada
         selftest_rada.run(rep, app, w, shots_dir)

@@ -135,7 +135,14 @@ class MainWindow(FileActions, ImageActions, UndoActions, ToolActions, TagActions
             give(qa, [k])
             qa.triggered.connect(lambda _=False, n=i: self.go_favorite(n))
             self.addAction(qa)
-        Digits(self, {k: lambda n=i: self.go_favorite(n) for i, k in enumerate(FAV_KEYS, 1)})
+        Digits(self, {k: lambda n=i: self.go_favorite(n) for i, k in enumerate(FAV_KEYS, 1)} | {FAV_KEYS[0]: self._ctrl_plus})
+
+    def _ctrl_plus(self):
+        """Ctrl a klávesa „+ 1“ české klávesnice: oblíbená složka 1, a dokud žádná není, zvětšení."""
+        if self.s.favorites():
+            self.go_favorite(1)
+        else:
+            self.do('zoom_in' if self.mode == 'viewer' else 'thumb_bigger')
 
     def _build_menus(self):
         mb = self.menuBar()
