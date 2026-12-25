@@ -39,6 +39,7 @@ Uživatel: Ondřej (česky, tyká, konzervativní vzhled TC/WinXP, chce rychlost
 | Chytrá poznámka (`_PicsViewer/PracovniPoznamky`, vazba jméno → SHA-256 → dHash) | `core/notes.py`, `ui/act_notes.py`, přenos `fileops.carry_note` |
 | Digitalizace starých fotek (OpenCV: najít, narovnat, oříznout, šetrně upravit) | `core/oldphoto.py`, `ui/dlg_oldphoto.py` |
 | Čtení textu přes OCR-boy | `core/ocrboy.py` (hledání a spuštění), `core/ocrmodel.py` (model, sporná slova), `core/ocrexport.py` (Word, Excel, TXT), okno `ui/dlg_ocr.py`, `ocrjob.py`, `ocrrun.py`, `ocrcanvas.py`, `ocrreview.py` |
+| Řada Boy: popis `nastroj.json`, hledání sourozenců, „Otevřít v…“ (Ctrl+J), přepínače `--vykres`, `--stare-fotky` | `core/suite.py`, `ui/act_open.py`, `ui/instance.py` (`then_do`); dohoda v PDF-boy `docs/SADA_BOY.md` |
 | Najít funkci, panel nástrojů a připínání | `ui/palette.py`, `ui/toolbars.py` (`BASE` = základní sada ikon) |
 | Druh obsahu (fotka, text, tabulka, výkres) a nabídka úprav | `core/kind.py` (měření a pravidla), `ui/kindhint.py` (`OFFER`, odkaz ve stavovém řádku, okno) |
 | Výkres: převod na čáry (`trace`), pomocníci | `core/vektorizace.py`; `vekgraf.py` (osy na úsečky a oblouky), `vekpismo.py` (oddělení písma), `vekpapir.py` (okolí listu, linky papíru), `sheet.py` (srovnání fotky) |

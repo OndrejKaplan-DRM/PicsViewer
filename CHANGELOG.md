@@ -1,5 +1,13 @@
 # Změny
 
+## 1.10.0 (připravuje se)
+
+- **Otevřít v jiném programu řady Boy** (Ctrl+J, menu Soubor a místní nabídka): PDF-boy, OCR-boy a Paint-Boy se najdou samy, když
+  leží ve společné složce vedle PicsVieweru. Vybrané soubory se jim předají. Když má obrázek neuložené úpravy, program se zeptá,
+  co předat. Formát, který druhý program nečte (HEIC, RAW, TGA…), se předá jako kopie v PNG ze složky `_PicsViewer\_output`.
+- **Ostatní programy řady umí předat soubor PicsVieweru** rovnou k převodu výkresu na čáry nebo k digitalizaci starých fotek
+  (popis `nastroj.json` vedle programu, přepínače `--vykres` a `--stare-fotky`).
+
 ## 1.9.0 (2026-12-25)
 
 - **Výkres: popisky přečte OCR-boy.** Karta Texty (tlačítko Přepsat texty) pošle OCR-boyi všechny popisky, které jsou po převodu
