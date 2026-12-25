@@ -31,8 +31,17 @@ class Papir:
         self.q.arc([v * UP for v in (x - r, y - r, x + r, y + r)], od, do, fill=20, width=round(w * UP))
         return self
 
-    def text(self, x, y, t, size=30):
-        self.q.text((x * UP, y * UP), t, fill=20, font=ImageFont.load_default(size * UP))
+    def text(self, x, y, t, size=30, svisle=False):
+        """Text od levého horního rohu; `svisle` = psaný zdola nahoru, jako kóta svislé zdi (roh je zase levý horní)."""
+        font = ImageFont.load_default(size * UP)
+        if not svisle:
+            self.q.text((x * UP, y * UP), t, fill=20, font=font)
+            return self
+        x0, y0, x1, y1 = font.getbbox(t)
+        g = Image.new('L', (x1 - x0, y1 - y0), 0)
+        ImageDraw.Draw(g).text((-x0, -y0), t, fill=255, font=font)
+        g = g.rotate(90, expand=True)
+        self.im.paste(20, (x * UP, y * UP), g)
         return self
 
     def odpor(self, x, y, zubu=6, w=5, krok=14, vyska=16):
@@ -44,6 +53,17 @@ class Papir:
     def hotovo(self, otocit=0.0):
         im = self.im.resize(self.size, Image.Resampling.BOX)
         return im.rotate(otocit, Image.Resampling.BICUBIC, fillcolor=255 if im.mode == 'L' else (255, 255, 255)) if otocit else im
+
+
+def plan():
+    """Půdorys s kótami: tři vodorovné a dvě svislé, nahoře dlouhý nadpis těsně nad kótami. Vrací (papír, vodorovné, svislé)."""
+    p = Papir(1400, 1000)
+    p.cara((260, 260), (1260, 260), (1260, 880), (260, 880), (260, 260), w=9).cara((700, 260), (700, 880), w=9)
+    p.cara((260, 200), (1260, 200), w=2).cara((190, 260), (190, 880), w=2)
+    p.text(260, 62, 'Pudorys prizemi domu c. 1203 merene na miste 14. brezna', 34)
+    p.text(430, 150, '4 400', 30).text(930, 150, '5 600', 30).text(900, 560, 'KUCHYN', 32)
+    p.text(140, 380, '3 150', 30, svisle=True).text(140, 690, '2 050', 30, svisle=True)
+    return p, 4, 2
 
 
 def schema():

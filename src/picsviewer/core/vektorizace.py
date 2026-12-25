@@ -33,6 +33,7 @@ class Traced:
     glyphs: list = field(default_factory=list)     # ke každé oblasti obrysy písmen [[(x, y), …], …] od jejího rohu
     paper: list = field(default_factory=list)      # předtištěné linky papíru ([(x, y), …], tloušťka)
     beyond: float = 0.0                            # podíl obrázku mimo list, který se nepřevádí
+    turns: list = field(default_factory=list)      # ke každé oblasti písma natočení: 0, nebo -90 (psané zdola nahoru)
 
 
 # ---------- 1. podklad ----------
@@ -463,9 +464,9 @@ def trace(pil, say=None, wave=None, show=None, whole=False):
     stroke = float(np.clip(2 * np.median(ridge) - .5, 1, 40)) if ridge.size else 1.0
     if say(.2, 'Odděluje se písmo') is False:
         return None
-    boxes, letters = texts(cv2, np, mask, stroke)
+    boxes, turns, letters = texts(cv2, np, mask, stroke)
     show('pismo', [tuple(v / k for v in b) for b in boxes])
-    draw = mask & (1 - letters)
+    draw = mask & (letters == 0)
     if say(.3, 'Hledají se plné tvary') is False:
         return None
     fills, solid = _fills(cv2, np, draw, stroke)
@@ -510,10 +511,10 @@ def trace(pil, say=None, wave=None, show=None, whole=False):
     _ends(cv2, np, dark, lines, stroke)
     _snap(lines, stroke, rings)
     lines = [q for q in lines if q.length >= max(3.0, 1.5 * stroke)]
-    glyphs = [outlines(cv2, np, dark, letters, b) for b in boxes]
-    tilt = skew if paper else slope(np, boxes, glyphs, skew)
+    glyphs = [outlines(cv2, np, dark, letters, no, b) for no, b in enumerate(boxes, 1)]
+    tilt = skew if paper else slope(np, boxes, turns, glyphs, skew)
     out = Traced((pil.width, pil.height), tilt, stroke / k, wave / k, lines, rings, fills, boxes, glyphs,
-                 [(p.tolist(), w) for p, w in paper], 0.0 if skip is None else float(skip.mean()))
+                 [(p.tolist(), w) for p, w in paper], 0.0 if skip is None else float(skip.mean()), turns)
     return _scale(out, 1 / k) if k < 1 else out
 
 

@@ -331,8 +331,11 @@ def from_trace(t, source='', dpi=0.0):
         else:
             shapes.append(Shape('lomena', tuple(f[1]), layer=FULL, closed=True, fill='#000000', w=0.0))
     for n, (x, y, w, h) in enumerate(t.texts, 1):
-        d.cuts[n] = (float(h), t.glyphs[n - 1])
-        shapes.append(Shape('text', ((x, y),), layer=TEXT, size=round(h / 1.25, 2), box_w=float(w), cut=n))
+        glyphs, turn = t.glyphs[n - 1], t.turns[n - 1] if t.turns else 0
+        if turn:                                                 # psané zdola nahoru: obrysy se uloží ve směru čtení
+            glyphs, y, w, h = [[(h - v, u) for u, v in q] for q in glyphs], y + h, h, w
+        d.cuts[n] = (float(h), glyphs)
+        shapes.append(Shape('text', ((x, y),), layer=TEXT, size=round(h / 1.25, 2), box_w=float(w), cut=n, rot=float(turn)))
     d.layers = [Layer(n) for n in (MAIN, THIN, THICK, ROUND, FULL, TEXT) if n == MAIN or any(s.layer == n for s in shapes)]
     if t.paper:
         d.layers.append(Layer(PAPER, '#7aa7d9', visible=False))
