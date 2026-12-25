@@ -197,9 +197,9 @@ Seznam pro Ondřeje (co chybí proti zadání): `docs/CO_CHYBI.md`. Tady jsou te
 
 Etapy E1 až E7 mají hotový základ, stav vydání je v `CHANGELOG.md` a na stránce Releases, mezery v `docs/CO_CHYBI.md`.
 
-**Stav 2026-12-25 v 15:00:** 1.8.2 vyšla a ve Windows prošla (454 testů, samotest 31 z 31). Na větvi `vektory` je hotová, ale nevydaná
-1.9.0. Celá sada prošla v sandboxu i ve Windows (větev `zkouska`, stav b9b0b98); po ní přibyly tři malé úpravy (průběh čtení popisků,
-dokument na boku v kontrole textu, tabulky v náhledu textu), ty ve Windows zkouší druhý běh spuštěný v 15:01:
+**Stav 2026-12-25 v 15:10:** 1.8.2 vyšla a ve Windows prošla (454 testů, samotest 31 z 31). Na větvi `vektory` je hotová, ale nevydaná
+1.9.0. Celá sada ve Windows prošla (větev `zkouska`, stav 3199d7c: 727 testů); po ní přibyla jen mez velikosti písmene u malého
+schématu popsaného rukou (2de4fc3) a číslo verze:
 
 - Kolmé přívody při posunu, tažení, změně velikosti i šipkách (`core/vekkolmo.py`, zatržítko vedle Přichytávat).
 - Řádky písma na nakloněném a zvlněném listu, svislé kóty, závorky a lomítka v řádku (`core/vekpismo.py`).
@@ -210,7 +210,9 @@ dokument na boku v kontrole textu, tabulky v náhledu textu), ty ve Windows zkou
 
 Ukázka „Přepsat popisky“ i samotest (`selftest_v19.py`, snímek `shot_texty.png`) procházejí kartou Texty; samotest v sandboxu 29 z 29.
 
-**Jak 1.9.0 vydat:** přečíst výsledek druhé zkoušky ve Windows (větev `zkouska-results`, `status.txt`), zvednout verzi (`__init__.py`, `project.json`, nadpis v CHANGELOG), push do `main`, zkontrolovat `ci-results` a snímky.
+**Jak 1.9.0 vydat:** verze je na větvi `vektory` už zvednutá a celá sada ve Windows prošla (3199d7c: 727 testů). Zbývá
+`git push origin HEAD:main`, po asi 12 minutách zkontrolovat `ci-results` (`status.txt`, `selftest.json`, snímky včetně
+`shot_texty.png`) a vydání, potom krátká zpráva Ondřejovi.
 
 1. Výkres: čisté kružnice z ruční kresby, otevření DXF. Z E6 chybí rozlišení schéma × plán × mapa; tabulky bez linek se čtou jako
    text. Chybí skutečné katastrální mapy a výkresy na zkoušku (čeká se na ně od Ondřeje).

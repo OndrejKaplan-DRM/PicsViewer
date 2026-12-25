@@ -1,6 +1,6 @@
 # Změny
 
-## 1.9.0 (připravuje se)
+## 1.9.0 (2026-12-25)
 
 - **Výkres: popisky přečte OCR-boy.** Karta Texty (tlačítko Přepsat texty) pošle OCR-boyi všechny popisky, které jsou po převodu
   jen obrysem písma. Na výkresu je vidět, který se právě čte a co v něm motory vidí, seznam se plní za běhu. Na čem se čtení
