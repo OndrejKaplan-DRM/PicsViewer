@@ -1,6 +1,6 @@
 # Seznam funkcí PicsViewer
 
-Stav k verzi 1.2.0 (2026-12-11). **Ú1** = na očích (panel nástrojů, F-klávesy, běžná klávesa), **Ú2** = hlavní menu,
+Stav k verzi 1.8.0 (2026-12-25). **Ú1** = na očích (panel nástrojů, F-klávesy, běžná klávesa), **Ú2** = hlavní menu,
 **Ú3** = zanořené (podmenu Pokročilé, Nastavení). ✓ hotovo a otestováno · ◐ hotovo, bez automatického testu ·
 ☐ návrh do dalších verzí. Konkrétní klávesy: [OPERACE.md](OPERACE.md), formáty: [FORMATY.md](FORMATY.md).
 
@@ -172,6 +172,22 @@ qimgv – skok do další složky; macOS Quick Look – mezerník.
   podpisy, obálka) „nejasné“. Výkresy a mapy jen 6 souborů paklu a 4 cizí půdorysy, to je na jistotu málo.
 - ☐ Rozlišit schéma, plán a mapu mezi sebou; poznat tabulku bez linek.
 
+## 5i. Výkres: převod na čáry a úpravy (1.8)
+
+- ☑ Převést výkres na čáry a upravit (Ctrl+Shift+V): sken, fotka, strana PDF, výřez, obrázek s úpravami, nebo soubor SVG.
+- ☑ Rozpozná čáry, kružnice, oblouky, čárkované čáry, šipky a plné tvary, písmo (zatím jako obrysy z předlohy, `core/vektorizace.py`).
+- ☑ Srovná vyfocený list, vyrovná sken nakřivo, vynechá stůl kolem listu, linky a čtverečky papíru dá do skryté vrstvy (`core/vekpapir.py`).
+- ☑ Editor: přichytávání, délky a úhly číslem, navazující čáry jdou s taženou, kóty, vrstvy, skupiny, zarovnání, měřítko
+  z jedné známé délky, komentáře, seznam změn proti rozpoznanému stavu (i po novém otevření).
+- ☑ Najít podobné (F): vzor označený rámečkem, vybraný nebo nakreslený; i otočené, zrcadlové a jinak velké; vybrat, okomentovat,
+  nahradit vzorem.
+- ☑ Uložení do SVG vedle originálu (i s předlohou, volba v Nastavení → Soubory), export DXF, PDF, PNG, čisté SVG.
+- ☑ Průběžná záloha rozdělané práce, obnova po pádu; zahozená práce zůstává měsíc v `BackUp\vykresy`.
+- Měření rozpoznání proti přesné pravdě (6 souborů paklu Boy-UseCases, 2026-12-25): nalezeno 96,6 až 99,9 % délky čar, správně je
+  97 až 99,9 % nakreslených, střední odchylka polohy 0,1 až 0,3 bodu (u fotky mapy zkroucené mobilem 1,8). Ruční schémata: 7 skutečných
+  fotek (CGHD, CC BY 4.0) posouzených jen okem.
+- ☐ Přepis textů přes OCR-boy, otevření DXF, čisté kružnice z ruční kresby.
+
 ## 6. Ukládání, převody, tisk
 
 | Funkce | Úroveň | Stav |
@@ -199,7 +215,7 @@ qimgv – skok do další složky; macOS Quick Look – mezerník.
 
 ## 8. Návrhy do dalších verzí (☐)
 
-- ☐ Etapa E7 podle `docs/ROZVAHA_1.3.md`: vektorizace schémat a map; z E6 hledání podle nakresleného vzoru.
+- ☐ Výkres: přepis textů přes OCR-boy, otevření DXF, vodiče, které zůstanou kolmé, když se součástka posune.
 - ☐ Pořadí souborů stejné jako v okně Průzkumníku, dvojice RAW + JPEG jako jeden snímek, formát EXR.
 
 - ☐ Věrný náhled DOCX/XLSX přes nainstalovaný Office nebo LibreOffice (volitelné, pomalé).

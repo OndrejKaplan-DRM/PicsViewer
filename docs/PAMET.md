@@ -110,6 +110,9 @@ načítání a ukládání, nic omylem nepřepsat ani nesmazat, vše dohledateln
 - 1.7.1: dvě okna programu nad jednou složkou (deník Zpět a INI se slučují, `safeio.exclusive`), zálohy po přesunu programu,
   poznámka a Koš na disku bez Koše. Pozdní miniatura nepřebije čerstvé
   štítky (`loader.tags_written`, značka `mark` ve výsledku); odhalil to jeden pád testu ve Windows CI, který vypadal náhodně.
+- 1.8.0 (etapa E7): převod výkresu na čáry a editor, hledání podle vzoru, SVG/DXF/PDF/PNG (mapa modulů v `CLAUDE.md`). Přesnost
+  proti pravdě na 6 souborech paklu: nalezeno 96,6 až 99,9 % délky, správně 97 až 99,9 % nakreslených, odchylka 0,1 až 0,3 bodu
+  (fotka zkroucené mapy 1,8). Skutečná ruční schémata: 7 fotek z datasetu CGHD (Zenodo 17469897, CC BY 4.0) jen okem.
 - Pakl Boy-UseCases: všech 95 souborů se zobrazí. Průchod našel prázdný XLSX z openpyxl a zaokrouhlené částky v náhledu.
 
 ## Rozhodnutí (proč)
@@ -149,6 +152,9 @@ načítání a ukládání, nic omylem nepřepsat ani nesmazat, vše dohledateln
 | Dvě okna sdílejí jednu složku a svoje změny slučují (deník podle id, INI podle klíče) | program jde spustit vícekrát a nic z druhého okna se nesmí ztratit | zakázat druhé okno (Ondřej ho může chtít), každé okno vlastní soubor (po restartu dvě historie) |
 | `trash.send` sám odmítne disk bez Koše | Windows tam mažou natrvalo a hlásí úspěch; kontrola jen u volajícího se u poznámek zapomněla | kontrola na každém místě zvlášť |
 | Jedna instance jen pro start s cestou (QLocalServer, odpověď „ok“; bez potvrzení se otevře vlastní okno) | dvojklik v Průzkumníku otevře soubor ve stejném okně; obyčejné spuštění dál otevře nové okno | vždy jedna instance |
+| Výkres: vlastní hledání os čar (OpenCV a numpy) | na úpravy jsou potřeba osy, kružnice a tloušťky, ne obrysy; nic navíc v balíku | potrace a autotrace (obrysy, GPL), naučený model (velikost, bez českých dat) |
+| Výkres se ukládá jako SVG se stavem v `<metadata>` | otevře ho prohlížeč i Inkscape, po cizí úpravě platí tvary ze souboru | vlastní formát (nikdo jiný ho nepřečte), DXF (neunese předlohu a změny) |
+| DXF ve verzi R12 | čte ho každý CAD, píše se bez knihovny | novější DXF přes ezdxf (další závislost, tloušťky čar navíc) |
 
 ## Jak ověřit změnu ve Windows
 
@@ -184,10 +190,11 @@ Seznam pro Ondřeje (co chybí proti zadání): `docs/CO_CHYBI.md`. Tady jsou te
 
 ## Kde začít příště (2026-12-25)
 
-Etapy E1 až E5 jsou hotové, E6 zpola, stav vydání je v `CHANGELOG.md` a na stránce Releases.
+Etapy E1 až E7 mají hotový základ, stav vydání je v `CHANGELOG.md` a na stránce Releases, mezery v `docs/CO_CHYBI.md`.
 
-1. E7 vektorizace schémat, výkresů a map (`docs/ROZVAHA_1.3.md`), nezačalo. Z E6 chybí „nakresli, co mám hledat“ a rozlišení
-   schéma × plán × mapa; tabulky bez linek se čtou jako text. Chybí skutečné katastrální mapy na zkoušku.
+1. Výkres: přepis textů přes OCR-boy (obrysy textů má `Drawing.cuts`, sporné čtení nabídnout ke schválení), ukázka do
+   `ui/tourtips.py`, čisté kružnice z ruční kresby. Z E6 chybí rozlišení schéma × plán × mapa; tabulky bez linek se čtou jako
+   text. Chybí skutečné katastrální mapy a výkresy na zkoušku (čeká se na ně od Ondřeje).
 2. Dodělat E2: zadní strana fotky, 16bitový TIFF, digitalizace na skutečném skenu (čeká se na sken od Ondřeje).
 3. Z rešerše stížností na prohlížeče chybí: pořadí souborů stejné jako v okně Průzkumníku, dvojice RAW + JPEG, EXR.
 4. Neověřeno člověkem na T460: start a rychlost, tažení příčky Před / po, Ctrl+1…9 a Alt+0…9 na české klávesnici, RAW,
@@ -199,6 +206,12 @@ Viz `docs/FUNKCE.md` §8: sada Boy („Otevřít v…“ podle `nastroj.json`), 
 štítky jako strom, detekce AI z pixelů, ověření podpisu C2PA.
 
 ## Deník sešn
+
+- **2026-12-25 (pokračování sešny 6):** 1.8.0 výkresy. Past: zubatou značku odporu srovnala tolerance pro zvlněný papír na rovnou čáru;
+  dlouhá čára smí být prohnutá, ale každý její krátký úsek musí být rovný sám (`vekgraf._straight`). Past: hledání linek papíru
+  nejdřív sledovalo vodorovné dráty a řádky starého tisku; linka musí dojít k okraji listu a mít sousedy ve stejné rozteči.
+  Past: sklon listu z jediného řádku písma otočil schéma o 13°; stačí až dva souhlasné řádky. Past: `QTest.mouseMove` bez displeje
+  pohyb nedoručí, testy plátna posílají `QMouseEvent`. Vědomě vynecháno: rozpoznání významu značek (bez naučeného modelu nejde).
 
 - **2026-12-24/25 (sešna 6, Kristína / Claude Opus 5.6):** 1.5.0 až 1.7.1 (viz Stav). Past: `configparser.read()` mlčky přeskočí
   soubor, který nejde otevřít, a zápis by pak nastavení smazal; proto `safeio.read_text`. Past: `import cv2` i numpy

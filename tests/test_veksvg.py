@@ -4,7 +4,7 @@ from dataclasses import replace
 
 import pytest
 
-from picsviewer.core import vekdxf, vekgeo, vekimport, veksvg
+from picsviewer.core import imageio, vekdxf, vekgeo, vekimport, veksvg
 from picsviewer.core.vektor import Drawing, Shape
 
 SVG = '{http://www.w3.org/2000/svg}'
@@ -50,6 +50,14 @@ def test_tam_a_zpet_beze_ztrat(d):
     e.undo(), e.undo()                                           # měřítko a smazání jdou vrátit i po otevření
     assert e.per_px == 0 and 3 in e.shapes and e.dirty
     assert veksvg.dumps(veksvg.loads(data)[0]) == data
+
+
+def test_prohlizec_ukaze_vykres_na_bilem_papire(qapp, d):
+    """Černé čáry na šachovnici průhlednosti by nebyly čitelné; cizí SVG zůstává průhledné."""
+    assert imageio.render_svg(veksvg.dumps(d), 500).getpixel((3, 3)) == (255, 255, 255, 255)
+    cizi = b'<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect x="2" y="2" width="4" height="4"/></svg>'
+    im = imageio.render_svg(cizi, 100)
+    assert im.getpixel((3, 3))[3] == 0 and im.getpixel((40, 40))[3] == 255
 
 
 def test_dlouhy_neprepsany_text_neni_cizi_uprava(d):

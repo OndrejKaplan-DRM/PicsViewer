@@ -264,7 +264,7 @@ def render_svg(data: bytes, max_side: int) -> Image.Image:
     s = max_side / max(w, h)
     w, h = max(1, round(w * s)), max(1, round(h * s))
     img = QImage(w, h, QImage.Format.Format_RGBA8888)
-    img.fill(0)
+    img.fill(0xffffffff if b'urn:picsviewer:vykres' in data[:800] else 0)          # výkres z okna Výkres leží na bílém papíře
     p = QPainter(img)
     p.setRenderHint(QPainter.RenderHint.Antialiasing)
     r.render(p, QRectF(0, 0, w, h))

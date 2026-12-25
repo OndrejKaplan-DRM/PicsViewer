@@ -10,7 +10,8 @@
       "Claude"
     ],
     "models": [
-      "claude-opus-5-5"
+      "claude-opus-5-5",
+      "claude-opus-5-6"
     ],
     "tokens": "neznámé"
   },
@@ -31,7 +32,7 @@
     ],
     "changelog": "CHANGELOG.md"
   },
-  "version": "1.7.1",
+  "version": "1.8.0",
   "license": "MIT",
   "description": "Přenosný prohlížeč obrázků a dokumentů pro Windows"
 }

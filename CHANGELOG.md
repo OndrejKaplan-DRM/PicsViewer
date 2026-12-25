@@ -1,5 +1,23 @@
 # Změny
 
+## 1.8.0 (2026-12-25)
+
+- **Výkres: ze skenu schématu, plánu nebo mapy vzniknou čáry, které jde upravovat** (Nástroje → Převést výkres na čáry
+  a upravit, Ctrl+Shift+V, nebo okno Co je na obrázku). Na skenu, fotce i straně PDF program najde čáry, kružnice, oblouky,
+  čárkované čáry, plné tvary a písmo a průběh přitom ukazuje. Vyfocený list srovná, sken nakřivo vyrovná, stůl kolem
+  listu vynechá, čtverečky a linky papíru uloží do skryté vrstvy.
+- **Úpravy:** výběr, tažení a úchopy, čára, lomená čára, obdélník, kružnice, oblouk, text, kóta, komentář, měření, oříznutí,
+  protažení, rozdělení, zarovnání, skupiny, vrstvy. Přichytává se na konce, středy, průsečíky a kolmice; délka, úhel
+  a rozměry se dají napsat číslem. Co na čáru navazuje, jde s ní. Skutečné míry se počítají z jedné známé délky.
+- **Změny a komentáře:** každá úprava proti rozpoznanému stavu je vidět i po novém otevření a jde vrátit po jedné.
+- **Najít podobné:** vzor stačí označit rámečkem nebo nakreslit. Program najde ostatní výskyty, i otočené a zrcadlové, a umí
+  je vybrat, okomentovat nebo nahradit vzorem.
+- **Soubory:** výkres je nový soubor SVG vedle originálu, originál se nemění. Export do DXF pro CAD, PDF, PNG a čistého SVG.
+  Jde otevřít i cizí SVG, uloží se jako nový soubor. Rozdělaná práce se průběžně zálohuje a po pádu ji program nabídne;
+  zahozená zůstane měsíc v `BackUp\vykresy`. Výkres, který mezitím změnil jiný program, se nepřepíše.
+- Texty jsou po převodu obrysy písmen z předlohy, přepisují se ručně (Přepsat texty je projde jeden po druhém).
+- Vlastní výkres se v prohlížeči ukazuje na bílém papíru, ne na šachovnici průhlednosti.
+
 ## 1.7.1 (2026-12-25)
 
 - **Dvě okna programu naráz se nepřepisují.** Obě sdílejí historii změn i nastavení a zápis jednoho dosud smazal, co

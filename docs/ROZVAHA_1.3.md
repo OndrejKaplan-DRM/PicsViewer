@@ -10,8 +10,8 @@ průběh po řádcích JSON – `OCR/docs/SMLOUVA.md`). PicsViewer ten průběh 
 ## Etapy
 
 Stav k 2026-12-25: E1 až E5 hotové (E4 vyšla v 1.6.0, E5 v 1.5.0), z E2 zbývá zadní strana fotky a 16bitový TIFF.
-E6 zpola (1.7.0): pozná fotku, text, tabulku a výkres a nabídne úpravy; chybí „nakresli, co mám hledat“ a rozlišení
-schéma × plán × mapa. E7 čeká celá.
+E6 (1.7.0, 1.8.0): pozná fotku, text, tabulku a výkres, „nakresli, co mám hledat“ je v okně Výkres; chybí rozlišení
+schéma × plán × mapa. E7 hotová v 1.8.0 (mezery v `CO_CHYBI.md`).
 
 | # | Verze | Obsah | Odhad |
 |---|---|---|---|
@@ -21,7 +21,7 @@ schéma × plán × mapa. E7 čeká celá.
 | E4 | 1.5.0 | **Tutoriály:** 10 × ~1 min, styl Sluneční soustavy 200 (ukazatel „kliká“ na skutečná tlačítka, ta bliknou, dole se píše vysvětlení; pokaždé náhodný výběr 5–14 tipů; každý tip si připraví vlastní ukázku a po sobě uklidí). Nad paklem z E3 | 1 |
 | E5 | 1.6.0 | **OCR názorně:** OCR-boy čte, PicsViewer kreslí průběh (šedá = čeká, červený rámeček = čte se, žlutá = nejisté, zelená = jisté, čtení znovu = blikající rámeček), pak „Schválit sporná místa“ ve stylu Najít/Nahradit (Přijmout / Upravit / Přijmout vše podobné), export s vyznačením (DOCX se zvýrazněním a komentářem, TXT `[?…]`, JSON) | 1–2 |
 | E6 | 1.7.0 | **Rozpoznání druhu obsahu** (fotka / text / tabulka / diagram / schéma / mapa) a nabídka vhodné úpravy; detektor „nakresli, co mám hledat“ (výřez jako vzor → najdi podobné, i otočené a zvětšené) | 1 |
-| E7 | 2.0 | **Vektorizace skenu schématu, výkresu, mapy** → editovatelné vektory (vrstvy, přichytávání, čísla souřadnic, komentáře, sledování změn, SVG/DXF/PDF) | 2–3 |
+| E7 | 1.8.0 | **Vektorizace skenu schématu, výkresu, mapy** → editovatelné vektory (vrstvy, přichytávání, čísla souřadnic, komentáře, sledování změn, SVG/DXF/PDF) | 2–3 |
 
 ## Vektorizace: poctivě, co jde a co ne
 

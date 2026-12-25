@@ -40,6 +40,9 @@ Uživatel: Ondřej (česky, tyká, konzervativní vzhled TC/WinXP, chce rychlost
 | Čtení textu přes OCR-boy | `core/ocrboy.py` (hledání a spuštění), `core/ocrmodel.py` (model, sporná slova), `core/ocrexport.py` (Word, Excel, TXT), okno `ui/dlg_ocr.py`, `ocrjob.py`, `ocrrun.py`, `ocrcanvas.py`, `ocrreview.py` |
 | Najít funkci, panel nástrojů a připínání | `ui/palette.py`, `ui/toolbars.py` (`BASE` = základní sada ikon) |
 | Druh obsahu (fotka, text, tabulka, výkres) a nabídka úprav | `core/kind.py` (měření a pravidla), `ui/kindhint.py` (`OFFER`, odkaz ve stavovém řádku, okno) |
+| Výkres: převod na čáry (`trace`), pomocníci | `core/vektorizace.py`; `vekgraf.py` (osy na úsečky a oblouky), `vekpismo.py` (oddělení písma), `vekpapir.py` (okolí listu, linky papíru), `sheet.py` (srovnání fotky) |
+| Výkres: model a soubory | `core/vektor.py` (`Drawing.step`), `vekgeo.py`, `vekedit.py`, `veksvg.py`, `vekimport.py` (cizí SVG), `vekdxf.py`, `vekhledani.py` (podle vzoru) |
+| Výkres: okno | `ui/dlg_vektor.py`, `vekjob.py` (vlákno), `vekcanvas.py` + `vektools.py` + `vekselect.py`, `vekactions.py`, `vekpanels.py`, `vekfind.py`, `vekfiles.py`, `vekpaint.py` |
 | Rozložení panelů (doky) v seznamu a prohlížeči | `ui/panes.py` (panely se jen schovají, `restoreState` jen při startu) |
 | Ukázky (tutoriály) | `ui/tour.py` (okno, výběr), `ui/tourstage.py` (ukazatel, bublina, přehrávač), `ui/tourtips.py` (tipy), `ui/demo.py` (cvičné obrázky) |
 | Bezpečný zápis, soubory s více stranami, mazání | `core/safeio.py`, `core/multiframe.py`, `ui/deleting.py` |
@@ -48,7 +51,7 @@ Uživatel: Ondřej (česky, tyká, konzervativní vzhled TC/WinXP, chce rychlost
 | Seznam, model, miniatury | `ui/browser.py`, `ui/filemodel.py`, `ui/thumbloader.py` |
 | Prohlížeč, plátno, dekódování s cache | `ui/viewer.py`, `ui/imageview.py`, `ui/decoder.py` |
 | Dialogy | `ui/dialogs.py`, `ui/dlg_image.py`, `ui/dlg_save.py`, `ui/dlg_settings.py`, `ui/infowin.py`, `ui/printing.py`, `ui/quicklook.py` |
-| Vzorky formátů a samotest exe | `src/picsviewer/samples.py`, `src/picsviewer/selftest.py` (+ `selftest_v12.py`, `selftest_v13.py`, `selftest_v14.py`) |
+| Vzorky formátů a samotest exe | `src/picsviewer/samples.py`, `src/picsviewer/selftest.py` (+ `selftest_v12.py`, `selftest_v13.py` až `selftest_v18.py`) |
 | Sestavení, generované dokumenty | `tools/build.py`, `tools/gen_docs.py` |
 | CI Windows | `.github/workflows/build.yml` → větev `ci-results` (status.txt, selftest.json, pytest.log, snímky) |
 
@@ -70,6 +73,9 @@ Uživatel: Ondřej (česky, tyká, konzervativní vzhled TC/WinXP, chce rychlost
 - Dočasná složka jen přes `paths.temp_dir(předpona)` a `paths.free_temp(d)`: má zámek, takže ji nesmaže druhé spuštění.
 - Program může běžet dvakrát nad jednou složkou: společný soubor číst přes `safeio.read_text`, měnit pod `safeio.exclusive`
   a sloučit s tím, co je na disku (vzor `Settings._merge`, `FileJournal._merge`). Nikdy ho nepřepsat jen svou pamětí.
+- Výkres: tvar (`Shape`) je neměnný, mění se jen krokem `with d.step('Popis') as k:` (Zpět, seznam změn a „změněno proti
+  originálu“ z toho vyplývají). Nový druh tvaru = `vekgeo`, `vekpaint`, `veksvg`, `vekdxf`. Rozpoznání po zásahu změřit na paklu
+  proti `pravda/*.svg` i na skutečných fotkách, ne jen testy.
 - Mazat jen přes `ui/deleting.py`, v jádru `trash.available` → `trash.send`, jinak `rec.remove` (záloha programu).
 - Ctrl+S nikdy tiše nepřepíše originál (výchozí `files.save_mode = version`); testy, které ověřují přepis, nastaví
   `overwrite` výslovně.

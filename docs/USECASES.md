@@ -32,3 +32,7 @@ Každý případ: kdo a proč, kroky, co musí platit (kritérium), čím je ov�
 | U26 | Označit fotky štítkem a později je najít | Vybrat fotky → Ctrl+T → „Praha, rodina“ → později do Filtru `#praha` | Ve složce jen fotky se štítkem | test_ui_rate_label_tags_filter_undo |
 | U27 | Vytisknout přehled fotek pro babičku / do šanonu | Ctrl+Shift+K → 4 × 5, popisek Jméno a datum → Tisk nebo Uložit jako PDF | Strany s mřížkou miniatur, jmény a datem | test_pdf_and_page_images |
 | U28 | Číst komiks v RAR (CBR) | Dvojklik na .cbr (nainstalovaný 7-Zip) → Enter na první stranu → šipky | Strany jako obrázky ve složce | test_rar_cbr_via_7zip |
+| U29 | Udělat ze skenu starého schématu čistý výkres | Otevřít sken → Ctrl+Shift+V → Přepsat texty → Ctrl+S | Nový soubor SVG vedle skenu, sken beze změny | test_prevod_uprava_a_ulozeni |
+| U30 | Zjistit skutečné rozměry z plánu bytu | Ctrl+Shift+V → Měřítko → dva body, jejichž vzdálenost je známá, a napsat ji → Kóta nebo Měření | Všechny kóty ve skutečných jednotkách, v DXF taky | test_meritko_podle_zname_delky |
+| U31 | Najít ve schématu všechny stejné součástky | Ctrl+Shift+V → Najít podobné → rámeček kolem jedné | Ostatní výskyty označené, i otočené; jde je vybrat, okomentovat, nahradit | test_najit_podobne_a_nahradit |
+| U32 | Předat výkres do CADu | Výkres → Export → DXF | Čáry ve vrstvách a skutečných jednotkách | test_dxf_precte_ezdxf |

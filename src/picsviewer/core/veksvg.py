@@ -115,7 +115,7 @@ def dumps(d, background=b'', clean=False):
     `clean` = jen kresba: bez seznamu změn, předlohy a skrytých vrstev (na předání dál)."""
     w, h = d.size
     unit = (lambda v: f'{v / d.dpi * 25.4:.2f}mm') if d.dpi else _n
-    out = [HEAD + f'width="{unit(w)}" height="{unit(h)}" viewBox="0 0 {_n(w)} {_n(h)}">\n']
+    out = [HEAD + f'width="{unit(w)}" height="{unit(h)}" viewBox="0 0 {_n(w)} {_n(h)}" style="background:#fff">\n']
     if not clean:
         state = escape(json.dumps(_state(d), ensure_ascii=False, separators=(',', ':')))
         out.append(f'<metadata><pv:vykres>{state}</pv:vykres></metadata>\n')
