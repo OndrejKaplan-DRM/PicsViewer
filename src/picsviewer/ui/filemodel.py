@@ -232,7 +232,7 @@ class ThumbDelegate(QStyledItemDelegate):
     def __init__(self, model: FileModel, parent=None):
         super().__init__(parent)
         self.model = model
-        self.show_names = True
+        self.show_names = self.ai_badges = True
 
     def sizeHint(self, option, index):
         px = self.model.thumb_px
@@ -284,7 +284,7 @@ class ThumbDelegate(QStyledItemDelegate):
 
     def _ai_badge(self, p, e, box):
         lv = self.model.meta.get(e.vpath, {}).get('ai', 0)
-        if lv < 3 or not getattr(self, 'ai_badges', True):
+        if lv < 3 or not self.ai_badges:
             return
         p.save()
         f = QFont(p.font())

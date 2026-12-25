@@ -36,7 +36,7 @@ class MainWindow(FileActions, ImageActions, UndoActions, ToolActions, TagActions
                  PaneLayout, QMainWindow):
     def __init__(self, paths, settings, start=None):
         super().__init__()
-        self.paths, self.s = paths, settings
+        self.paths, self.s, self.server = paths, settings, None      # server = příjem souborů od dalšího spuštění (app.py)
         self.keymap = Keymap(settings.section('Keys'))
         self.setWindowIcon(icons.icon('app'))
         self.setAcceptDrops(True)

@@ -127,7 +127,7 @@ def main(argv=None):
         from PySide6.QtCore import QTimer
         QTimer.singleShot(1200, win.drafts.offer)
     if settings.get('ui.single_instance') and not args.bench_start:
-        win._instance_server = instance.serve(chan, win)
+        win.server = instance.serve(chan, win)
     from .core import assoc
     if assoc.available():
         try:

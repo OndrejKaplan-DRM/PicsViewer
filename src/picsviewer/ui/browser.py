@@ -12,6 +12,8 @@ from .keys import event_to_seq
 
 
 class _KeyMixin:
+    _pane = None                                                 # BrowserPane, který seznam vlastní
+
     def keyPressEvent(self, ev):
         seq = event_to_seq(ev)
         pane = self._pane
