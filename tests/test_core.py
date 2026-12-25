@@ -2,6 +2,7 @@
 import io
 import os
 
+import numpy as np
 import pytest
 from PIL import Image, ImageChops, ImageFile, ImageStat
 
@@ -208,6 +209,23 @@ def test_zrnita_fotka_jde_ulozit_v_nejvyssi_kvalite(tmp_path, mode, opts):
     with Image.open(p) as back:
         assert ImageStat.Stat(ImageChops.difference(back.convert(mode), im)).mean[0] < 12
         assert bool(back.info.get('progressive')) == bool(opts.get('progressive'))
+
+
+@pytest.mark.parametrize('compression', next(o[4] for o in formatdb.SAVE_OPTS['TIFF'] if o[0] == 'compression'))
+@pytest.mark.parametrize('mode', ['RGB', 'RGBA', 'L', 'CMYK', 'I;16', 'P', '1'])
+def test_tiff_kazda_komprese_pro_kazdy_obrazek(tmp_path, mode, compression):
+    """Komprese jpeg a group4 umí jen něco, zbytek končil chybou „encoder error -2“. Náhradou je bezztrátová LZW, ne převod obrázku."""
+    im = Image.linear_gradient('L').resize((90, 60))
+    im = Image.fromarray(np.asarray(im, dtype=np.uint16) * 257) if mode == 'I;16' else im.convert(mode)
+    p, many = str(tmp_path / 'a.tif'), str(tmp_path / 'strany.tif')
+    saveimg.save(im, p, 'TIFF', {'compression': compression})
+    saveimg.save_pages([im, im], many, 'TIFF', {'compression': compression})
+    fits = {'jpeg': mode in ('RGB', 'RGBA', 'L', 'CMYK'), 'group4': mode == '1'}.get(compression, True)
+    for path in (p, many):
+        with Image.open(path) as back:
+            assert back.mode == mode and back.info['compression'] == (compression if fits else 'tiff_lzw')
+            if compression != 'jpeg' or not fits:
+                assert back.tobytes() == im.tobytes()
 
 
 def test_jpeg_quality_estimate(tmp_path):

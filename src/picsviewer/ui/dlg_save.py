@@ -42,6 +42,7 @@ class OptionsPanel(QWidget):
                 w.addItems(rng)
                 w.setCurrentText(str(v))
                 w.currentIndexChanged.connect(self.changed)
+            w.setToolTip(formatdb.SAVE_TIPS.get((writer, key), ''))
             self.form.addRow(label + ':', w)
             self.widgets[key] = (typ, w)
         if not self.widgets:
@@ -108,6 +109,7 @@ class SaveAsDialog(QDialog):
         self._pages_chosen = animated or pages < 2
         lay.addWidget(self.all_pages)
         self.estimate = QLabel()
+        self.estimate.setWordWrap(True)
         self.desc = QLabel()
         self.desc.setWordWrap(True)
         self.desc.setStyleSheet('color:#444')
@@ -167,7 +169,8 @@ class SaveAsDialog(QDialog):
 
         def work():
             try:
-                n = len(saveimg.encode(im, w, o, keep))
+                data = saveimg.encode(im, w, o, keep)
+                n = len(data), '' if w != 'TIFF' or saveimg.compression_of(data) == o['compression'] else formatdb.SAVE_TIPS[w, 'compression']
             except Exception as e:   # noqa: BLE001
                 n = e
             self._est.done.emit(gen, n)
@@ -179,8 +182,9 @@ class SaveAsDialog(QDialog):
         if isinstance(n, Exception):
             self.estimate.setText(f'Tento formát obrázek neuloží: {n}')
         else:
-            mp = self.im.width * self.im.height / 1e6
-            self.estimate.setText(f'Odhad velikosti: <b>{meta.short_size(n)}</b> ({meta.num(n * 8 / (mp * 1e6), 2)} bitů/pixel)')
+            size, note = n
+            per_pixel = meta.num(size * 8 / (self.im.width * self.im.height), 2)
+            self.estimate.setText(f'Odhad velikosti: <b>{meta.short_size(size)}</b> ({per_pixel} bitů/pixel)' + (f'<br>{note}' if note else ''))
 
     def path(self):
         f = formatdb.by_writer(self.writer())

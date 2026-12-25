@@ -238,6 +238,8 @@ SAVE_OPTS = {
     'ICNS': [], 'PCX': [], 'PPM': [], 'QOI': [], 'DDS': [], 'SGI': [], 'XBM': [], 'IM': [], 'MSP': [],
     'PDF': [('resolution', 'Rozlišení (DPI)', 'int', 150, (36, 1200))],
 }
+SAVE_TIPS = {('TIFF', 'compression'): 'Komprese jpeg umí jen 8bitové barvy a šedou, group4 jen čistě černobílý obrázek. '
+                                      'Ostatní se místo toho uloží bez ztráty s kompresí LZW.'}
 
 _BY_EXT = {}
 for _f in FORMATS:

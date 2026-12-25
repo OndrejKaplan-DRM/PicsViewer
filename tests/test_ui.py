@@ -143,6 +143,21 @@ def test_lossless_rotate_in_viewer(qapp, win, samples_dir, tmp_path):
     assert open(p, 'rb').read() == raw
 
 
+def test_ulozit_jako_rekne_kdy_komprese_neplati(qapp, win, samples_dir):
+    from picsviewer import samples
+    from picsviewer.ui.dlg_save import SaveAsDialog
+    d = SaveAsDialog(win, samples.base_image(), None, samples_dir, win.s)
+    d.fmt.setCurrentIndex(d.fmt.findData('TIFF'))
+    for compression, said in (('tiff_lzw', False), ('group4', True), ('jpeg', False)):
+        d.opts.widgets['compression'][1].setCurrentText(compression)
+        d._start_estimate()
+        end = time.monotonic() + 10
+        while 'počítám' in d.estimate.text() and time.monotonic() < end:
+            pump(qapp, 0.05)
+        assert 'Odhad velikosti: <b>' in d.estimate.text() and ('LZW' in d.estimate.text()) == said, d.estimate.text()
+    d.close()
+
+
 def test_dialogs_construct(qapp, win, samples_dir):
     from picsviewer.ui import dialogs
     from picsviewer.ui.dlg_image import DepthDialog, EnhanceDialog, ResizeDialog
