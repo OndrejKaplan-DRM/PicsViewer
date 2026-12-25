@@ -60,7 +60,7 @@ def run_ui(rep, app, w, shots_dir):
             want, end, shot = len(done) + 1, time.time() + 60, False
             while len(done) < want and time.time() < end:
                 _pump(app, 0.02)
-                if d.player is not None and d.player.i == 2 and not shot:
+                if d.player is not None and d.player.i >= 2 and d.stage.bubble.text.text() and not shot:   # až s větou
                     d.grab().save(os.path.join(shots_dir, f'shot_tour_{topic}.png'))
                     shot = True
             need(len(done) == want, f'ukázka {topic} se nedohrála')
