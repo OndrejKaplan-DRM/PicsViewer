@@ -197,7 +197,7 @@ Seznam pro Ondřeje (co chybí proti zadání): `docs/CO_CHYBI.md`. Tady jsou te
 
 Etapy E1 až E7 mají hotový základ, stav vydání je v `CHANGELOG.md` a na stránce Releases, mezery v `docs/CO_CHYBI.md`.
 
-**Stav 2026-12-25 v 20:30:** vydaná a ve Windows ověřená je 1.9.1 (613 testů, samotest 35 z 35). Na větvi `sada` vzniká **1.10.0,
+**Stav 2026-12-25 v 20:00:** vydaná a ve Windows ověřená je 1.9.1 (613 testů, samotest 35 z 35). Na větvi `sada` vzniká **1.10.0,
 staré fotky na skutečných stránkách alba**:
 
 - Hotové jádro: `core/fotonalez.py` (hledání fotek podle klidných ploch a hran, `Scene.find/at/snap`) a `core/oldphoto.py` (rámeček

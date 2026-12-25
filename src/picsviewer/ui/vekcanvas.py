@@ -7,11 +7,12 @@ import math
 
 from PySide6.QtCore import QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import QColor, QFont, QPainter, QPen, QPixmap, QPolygonF
-from PySide6.QtWidgets import QLineEdit, QPlainTextEdit, QWidget
+from PySide6.QtWidgets import QLineEdit, QPlainTextEdit
 
 from ..core import vekedit, vekgeo as geo, vekkolmo
 from ..core.vektor import MAIN, Drawing, Shape
 from .vekpaint import Painter
+from .zoomview import ZoomView
 
 SEL, HOT, SNAP = QColor(0, 90, 220), QColor(255, 140, 0), QColor(200, 0, 160)
 NEW, CHANGED, GONE = QColor(0, 150, 60), QColor(225, 110, 0), QColor(215, 30, 30)
@@ -103,7 +104,7 @@ class TextEntry(QPlainTextEdit):
             self.finish()
 
 
-class VekCanvas(QWidget):
+class VekCanvas(ZoomView):
     changed = Signal()                       # výkres se změnil
     selected = Signal()                      # jiný výběr
     moved = Signal(float, float)             # ukazatel ve výkresu
@@ -114,8 +115,7 @@ class VekCanvas(QWidget):
     def __init__(self):
         super().__init__()
         self.d, self.pt = Drawing(1000, 700), None
-        self.bg, self._mips, self.bg_alpha = None, [], .35
-        self.zoom, self.off, self.rev = 1.0, QPointF(0, 0), 0
+        self.bg_alpha = .35
         self.sel, self.hot = set(), 0
         self.hidden, self.ghost, self.found = set(), [], []
         self.live = None                     # průběžné kreslení při rozpoznávání: fn(painter, px)
@@ -125,10 +125,6 @@ class VekCanvas(QWidget):
         self.entry = self.editor = None
         self._text_at = (-1, 0)              # kde se naposled přepisoval text
         self._still = self._key = self._index = None
-        self._pan, self._pos, self._fitted = None, QPointF(), False
-        self.setMouseTracking(True)
-        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
-        self.setMinimumSize(320, 240)
         self.pt = Painter(self.d)
         from .vekselect import SelectTool
         self.tool = SelectTool(self)
@@ -146,16 +142,8 @@ class VekCanvas(QWidget):
             self._fitted = False
         self.touch()
 
-    def set_background(self, img):
-        """Předloha (QImage) i s menšími kopiemi, aby zmenšený pohled nezrnil a kreslil se rychle."""
-        self.bg, self._mips = img, []
-        while img is not None and not img.isNull():
-            self._mips.append(QPixmap.fromImage(img))
-            if max(img.width(), img.height()) < 900:
-                break
-            img = img.scaled(max(1, img.width() // 2), max(1, img.height() // 2), Qt.AspectRatioMode.IgnoreAspectRatio,
-                             Qt.TransformationMode.SmoothTransformation)
-        self.touch(False)
+    def page_size(self):
+        return self.d.size
 
     def touch(self, tell=True):
         """Obsah se změnil: překreslit a obnovit výběr."""
@@ -205,29 +193,9 @@ class VekCanvas(QWidget):
         self.selected.emit()
 
     # ---------- pohled ----------
-    def to_doc(self, p):
-        return (p.x() - self.off.x()) / self.zoom, (p.y() - self.off.y()) / self.zoom
-
-    def to_view(self, x, y):
-        return QPointF(x * self.zoom + self.off.x(), y * self.zoom + self.off.y())
-
-    def fit(self, box=None, margin=24):
-        """Celý výkres (nebo `box`) do okna."""
-        x0, y0, x1, y1 = box or (0, 0, *self.d.size)
-        w, h = max(x1 - x0, 1), max(y1 - y0, 1)
-        z = min((self.width() - 2 * margin) / w, (self.height() - 2 * margin) / h)
-        self.zoom = max(.02, min(z, 40 if box is None else 8))
-        self.off = QPointF(self.width() / 2 - (x0 + x1) / 2 * self.zoom, self.height() / 2 - (y0 + y1) / 2 * self.zoom)
-        self._fitted = True
-        self.update()
-
     def zoom_by(self, k, at=None):
-        at = at if at is not None else QPointF(self.width() / 2, self.height() / 2)
-        x, y = self.to_doc(at)
-        self.zoom = max(.02, min(64.0, self.zoom * k))
-        self.off = QPointF(at.x() - x * self.zoom, at.y() - y * self.zoom)
+        super().zoom_by(k, at)
         self._place_editor()
-        self.update()
 
     def show_shape(self, ids):
         """Přesune pohled na tvary a vybere je."""
@@ -239,12 +207,6 @@ class VekCanvas(QWidget):
             if not (view[0] < b[0] and view[1] < b[1] and b[2] < view[2] and b[3] < view[3]):
                 self.fit((b[0] - pad, b[1] - pad, b[2] + pad, b[3] + pad))
             self.select(ids)
-
-    def resizeEvent(self, ev):
-        super().resizeEvent(ev)
-        if not self._fitted and self.isVisible():
-            self.fit()
-            self._fitted = False                                  # první zobrazení mění velikost několikrát
 
     def _place_editor(self):
         if self.editor is not None:
@@ -399,9 +361,8 @@ class VekCanvas(QWidget):
         self._place_editor()
         self.setFocus()
         b = ev.button()
-        if b == Qt.MouseButton.MiddleButton or b == Qt.MouseButton.LeftButton and self._pan == 'mezernik':
-            self._pan = ev.position() - self.off
-            self.setCursor(Qt.CursorShape.ClosedHandCursor)
+        if self.pan_press(ev):
+            pass
         elif b == Qt.MouseButton.RightButton:
             if not self.tool.finish():
                 x, y = self.to_doc(ev.position())
@@ -415,9 +376,7 @@ class VekCanvas(QWidget):
 
     def mouseMoveEvent(self, ev):
         self._pos = ev.position()
-        if isinstance(self._pan, QPointF):
-            self.off = ev.position() - self._pan
-            self.update()
+        if self.pan_move(ev):
             return
         p = self.point(ev, self.tool.base, self.tool.skip)
         self.moved.emit(*p)
@@ -425,9 +384,8 @@ class VekCanvas(QWidget):
         self.update()
 
     def mouseReleaseEvent(self, ev):
-        if isinstance(self._pan, QPointF):
-            self._pan = None
-            self.setCursor(self.tool.cursor)
+        if self.pan_release(self.tool.cursor):
+            pass
         elif ev.button() == Qt.MouseButton.LeftButton:
             self.tool.release(self.point(ev, self.tool.base, self.tool.skip), ev)
         self.update()
@@ -435,10 +393,6 @@ class VekCanvas(QWidget):
     def mouseDoubleClickEvent(self, ev):
         if ev.button() == Qt.MouseButton.LeftButton and not self.tool.double(self.to_doc(ev.position()), ev):
             self.mousePressEvent(ev)
-
-    def wheelEvent(self, ev):
-        n = ev.angleDelta().y() or ev.angleDelta().x()
-        self.zoom_by(1.0015 ** n, ev.position())
 
     def leaveEvent(self, ev):
         self.hot, self.snap_at = 0, None
@@ -463,9 +417,8 @@ class VekCanvas(QWidget):
         elif k in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
             if not self.tool.finish() and len(self.sel) == 1:
                 self.edit_shape(next(iter(self.sel)))
-        elif k == Qt.Key.Key_Space and not ev.isAutoRepeat():
-            self._pan = 'mezernik'
-            self.setCursor(Qt.CursorShape.OpenHandCursor)
+        elif self.pan_key(ev):
+            pass
         elif k in arrows and self.sel and not ctrl:
             n = (10 if mods & Qt.KeyboardModifier.ShiftModifier else 1) * (1 if not self.d.per_px else max(1, self.d.pixels(1)))
             dx, dy = arrows[k]
@@ -477,9 +430,7 @@ class VekCanvas(QWidget):
             super().keyPressEvent(ev)
 
     def keyReleaseEvent(self, ev):
-        if ev.key() == Qt.Key.Key_Space and not ev.isAutoRepeat() and self._pan == 'mezernik':
-            self._pan = None
-            self.setCursor(self.tool.cursor)
+        self.pan_key(ev, self.tool.cursor)
         super().keyReleaseEvent(ev)
 
     # ---------- kreslení ----------
@@ -498,11 +449,8 @@ class VekCanvas(QWidget):
         page, px = QRectF(0, 0, *self.d.size), 1 / self.zoom
         p.fillRect(page, Qt.GlobalColor.white)
         if self._mips and self.bg_alpha > 0:
-            k = self.zoom * dpr * page.width() / max(1, self._mips[0].width())
-            n = min(len(self._mips) - 1, max(0, int(math.log2(1 / k)) if k < 1 else 0))
             p.setOpacity(self.bg_alpha)
-            m = self._mips[n]
-            p.drawPixmap(page, m, QRectF(0, 0, m.width(), m.height()))
+            self.paint_background(p, page, dpr)
             p.setOpacity(1)
             p.setPen(QPen(Qt.GlobalColor.white, 4))              # pod přepsaným textem by písmo z předlohy jen dvojilo
             p.setBrush(Qt.GlobalColor.white)
