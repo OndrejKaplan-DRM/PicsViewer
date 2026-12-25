@@ -10,6 +10,7 @@
   zatržítkem Kolmé přívody).
 - **Výkres: řádky písma** se najdou i na nakloněném nebo zvlněném listu, svislé kóty se čtou jako svislé, závorky a lomítka
   zůstanou v řádku.
+- **Čtení textu:** dokument naskenovaný na bok nebo vzhůru nohama se při kontrole ukazuje narovnaný, i s výřezem slova.
 - **Výkres:** rámeček textu je široký jako text (dosud se šířka odhadovala podle počtu písmen) a dlouhý přepsaný popisek
   nepřečnívá předlohu.
 

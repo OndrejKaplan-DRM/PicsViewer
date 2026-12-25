@@ -268,6 +268,21 @@ def test_reads_edited_image_and_selection(qapp, win, tmp_path):
     d.close()
 
 
+@pytest.mark.parametrize('deg, zpet', [(90, 270), (180, 180), (270, 90)])
+def test_sideways_page_is_reviewed_upright(qapp, tmp_path, deg, zpet):
+    """Dokument naskenovaný na bok: čtení ho otočí o `deg`, rámečky jsou v předloze, při kontrole má být rovně i s nimi."""
+    rovne = Image.new('L', (400, 300), 0)
+    rovne.paste(255, (40, 60, 140, 90))
+    lezi = rovne.transpose(ocrjob.TURNS[zpet])
+    lezi.save(tmp_path / 'lezi.png')
+    word = {'text': 'Faktura', 'box': [v * 72 / 96 for v in lezi.getbbox()]}
+    job = ocrjob.OcrJob(None, vfs.entry_for(str(tmp_path / 'lezi.png')), str(tmp_path / 'prace'))
+    job.pages = [ocrmodel.Page({'strana': 1, 'otoceni': deg, 'radky': [{'slova': [word]}]}, {'prep': {'body': {'dpi': 96}}})]
+    im, k = job.page_image(1)
+    assert im.size == rovne.size and im.convert('L').getbbox() == (40, 60, 140, 90)
+    assert [round(v * k) for v in job.seen(job.pages[0].words()[0])] == [40, 60, 140, 90]
+
+
 def test_qimage_and_pacing(qapp):
     q = ocrcanvas.qimage(Image.new('L', (7, 3), 200))
     assert (q.width(), q.height(), q.pixelColor(6, 2).red()) == (7, 3, 200)

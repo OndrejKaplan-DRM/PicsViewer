@@ -10,6 +10,7 @@ import os
 import shutil
 import time
 
+from PIL.Image import Transpose
 from PySide6.QtCore import QObject, QTimer, Signal
 
 from ..core import activity, imageio, ocrboy, ocrexport, ocrmodel, vfs
@@ -18,6 +19,7 @@ from .ocrrun import OcrRun
 OCR_EXT = {'.bmp', '.gif', '.jfif', '.jpeg', '.jpg', '.pdf', '.png', '.tif', '.tiff', '.webp'}
 CEKA, CTE, CTENO, ZNOVU, HOTOVO = range(5)        # stav řádku při čtení
 KROK_MS = 16                                       # rozestup hlasování o řádcích v názorném režimu
+TURNS = {90: Transpose.ROTATE_90, 180: Transpose.ROTATE_180, 270: Transpose.ROTATE_270}
 
 
 class OcrJob(QObject):
@@ -45,7 +47,7 @@ class OcrJob(QObject):
         self._t0 = 0.0
         self._q = collections.deque()
         self._fin = None
-        self._full = {}
+        self._full, self._size = {}, {}
         self._timer = QTimer(self, interval=KROK_MS, timeout=self._drain)
         self._reset_live()
 
@@ -98,7 +100,7 @@ class OcrJob(QObject):
         shutil.rmtree(self.workdir, ignore_errors=True)
         os.makedirs(self.workdir, exist_ok=True)
         self._reset_live()
-        self.pages, self.fixes, self.model_path, self._full = [], {}, '', {}
+        self.pages, self.fixes, self.model_path, self._full, self._size = [], {}, '', {}, {}
         self.saved_to, self.dirty, self.error, self.note, self._fin = '', False, '', '', None
         self.profile, self.animate = profile, animate
         self._t0 = time.monotonic()
@@ -304,8 +306,17 @@ class OcrJob(QObject):
                 doc.close()
         while len(self._full) > 1:
             self._full.pop(next(iter(self._full)))
-        self._full[no] = (im, page.scale(im.width, im.height) if page else 1.0)
+        k = page.scale(im.width, im.height) if page else 1.0
+        self._size[no] = im.width / k, im.height / k
+        if page and page.turn in TURNS:                          # dokument položený na bok se kontroluje narovnaný
+            im = im.transpose(TURNS[page.turn])
+        self._full[no] = im, k
         return self._full[no]
+
+    def seen(self, word):
+        """Rámeček slova na obrazu strany z `page_image` (v bodech modelu)."""
+        page = next((p for p in self.pages if p.no == word.page), None)
+        return page.upright(word.box, *self._size[word.page]) if page and word.page in self._size else word.box
 
     def left(self):
         """Kolik sporných slov ještě uživatel neviděl."""

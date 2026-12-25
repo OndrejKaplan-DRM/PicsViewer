@@ -161,13 +161,13 @@ class ReviewPanel(QWidget):
         out = []
         for w in page.words() if page else ():
             if w.key in self.job.fixes:
-                out.append((w.key, w.box, ocrcanvas.FIALA, True))
+                out.append((w.key, self.job.seen(w), ocrcanvas.FIALA, True))
             elif w.state == 'rukou':
-                out.append((w.key, w.box, ocrcanvas.SEDA, True))
+                out.append((w.key, self.job.seen(w), ocrcanvas.SEDA, True))
             else:
-                out.append((w.key, w.box, ocrcanvas.ZLUTA if w.disputed else ocrcanvas.ZELENA, w.disputed))
+                out.append((w.key, self.job.seen(w), ocrcanvas.ZLUTA if w.disputed else ocrcanvas.ZELENA, w.disputed))
         self.dlg.canvas.words = out
-        self.dlg.canvas.current = self.word.box if self.word is not None and self.word.page == self.page_no else None
+        self.dlg.canvas.current = self.job.seen(self.word) if self.word is not None and self.word.page == self.page_no else None
         self.dlg.canvas.update()
 
     # ---------- výběr slova ----------
@@ -210,7 +210,7 @@ class ReviewPanel(QWidget):
         self.btn_undo.setEnabled(fx is not None)
         self._crop(word)
         self._paint()
-        self.dlg.scroll.follow(word.box, force=True)
+        self.dlg.scroll.follow(self.job.seen(word), force=True)
         for i in range(self.list.count()):
             if self.list.item(i).data(Qt.ItemDataRole.UserRole) == word.key:
                 self.list.setCurrentRow(i)
@@ -231,7 +231,7 @@ class ReviewPanel(QWidget):
 
     def _crop(self, word):
         im, k = self.job.page_image(word.page)
-        x0, y0, x1, y1 = (v * k for v in word.box)
+        x0, y0, x1, y1 = (v * k for v in self.job.seen(word))
         h = max(4.0, y1 - y0)
         box = (max(0, int(x0 - 3 * h)), max(0, int(y0 - 0.7 * h)), min(im.width, int(x1 + 3 * h)), min(im.height, int(y1 + 0.7 * h)))
         if box[2] <= box[0] or box[3] <= box[1]:

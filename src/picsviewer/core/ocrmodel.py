@@ -54,6 +54,7 @@ class Page:
     def __init__(self, contract, full=None, index=0):
         self.no = int(contract.get('strana', index + 1))
         self.size = contract.get('rozmer') or [0, 0]
+        self.turn = int(contract.get('otoceni') or 0) % 360     # o kolik proti směru hodin se strana ležící na boku otočila ke čtení
         self.light = contract.get('semafor', '')
         self.steps = contract.get('kroky') or []
         self.checks = contract.get('kontroly') or []
@@ -86,6 +87,11 @@ class Page:
             big = max(img_w, img_h)
             return self.dpi / 72 * (big / MAX_SIDE if big > MAX_SIDE else 1.0)
         return img_w / self.size[0] if self.size[0] else 1.0
+
+    def upright(self, box, w, h):
+        """Rámeček z předlohy (w × h bodů) na straně otočené tak, jak se čte."""
+        x0, y0, x1, y1 = box
+        return {90: (y0, w - x1, y1, w - x0), 180: (w - x1, h - y1, w - x0, h - y0), 270: (h - y1, x0, h - y0, x1)}.get(self.turn, box)
 
     def _link(self):
         """Spáruje slova smlouvy se slovy plného modelu (stejné pořadí řádků i slov)."""
