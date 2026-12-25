@@ -420,12 +420,12 @@ class CutTool(Tool):
 
 
 class SampleTool(Tool):
-    """Rámeček kolem vzoru, který se má v obrázku najít."""
-    key, hint = 'vzor', 'Najít podobné: rámečkem označit jeden výskyt (značku, symbol, okno) v obrázku nebo ve výkresu.'
+    """Rámeček kolem vzoru, který se má ve výkresu najít; klik na nalezené místo ho vyřadí nebo vrátí."""
+    key, hint = 'vzor', 'Najít podobné: rámečkem označit jeden výskyt (značku, součástku, okno). Klik na nalezené místo ho vyřadí nebo vrátí.'
 
-    def __init__(self, canvas, done):
+    def __init__(self, canvas, done=None, pick=None):
         super().__init__(canvas)
-        self.done, self.from_ = done, None
+        self.done, self.pick, self.from_ = done, pick, None
 
     def press(self, p, ev):
         self.from_ = self.now = self.c.to_doc(ev.position())
@@ -437,8 +437,10 @@ class SampleTool(Tool):
         if self.from_ is None:
             return
         (x0, y0), (x1, y1), self.from_ = self.from_, self.now, None
-        if min(abs(x1 - x0), abs(y1 - y0)) >= 6:
+        if min(abs(x1 - x0), abs(y1 - y0)) * self.c.zoom >= 6:
             self.done(min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1))
+        else:
+            self.pick(x1, y1)
 
     def cancel(self):
         busy, self.from_ = self.from_ is not None, None

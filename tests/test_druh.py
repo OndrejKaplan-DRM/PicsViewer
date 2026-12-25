@@ -134,9 +134,9 @@ def test_okno_s_nabidkou(win, qtbot_wait, tmp_path):
     _open(win, tmp_path, vykres(), 'plan.png')
     qtbot_wait(lambda: win.viewer.cur is not None)
     dlg = win.act_kind(run=False)
-    assert dlg.pick.currentData() == 'vykres' and 'vektory' in dlg.note.text()
+    assert dlg.pick.currentData() == 'vykres' and next(iter(dlg.buttons)) == 'vector'
     dlg.pick.setCurrentIndex(dlg.pick.findData('text'))
-    assert 'ocr' in dlg.buttons and not dlg.note.text()
+    assert 'ocr' in dlg.buttons and 'vector' not in dlg.buttons
     dlg.buttons['ocr'].click()
     assert dlg.chosen == 'ocr'
     dlg.deleteLater()

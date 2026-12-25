@@ -452,6 +452,7 @@ class VekCanvas(QWidget):
                 elif self.sel or self.found:
                     self.found = []
                     self.select([])
+                    self.selected.emit()                         # i bez výběru: karta Hledat uklidí nálezy
                 else:
                     ev.ignore()
             self.update()
@@ -540,11 +541,13 @@ class VekCanvas(QWidget):
         fresh = Painter(self.d)
         for s in self.ghost:
             fresh.draw(p, s, px, SEL)
-        p.setBrush(Qt.BrushStyle.NoBrush)
-        for q in self.found:
-            p.setPen(QPen(NEW if q.get('ok') else HOT, 2.5 * px))
-            p.drawPolygon(QPolygonF([QPointF(*c) for c in q['box']]))
         p.restore()
+        for n, q in enumerate(self.found):                       # první je vzor, dál nalezená místa s pořadím
+            edge = QPolygonF([self.to_view(*c) for c in q.box])
+            p.setPen(QPen(SNAP if not n else NEW if q.ok else GONE, 2, Qt.PenStyle.SolidLine if q.ok else Qt.PenStyle.DotLine))
+            p.setBrush(Qt.BrushStyle.NoBrush)
+            p.drawPolygon(edge)
+            label(p, edge.boundingRect().topLeft() + QPointF(0, -4), str(n) if n else 'vzor', p.pen().color())
         self.tool.paint(p)
         self._paint_snap(p)
 

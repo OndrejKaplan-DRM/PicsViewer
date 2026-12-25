@@ -20,6 +20,7 @@ from .icons import icon
 from .ocrcanvas import qimage
 from .vekactions import EditActions
 from .vekcanvas import VekCanvas
+from .vekfind import FindPanel
 from .vekjob import VOLBY, LivePaint, TraceJob
 from .vekpanels import ChangesPanel, LayersPanel, NotesPanel, PropsPanel
 
@@ -66,7 +67,8 @@ class VectorDialog(EditActions, QDialog):
         self.split.addWidget(frame)
         self.tabs = QTabWidget()
         self.props, self.layers, self.changes, self.notes = PropsPanel(c), LayersPanel(c), ChangesPanel(c), NotesPanel(c)
-        for w, t in ((self.props, 'Vlastnosti'), (self.layers, 'Vrstvy'), (self.changes, 'Změny'), (self.notes, 'Komentáře')):
+        self.find = FindPanel(c)
+        for w, t in ((self.props, 'Vlastnosti'), (self.layers, 'Vrstvy'), (self.changes, 'Změny'), (self.notes, 'Komentáře'), (self.find, 'Hledat')):
             self.tabs.addTab(w, t)
         self.split.addWidget(self.tabs)
         self.split.setStretchFactor(0, 1)
@@ -171,6 +173,7 @@ class VectorDialog(EditActions, QDialog):
             key, text, k = q
             add(key, text, f'{vektools.hint(key)}  ({k})', lambda key=key: self.use(key)).setCheckable(True)
         add('meritko', 'Měřítko', 'Skutečná délka jedné čáry; od ní se pak počítají všechny míry a DXF', self.scale)
+        add('vzor', 'Najít podobné', 'Ukázat nebo nakreslit, co hledat: program najde ostatní výskyty, i otočené a zrcadlové  (F)', self.look).setCheckable(True)
         col.addStretch(1)
         return col
 
@@ -204,6 +207,8 @@ class VectorDialog(EditActions, QDialog):
             QShortcut(QKeySequence(seq), parent, fn, context=context)
         only = Qt.ShortcutContext.WidgetShortcut                 # písmena jen na plátně, v políčkách se jimi píše
         key('Ctrl+S', self.save)
+        key('Ctrl+F', self.look)
+        key('F', self.look, c, only)
         key('Ctrl+0', c.fit)
         for seq, fn in (('Ctrl+Z', c.undo), ('Ctrl+Y', c.redo), ('Ctrl+Shift+Z', c.redo), ('Ctrl+A', self.select_all),
                         ('Ctrl+C', self.copy), ('Ctrl+X', self.cut), ('Ctrl+V', self.paste), ('Ctrl+D', self.duplicate),
@@ -218,6 +223,8 @@ class VectorDialog(EditActions, QDialog):
     def open_or_trace(self):
         """Začne: vlastní nebo cizí SVG rovnou otevře, obrázek rozpozná. Zbylou zálohu po pádu nabídne."""
         self.show()
+        side = max(300, self.tabs.tabBar().sizeHint().width() + 12)      # ať je všech pět karet vidět bez šipek
+        self.split.setSizes([self.split.width() - side, side])
         self.canvas.setFocus()
         saved = self.rescue.found()
         if saved:
@@ -394,6 +401,11 @@ class VectorDialog(EditActions, QDialog):
         for k, b in self.buttons.items():
             b.setChecked(k == key)
 
+    def look(self):
+        self.tabs.setCurrentWidget(self.find)
+        self.find.start()
+        self._tool_changed(self.canvas.tool.key)
+
     def use(self, key):
         self.canvas.set_tool(vektools.make(self.canvas, key))
         self.canvas.setFocus()
@@ -477,6 +489,7 @@ class VectorDialog(EditActions, QDialog):
                 return
         self._auto.stop()
         self._grow.stop()
+        self.find.stop()
         self.rescue.drop()
         if self.job is not None:
             self.job.stop()
