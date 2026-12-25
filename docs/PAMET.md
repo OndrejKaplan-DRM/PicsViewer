@@ -199,7 +199,7 @@ Etapy E1 až E7 mají hotový základ, stav vydání je v `CHANGELOG.md` a na st
 
 **Stav 2026-12-25 v 18:45:** 1.9.0 vyšla v 15:59 a ve Windows prošla (597 testů, samotest 34 z 34). 1.9.1 je na větvi `sada`:
 
-- Cizí programy v čistém prostředí (`core/outside.py`). Ve Windows vyzkoušeno s hotovým PDF-boyem 0.17.0 a Paint-Boyem 1.3.0
+- Cizí programy v čistém prostředí (`core/outside.py`). Ve Windows vyzkoušeno s hotovým PDF-boyem 0.18.0 a Paint-Boyem 1.3.0
   (`selftest_rada.py`, spouští ho `RADA=1` ve větvi `zkouska`): obě předání, obě naše volání (`--vykres`, `--stare-fotky`) i to, že
   PDF-boy vidí náš popis. Bez čištění by dítě zdědilo `PATH`, `QT_PLUGIN_PATH` a `QML2_IMPORT_PATH` do naší složky `_internal`.
 - Příkaz počká na načítaný obrázek (`viewer.ready`, `viewer.settle`), mazání se ptá až nad obrázkem, který je vidět.

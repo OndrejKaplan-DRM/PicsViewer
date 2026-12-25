@@ -14,7 +14,7 @@
   takže jiný program na Qt nebo OpenCV mohl načíst cizí knihovnu a spadnout.
 - Opraveno: oblíbené složky na hvězdičce v panelu nástrojů a na Ctrl+D se neotevřely (nabídka Oblíbené nahoře fungovala).
 - Hledání duplicit a stop AI: dlouhá cesta ke složce okno neroztáhne a průběh je vidět přes celou šířku.
-- Vyzkoušeno ve Windows s hotovým PDF-boyem 0.17.0 a Paint-Boyem 1.3.0: obrázek si převezmou, okno se otevře do jedné vteřiny.
+- Vyzkoušeno ve Windows s hotovým PDF-boyem 0.18.0 a Paint-Boyem 1.3.0: obrázek si převezmou, okno se otevře do jedné vteřiny.
 
 ## 1.9.0 (2026-12-25)
 
