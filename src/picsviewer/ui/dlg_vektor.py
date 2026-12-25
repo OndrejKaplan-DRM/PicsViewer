@@ -219,6 +219,8 @@ class VectorDialog(EditActions, QDialog):
         key('Ctrl+F', self.look)
         key('F', self.look, c, only)
         key('Ctrl+0', c.fit)
+        key('F3', lambda: self.texts.open(1))
+        key('Shift+F3', lambda: self.texts.open(-1))
         for seq, fn in (('Ctrl+Z', c.undo), ('Ctrl+Y', c.redo), ('Ctrl+Shift+Z', c.redo), ('Ctrl+A', self.select_all),
                         ('Ctrl+C', self.copy), ('Ctrl+X', self.cut), ('Ctrl+V', self.paste), ('Ctrl+D', self.duplicate),
                         ('Ctrl+G', self.group), ('Ctrl+Shift+G', self.ungroup), ('Del', self.delete), ('Backspace', self.delete),

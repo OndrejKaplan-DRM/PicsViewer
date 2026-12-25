@@ -173,7 +173,7 @@ qimgv – skok do další složky; macOS Quick Look – mezerník.
   podpisy, obálka) „nejasné“. Výkresy a mapy jen 6 souborů paklu a 4 cizí půdorysy, to je na jistotu málo.
 - ☐ Rozlišit schéma, plán a mapu mezi sebou; poznat tabulku bez linek.
 
-## 5i. Výkres: převod na čáry a úpravy (1.8)
+## 5i. Výkres: převod na čáry a úpravy (1.8, 1.9)
 
 - ☑ Převést výkres na čáry a upravit (Ctrl+Shift+V): sken, fotka, strana PDF, výřez, obrázek s úpravami, nebo soubor SVG.
 - ☑ Rozpozná čáry, kružnice, oblouky, čárkované čáry, šipky a plné tvary, písmo (zatím jako obrysy z předlohy, `core/vektorizace.py`).
@@ -182,12 +182,17 @@ qimgv – skok do další složky; macOS Quick Look – mezerník.
   z jedné známé délky, komentáře, seznam změn proti rozpoznanému stavu (i po novém otevření).
 - ☑ Najít podobné (F): vzor označený rámečkem, vybraný nebo nakreslený; i otočené, zrcadlové a jinak velké; vybrat, okomentovat,
   nahradit vzorem.
+- ☑ Kolmé přívody: při posunu, šipkách i změně velikosti součástky se vodorovné a svislé přívody zalomí, nezešikmí (1.9).
+- ☑ Karta Texty (1.9): popisky přečte OCR-boy, je vidět, který se čte; shodná čtení se zapíšou jedním krokem, sporná se
+  schvalují Enterem s nabídkou jiných čtení; nechat obrys, schválit všechny, ruční přepis bez OCR-boye.
 - ☑ Uložení do SVG vedle originálu (i s předlohou, volba v Nastavení → Soubory), export DXF, PDF, PNG, čisté SVG.
 - ☑ Průběžná záloha rozdělané práce, obnova po pádu; zahozená práce zůstává měsíc v `BackUp\vykresy`.
 - Měření rozpoznání proti přesné pravdě (6 souborů paklu Boy-UseCases, 2026-12-25): nalezeno 96,6 až 99,9 % délky čar, správně je
   97 až 99,9 % nakreslených, střední odchylka polohy 0,1 až 0,3 bodu (u fotky mapy zkroucené mobilem 1,8). Ruční schémata: 7 skutečných
   fotek (CGHD, CC BY 4.0) posouzených jen okem.
-- ☐ Přepis textů přes OCR-boy, otevření DXF, čisté kružnice z ruční kresby.
+- Měření přepisu popisků (skutečný OCR-boy 0.8 v Linuxu, 2026-12-25): 6 výkresů paklu, 71 ze 78 správně, 65 zapsaných samo a z nich
+  žádný špatně; 7 až 10 s na výkres.
+- ☐ Otevření DXF, čisté kružnice z ruční kresby.
 
 ## 6. Ukládání, převody, tisk
 
@@ -216,7 +221,7 @@ qimgv – skok do další složky; macOS Quick Look – mezerník.
 
 ## 8. Návrhy do dalších verzí (☐)
 
-- ☐ Výkres: přepis textů přes OCR-boy, otevření DXF, vodiče, které zůstanou kolmé, když se součástka posune.
+- ☐ Výkres: otevření DXF.
 - ☐ Pořadí souborů stejné jako v okně Průzkumníku, dvojice RAW + JPEG jako jeden snímek, formát EXR.
 
 - ☐ Věrný náhled DOCX/XLSX přes nainstalovaný Office nebo LibreOffice (volitelné, pomalé).

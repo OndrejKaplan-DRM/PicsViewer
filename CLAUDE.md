@@ -43,7 +43,8 @@ Uživatel: Ondřej (česky, tyká, konzervativní vzhled TC/WinXP, chce rychlost
 | Druh obsahu (fotka, text, tabulka, výkres) a nabídka úprav | `core/kind.py` (měření a pravidla), `ui/kindhint.py` (`OFFER`, odkaz ve stavovém řádku, okno) |
 | Výkres: převod na čáry (`trace`), pomocníci | `core/vektorizace.py`; `vekgraf.py` (osy na úsečky a oblouky), `vekpismo.py` (oddělení písma), `vekpapir.py` (okolí listu, linky papíru), `sheet.py` (srovnání fotky) |
 | Výkres: model a soubory | `core/vektor.py` (`Drawing.step`), `vekgeo.py`, `vekedit.py`, `veksvg.py`, `vekimport.py` (cizí SVG), `vekdxf.py`, `vekhledani.py` (podle vzoru) |
-| Výkres: okno | `ui/dlg_vektor.py`, `vekjob.py` (vlákno), `vekcanvas.py` + `vektools.py` + `vekselect.py`, `vekactions.py`, `vekpanels.py`, `vekfind.py`, `vekfiles.py`, `vekpaint.py` |
+| Výkres: popisky přes OCR-boy | `core/vekcteni.py` (listy pro čtení, obrázek popisku), `core/vekshoda.py` (ze šesti čtení jeden text), karta `ui/vektexty.py` |
+| Výkres: okno | `ui/dlg_vektor.py`, `vekjob.py` (vlákno), `core/vekkolmo.py` (kolmé přívody), `vekcanvas.py` + `vektools.py` + `vekselect.py`, `vekactions.py`, `vekpanels.py`, `vekfind.py`, `vekfiles.py`, `vekpaint.py` |
 | Rozložení panelů (doky) v seznamu a prohlížeči | `ui/panes.py` (panely se jen schovají, `restoreState` jen při startu) |
 | Ukázky (tutoriály) | `ui/tour.py` (okno, výběr), `ui/tourstage.py` (ukazatel, bublina, přehrávač), `ui/tourtips.py` a `ui/tourtips_vykres.py` (tipy), `ui/demo.py` (cvičné obrázky) |
 | Bezpečný zápis, soubory s více stranami, mazání | `core/safeio.py`, `core/multiframe.py`, `ui/deleting.py` |

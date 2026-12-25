@@ -1,5 +1,18 @@
 # Změny
 
+## 1.9.0 (připravuje se)
+
+- **Výkres: popisky přečte OCR-boy.** Karta Texty (tlačítko Přepsat texty) pošle OCR-boyi všechny popisky, které jsou po převodu
+  jen obrysem písma. Na výkresu je vidět, který se právě čte a co v něm motory vidí, seznam se plní za běhu. Na čem se čtení
+  shodnou, to se zapíše samo a vrátí to jedno Zpět. Sporné popisky se schvalují po jednom: nahoře předloha, pod ní návrh,
+  jiná čtení na tlačítkách, Enter schválí a jde na další. Popisek jde nechat obrysem a všechno jde psát i ručně bez OCR-boye.
+- **Výkres: přívody zůstanou kolmé,** když se součástka posune tažením, šipkami nebo se změní její velikost (vypíná se
+  zatržítkem Kolmé přívody).
+- **Výkres: řádky písma** se najdou i na nakloněném nebo zvlněném listu, svislé kóty se čtou jako svislé, závorky a lomítka
+  zůstanou v řádku.
+- **Výkres:** rámeček textu je široký jako text (dosud se šířka odhadovala podle počtu písmen) a dlouhý přepsaný popisek
+  nepřečnívá předlohu.
+
 ## 1.8.2 (2026-12-25)
 
 - **Rozdělané úpravy obrázku se průběžně zálohují.** Čtyři vteřiny po úpravě se stav uloží stranou (`BackUp\rozdelane`)

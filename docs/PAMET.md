@@ -197,21 +197,18 @@ Seznam pro Ondřeje (co chybí proti zadání): `docs/CO_CHYBI.md`. Tady jsou te
 
 Etapy E1 až E7 mají hotový základ, stav vydání je v `CHANGELOG.md` a na stránce Releases, mezery v `docs/CO_CHYBI.md`.
 
-**Stav 2026-12-25 v 14:40:** 1.8.2 vyšla a ve Windows prošla (454 testů, samotest 31 z 31). Na větvi `vektory` je hotové, ale nevydané
-(bude z toho 1.9.0):
+**Stav 2026-12-25 v 14:50:** 1.8.2 vyšla a ve Windows prošla (454 testů, samotest 31 z 31). Na větvi `vektory` je hotová, ale nevydaná
+1.9.0 (celá sada v sandboxu 553 testů, ve Windows zatím neběžela):
 
 - Kolmé přívody při posunu, tažení, změně velikosti i šipkách (`core/vekkolmo.py`, zatržítko vedle Přichytávat).
 - Řádky písma na nakloněném a zvlněném listu, svislé kóty, závorky a lomítka v řádku (`core/vekpismo.py`).
-- Přepis popisků, jádro: `core/vekcteni.py` poskládá popisky na listy (výřez, doostřený výřez, obrysy písmen), OCR-boy je přečte
-  a `core/vekshoda.py` ze šesti čtení vybere jedno. Změřeno se skutečným OCR-boyem 0.8 v Linuxu: na šesti výkresech paklu
-  71 ze 78 správně, jako jisté označených 63 a z nich žádný špatně; zátěž 144 popisků v šesti písmech 141 správně, 130 jistých,
-  žádný špatně. Nejslabší je rozmazaná fotka schématu.
+- Přepis popisků přes OCR-boy: `core/vekcteni.py` poskládá popisky na listy (výřez, doostřený výřez, obrysy písmen), OCR-boy je přečte,
+  `core/vekshoda.py` ze šesti čtení vybere jedno a karta Texty (`ui/vektexty.py`) ukazuje průběh a dává schvalovat sporné. Změřeno
+  se skutečným OCR-boyem 0.8 v Linuxu: na šesti výkresech paklu 71 ze 78 správně, 65 zapsaných samo a z nich žádný špatně, 7 až
+  10 s na výkres; zátěž 144 popisků v šesti písmech 141 správně, 130 jistých, žádný špatně (před poslední úpravou řádků).
 
-**Rozdělané:** okno k přepisu, karta „Texty“ (`ui/vektexty.py`). Návrh: tlačítko Přepsat texty kartu otevře; „Přečíst přes OCR-boy“ poskládá
-listy ve vlákně, uloží je jako TIFF do dočasné složky (`paths.temp_dir`) a čte přes `OcrJob`; na plátně (`canvas.live`) je vidět, který popisek
-se čte. Jistá čtení se zapíšou jedním krokem Zpět (`vekpaint.fit_text`), sporná se schvalují po jednom: obrázek předlohy
-(`Strips.view`), políčko, jiná čtení (`vekshoda.offers`), Enter schválí a jde dál, F3 další, „Nechat obrys“. Bez OCR-boye jde totéž psát
-ručně. Potom testy (napodobenina OCR-boye musí umět vrátit zadané texty), ukázka, samotest, vydání 1.9.0.
+**Jak 1.9.0 vydat:** ukázka „Přepsat texty“ (`ui/tourtips_vykres.py`) a samotest ať projdou kartou Texty, potom rychlá zkouška přes větev
+`zkouska`, zvednout verzi (`__init__.py`, `project.json`, nadpis v CHANGELOG), push do `main`, zkontrolovat `ci-results` a snímky.
 
 1. Výkres: čisté kružnice z ruční kresby, otevření DXF. Z E6 chybí rozlišení schéma × plán × mapa; tabulky bez linek se čtou jako
    text. Chybí skutečné katastrální mapy a výkresy na zkoušku (čeká se na ně od Ondřeje).
@@ -226,6 +223,10 @@ Viz `docs/FUNKCE.md` §8: sada Boy („Otevřít v…“ podle `nastroj.json`), 
 štítky jako strom, detekce AI z pixelů, ověření podpisu C2PA.
 
 ## Deník sešn
+
+- **2026-12-25 pozdní odpoledne (sešna 6):** připravená 1.9.0. Past: šířka textu odhadnutá podle počtu písmen dělala u dlouhých popisků
+  rámeček asi o třetinu širší než text; teď je v `vekgeo.WIDTHS` tabulka šířek Arialu a hlídá ji test proti Qt. Past: obrázek řádku se
+  zalamoval uprostřed rozmazaného lomítka, práh pro „tady nic není“ musí být blíž bílé (210), ne u černé (140).
 
 - **2026-12-25 odpoledne (sešna 6):** 1.8.2. Past: Qt bez okna (`offscreen`) nemá ve Windows žádné písmo a místo textu kreslí
   obdélníčky, ukázka výkresu proto v CI nenašla popisky; `tests/conftest.py` nastavuje `QT_QPA_FONTDIR`. Past: nedohraná ukázka

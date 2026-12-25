@@ -9,7 +9,7 @@ from dataclasses import replace
 from itertools import zip_longest
 
 from PySide6.QtCore import QPointF, Qt, Signal
-from PySide6.QtGui import QColor, QKeySequence, QPen, QPixmap, QPolygonF, QShortcut, QTextCursor
+from PySide6.QtGui import QColor, QKeySequence, QPen, QPixmap, QPolygonF, QTextCursor
 from PySide6.QtWidgets import (QGridLayout, QLabel, QListWidget, QListWidgetItem, QMenu, QPlainTextEdit, QProgressBar, QPushButton,
                                QTextEdit, QVBoxLayout, QWidget)
 
@@ -166,8 +166,6 @@ class TextsPanel(QWidget):
         self.list.setTextElideMode(Qt.TextElideMode.ElideRight)
         self.list.itemClicked.connect(lambda it: self.select(it.data(Qt.ItemDataRole.UserRole)))
         lay.addWidget(self.list, 1)
-        for keys, d in (('F3', 1), ('Shift+F3', -1)):
-            QShortcut(QKeySequence(keys), self, lambda d=d: self.step(d), context=Qt.ShortcutContext.WidgetWithChildrenShortcut)
         self.btn_pick.setVisible(False)
         self.show_busy(False)
 
@@ -377,11 +375,15 @@ class TextsPanel(QWidget):
             self._end('Čtení je zastavené, nic se nezapsalo.')
 
     # ---------- schvalování ----------
-    def open(self):
-        """Tlačítko Přepsat texty: první popisek, který čeká."""
+    def open(self, d=0):
+        """Tlačítko Přepsat texty: první popisek, který čeká. F3 a Shift+F3 (`d` = 1, −1): další a předchozí."""
+        if not self.order:
+            return
+        here, left = self.dlg.tabs.currentWidget() is self, self.todo()
         self.dlg.tabs.setCurrentWidget(self)
-        left = self.todo()
-        if not self.busy and (left or self.order):
+        if d and here:
+            self.step(d)
+        elif not self.busy:
             self.select(self.cut if self.cut in left else left[0] if left else self.order[0])
 
     def select(self, cut, look=True):

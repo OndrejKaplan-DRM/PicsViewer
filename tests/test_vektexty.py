@@ -129,6 +129,9 @@ def test_rucni_prepis_bez_ocr(qapp, okno, monkeypatch):
     assert napsane(d) == {'Pudorys prizemi'} and p.cut != prvni and p.field.toPlainText() == ''
     QTest.keyClick(p.field, K.Key_Return)                        # prázdné políčko nic nezapíše, jen jde dál
     assert len(napsane(d)) == 1 and p.title.text() == 'Nepřepsaných popisků: 5 z 6'
+    QTest.keyClick(p.field, K.Key_F3)
+    QTest.keyClick(p.field, K.Key_F3, Qt.KeyboardModifier.ShiftModifier)
+    assert p.cut in p.todo() and p.order.index(p.cut) == 2
     QTest.keyClick(p.field, K.Key_Up)
     ktery = p.cut
     p.btn_leave.click()

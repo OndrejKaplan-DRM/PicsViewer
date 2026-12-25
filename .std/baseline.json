@@ -1,6 +1,6 @@
 {
  "std_version": "1.4.0",
- "date": "2026-12-25T12:31",
+ "date": "2026-12-25T13:48",
  "stage": "S2",
  "type": "desktop",
  "eslint": false,
@@ -22,18 +22,18 @@
    "f": 1.0,
    "values": {
     "max_file_mb": 0.0,
-    "tree_mb": 1.6
+    "tree_mb": 1.8
    }
   },
   "A4": {
-   "f": 0.913,
+   "f": 0.907,
    "values": {
     "depth_code": 3,
     "depth_data": 3,
-    "dir_width": 63,
+    "dir_width": 64,
     "asset_dir_width": 0,
     "root_entries": 12,
-    "files": 184,
+    "files": 191,
     "nonportable_names": 0
    }
   },
@@ -47,7 +47,7 @@
   "B1": {
    "f": 1.0,
    "values": {
-    "max_lines": 596,
+    "max_lines": 600,
     "files_over_soft": 0,
     "long_lines_pct": 0.0
    }
@@ -322,13 +322,13 @@
   "J3": {
    "f": 1.0,
    "values": {
-    "decisions": 19
+    "decisions": 21
    }
   },
   "J4": {
    "f": 1.0,
    "values": {
-    "unsummarized": 1
+    "unsummarized": 13
    }
   },
   "J5": {
