@@ -9,7 +9,7 @@ from PySide6.QtCore import QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import QColor, QFont, QPainter, QPen, QPixmap, QPolygonF
 from PySide6.QtWidgets import QLineEdit, QPlainTextEdit, QWidget
 
-from ..core import vekedit, vekgeo as geo
+from ..core import vekedit, vekgeo as geo, vekkolmo
 from ..core.vektor import MAIN, Drawing, Shape
 from .vekpaint import Painter
 
@@ -119,7 +119,7 @@ class VekCanvas(QWidget):
         self.sel, self.hot = set(), 0
         self.hidden, self.ghost, self.found = set(), [], []
         self.live = None                     # průběžné kreslení při rozpoznávání: fn(painter, px)
-        self.snap_on, self.show_changes = True, False
+        self.snap_on, self.square, self.show_changes = True, True, False
         self.snap_at = None
         self.style, self.text_size = {'layer': MAIN, 'w': 2.0}, 16.0       # s čím se kreslí nové tvary
         self.entry = self.editor = None
@@ -465,8 +465,8 @@ class VekCanvas(QWidget):
         elif k in arrows and self.sel and not ctrl:
             n = (10 if mods & Qt.KeyboardModifier.ShiftModifier else 1) * (1 if not self.d.per_px else max(1, self.d.pixels(1)))
             dx, dy = arrows[k]
-            self.do('Posun šipkami', vekedit.move(self.d, self.sel, dx * n, dy * n, bool(mods & Qt.KeyboardModifier.AltModifier)),
-                    merge=True)
+            alone = bool(mods & Qt.KeyboardModifier.AltModifier)
+            self.do('Posun šipkami', vekkolmo.shift(self.d, self.sel, dx * n, dy * n, alone, self.square), merge=True)
         elif self.tool.base is not None and not ctrl and ev.text() and ev.text() in '0123456789,.@':
             self.entry = LengthEntry(self, ev.text(), self._pos)
         else:

@@ -11,6 +11,7 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QMessageBox
 
 from picsviewer.core import vekgeo as geo, veksvg
+from picsviewer.core.vekkolmo import axis
 from picsviewer.core.vektor import PAPER
 
 K, B, M = Qt.Key, QMessageBox.StandardButton, Qt.KeyboardModifier
@@ -221,3 +222,30 @@ def test_zavreni_uprostred_rozpoznavani(qapp, win, slozka, otevri):
     d.close()
     pump(qapp, .1)
     assert not win.drawings and sorted(os.listdir(slozka)) == ['schema.png']
+
+
+def sikme(d, ids):
+    """Úseky změněných čar, které přestaly být vodorovné nebo svislé."""
+    segs = [q for i in ids if d.shapes[i].kind in ('cara', 'lomena') for q in zip(d.shapes[i].pts, d.shapes[i].pts[1:])]
+    return [q for q in segs if geo.dist(*q) > 1 and axis(*q) is None]
+
+
+def test_privody_zustanou_kolme(qapp, slozka, otevri):
+    d = otevri(slozka / 'schema.png')
+    c, m = d.canvas, Mys(d.canvas)
+    odpor = cara(d, (430, 180), (490, 180))
+    dratu = [i for i, s in c.d.shapes.items() if i != odpor and s.kind in ('cara', 'lomena') and not sikme(c.d, [i])]
+    d.snap_box.setChecked(False)
+    m.drag((430, 180), (430, 250))
+    assert len(c.d.changes) == 1 and not sikme(c.d, dratu)
+    assert geo.nearest(c.d.shapes[odpor], 400, 270)[0] < 3
+    leva = [s for s in c.d.shapes.values() if s.id != odpor and s.kind in ('cara', 'lomena') and geo.nearest(s, 398, 270)[0] < 3]
+    assert leva, 'levý přívod se odpojil'
+    for _ in range(3):
+        QTest.keyClick(c, K.Key_Up, M.ShiftModifier)
+    assert len(c.d.changes) == 2 and not sikme(c.d, dratu)
+    c.undo()
+    c.undo()
+    d.square_box.setChecked(False)
+    m.drag((430, 180), (430, 250))
+    assert sikme(c.d, dratu)                                     # vypnuté: čáry se jen natáhnou

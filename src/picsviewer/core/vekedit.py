@@ -42,11 +42,11 @@ def _joints(z):
     return [(i, p, EPS) for i, p in enumerate(z.pts)] if z.kind in ('cara', 'lomena', 'kota') else []
 
 
-def attached(d, ids):
-    """Co je napojené na tvary `ids`: [(číslo tvaru, který jeho bod, číslo tvaru z `ids`, jak)]."""
+def attached(d, ids, among=None):
+    """Co je napojené na tvary `ids`: [(číslo tvaru, který jeho bod, číslo tvaru z `ids`, jak)]. `among` = jen z těchto tvarů."""
     out = []
     boxes = [(s, geo.bbox(s)) for s in (d.shapes[i] for i in ids if i in d.shapes)]
-    for z in d.shapes.values():
+    for z in d.shapes.values() if among is None else among:
         if z.id in ids or not d.editable(z):
             continue
         for i, (x, y), eps in _joints(z):

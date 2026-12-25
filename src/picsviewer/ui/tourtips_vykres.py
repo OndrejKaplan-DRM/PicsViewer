@@ -93,7 +93,7 @@ def _prevod(s, d):
         yield .4
 
 
-@vykres('Součástka se posune tažením myší. Přívody zůstanou připojené a natáhnou se s ní.', 'V')
+@vykres('Součástka se posune tažením myší. Přívody zůstanou připojené a rovné, posunou se s ní nebo se zalomí.', 'V')
 def posunout(s, d):
     yield from _drag(s, d.canvas, (300, 158), (300, 88))
     _need(d.canvas.d.changes, 'součástka se neposunula')

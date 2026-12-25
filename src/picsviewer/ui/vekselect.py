@@ -3,6 +3,7 @@ from PySide6.QtCore import QLineF, QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QPen
 
 from ..core import vekedit, vekgeo as geo
+from ..core.vekkolmo import Wires
 from ..core.vektor import KINDS, fmt, many
 from .vekcanvas import SEL, label
 from .vektools import Tool
@@ -23,7 +24,7 @@ class SelectTool(Tool):
     def __init__(self, canvas):
         super().__init__(canvas)
         self.mode, self.what, self.new, self.start, self.from_ = '', None, {}, None, None
-        self.say, self._box = '', (None, None)
+        self.say, self._box, self.wires = '', (None, None), None
 
     # ---------- úchopy ----------
     def shapes(self):
@@ -95,7 +96,8 @@ class SelectTool(Tool):
         self.base = None
 
     def _company(self, ids):
-        """Vybrané tvary a co jde s nimi: na ty se nepřichytává."""
+        """Vybrané tvary a co jde s nimi: na ty se nepřichytává. Zapnuté kolmé přívody se k tažení připraví předem."""
+        self.wires = Wires(self.c.d, ids) if self.c.square else None
         return set(ids) | {q[0] for q in vekedit.attached(self.c.d, ids)}
 
     def _grab_point(self, i, what, x, y):
@@ -136,17 +138,17 @@ class SelectTool(Tool):
             return
         alone, self.now = bool(ev.modifiers() & Qt.KeyboardModifier.AltModifier), p
         if self.mode == 'posun':
-            self.base = self.from_
-            self.new = vekedit.move(c.d, c.sel, p[0] - self.from_[0], p[1] - self.from_[1], alone)
+            self.base, by = self.from_, (p[0] - self.from_[0], p[1] - self.from_[1])
+            self.new = self.wires.move(*by) if self.wires and not alone else vekedit.move(c.d, c.sel, *by, alone)
             self.say = self.measure(self.from_, p)
         elif self.mode == 'uchop':
-            self.new = vekedit.grip(c.d, *self.what, *p, alone)
+            self.new = self._square(vekedit.grip(c.d, *self.what, *p, alone), alone)
             self.say = self._grip_text(self.new.get(self.what[0]) or c.d.shapes[self.what[0]])
         elif self.mode == 'velikost':
             (x, y), (ox, oy), (cx, cy) = p, self.from_, self.corner
             dx, dy = cx - ox, cy - oy
             k = max(.02, ((x - ox) * dx + (y - oy) * dy) / ((dx * dx + dy * dy) or 1))
-            self.new, self.say = vekedit.resize(c.d, c.sel, k, self.from_, alone), f'{fmt(100 * k, 1)} %'
+            self.new, self.say = self._square(vekedit.resize(c.d, c.sel, k, self.from_, alone), alone), f'{fmt(100 * k, 1)} %'
         else:
             a = (geo.angle(self.from_, c.to_doc(ev.position())) - self.turn0 + 180) % 360 - 180
             near = round(a / 15) * 15                            # po 15°, když je ukazatel blízko nebo se drží Shift
@@ -154,6 +156,9 @@ class SelectTool(Tool):
                 a = near
             self.new, self.say = vekedit.turn(c.d, c.sel, a, self.from_, alone), f'{fmt(a, 1)}°'
         c.hidden, c.ghost, c.hot = set(self.new), list(self.new.values()), 0
+
+    def _square(self, new, alone):
+        return self.wires.fix(new, slip=True) if self.wires and not alone else new
 
     def _grip_text(self, s):
         d, what = self.c.d, self.what[1]
@@ -185,7 +190,7 @@ class SelectTool(Tool):
 
     def cancel(self):
         busy = bool(self.mode)
-        self.mode, self.new, self.base, self.skip, self.shift = '', {}, None, (), (0.0, 0.0)
+        self.mode, self.new, self.base, self.skip, self.shift, self.wires = '', {}, None, (), (0.0, 0.0), None
         self.c.hidden, self.c.ghost = set(), []
         return busy
 
