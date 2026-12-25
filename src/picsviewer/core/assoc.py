@@ -9,6 +9,8 @@ Přenosný program: když se složka s programem přesune, refresh() opraví ces
 import os
 import sys
 
+from . import outside
+
 APP = 'PicsViewer'
 PROGID = 'PicsViewer.Image'
 CLASSES = 'Software\\Classes'
@@ -155,6 +157,6 @@ def refresh():
 
 def open_settings():
     try:
-        os.startfile(SETTINGS_URI)   # noqa: S606 – Nastavení Windows, stránka výchozích aplikací
+        outside.open_file(SETTINGS_URI)                          # Nastavení Windows, stránka výchozích aplikací
     except OSError:
-        os.startfile('ms-settings:defaultapps')   # noqa: S606
+        outside.open_file('ms-settings:defaultapps')

@@ -10,7 +10,7 @@ import sys
 from PySide6.QtCore import QObject, QProcess, QProcessEnvironment, Signal
 from PySide6.QtWidgets import QFileDialog
 
-from ..core import ocrboy
+from ..core import ocrboy, outside
 
 
 def pick_program(parent, win):
@@ -37,7 +37,9 @@ class OcrRun(QObject):
         os.makedirs(os.path.join(workdir, 'tmp'), exist_ok=True)
         prog, args = ocrboy.command(cmd, src, self.model, profile, pages)
         self.p = QProcess(self)
-        env = QProcessEnvironment.systemEnvironment()
+        env = QProcessEnvironment()
+        for k, v in outside.environment().items():
+            env.insert(k, v)
         for k in ('TMP', 'TEMP', 'TMPDIR'):
             env.insert(k, os.path.join(workdir, 'tmp'))
         env.insert('PYTHONIOENCODING', 'utf-8')
@@ -48,7 +50,8 @@ class OcrRun(QObject):
         self.p.readyReadStandardError.connect(lambda: self._keep_err(bytes(self.p.readAllStandardError())))
         self.p.finished.connect(self._fin)
         self.p.errorOccurred.connect(self._error)
-        self.p.start(prog, args)
+        with outside.clean():
+            self.p.start(prog, args)
 
     def _keep_err(self, b):
         self._err = (self._err + b)[-4000:]
@@ -92,8 +95,7 @@ class OcrRun(QObject):
         pid = self.p.processId()
         if sys.platform == 'win32' and pid:
             try:
-                subprocess.run(['taskkill', '/PID', str(pid), '/T', '/F'], capture_output=True, timeout=10,
-                               creationflags=0x08000000)
+                outside.run(['taskkill', '/PID', str(pid), '/T', '/F'], timeout=10, creationflags=0x08000000)
             except (OSError, subprocess.TimeoutExpired):
                 pass
         self.p.kill()

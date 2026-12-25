@@ -11,6 +11,7 @@ import subprocess
 import sys
 
 from .. import paths
+from . import outside
 
 TIMEOUT = 60
 _found = {}
@@ -70,8 +71,7 @@ def _run(args, configured=''):
                             '7z.exe a 7z.dll vedle PicsViewer.exe, případně cestu v Nastavení → Soubory.')
     flags = 0x08000000 if sys.platform == 'win32' else 0     # CREATE_NO_WINDOW: bez blikajícího okna konzole
     try:
-        r = subprocess.run([exe] + args, capture_output=True, timeout=TIMEOUT, creationflags=flags,
-                           stdin=subprocess.DEVNULL)
+        r = outside.run([exe] + args, timeout=TIMEOUT, creationflags=flags)
     except (OSError, subprocess.TimeoutExpired) as e:
         raise SevenZipError(f'7-Zip se nepodařilo spustit: {e}') from e
     if r.returncode not in (0, 1):     # 1 = varování (například neznámý konec archivu)

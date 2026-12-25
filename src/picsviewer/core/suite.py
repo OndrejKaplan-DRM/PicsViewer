@@ -13,6 +13,7 @@ import time
 from dataclasses import dataclass, field
 
 from .. import paths
+from . import outside
 
 FORMAT = 1                       # verze tvaru nastroj.json (nepovinný klíč „sada“); vyšší se nečte
 OWN_ID = 'picsviewer'
@@ -245,7 +246,7 @@ def launch(tool, verb, files):
         kw['creationflags'] = 0x00000008 | 0x00000200            # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
     else:
         kw['start_new_session'] = True
-    subprocess.Popen(argv, **kw)                                 # noqa: S603 – program ze složky řady, vybral ho uživatel
+    outside.start(argv, **kw)
     return argv
 
 

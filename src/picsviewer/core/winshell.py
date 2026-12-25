@@ -5,9 +5,10 @@ Jen ctypes, žádný pywin32: COM se volá přímo přes vtable.
 """
 import ctypes
 import os
-import subprocess
 import sys
 import threading
+
+from . import outside
 
 IS_WIN = os.name == 'nt'
 _tls = threading.local()
@@ -33,16 +34,14 @@ def keep_com_alive():
 
 def open_default(path: str):
     if IS_WIN:
-        os.startfile(path)   # noqa: S606 – otevření přidruženým programem je záměr
-    elif sys.platform == 'darwin':
-        subprocess.Popen(['open', path])
+        outside.open_file(path)
     else:
-        subprocess.Popen(['xdg-open', path])
+        outside.start(['open' if sys.platform == 'darwin' else 'xdg-open', path])
 
 
 def show_in_explorer(path: str):
     if IS_WIN:
-        subprocess.Popen(['explorer', '/select,', os.path.normpath(path)])
+        outside.start(['explorer', '/select,', os.path.normpath(path)])
     else:
         open_default(os.path.dirname(path))
 
@@ -60,7 +59,7 @@ def launch(cmd: str, path: str) -> None:
     if not cmd:
         raise ValueError('Externí editor není nastaven (Nástroje → Nastavení → Soubory).')
     exe = os.path.expandvars(cmd.strip().strip('"'))
-    subprocess.Popen([exe, path], close_fds=True)
+    outside.start([exe, path], close_fds=True)
 
 
 # ---------- miniatury z Windows ----------
