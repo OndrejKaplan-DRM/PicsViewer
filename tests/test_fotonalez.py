@@ -29,7 +29,7 @@ def test_sklo_skeneru_a_stin():
         assert max(abs(v) for v in alba.vedle(s.quad, t)) < 3.5, alba.vedle(s.quad, t)
 
 
-@pytest.mark.parametrize('shade', [6, 9, 11])
+@pytest.mark.parametrize('shade', [6, 8, 9])
 def test_tmavy_podklad_a_siroky_stin(shade):
     """Šedé víko a široký měkký stín: rámeček končí na papíru, i když je konec stínu taky hrana. Tmavá zem na fotce bez okraje
     s nejširším stínem splývá, tam se to nežádá."""
