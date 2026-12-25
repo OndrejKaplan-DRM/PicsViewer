@@ -1,7 +1,7 @@
 """Náhodná práce se soubory: po každém Zpět musí být složka přesně jako před krokem, po Znovu jako po něm, a nic nesmí
 zmizet beze stopy, ani když do složky mezitím zapisuje jiný program.
 
-Uložit jako tests/test_nahodna_prace.py. Krátký běh trvá asi 10 s, dlouhý se pouští s proměnnou NAHODA=0:1000.
+Krátký běh trvá asi 10 s, dlouhý se pouští s proměnnou NAHODA=0:1000.
 Každý průchod je určený semínkem, neúspěch jde zopakovat (NAHODA=191:192) a zpráva ukáže poslední kroky.
 """
 import os

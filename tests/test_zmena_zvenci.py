@@ -1,7 +1,4 @@
-"""Uložení přes originál: cizí práci v souboru nepřepíše bez otázky a při plném disku nic nezmizí.
-
-Uložit jako tests/test_zmena_zvenci.py. Na 1.7.1 selžou 4 ze 7 zkoušek, s opravou `2026-12-25_oprava.patch` projdou.
-"""
+"""Uložení přes originál: cizí práci v souboru nepřepíše bez otázky a při plném disku nic nezmizí."""
 import os
 
 import pytest

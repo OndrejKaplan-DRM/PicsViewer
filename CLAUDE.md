@@ -21,7 +21,7 @@ Uživatel: Ondřej (česky, tyká, konzervativní vzhled TC/WinXP, chce rychlost
 | Načítání, vykreslení stran, miniatury, převod pro obrazovku | `core/imageio.py` |
 | Dokumenty bez Office (HTML → QTextDocument) | `core/docrender.py`, `core/office.py` |
 | Archivy jako složky (ZIP/7z/TAR, CP852) | `core/vfs.py` |
-| Metadata a info | `core/meta.py` |
+| Metadata a info | `core/meta.py`; údaje, které by uložení ztratilo (háčky v EXIF, TIFF, texty PNG, IPTC), `core/photoinfo.py` |
 | Úpravy (čisté funkce PIL) | `core/ops.py`; bezztrátové otočení JPEG `core/jpegexif.py` |
 | Uložení a převod režimů | `core/saveimg.py`; dávka `core/batch.py`; soubory `core/fileops.py` |
 | Windows (miniatury Průzkumníka, tapeta) | `core/winshell.py` |

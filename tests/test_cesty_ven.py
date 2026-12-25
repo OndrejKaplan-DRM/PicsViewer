@@ -1,7 +1,4 @@
-"""Každá cesta od upraveného obrázku: program se zeptá na ten správný, Uložit opravdu uloží a Zrušit nechá práci být.
-
-Uložit jako tests/test_cesty_ven.py. Na 1.7.1 selže 18 z 24 zkoušek, s opravou `2026-12-25_oprava.patch` projdou.
-"""
+"""Každá cesta od upraveného obrázku: program se zeptá na ten správný, Uložit opravdu uloží a Zrušit nechá práci být."""
 import os
 
 import pytest

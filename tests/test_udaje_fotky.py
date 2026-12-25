@@ -1,7 +1,4 @@
-"""Údaje fotky (autor, popis, datum, přístroj, poloha, IPTC, texty PNG) přežijí úpravu, otočení i převod.
-
-Uložit jako tests/test_udaje_fotky.py. Na 1.7.1 selže všech 23 zkoušek, s opravou `2026-12-25_oprava.patch` projdou.
-"""
+"""Údaje fotky (autor, popis, datum, přístroj, poloha, IPTC, texty PNG) přežijí úpravu, otočení i převod."""
 import os
 import struct
 

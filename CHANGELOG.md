@@ -2,6 +2,16 @@
 
 ## 1.8.1 (2026-12-25)
 
+- **Rozdělané úpravy se neztratí při odchodu jinam.** Otevření jiného souboru z Průzkumníku, přetažení, další složka,
+  přejmenování, přesun nebo vrácení starší změny dosud ukázaly dotaz bez jména a Uložit neuložilo nic. Teď se úpravy uloží
+  k obrázku, ke kterému patří. Po uložení se otevře soubor, na který se kliklo.
+- **Soubor mezitím uložený jiným programem** se nepřepíše bez otázky; úpravy jde uložit vedle jako novou verzi.
+- **Mazání na disku bez Koše:** když je ve složce otevřený soubor, složka zůstane celá. Jediné kopie smazaných souborů
+  v záloze programu nezmizí po 2 GB ani po stovce dalších akcí.
+- **Zpět proběhne celé, nebo vůbec,** a cizí soubory neodnese: co by mu stálo v cestě, odloží do `BackUp\odlozeno`.
+- **Údaje ve fotce zůstanou celé:** háčky v autorovi a popisu, datum a přístroj v TIFF na všech stranách, texty v PNG, popisek
+  IPTC. Převod fotky z fotoaparátu do TIFF už neskončí chybou.
+- **Výkres:** průběžná záloha běží i při kreslení delší čáry po bodech a zahozená práce se odloží celá.
 - **Ukázka Výkresy a schémata** (Nápověda → Ukázky): šest tipů nad cvičným schématem a plánem bytu. Převod skenu na čáry,
   posun součástky, přepis popisků, hledání stejných součástek, skutečné rozměry a předání do CADu.
 

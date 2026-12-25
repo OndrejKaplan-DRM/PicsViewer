@@ -1,7 +1,8 @@
 {
- "std_version": "1.3.0",
- "date": "2026-12-13T23:23",
+ "std_version": "1.4.0",
+ "date": "2026-12-25T09:00",
  "stage": "S2",
+ "type": "app",
  "eslint": false,
  "results": {
   "A1": {
@@ -21,18 +22,18 @@
    "f": 1.0,
    "values": {
     "max_file_mb": 0.0,
-    "tree_mb": 0.8
+    "tree_mb": 1.6
    }
   },
   "A4": {
-   "f": 1.0,
+   "f": 0.927,
    "values": {
     "depth_code": 3,
     "depth_data": 3,
-    "dir_width": 35,
+    "dir_width": 61,
     "asset_dir_width": 0,
     "root_entries": 12,
-    "files": 105,
+    "files": 177,
     "nonportable_names": 0
    }
   },
@@ -46,16 +47,17 @@
   "B1": {
    "f": 1.0,
    "values": {
-    "max_lines": 554,
-    "files_over_soft": 0
+    "max_lines": 596,
+    "files_over_soft": 0,
+    "long_lines_pct": 0.0
    }
   },
   "B2": {
-   "f": null,
+   "f": 0.953,
    "values": {
-    "max_fn_lines": null,
-    "fns_over_soft": null,
-    "complex_per_kloc": null
+    "max_fn_lines": 88,
+    "fns_over_soft": 2,
+    "complex_per_kloc": 0.92
    }
   },
   "B3": {
@@ -65,16 +67,16 @@
    }
   },
   "B4": {
-   "f": null,
+   "f": 1.0,
    "values": {
-    "cycle_modules": null
+    "cycle_modules": 0
    }
   },
   "B5": {
    "f": 1.0,
    "values": {
     "commented_blocks": 0,
-    "unused_symbols": null
+    "unused_symbols": 1
    }
   },
   "C1": {
@@ -85,9 +87,9 @@
    }
   },
   "C2": {
-   "f": 1.0,
+   "f": 0.65,
    "values": {
-    "shared_literals": 0,
+    "shared_literals": 12,
     "pi_literals": 0
    }
   },
@@ -98,9 +100,9 @@
    }
   },
   "C4": {
-   "f": 1.0,
+   "f": 0.875,
    "values": {
-    "globals": 0
+    "globals": 3
    }
   },
   "C5": {
@@ -137,6 +139,12 @@
    "f": null,
    "values": {
     "loop_hygiene_missing": null
+   }
+  },
+  "D6": {
+   "f": null,
+   "values": {
+    "data_safety_pct": null
    }
   },
   "E1": {
@@ -203,6 +211,12 @@
     "adaptive": null
    }
   },
+  "F6": {
+   "f": null,
+   "values": {
+    "start_ms": null
+   }
+  },
   "G1": {
    "f": 1.0,
    "values": {
@@ -228,9 +242,9 @@
    }
   },
   "G5": {
-   "f": null,
+   "f": 1.0,
    "values": {
-    "console_calls": null
+    "console_calls": 1
    }
   },
   "H1": {
@@ -240,9 +254,9 @@
    }
   },
   "H2": {
-   "f": 0.0,
+   "f": 1.0,
    "values": {
-    "build_info": 0
+    "build_info": 1
    }
   },
   "H3": {
@@ -282,15 +296,15 @@
    }
   },
   "I4": {
-   "f": 1.0,
+   "f": 0.889,
    "values": {
-    "unsafe_score": 0.0
+    "unsafe_score": 2.0
    }
   },
   "I5": {
-   "f": 0.0,
+   "f": 1.0,
    "values": {
-    "dist_integrity": 0
+    "dist_integrity": 1
    }
   },
   "J1": {
@@ -308,19 +322,50 @@
   "J3": {
    "f": 1.0,
    "values": {
-    "decisions": 15
+    "decisions": 19
    }
   },
   "J4": {
    "f": 1.0,
    "values": {
-    "unsummarized": 7
+    "unsummarized": 2
    }
   },
   "J5": {
    "f": 1.0,
    "values": {
     "bad_waivers": 0
+   }
+  },
+  "K1": {
+   "f": 1.0,
+   "values": {
+    "unresolved_imports": 0,
+    "unknown_api": 0
+   }
+  },
+  "K2": {
+   "f": 1.0,
+   "values": {
+    "dup_blocks_per_kloc": 0.0
+   }
+  },
+  "K3": {
+   "f": 1.0,
+   "values": {
+    "swallowed_per_kloc": 0.04
+   }
+  },
+  "K6": {
+   "f": null,
+   "values": {
+    "nondeterminism_in_sim": null
+   }
+  },
+  "K7": {
+   "f": 1.0,
+   "values": {
+    "placeholders": 0
    }
   }
  }

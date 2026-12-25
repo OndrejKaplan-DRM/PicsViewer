@@ -192,12 +192,11 @@ Seznam pro Ondřeje (co chybí proti zadání): `docs/CO_CHYBI.md`. Tady jsou te
 
 Etapy E1 až E7 mají hotový základ, stav vydání je v `CHANGELOG.md` a na stránce Releases, mezery v `docs/CO_CHYBI.md`.
 
-**Rozdělaná práce při přerušení 2026-12-25 v 10:10 (větev `vektory`, `main` = b4062d8 = 1.8.0):**
+**Stav při přerušení 2026-12-25 v 10:10:** 1.8.0 vyšla v 9:54. 1.8.1 (ukázka k výkresům a opravy 18 ztrát dat z druhého kola
+prověrky, nálezy ve `/mnt/project-files/standardy/nalezy/PicsViewer/2026-12-25_druhe_kolo.md`) je v `main` a sestavuje se.
 
-- Nejdřív ztráta dat: `/mnt/project-files/standardy/nalezy/PicsViewer/2026-12-25_druhe_kolo.md` (17 nálezů) a vedle hotová
-  oprava 16 z nich `2026-12-25_oprava.patch` s pěti testy. Přečíst, vložit (`git apply`), pustit celou sadu a samotest, vydat.
-  Neprověřené zůstalo okno Výkres: zavření s neuloženou prací, uložení přes existující soubor, plný disk.
-- Hotové k vydání jako 1.8.1: commit 9b21995 (ukázka Výkresy a schémata, verze už zvednutá, testy ukázky prošly).
+- Nejdřív ověřit, že 1.8.1 vyšla (Releases, větev `ci-results`). Když ve Windows spadly nové zkoušky, opravit a vydat znovu.
+- Průběžná záloha rozdělaných úprav obrázku (jediný neopravený nález, bod 17), vzor `ui/vekfiles.Rescue`.
 - Kolmé přívody: `core/vekkolmo.py` je napsaný, ale nezkoušený a okno ho nevolá. Zbývá: testy (obvod s rohem, tečkou
   a odbočkou, zeď posunutá podél sebe, přívod ke kružnici, návrat zpět na rovnou čáru), volání `Wires` z `ui/vekselect.py`
   (režim posun, úchop obdélníku, velikost) a ze šipek ve `vekcanvas.py`, zatržítko „Kolmé přívody“ vedle Přichytávat.

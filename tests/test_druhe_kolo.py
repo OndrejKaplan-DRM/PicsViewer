@@ -1,7 +1,4 @@
-"""Druhé kolo prověrky PicsVieweru 1.7.1: Zpět, záloha smazaných souborů a zamčené soubory nesmějí nic ztratit.
-
-Uložit jako tests/test_druhe_kolo.py. Na 1.7.1 selže 14 z 15 zkoušek, s opravou `2026-12-25_oprava.patch` projdou všechny.
-"""
+"""Druhé kolo prověrky PicsVieweru 1.7.1: Zpět, záloha smazaných souborů a zamčené soubory nesmějí nic ztratit."""
 import os
 import time
 

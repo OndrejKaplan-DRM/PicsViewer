@@ -43,7 +43,7 @@ class VectorDialog(EditActions, QDialog):
         self.setWindowFlag(Qt.WindowType.WindowMaximizeButtonHint, True)
         self.resize(1240, 820)
         self.path, self.back, self.pil, self.job, self.live = '', b'', None, None, LivePaint()
-        self.options, self.clip, self._pasted = dict(VOLBY), [], 0
+        self.options, self.clip, self._pasted, self._waits = dict(VOLBY), [], 0, 0
         self.known = vekfiles.digest(svg) if svg else None       # soubor `path`, jak ho program naposled viděl
         self.rescue = vekfiles.Rescue(win.paths.backup / 'vykresy', f'{source}|{name}', name)
         self._auto = QTimer(self, singleShot=True, interval=8000, timeout=self._autosave)
@@ -421,11 +421,13 @@ class VectorDialog(EditActions, QDialog):
             self.back = vekfiles.background_bytes(self.pil)
         return self.back
 
-    def _autosave(self):
+    def _autosave(self, now=False):
         d = self.canvas.d
-        if d.dirty and self.canvas.tool.base is not None:        # uprostřed kreslení ne, zkusí to znovu za chvíli
-            self._auto.start()
+        if d.dirty and self.canvas.tool.base is not None and self._waits < 2 and not now:
+            self._waits += 1                                     # uprostřed kreslení ne, ale odklad nesmí být bez konce:
+            self._auto.start()                                   # nástroj Čára čeká na další bod, dokud ho uživatel nevypne
         elif d.dirty:
+            self._waits = 0
             try:
                 self.rescue.write(d, self._backdrop())
             except OSError:
@@ -492,7 +494,7 @@ class VectorDialog(EditActions, QDialog):
                 ev.ignore()
                 return
             if r == B.Discard:                                   # omylem zahozená práce zůstane ještě měsíc v záloze
-                self._autosave()
+                self._autosave(now=True)
                 kept = self.rescue.put_aside()
                 if kept:
                     activity.get().log('zmena', f'Úpravy výkresu zahozeny, měsíc zůstanou v záloze {kept}', self.rescue.folder)
