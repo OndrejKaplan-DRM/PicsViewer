@@ -26,14 +26,15 @@ Uživatel: Ondřej (česky, tyká, konzervativní vzhled TC/WinXP, chce rychlost
 | Uložení a převod režimů | `core/saveimg.py`; dávka `core/batch.py`; soubory `core/fileops.py` |
 | Windows (miniatury Průzkumníka, tapeta) | `core/winshell.py` |
 | Hlavní okno, navigace, režimy | `ui/mainwin.py`; akce `ui/act_files.py` (rozcestník `do()`), `ui/act_image.py`, `ui/act_tools.py` |
-| Zpět/Znovu: kroky úprav (`ui/viewer.py` EditState), deník změn souborů | `core/filejournal.py` (+ `core/trash.py` obnova z Koše), UI `ui/act_undo.py` (tlačítka, panel Historie) |
+| Zpět/Znovu: kroky úprav (`ui/viewedit.py` EditState), deník změn souborů | `core/filejournal.py` (+ `core/trash.py` obnova z Koše), UI `ui/act_undo.py` (tlačítka, panel Historie) |
 | Původ obrázku / stopy AI | `core/aidetect.py`; karta `ui/infowin.py`; hledání ve složce `ui/dlg_scan.py` |
 | Porovnání, duplicity, třídění, přípony | `ui/compare.py`, `core/dupes.py` + `ui/dlg_scan.py`, `ui/act_tools.py`, `core/assoc.py` + `ui/dlg_tools.py` |
 | Hodnocení ★, barvy, štítky (XMP v souboru / vedlejší .xmp) | jádro `core/xmpmeta.py`; akce, filtr, dialog `ui/act_tags.py`; deník položka `meta` v `core/filejournal.py`; .xmp jde se souborem `fileops.carry_sidecars` |
 | Kontaktní arch (tisk, PDF, obrázky stran) | `ui/contactsheet.py` (grid → paint_page → výstupy) |
 | RAR / CBR přes externí 7-Zip | `core/sevenzip.py`, napojení `core/vfs.py` (`_open_rar`) |
 | Pracovní deník (PracovniDenik/RRRR-MM-DD.txt), okno Mám problém | `core/activity.py` (`activity.get().log(druh, text, cesta, **data)`), `ui/problem.py` |
-| Verze `Foto_vNN` bez řetězení, Ctrl+S = nová verze | `core/versions.py`, `ui/viewer.py` `save(overwrite=None)` |
+| Verze `Foto_vNN` bez řetězení, Ctrl+S = nová verze | `core/versions.py`, `ui/viewedit.py` `save(overwrite=None)` |
+| Záloha rozdělaných úprav, obnova po pádu, Zahozené úpravy | `core/draft.py` (úložiště `BackUp/rozdelane`), `ui/draftkeeper.py` (`win.drafts`) |
 | Před / po (čára, vedle sebe) | `ui/beforeafter.py` (mixin ImageView), `viewer.before_after()` |
 | Chytrá poznámka (`_PicsViewer/PracovniPoznamky`, vazba jméno → SHA-256 → dHash) | `core/notes.py`, `ui/act_notes.py`, přenos `fileops.carry_note` |
 | Digitalizace starých fotek (OpenCV: najít, narovnat, oříznout, šetrně upravit) | `core/oldphoto.py`, `ui/dlg_oldphoto.py` |
@@ -49,11 +50,12 @@ Uživatel: Ondřej (česky, tyká, konzervativní vzhled TC/WinXP, chce rychlost
 | Rozvaha a etapy zadání 2026-12-13 | `docs/ROZVAHA_1.3.md` |
 | Jedna instance (dvojklik v Průzkumníku) | `ui/instance.py`, zapojení v `app.py` |
 | Seznam, model, miniatury | `ui/browser.py`, `ui/filemodel.py`, `ui/thumbloader.py` |
-| Prohlížeč, plátno, dekódování s cache | `ui/viewer.py`, `ui/imageview.py`, `ui/decoder.py` |
+| Prohlížeč, úpravy a ukládání, plátno, dekódování s cache | `ui/viewer.py`, `ui/viewedit.py` (EditMixin), `ui/imageview.py`, `ui/decoder.py` |
 | Dialogy | `ui/dialogs.py`, `ui/dlg_image.py`, `ui/dlg_save.py`, `ui/dlg_settings.py`, `ui/infowin.py`, `ui/printing.py`, `ui/quicklook.py` |
 | Vzorky formátů a samotest exe | `src/picsviewer/samples.py`, `src/picsviewer/selftest.py` (+ `selftest_v12.py`, `selftest_v13.py` až `selftest_v18.py`) |
 | Sestavení, generované dokumenty | `tools/build.py`, `tools/gen_docs.py` |
 | CI Windows | `.github/workflows/build.yml` → větev `ci-results` (status.txt, selftest.json, pytest.log, snímky) |
+| Rychlá zkouška ve Windows bez vydání | push do větve `zkouska`; co se pustí, je v `.github/zkouska.txt` (+ `zkouska.env`), výpis ve větvi `zkouska-results` |
 
 ## Pravidla
 
@@ -87,7 +89,8 @@ Uživatel: Ondřej (česky, tyká, konzervativní vzhled TC/WinXP, chce rychlost
   zápisem, `rec.moved(src, dst)` / `rec.trashed(cesta)` / `rec.created(cesta)` PO operaci (fileops/batch berou `rec`).
 - Ikony: `ui/icons.py` (MDI z podmnožiny písma, záložně kreslené); nová ikona = řádek v `MDI`, pak
   `python tools/make_icon_font.py` (jen vývoj: fonttools + qtawesome jako zdroj písma).
-- Ověření ve Windows: push do `main` → po ~10 min `git fetch origin ci-results` a číst `status.txt`, `selftest.json`,
+- Testy naráz: `python -m pytest -q -n 3 --dist loadfile tests` (asi 3 min). Změnu, která závisí na Windows, ověřit nejdřív přes větev `zkouska`.
+- Ověření ve Windows: push do `main` → po ~12 min `git fetch origin ci-results` a číst `status.txt`, `selftest.json`,
   `pytest.log`, `shot_*.png`. Stav běhu: `curl -s https://api.github.com/repos/OndrejKaplan-DRM/PicsViewer/actions/runs`.
 - Commity jako `Kristína (Claude) <noreply@anthropic.com>` s atribučními řádky ze systémové připomínky.
 

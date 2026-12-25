@@ -1,6 +1,20 @@
 # Změny
 
-## 1.8.1 (2026-12-25)
+## 1.8.2 (2026-12-25)
+
+- **Rozdělané úpravy obrázku se průběžně zálohují.** Čtyři vteřiny po úpravě se stav uloží stranou (`BackUp\rozdelane`)
+  a práci to nezdrží. Po pádu programu nebo výpadku proudu ho program při dalším startu nabídne: Obnovit, Nechat na
+  příště, Zahodit. Vypnutí Windows s neuloženou prací ji taky uloží. Záloha jde vypnout v Nastavení → Soubory.
+- **Zahozené úpravy…** (nabídka Úpravy): co se zahodilo při odchodu od obrázku, zůstává měsíc a dá se vrátit.
+- **Uložit jako a pak Zrušit** úpravu nezahodí. Týkalo se to hlavně obrázků z archivu a formátů, do kterých nejde psát.
+- **Po zahození úprav** ukáže stejný soubor zase originál; dosud se vrátil upravený obrázek, jako by byl uložený.
+- **Zpět** vrátí i velikost písmen ve jméně (Foto.gif přepsané souborem foto.gif) a neptá se zbytečně, když se
+  otagovaný soubor přejmenoval nebo přesunul. Když ho mezitím změnil jiný program, zeptá se; dosud to po vrácení
+  štítků nepoznalo.
+
+Verze 1.8.1 samostatně nevyšla (zkoušky ve Windows našly chybu ve Zpět), všechno z ní je tady.
+
+## 1.8.1 (nevydaná, součást 1.8.2)
 
 - **Rozdělané úpravy se neztratí při odchodu jinam.** Otevření jiného souboru z Průzkumníku, přetažení, další složka,
   přejmenování, přesun nebo vrácení starší změny dosud ukázaly dotaz bez jména a Uložit neuložilo nic. Teď se úpravy uloží

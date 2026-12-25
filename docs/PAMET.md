@@ -113,6 +113,9 @@ načítání a ukládání, nic omylem nepřepsat ani nesmazat, vše dohledateln
 - 1.8.0 (etapa E7): převod výkresu na čáry a editor, hledání podle vzoru, SVG/DXF/PDF/PNG (mapa modulů v `CLAUDE.md`). Přesnost
   proti pravdě na 6 souborech paklu: nalezeno 96,6 až 99,9 % délky, správně 97 až 99,9 % nakreslených, odchylka 0,1 až 0,3 bodu
   (fotka zkroucené mapy 1,8). Skutečná ruční schémata: 7 fotek z datasetu CGHD (Zenodo 17469897, CC BY 4.0) jen okem.
+- 1.8.1 nevyšla, 1.8.2: průběžná záloha rozdělaných úprav obrázku (`core/draft.py`, `ui/draftkeeper.py`), Zpět a velikost písmen ve
+  jméně, stopa štítků přes přejmenování (`filejournal._retouched`), `viewer.py` rozdělený na `viewer.py` a `viewedit.py`.
+  Zápis zálohy 24 Mpx trvá 1,9 s na pozadí, okno se přitom nezdrží o víc než 6 ms.
 - Pakl Boy-UseCases: všech 95 souborů se zobrazí. Průchod našel prázdný XLSX z openpyxl a zaokrouhlené částky v náhledu.
 
 ## Rozhodnutí (proč)
@@ -158,8 +161,10 @@ načítání a ukládání, nic omylem nepřepsat ani nesmazat, vše dohledateln
 
 ## Jak ověřit změnu ve Windows
 
+0. Jen vyzkoušet bez vydání: `.github/zkouska.txt` (argumenty pytestu), push do větve `zkouska`, výpis ve větvi `zkouska-results`.
+   Celá sada tam trvá 5 minut, pár testů 1,5 minuty.
 1. Push do `main` (změna v `src/`, `tests/`, `tools/`, `requirements*`, workflow).
-2. Za ~3 min (testy) / ~6 min (build + samotest): `git clone --depth 1 -b ci-results https://github.com/OndrejKaplan-DRM/PicsViewer /tmp/cires`.
+2. Za ~5 min (testy) / ~12 min (sestavení a samotest): `git clone --depth 1 -b ci-results https://github.com/OndrejKaplan-DRM/PicsViewer /tmp/cires`.
 3. Číst `status.txt` (pytest_rc, selftest_rc), `pytest.log`, `selftest.json` (`summary`, `checks`, `formats`), `shot_*.png`,
    `build.log`, `size.txt`. Kroky běhu: `curl -s https://api.github.com/repos/OndrejKaplan-DRM/PicsViewer/actions/runs/<id>/jobs`.
 4. Při úspěchu se zip a `.sha256` nahrají do Release `v<verze>` (stejná verze = přepíše asset).
@@ -192,11 +197,9 @@ Seznam pro Ondřeje (co chybí proti zadání): `docs/CO_CHYBI.md`. Tady jsou te
 
 Etapy E1 až E7 mají hotový základ, stav vydání je v `CHANGELOG.md` a na stránce Releases, mezery v `docs/CO_CHYBI.md`.
 
-**Stav při přerušení 2026-12-25 v 10:10:** 1.8.0 vyšla v 9:54. 1.8.1 (ukázka k výkresům a opravy 18 ztrát dat z druhého kola
-prověrky, nálezy ve `/mnt/project-files/standardy/nalezy/PicsViewer/2026-12-25_druhe_kolo.md`) je v `main` a sestavuje se.
+**Stav 2026-12-25 v 13:35:** 1.8.1 nevyšla (6 zkoušek ve Windows), všechno z ní je v 1.8.2. Jestli 1.8.2 vyšla, ukáže stránka
+Releases a větev `ci-results`.
 
-- Nejdřív ověřit, že 1.8.1 vyšla (Releases, větev `ci-results`). Když ve Windows spadly nové zkoušky, opravit a vydat znovu.
-- Průběžná záloha rozdělaných úprav obrázku (jediný neopravený nález, bod 17), vzor `ui/vekfiles.Rescue`.
 - Kolmé přívody: `core/vekkolmo.py` je napsaný, ale nezkoušený a okno ho nevolá. Zbývá: testy (obvod s rohem, tečkou
   a odbočkou, zeď posunutá podél sebe, přívod ke kružnici, návrat zpět na rovnou čáru), volání `Wires` z `ui/vekselect.py`
   (režim posun, úchop obdélníku, velikost) a ze šipek ve `vekcanvas.py`, zatržítko „Kolmé přívody“ vedle Přichytávat.
@@ -217,6 +220,11 @@ Viz `docs/FUNKCE.md` §8: sada Boy („Otevřít v…“ podle `nastroj.json`), 
 štítky jako strom, detekce AI z pixelů, ověření podpisu C2PA.
 
 ## Deník sešn
+
+- **2026-12-25 odpoledne (sešna 6):** 1.8.2. Past: Qt bez okna (`offscreen`) nemá ve Windows žádné písmo a místo textu kreslí
+  obdélníčky, ukázka výkresu proto v CI nenašla popisky; `tests/conftest.py` nastavuje `QT_QPA_FONTDIR`. Past: nedohraná ukázka
+  z jednoho testu běžela dál a shodila čtyři další. Past: ve Windows je Foto.gif a foto.gif tentýž soubor, Zpět musí vrátit
+  i jméno. Testy ve Windows běží ve třech procesech (`pytest-xdist`, `--dist loadfile`): 5 minut místo 22.
 
 - **2026-12-25 (pokračování sešny 6):** 1.8.0 výkresy. Past: zubatou značku odporu srovnala tolerance pro zvlněný papír na rovnou čáru;
   dlouhá čára smí být prohnutá, ale každý její krátký úsek musí být rovný sám (`vekgraf._straight`). Past: hledání linek papíru

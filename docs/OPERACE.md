@@ -38,6 +38,7 @@ Klávesa s předponou `v:` platí jen v prohlížeči obrázku, `b:` jen v sezna
 | Zpět | `Ctrl+Z` | Ú1 na očích | `undo` |
 | Znovu | `Ctrl+Y`; `Ctrl+Shift+Z` | Ú1 na očích | `redo` |
 | Vrátit všechny úpravy obrázku | – | Ú2 menu | `revert` |
+| Zahozené úpravy… | – | Ú2 menu | `dropped_edits` |
 | Před / po (čára, vedle sebe) | `v:O` | Ú1 na očích | `before_after` |
 | Historie › Vymazat historii změn souborů… | – | Ú3 zanořené | `journal_clear` |
 | Kopírovat (soubory / obrázek) | `Ctrl+C` | Ú2 menu | `copy` |
@@ -195,4 +196,4 @@ go_back · go_forward · go_up · refresh · fav_menu · view_thumbs · view_det
 
 F1 Nápověda · F2 Přejmen. · F3 Zobrazit · F4 Upravit · F5 Kopírovat · F6 Přesunout · F7 Nová složka · F8 Smazat · F9 Převést · F11 Celá obr. · F12 Prezentace
 
-Celkem 142 operací.
+Celkem 143 operací.

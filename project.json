@@ -25,14 +25,24 @@
   "budgets": {},
   "std": {
     "stage": "S2",
-    "type": "app",
-    "std_version": "1.3.0",
+    "type": "desktop",
+    "std_version": "1.4.0",
     "src_dirs": [
       "src"
     ],
-    "changelog": "CHANGELOG.md"
+    "changelog": "CHANGELOG.md",
+    "data_safety": {
+      "vicestrankovy": "tests/test_ztrata_dat.py::test_save_over_keeps_all_pages",
+      "existujici_cil": "tests/test_bezpeci_souboru.py::test_prejmenovani_do_rady_ktera_uz_existuje",
+      "zmena_zvenci": "tests/test_zmena_zvenci.py::test_cizi_verze_se_neprepise_bez_otazky",
+      "selhani_zapisu": "tests/test_zmena_zvenci.py::test_plny_disk_necha_original_i_upravu",
+      "neulozena_prace": "tests/test_cesty_ven.py::test_uprava_se_neztrati",
+      "stejny_soubor": "tests/test_ztrata_dat.py::test_move_onto_itself_by_other_path",
+      "udaje_souboru": "tests/test_udaje_fotky.py::test_tiff_udaje_na_vsech_stranach",
+      "pad_programu": "tests/test_draft.py::test_po_padu_se_upravy_obnovi_a_jdou_ulozit"
+    }
   },
-  "version": "1.8.1",
+  "version": "1.8.2",
   "license": "MIT",
   "description": "Přenosný prohlížeč obrázků a dokumentů pro Windows"
 }

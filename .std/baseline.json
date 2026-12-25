@@ -1,8 +1,8 @@
 {
  "std_version": "1.4.0",
- "date": "2026-12-25T09:00",
+ "date": "2026-12-25T12:31",
  "stage": "S2",
- "type": "app",
+ "type": "desktop",
  "eslint": false,
  "results": {
   "A1": {
@@ -26,14 +26,14 @@
    }
   },
   "A4": {
-   "f": 0.927,
+   "f": 0.913,
    "values": {
     "depth_code": 3,
     "depth_data": 3,
-    "dir_width": 61,
+    "dir_width": 63,
     "asset_dir_width": 0,
     "root_entries": 12,
-    "files": 177,
+    "files": 184,
     "nonportable_names": 0
    }
   },
@@ -57,7 +57,7 @@
    "values": {
     "max_fn_lines": 88,
     "fns_over_soft": 2,
-    "complex_per_kloc": 0.92
+    "complex_per_kloc": 0.9
    }
   },
   "B3": {
@@ -80,10 +80,10 @@
    }
   },
   "C1": {
-   "f": null,
+   "f": 1.0,
    "values": {
-    "storage_files": null,
-    "no_schema": null
+    "storage_files": 0,
+    "no_schema": 0
    }
   },
   "C2": {
@@ -94,9 +94,9 @@
    }
   },
   "C3": {
-   "f": null,
+   "f": 0.8,
    "values": {
-    "unguarded_storage": null
+    "unguarded_storage": 1
    }
   },
   "C4": {
@@ -112,9 +112,9 @@
    }
   },
   "D1": {
-   "f": null,
+   "f": 1.0,
    "values": {
-    "unreleased_kinds": null
+    "unreleased_kinds": 0
    }
   },
   "D2": {
@@ -124,9 +124,9 @@
    }
   },
   "D3": {
-   "f": 0.0,
+   "f": 1.0,
    "values": {
-    "has_quit": 0
+    "has_quit": 1
    }
   },
   "D4": {
@@ -142,40 +142,40 @@
    }
   },
   "D6": {
-   "f": null,
+   "f": 1.0,
    "values": {
-    "data_safety_pct": null
+    "data_safety_pct": 100
    }
   },
   "E1": {
-   "f": null,
+   "f": 1.0,
    "values": {
-    "panel_features": null
+    "panel_features": 5
    }
   },
   "E2": {
-   "f": null,
+   "f": 0.2,
    "values": {
-    "key_scatter_files": null,
-    "reserved_keys": null
+    "key_scatter_files": 5,
+    "reserved_keys": 0
    }
   },
   "E3": {
-   "f": 0.0,
+   "f": 1.0,
    "values": {
-    "has_dev_mode": 0
+    "has_dev_mode": 1
    }
   },
   "E4": {
-   "f": null,
+   "f": 1.0,
    "values": {
-    "persist_reset": null
+    "persist_reset": 2
    }
   },
   "E5": {
-   "f": 1.0,
+   "f": null,
    "values": {
-    "a11y_issues": 0
+    "a11y_issues": null
    }
   },
   "F1": {
@@ -212,9 +212,9 @@
    }
   },
   "F6": {
-   "f": null,
+   "f": 1.0,
    "values": {
-    "start_ms": null
+    "start_ms": 449.0
    }
   },
   "G1": {
@@ -328,7 +328,7 @@
   "J4": {
    "f": 1.0,
    "values": {
-    "unsummarized": 2
+    "unsummarized": 1
    }
   },
   "J5": {
@@ -353,7 +353,7 @@
   "K3": {
    "f": 1.0,
    "values": {
-    "swallowed_per_kloc": 0.04
+    "swallowed_per_kloc": 0.03
    }
   },
   "K6": {

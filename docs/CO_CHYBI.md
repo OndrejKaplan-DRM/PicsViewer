@@ -1,6 +1,6 @@
 # Co PicsViewer zatím neumí nebo není ověřené
 
-Stav k 1.8.1 (2026-12-25). Poctivý seznam proti zadání z 13. a 24. 12.; co se udělá, se odsud smaže.
+Stav k 1.8.2 (2026-12-25). Poctivý seznam proti zadání z 13. a 24. 12.; co se udělá, se odsud smaže.
 
 ## Chybí celé
 
@@ -19,7 +19,7 @@ Stav k 1.8.1 (2026-12-25). Poctivý seznam proti zadání z 13. a 24. 12.; co se
 - Fotka zvlněné mapy: rohy vyjdou i o několik bodů vedle, protože papír není rovný. Sken je přesný na desetiny bodu.
 - Při posunu součástky zůstanou přívody připojené, ale nemusí zůstat kolmé.
 - Druh obsahu: schéma, plán a mapu od sebe nerozliší (všechno je „výkres“). Tabulku bez linek čte jako text.
-- Rozdělané úpravy obrázku se průběžně nezálohují: po pádu programu nebo výpadku proudu jsou pryč. Výkresy zálohu mají.
+- Úprava zadaná dřív, než se velký obrázek načte, se neprovede; program to jen napíše do stavového řádku.
 - Vrácení změn: trvalé smazání (Shift+Del) vrátit nejde, program se na něj vždy ptá.
 
 ## Neověřené na skutečném počítači

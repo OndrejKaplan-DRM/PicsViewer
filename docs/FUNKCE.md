@@ -101,6 +101,7 @@ qimgv – skok do další složky; macOS Quick Look – mezerník.
 | Barevná hloubka 1 / 4 / 8 bitů (paleta, rozptylování), 8 a 16 bitů šedi, 24 a 32 bitů | Ú2 | ✓ test_ops_all_modes |
 | Doostřit, rozmazat, sépie, odstranit průhlednost, libovolný úhel | Ú3 | ✓ |
 | Zpět / Znovu s pojmenovanými kroky (30 kroků, limit paměti): tlačítka s rozbalovacím seznamem, text „Zpět: Otočeno doprava“ v menu i tipu, skok na libovolný krok, vrátit vše | Ú1 | ✓ test_undo_redo_history_in_viewer |
+| Průběžná záloha rozdělaných úprav (4 s po změně, na pozadí), nabídka po pádu programu a po vypnutí Windows; Úpravy → Zahozené úpravy (měsíc zpátky) | Ú1 | ✓ test_draft.py |
 | Panel Historie (Ctrl+H): kroky úprav obrázku a změny souborů, dvojklik vrátí / zopakuje až po zvolený záznam | Ú2 | ✓ |
 | Vracení změn souborů (Ctrl+Z, když v obrázku není co vracet): uložení, otočení v seznamu, Uložit jako přes soubor, přejmenování, přesun, kopie, vložení, nová složka, dávka, třídění, mazání do Koše (obnova z Koše); přežije restart i přesun programu do jiné složky; dvě okna programu sdílejí jednu historii; hlídá, jestli soubor mezitím nezměnil někdo jiný | Ú1 | ✓ test_journal.py, test_undo_after_save_restores_file, CI Koš |
 | 16bitové obrázky zůstávají 16bitové (úpravy nad původními daty) | — | ✓ |

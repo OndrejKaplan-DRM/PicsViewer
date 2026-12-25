@@ -35,10 +35,19 @@ def samples_dir(tmp_path_factory, qapp):
     return str(d)
 
 
-def pump(app, sec):
+def _loading(app):
+    for w in app.topLevelWidgets():
+        v = getattr(w, 'viewer', None)
+        if v is not None and getattr(w, 'mode', '') == 'viewer' and v.files and (v.result is None or v.result.draft):
+            return True
+    return False
+
+
+def pump(app, sec, limit=20):
+    """Nechá program běžet `sec` sekund. Když se ještě načítá obrázek (vytížený stroj), počká na něj."""
     import time
     t = time.time()
-    while time.time() - t < sec:
+    while time.time() - t < sec or (_loading(app) and time.time() - t < limit):
         app.processEvents()
         time.sleep(0.01)
 
