@@ -197,8 +197,9 @@ Seznam pro Ondřeje (co chybí proti zadání): `docs/CO_CHYBI.md`. Tady jsou te
 
 Etapy E1 až E7 mají hotový základ, stav vydání je v `CHANGELOG.md` a na stránce Releases, mezery v `docs/CO_CHYBI.md`.
 
-**Stav 2026-12-25 v 14:50:** 1.8.2 vyšla a ve Windows prošla (454 testů, samotest 31 z 31). Na větvi `vektory` je hotová, ale nevydaná
-1.9.0 (celá sada v sandboxu 553 testů, ve Windows zatím neběžela):
+**Stav 2026-12-25 v 15:00:** 1.8.2 vyšla a ve Windows prošla (454 testů, samotest 31 z 31). Na větvi `vektory` je hotová, ale nevydaná
+1.9.0. Celá sada prošla v sandboxu i ve Windows (větev `zkouska`, stav b9b0b98); po ní přibyly tři malé úpravy (průběh čtení popisků,
+dokument na boku v kontrole textu, tabulky v náhledu textu), ty ve Windows zkouší druhý běh spuštěný v 15:01:
 
 - Kolmé přívody při posunu, tažení, změně velikosti i šipkách (`core/vekkolmo.py`, zatržítko vedle Přichytávat).
 - Řádky písma na nakloněném a zvlněném listu, svislé kóty, závorky a lomítka v řádku (`core/vekpismo.py`).
@@ -209,7 +210,7 @@ Etapy E1 až E7 mají hotový základ, stav vydání je v `CHANGELOG.md` a na st
 
 Ukázka „Přepsat popisky“ i samotest (`selftest_v19.py`, snímek `shot_texty.png`) procházejí kartou Texty; samotest v sandboxu 29 z 29.
 
-**Jak 1.9.0 vydat:** přečíst výsledek zkoušky ve Windows (větev `zkouska-results`, běh z b9b0b98 spuštěný 25. 12. ve 14:53), zvednout verzi (`__init__.py`, `project.json`, nadpis v CHANGELOG), push do `main`, zkontrolovat `ci-results` a snímky.
+**Jak 1.9.0 vydat:** přečíst výsledek druhé zkoušky ve Windows (větev `zkouska-results`, `status.txt`), zvednout verzi (`__init__.py`, `project.json`, nadpis v CHANGELOG), push do `main`, zkontrolovat `ci-results` a snímky.
 
 1. Výkres: čisté kružnice z ruční kresby, otevření DXF. Z E6 chybí rozlišení schéma × plán × mapa; tabulky bez linek se čtou jako
    text. Chybí skutečné katastrální mapy a výkresy na zkoušku (čeká se na ně od Ondřeje).
