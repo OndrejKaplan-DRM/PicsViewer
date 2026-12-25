@@ -206,6 +206,16 @@ def read(im):
     return text, known(created, photoinfo.text(part.get(0x9003)))
 
 
+def beside(path):
+    """Popis z vedlejšího souboru .xmp (fotky RAW a formáty, do kterých se údaje nezapisují)."""
+    side = xmpmeta.find_sidecar(path)
+    try:
+        with open(side, 'rb') as fh:
+            return xmpmeta.about(fh.read())[0]
+    except OSError:
+        return ''
+
+
 def _packet(im):
     return im.info.get('xmp') or im.info.get(photoinfo.XMP_TEXT) or ''
 

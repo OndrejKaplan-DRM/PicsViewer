@@ -58,6 +58,7 @@ class Lists:
                 more = f.doubt or ('upraveno ručně' if f.hand else f'natočeno {fmt(f.angle, 1)}°' if abs(f.angle) >= .1 else 'rovně')
             it = QListWidgetItem(self._icon(f), f'{n}.  {about or dims}\n{more}')
             it.setToolTip('\n'.join(t for t in (about, dims, more) if t))
+            it.setSizeHint(QSize(1, max(box.iconSize().height() + 2, 2 * box.fontMetrics().height() + 4)))     # dlouhý popis se zkrátí
             it.setFlags(it.flags() | Qt.ItemFlag.ItemIsUserCheckable)
             it.setCheckState(Qt.CheckState.Checked if f.on else Qt.CheckState.Unchecked)
             it.setData(Qt.ItemDataRole.UserRole, f.id)

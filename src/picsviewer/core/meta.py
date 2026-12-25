@@ -295,12 +295,14 @@ def gps_rows(g):
     return rows
 
 
-def about_rows(im):
+def about_rows(entry, im):
     """Popis fotky a její datum, když je známý jen den, měsíc nebo rok: (řádky, jestli datum v EXIF nahrazují)."""
     from . import popis
-    text, sure = popis.read(im)
-    day = photo_day(im)
-    if sure and day and sure != day:
+    text, sure = popis.read(im) if im is not None else ('', '')
+    if not text and entry.kind == 'file' and not entry.inner:
+        text = popis.beside(entry.real)
+    day = photo_day(im) if sure else ''
+    if day and sure != day:
         sure += f' (den není známý, fotka se řadí jako {day})'
     return [(k, v) for k, v in (('Text', text), ('Datum', sure)) if v], bool(sure)
 
@@ -380,13 +382,13 @@ def gather(entry: vfs.Entry, doc=None, pil=None, shown=None):
     nr = note_rows(entry)
     if nr:
         sections.append(('Poznámka', nr))
+    about, dated = about_rows(entry, pil)
+    if about:
+        sections.insert(1, ('Popis', about))
     if pil is not None:
         sections.append(('Obrázek', image_section(pil, doc, shown)))
         if entry.fmt is not None and entry.fmt.cat == 'image':
             sections.append(('Původ (AI)', ai_rows(entry)))
-        about, dated = about_rows(pil)
-        if about:
-            sections.insert(1, ('Popis', about))
         main, gps, every = exif_sections(pil)
         main = [row for row in main if not (dated and row[0] == 'Pořízeno')]
         if main:
