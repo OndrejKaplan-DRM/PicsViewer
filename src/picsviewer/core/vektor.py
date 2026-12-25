@@ -17,6 +17,7 @@ KINDS = {'cara': 'čára', 'lomena': 'lomená čára', 'kruh': 'kružnice', 'obl
 UNITS = {'mm': 1.0, 'cm': 10.0, 'm': 1000.0, 'km': 1e6}          # kolik milimetrů má jednotka
 MAIN, THIN, THICK, ROUND, FULL, TEXT, DIMS, NOTES = ('Čáry', 'Tenké čáry', 'Silné čáry', 'Kružnice a oblouky', 'Plné tvary',
                                                      'Texty', 'Kóty', 'Komentáře')
+PAPER = 'Linky papíru'                       # předtištěné linky a čtverečky, po rozpoznání skryté
 KEEP = 1000                                                      # tolik posledních změn se ukládá do souboru
 ASCENT = .95                                                     # účaří textu pod horním okrajem řádku (násobek výšky písma)
 
@@ -333,6 +334,9 @@ def from_trace(t, source='', dpi=0.0):
         d.cuts[n] = (float(h), t.glyphs[n - 1])
         shapes.append(Shape('text', ((x, y),), layer=TEXT, size=round(h / 1.25, 2), box_w=float(w), cut=n))
     d.layers = [Layer(n) for n in (MAIN, THIN, THICK, ROUND, FULL, TEXT) if n == MAIN or any(s.layer == n for s in shapes)]
+    if t.paper:
+        d.layers.append(Layer(PAPER, '#7aa7d9', visible=False))
+        shapes += [Shape('lomena' if len(p) > 2 else 'cara', tuple(map(tuple, p)), layer=PAPER, w=round(max(w, .5), 2)) for p, w in t.paper]
     for s in shapes:
         s = replace(s, id=d.new_id())
         d.shapes[s.id] = s
@@ -343,7 +347,7 @@ def from_trace(t, source='', dpi=0.0):
 
 def _outlines(d):
     """Uzavřené obrysy stejnou čarou udělá jedním tvarem: krabička součástky se pak vybere jedním kliknutím."""
-    for path in vekgeo.loops([s for s in d.shapes.values() if s.kind == 'cara' and not s.dash]):
+    for path in vekgeo.loops([s for s in d.shapes.values() if s.kind == 'cara' and not s.dash and s.layer != PAPER]):
         w = sorted(s.w for s, _ in path)
         if w[-1] > 1.5 * w[0] or len({s.layer for s, _ in path}) > 1:
             continue

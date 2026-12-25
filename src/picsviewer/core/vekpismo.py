@@ -121,13 +121,13 @@ def slope(np, boxes, glyphs, lines):
         far = np.abs(c[j, 0] - c[i, 0]) > .3 * box[2]
         if box[2] > 10 * usual and far.any():
             rows.append((float(np.median(((c[j, 1] - c[i, 1]) / (c[j, 0] - c[i, 0] + 1e-9))[far])), box[2]))
-    if not rows:
+    if len(rows) < 2:                                            # jediný nápis může být psaný šikmo schválně
         return lines
     a, w = np.array(sorted(rows)).T
     a = np.degrees(np.arctan(a))
     mid = float(a[np.searchsorted(np.cumsum(w), w.sum() / 2)])
     same = np.abs(a - mid) < 1
-    if abs(mid - lines) < .4 or w[same].sum() < .7 * w.sum():
+    if abs(mid - lines) < .4 or same.sum() < 2 or w[same].sum() < .7 * w.sum():
         return lines
     return float((a[same] * w[same]).sum() / w[same].sum())
 

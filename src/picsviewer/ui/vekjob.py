@@ -23,7 +23,7 @@ def reader(entry, page=0):
 
 class TraceJob(QThread):
     step = Signal(float, str)                # podíl, co se dělá
-    found = Signal(str, object)              # průběžné nálezy: list, obraz, pismo, osy
+    found = Signal(str, object)              # průběžné nálezy: list, obraz, linky, pismo, osy; okoli = podíl mimo list
     done = Signal(object, object)            # výkres, obrázek předlohy (PIL)
     failed = Signal(str)
 
@@ -61,9 +61,10 @@ class TraceJob(QThread):
                 self.found.emit('list', [tuple(map(float, p)) for p in quad])
                 img = sheet.flatten(img, quad)
                 self.found.emit('obraz', img)
-        t = vektorizace.trace(img, self._say, self.opt['wave'], self.found.emit)
+        t = vektorizace.trace(img, self._say, self.opt['wave'], self.found.emit, whole=not self.opt['sheet'])
         if t is None or self.stopped:
             return
+        self.found.emit('okoli', t.beyond)
         if self.opt['level']:
             self._say(.95, KROKY[-1])
             t, img = vektorizace.level(t, img)
@@ -90,16 +91,20 @@ def _flat(pil):
 
 
 class LivePaint:
-    """Co rozpoznávání zatím našlo, na plátně: okraj listu červeně, písmo žlutě, osy čar modře."""
+    """Co rozpoznávání zatím našlo, na plátně: okraj listu červeně, linky papíru zeleně, písmo žlutě, osy čar modře."""
 
     def __init__(self):
-        self.quad, self.boxes, self.axes = [], [], []
+        self.quad, self.paper, self.boxes, self.axes, self.beyond = [], [], [], [], 0.0
 
     def add(self, kind, data):
         if kind == 'list':
             self.quad = data
         elif kind == 'obraz':
             self.quad = []
+        elif kind == 'linky':
+            self.paper = data
+        elif kind == 'okoli':
+            self.beyond = data
         elif kind == 'pismo':
             self.boxes = data
         elif kind == 'osy':
@@ -110,6 +115,9 @@ class LivePaint:
         if self.quad:
             p.setPen(QPen(QColor(215, 25, 25), 4 * px))
             p.drawPolygon(QPolygonF([QPointF(*q) for q in self.quad]))
+        p.setPen(QPen(QColor(60, 160, 90), 1.6 * px))
+        for q in self.paper:
+            p.drawPolyline(QPolygonF([QPointF(*e) for e in q]))
         p.setPen(QPen(QColor(240, 180, 0), 2 * px))
         for x, y, w, h in self.boxes:
             p.drawRect(QRectF(x, y, w, h))

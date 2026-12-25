@@ -143,14 +143,26 @@ def _as_arc(np, p, tol):
     return ('oblouk', cx, cy, r, p) if sag > 2.2 * tol and s > 12 else None
 
 
-def _one(np, p, tol):
-    if len(p) < 2 or fit_line(np, p)[2] <= tol:
-        return ('usecka', p)
-    return _as_arc(np, p, tol)
+def _straight(np, p, tol, wave):
+    """Je úsek rovný? Zvlněný papír smí dlouhou čáru prohnout až o `wave`, ale jen povlovně: krátký kus uvnitř musí být
+    rovný sám o sobě, jinak je to zub, roh nebo vlnka značky, a ne papír."""
+    if len(p) < 2:
+        return True
+    dev = fit_line(np, p)[2]
+    if dev <= tol:
+        return True
+    if dev > min(wave, .03 * math.hypot(*(p[-1] - p[0]))):
+        return False
+    n = int(24 + 8 * tol)
+    return all(fit_line(np, p[i:i + n])[2] <= tol for i in range(0, max(1, len(p) - n // 2), n // 2))
 
 
-def primitives(np, p, tol, closed=False, stroke=1.0):
-    """Úsek bodů → seznam ('usecka', body) a ('oblouk', cx, cy, r, body)."""
+def _one(np, p, tol, wave=0.0):
+    return ('usecka', p) if _straight(np, p, tol, wave) else _as_arc(np, p, tol)
+
+
+def primitives(np, p, tol, closed=False, stroke=1.0, wave=0.0):
+    """Úsek bodů → seznam ('usecka', body) a ('oblouk', cx, cy, r, body). `wave` = o kolik smí být prohnutá dlouhá čára."""
     if not closed and 14 < len(p) and math.hypot(*(p[0] - p[-1])) < 2 * stroke + 4:      # kroužek visící na jednom drátu
         q = p[2:-2]
         cx, cy, r, dev = fit_circle(np, q)
@@ -166,7 +178,7 @@ def primitives(np, p, tol, closed=False, stroke=1.0):
     while todo:
         a, b = todo.pop()
         q = p[a:b + 1]
-        if b - a < 3 or _one(np, q, tol):
+        if b - a < 3 or _one(np, q, tol, wave):
             parts.append((a, b))
             continue
         chord = q[-1] - q[0]
@@ -180,13 +192,13 @@ def primitives(np, p, tol, closed=False, stroke=1.0):
         merged = False
         for i in range(len(parts) - 1):
             a, b = parts[i][0], parts[i + 1][1]
-            if _one(np, p[a:b + 1], tol):
+            if _one(np, p[a:b + 1], tol, wave):
                 parts[i:i + 2] = [(a, b)]
                 merged = True
                 break
     out, cuts = [], []
     for a, b in parts:
-        kind = _one(np, p[a:b + 1], tol) or ('usecka', p[a:b + 1])
+        kind = _one(np, p[a:b + 1], tol, wave) or ('usecka', p[a:b + 1])
         if kind[0] == 'oblouk' and len(p) > b - a + 1 and kind[3] < 4 * stroke and sweep(np, p[a:b + 1], *kind[1:3]) < 130:
             q = p[a:b + 1]                             # drobný oblouk v lomené čáře je zaoblený roh: dvě rovné strany
             chord = (q[-1] - q[0]) / max(math.hypot(*(q[-1] - q[0])), 1e-6)

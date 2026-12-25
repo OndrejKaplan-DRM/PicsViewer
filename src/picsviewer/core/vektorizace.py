@@ -13,6 +13,7 @@ Souřadnice jsou v bodech zdrojového obrázku, počátek vlevo nahoře (střed 
 import math
 from dataclasses import dataclass, field
 
+from . import vekpapir
 from .vekpismo import outlines, shapes, slope, texts
 
 SIDE = 5000                       # delší strana při rozpoznávání; větší sken se zmenší
@@ -30,11 +31,14 @@ class Traced:
     fills: list = field(default_factory=list)      # plné tvary: ('kruh', cx, cy, r) nebo ('tvar', [(x, y), …])
     texts: list = field(default_factory=list)      # oblasti písma (x, y, š, v)
     glyphs: list = field(default_factory=list)     # ke každé oblasti obrysy písmen [[(x, y), …], …] od jejího rohu
+    paper: list = field(default_factory=list)      # předtištěné linky papíru ([(x, y), …], tloušťka)
+    beyond: float = 0.0                            # podíl obrázku mimo list, který se nepřevádí
 
 
 # ---------- 1. podklad ----------
-def _ink(cv2, np, g):
-    """Stopa inkoustu 0–1 (bílý papír 0) a maska; podklad = nejsvětlejší okolí, takže stín a zažloutlý papír nevadí."""
+def _ink(cv2, np, g, skip=None):
+    """Stopa inkoustu 0–1 (bílý papír 0), maska, slabé čáry a linky papíru. Podklad = nejsvětlejší okolí, takže stín
+    a zažloutlý papír nevadí. `skip` = maska míst mimo list."""
     h, w = g.shape
     k = max(1, max(h, w) // 700)
     small = cv2.resize(g, (max(1, w // k), max(1, h // k)), interpolation=cv2.INTER_AREA)
@@ -43,15 +47,23 @@ def _ink(cv2, np, g):
     bg = cv2.resize(bg, (w, h), interpolation=cv2.INTER_LINEAR).astype(np.float32)
     dark = np.clip(1 - g / np.maximum(bg, 1), 0, 1).astype(np.float32)
     dark = cv2.GaussianBlur(dark, (0, 0), .7)
-    vals = dark[dark > .06]
-    top = float(np.percentile(vals, 90)) if vals.size else 1.0
+    if skip is not None:
+        dark[skip > 0] = 0
+
+    def usual():
+        vals = dark[dark > .06]
+        return float(np.percentile(vals, 90)) if vals.size else 1.0
+    top = usual()
+    paper, dark = vekpapir.ruling(cv2, np, dark, top, skip)
+    if paper:
+        top = usual()
     level = max(.09, top * .45)
     mask = (dark > level).astype(np.uint8)
     n, lab, st, _ = cv2.connectedComponentsWithStats(mask, connectivity=8)
     keep = np.zeros(n, np.uint8)
     keep[1:] = st[1:, cv2.CC_STAT_AREA] >= 6
     mask = keep[lab]
-    return np.clip(dark / max(top, .05), 0, 1), mask, _faint(cv2, np, dark, mask, max(.07, top * .17))
+    return np.clip(dark / max(top, .05), 0, 1), mask, _faint(cv2, np, dark, mask, max(.07, top * .17)), paper
 
 
 def _faint(cv2, np, dark, mask, low, dev=1.5):
@@ -80,27 +92,6 @@ def _faint(cv2, np, dark, mask, low, dev=1.5):
 def _in_text(q, boxes, m=4):
     x, y = (q[0] + q[2]) / 2, (q[1] + q[3]) / 2
     return any(bx - m <= x <= bx + w + m and by - m <= y <= by + h + m for bx, by, w, h in boxes)
-
-
-def _skew(cv2, np, g):
-    """Převažující sklon čar vůči vodorovné a svislé, −15…15°."""
-    seg = cv2.createLineSegmentDetector(cv2.LSD_REFINE_STD).detect(g)[0]
-    if seg is None:
-        return 0.0
-    s = np.asarray(seg).reshape(-1, 4)
-    dx, dy = s[:, 2] - s[:, 0], s[:, 3] - s[:, 1]
-    ln = np.hypot(dx, dy)
-    keep = ln > max(g.shape) * .03
-    if keep.sum() < 2:
-        return 0.0
-    ang = (np.degrees(np.arctan2(dy, dx))[keep] + 45) % 90 - 45
-    ln = ln[keep]
-    hist, edges = np.histogram(ang, bins=300, range=(-15, 15), weights=ln)
-    if hist.sum() < .25 * ln.sum():
-        return 0.0
-    peak = edges[int(np.argmax(np.convolve(hist, np.ones(5), 'same')))] + .05
-    near = np.abs(ang - peak) < .6
-    return float((ang[near] * ln[near]).sum() / ln[near].sum()) if near.any() else 0.0
 
 
 # ---------- 3. plné tvary ----------
@@ -448,30 +439,11 @@ def _circles(np, arcs, stroke):
     return res
 
 
-def _wave(np, parts, tol, side):
-    """Zvlnění papíru v bodech: o kolik se dlouhé, jinak skoro rovné úseky prohýbají. 0 = rovný sken."""
-    from .vekgraf import fit_line
-    dev, ln = [], []
-    for p, *_, closed in parts:
-        size = math.hypot(*(p[-1] - p[0]))
-        if closed or size < .04 * side:
-            continue
-        d = fit_line(np, p)[2]
-        if d < .025 * size:                                       # skutečný oblouk nebo lomená čára se prohne víc
-            dev.append(d)
-            ln.append(size)
-    if not dev:
-        return 0.0
-    dev, ln = np.array(dev), np.array(ln)
-    bent = dev > 1.6 * tol
-    return float(min(np.percentile(dev[bent], 95) * 1.15, .01 * side)) if ln[bent].sum() > .35 * ln.sum() else 0.0
-
-
 # ---------- celek ----------
-def trace(pil, say=None, wave=None, show=None):
+def trace(pil, say=None, wave=None, show=None, whole=False):
     """Rozpozná výkres. `say(podil, co)` hlásí postup, a když vrátí False, rozpoznávání skončí výsledkem None.
     `wave` = o kolik bodů se smí čára prohnout a pořád být rovná (zvlněný papír); None = odhadne se samo.
-    `show(druh, data)` dostává průběžné nálezy v bodech obrázku: písmo, plné tvary, osy čar."""
+    `show(druh, data)` dostává průběžné nálezy v bodech obrázku: linky, písmo, osy. `whole` = převést i okolí listu."""
     import cv2
     import numpy as np
 
@@ -483,7 +455,9 @@ def trace(pil, say=None, wave=None, show=None):
         g = cv2.resize(g, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
     if say(.05, 'Srovnává se podklad') is False:
         return None
-    dark, mask, faint = _ink(cv2, np, g)
+    skip = None if whole else vekpapir.outside(cv2, np, pil, g.shape)
+    dark, mask, faint, paper = _ink(cv2, np, g, skip)
+    show('linky', [(p / k).tolist() for p, _ in paper])
     dist = cv2.distanceTransform(mask, cv2.DIST_L2, 5)
     ridge = dist[(dist > 0) & (dist >= cv2.dilate(dist, np.ones((3, 3), np.uint8)))]
     stroke = float(np.clip(2 * np.median(ridge) - .5, 1, 40)) if ridge.size else 1.0
@@ -495,18 +469,17 @@ def trace(pil, say=None, wave=None, show=None):
     if say(.3, 'Hledají se plné tvary') is False:
         return None
     fills, solid = _fills(cv2, np, draw, stroke)
-    skew = _skew(cv2, np, g)
+    skew = vekpapir.skew(cv2, np, g, skip, paper)
     if say(.4, 'Hledají se osy čar') is False:
         return None
     lines, arcs, tol = [], [], max(1.1, .3 * stroke)
     parts = vekgraf.chains(cv2, np, vekgraf.thin(cv2, np, draw))
-    wave = _wave(np, parts, tol, max(g.shape)) if wave is None else wave * k
-    tol = max(tol, wave)
+    wave = vekpapir.wave(np, parts, tol, max(g.shape)) if wave is None else wave * k
     for p, n1, n2, closed in parts:
         free = (n1 is None) + (n2 is None)
         if not closed and len(p) < 1.6 * stroke + 2 and free:     # výběžek osy na konci tlusté čáry, ne kresba
             continue
-        for kind in vekgraf.primitives(np, p + .5, tol, closed, stroke):
+        for kind in vekgraf.primitives(np, p + .5, tol, closed, stroke, wave):
             if kind[0] == 'usecka':
                 q = kind[1]
                 c, d, _ = vekgraf.fit_line(np, q)
@@ -538,7 +511,9 @@ def trace(pil, say=None, wave=None, show=None):
     _snap(lines, stroke, rings)
     lines = [q for q in lines if q.length >= max(3.0, 1.5 * stroke)]
     glyphs = [outlines(cv2, np, dark, letters, b) for b in boxes]
-    out = Traced((pil.width, pil.height), slope(np, boxes, glyphs, skew), stroke / k, wave / k, lines, rings, fills, boxes, glyphs)
+    tilt = skew if paper else slope(np, boxes, glyphs, skew)
+    out = Traced((pil.width, pil.height), tilt, stroke / k, wave / k, lines, rings, fills, boxes, glyphs,
+                 [(p.tolist(), w) for p, w in paper], 0.0 if skip is None else float(skip.mean()))
     return _scale(out, 1 / k) if k < 1 else out
 
 
@@ -549,6 +524,7 @@ def _scale(t, k):
     t.fills = [(f[0], *(v * k for v in f[1:])) if f[0] == 'kruh' else (f[0], [(x * k, y * k) for x, y in f[1]]) for f in t.fills]
     t.texts = [tuple(round(v * k) for v in b) for b in t.texts]
     t.glyphs = [[[(x * k, y * k) for x, y in c] for c in g] for g in t.glyphs]
+    t.paper = [([(x * k, y * k) for x, y in p], w * k) for p, w in t.paper]
     return t
 
 
@@ -577,5 +553,6 @@ def level(t, pil):
         x0, y0 = min(p[0] for p in pts), min(p[1] for p in pts)
         t.texts[i] = x0, y0, max(p[0] for p in pts) - x0, max(p[1] for p in pts) - y0
         t.glyphs[i] = [[(u - x0, v - y0) for u, v in p] for p in polys]
+    t.paper = [([at(*q) for q in p], w) for p, w in t.paper]
     t.size, t.skew = img.size, 0.0
     return t, img

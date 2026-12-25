@@ -14,7 +14,7 @@ from PySide6.QtWidgets import (QCheckBox, QDialog, QFileDialog, QFrame, QHBoxLay
                                QPushButton, QSlider, QSplitter, QTabWidget, QToolButton, QVBoxLayout)
 
 from ..core import vekedit, veksvg, versions
-from ..core.vektor import Drawing, fmt, many
+from ..core.vektor import PAPER, Drawing, fmt, many
 from . import vekfiles, vektools
 from .icons import icon
 from .ocrcanvas import qimage
@@ -180,7 +180,7 @@ class VectorDialog(EditActions, QDialog):
     def _trace_menu(self):
         m = QMenu(self)
         self.opt = {}
-        for key, text in (('sheet', 'Srovnat vyfocený list'), ('level', 'Vyrovnat výkres naskenovaný nakřivo'),
+        for key, text in (('sheet', 'Srovnat vyfocený list a vynechat jeho okolí'), ('level', 'Vyrovnat výkres naskenovaný nakřivo'),
                           ('texts', 'Zachytit i písmo')):
             a = QAction(text, m, checkable=True, checked=bool(self.options[key]))
             a.toggled.connect(lambda on, key=key: self.options.__setitem__(key, on))
@@ -320,14 +320,18 @@ class VectorDialog(EditActions, QDialog):
             c.fit()
         else:
             c.set_drawing(d)
-        n = [s.kind for s in d.shapes.values()]
+        n = [s.kind for s in d.shapes.values() if s.layer != PAPER]
+        paper = len(d.shapes) - len(n)
         texts = n.count('text')
         parts = [many(k, *w) for k, w in ((n.count('cara'), ('čára', 'čáry', 'čar')), (n.count('lomena'), ('obrys', 'obrysy', 'obrysů')),
                                           (n.count('kruh') + n.count('oblouk'), ('kružnice', 'kružnice', 'kružnic a oblouků')),
                                           (texts, ('text', 'texty', 'textů'))) if k]
-        self.status.setText(
-            f'Hotovo za {fmt(time.monotonic() - self._t0, 1)} s: {", ".join(parts)}. ' + ('Texty jsou zatím obrysy z předlohy, přepíše je dvojklik nebo tlačítko Přepsat texty.' if texts else
-                                  'Tvary jde rovnou vybírat a táhnout.'))
+        self.status.setText(' '.join([
+            f'Hotovo za {fmt(time.monotonic() - self._t0, 1)} s: {", ".join(parts)}.',
+            *([f'Linky papíru ({paper}) jsou ve skryté vrstvě.'] if paper else ()),
+            *(['Okolí listu se nepřevádělo.'] if self.live.beyond else ()),
+            'Texty jsou zatím obrysy z předlohy, přepíše je dvojklik nebo tlačítko Přepsat texty.' if texts
+            else 'Tvary jde rovnou vybírat a táhnout.']))
         if n:
             self._hide_all()
         else:
