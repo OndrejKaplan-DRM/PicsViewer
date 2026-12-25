@@ -20,7 +20,7 @@ import hashlib
 import os
 import uuid
 
-from . import activity, safeio
+from . import activity, ops, safeio
 
 FOLDER = '_PicsViewer'
 SUB = 'PracovniPoznamky'
@@ -125,7 +125,7 @@ def fingerprint(path, image=True):
 
 
 def dhash(im):
-    g = im.convert('L').resize((9, 8))
+    g = ops.eight(im).convert('L').resize((9, 8))
     px = g.tobytes()
     bits = 0
     for y in range(8):

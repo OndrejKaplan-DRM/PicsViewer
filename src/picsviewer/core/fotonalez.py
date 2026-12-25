@@ -13,6 +13,8 @@ import functools
 import math
 from dataclasses import dataclass
 
+from . import ops
+
 SIDE = 1000                                  # delší strana zmenšeniny, ve které se hledá
 LEVELS = (1.0, 1.5, 2.2, 3.2, 4.6, 6.5, 9.0)  # jak velký skok jasu ještě patří do klidné plochy
 LEAST = .008                                 # nejmenší fotka jako díl plochy skenu
@@ -491,7 +493,7 @@ class Scene:
         from PIL import Image
         self.size = tuple(size or pil.size)
         k = min(1.0, SIDE / max(pil.size))
-        im = pil.convert('RGB')
+        im = ops.eight(pil).convert('RGB')
         if k < 1:
             im = im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))),
                            Image.Resampling.BOX if k < .5 else Image.Resampling.BILINEAR)

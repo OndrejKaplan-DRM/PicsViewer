@@ -4,7 +4,7 @@ from dataclasses import replace
 from PySide6.QtCore import QPointF, QRectF, Qt, QThread, Signal
 from PySide6.QtGui import QColor, QPen, QPolygonF
 
-from ..core import imageio, vekcteni
+from ..core import imageio, ops, vekcteni
 from ..core.vektor import Drawing
 
 KROKY = ('Hledá se okraj listu', 'Srovnává se podklad', 'Odděluje se písmo', 'Hledají se plné tvary', 'Hledají se osy čar',
@@ -90,7 +90,7 @@ def _flat(pil):
         out.paste(rgba, mask=rgba.getchannel('A'))
         out.info.update({k: v for k, v in pil.info.items() if k == 'dpi'})
         return out
-    return pil.convert('RGB')
+    return ops.eight(pil).convert('RGB')
 
 
 class LivePaint:

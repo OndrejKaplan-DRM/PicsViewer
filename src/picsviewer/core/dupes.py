@@ -10,7 +10,7 @@ from collections import defaultdict
 
 from PIL import Image
 
-from . import imageio, vfs
+from . import imageio, ops, vfs
 
 QUICK = 64 * 1024
 
@@ -50,7 +50,7 @@ def sha1(path):
 
 def dhash(im):
     """64bitový rozdílový hash (odolný vůči změně velikosti, kompresi a mírné úpravě jasu)."""
-    g = im.convert('L').resize((9, 8), Image.Resampling.BILINEAR)
+    g = ops.eight(im).convert('L').resize((9, 8), Image.Resampling.BILINEAR)
     px = g.tobytes()
     v = 0
     for row in range(8):

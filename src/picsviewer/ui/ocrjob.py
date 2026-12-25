@@ -13,7 +13,7 @@ import time
 from PIL.Image import Transpose
 from PySide6.QtCore import QObject, QTimer, Signal
 
-from ..core import activity, imageio, ocrboy, ocrexport, ocrmodel, vfs
+from ..core import activity, imageio, ocrboy, ocrexport, ocrmodel, ops, vfs
 from .ocrrun import OcrRun
 
 OCR_EXT = {'.bmp', '.gif', '.jfif', '.jpeg', '.jpg', '.pdf', '.png', '.tif', '.tiff', '.webp'}
@@ -93,7 +93,7 @@ class OcrJob(QObject):
                 doc.close()
         out = os.path.join(self.workdir, 'vstup.png')
         dpi = im.info.get('dpi')
-        im.convert('RGB').save(out, compress_level=1, **({'dpi': dpi} if dpi else {}))
+        ops.eight(im).convert('RGB').save(out, compress_level=1, **({'dpi': dpi} if dpi else {}))
         return out
 
     def start(self, cmd, profile='plny', animate=True):

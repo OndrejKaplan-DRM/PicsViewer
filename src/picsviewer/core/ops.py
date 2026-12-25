@@ -17,6 +17,17 @@ DEPTHS = [('1', '1 bit – černobílý (2 barvy)'), ('4', '4 bity – 16 barev 
           ('32', '32 bitů – RGB + alfa')]
 
 
+WIDE = ('I;16', 'I;16B', 'I;16L', 'I;16N', 'I', 'F')       # víc než 8 bitů: convert('L') by všechno nad 255 uřízl na bílou
+
+
+def eight(im):
+    """Obrázek s 8 bity na kanál. Širší rozsah se přepočítá stejně jako pro obrazovku, nic se neuřízne."""
+    if im.mode not in WIDE:
+        return im
+    from .imageio import to_display
+    return to_display(im, False)
+
+
 def _keep(src, dst):
     for k in ('dpi', 'icc_profile', 'exif', *photoinfo.KEEP):
         if k in src.info and k not in dst.info:
@@ -32,9 +43,9 @@ def _rgb_alpha(im, fn):
         out = fn(base.convert('RGB')).convert('RGBA')
         out.putalpha(a)
         return out
-    if im.mode in ('P', '1', 'I;16', 'I', 'F', 'CMYK'):
-        im = im.convert('RGB') if im.mode not in ('I;16', 'I', 'F', '1') else im.convert('L')
-    return fn(im)
+    if im.mode in ('P', 'CMYK'):
+        im = im.convert('RGB')
+    return fn(im.convert('L') if im.mode == '1' else eight(im))
 
 
 # ---------- geometrie ----------
@@ -73,7 +84,7 @@ def rotate_any(im, angle, fill=(255, 255, 255)):
     if im.mode in ('RGBA', 'LA'):
         fill = None
     elif im.mode not in ('RGB', 'L'):
-        im = im.convert('RGB')
+        im = eight(im) if im.mode in WIDE else im.convert('RGB')
     if im.mode == 'L' and isinstance(fill, tuple):
         fill = fill[0]
     return _keep(im, im.rotate(-angle, resample=R.BICUBIC, expand=True, fillcolor=fill))
@@ -108,7 +119,7 @@ def _set_dpi(im, dpi):
 def canvas(im, w, h, anchor='center', color=(255, 255, 255, 0)):
     mode = 'RGBA' if im.mode in ('RGBA', 'LA', 'P') or len(color) == 4 and color[3] < 255 else 'RGB'
     base = Image.new(mode, (int(w), int(h)), color if mode == 'RGBA' else color[:3])
-    src = im.convert(mode)
+    src = eight(im).convert(mode)
     ax = {'left': 0, 'center': 0.5, 'right': 1}
     hx, vy = (anchor.split('-') + ['center'])[:2] if '-' in anchor else (anchor, anchor)
     x = int((w - im.width) * ax.get(hx, 0.5))
@@ -146,7 +157,7 @@ def color_depth(im, target, dither=True):
         if has_alpha:
             out = im.convert('RGBA').quantize(n, method=Image.Quantize.FASTOCTREE, dither=d)
         else:
-            out = im.convert('RGB').quantize(n, method=Image.Quantize.MEDIANCUT, dither=d)
+            out = _to_rgb(im).quantize(n, method=Image.Quantize.MEDIANCUT, dither=d)
     elif target == '8g':
         out = flatten(im).convert('L') if im.mode not in ('I;16', 'I;16B', 'I;16L', 'I') else \
             im.convert('I').point(lambda v: v / 257).convert('L')
@@ -164,10 +175,7 @@ def color_depth(im, target, dither=True):
 
 
 def _to_rgb(im):
-    if im.mode in ('I;16', 'I;16B', 'I;16L', 'I', 'F'):
-        from .imageio import to_display
-        return to_display(im, False).convert('RGB')
-    return im.convert('RGB')
+    return eight(im).convert('RGB')
 
 
 def flatten(im, color=(255, 255, 255)):

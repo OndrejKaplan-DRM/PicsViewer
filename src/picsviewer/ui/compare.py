@@ -7,7 +7,7 @@ from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (QApplication, QCheckBox, QDialog, QFrame, QHBoxLayout, QLabel, QMessageBox,
                                QPushButton, QVBoxLayout)
 
-from ..core import imageio, meta
+from ..core import imageio, meta, ops
 from .imageview import ImageView
 from .thumbloader import pil_to_qimage
 from .winsize import fit
@@ -141,8 +141,8 @@ class CompareDialog(QDialog):
         a, p2 = self.panes[0], self.panes[1]
         self.diff_on = not self.diff_on
         if self.diff_on:
-            im1 = a.pil.convert('RGB')
-            im2 = p2.pil.convert('RGB').resize(im1.size)
+            im1 = ops.eight(a.pil).convert('RGB')
+            im2 = ops.eight(p2.pil).convert('RGB').resize(im1.size)
             d = ImageOps.autocontrast(ImageChops.difference(im1, im2).convert('L'), cutoff=0.5)
             p2.view.set_image(pil_to_qimage(d), keep_view=True)
             p2.head.setText(p2.head.text().split('<br>')[0] + '<br><b style="color:#c62828">Rozdíl proti prvnímu '

@@ -15,7 +15,7 @@ from dataclasses import dataclass, field, replace
 
 from PIL import Image
 
-from . import photoinfo, saveimg
+from . import ops, photoinfo, saveimg
 
 SILY = {'nic': None, 'jemne': (0.3, 0.35, 0), 'stredne': (0.6, 0.6, 3), 'vyrazne': (1.0, 0.85, 5)}
 SILY_CZ = {'nic': 'jen narovnat a oříznout', 'jemne': 'jemně', 'stredne': 'středně', 'vyrazne': 'výrazně'}
@@ -199,12 +199,12 @@ def extract(pil, frame, longest=0):
 
 def _plain(pil):
     """Obrázek v šedé nebo v RGB; průhledná místa na bílém papíru."""
+    pil = ops.eight(pil)
     if pil.mode in ('RGB', 'L'):
         return pil
     if pil.mode in ('RGBA', 'LA', 'PA') or 'transparency' in pil.info:
-        from . import ops
         return ops.flatten(pil).convert('RGB')
-    return pil.convert('L' if pil.mode in ('1', 'I;16') else 'RGB')
+    return pil.convert('L' if pil.mode == '1' else 'RGB')
 
 
 def white_rim(pil):

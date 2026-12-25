@@ -193,7 +193,10 @@ def _render(doc, page, max_side, exif_rotate):
             im.draft(im.mode if im.mode in ('RGB', 'L', 'CMYK') else 'RGB', (max_side, max_side))
         if im.format == 'WMF':
             im.load()
-        out = photoinfo.attach(im.copy() if doc.pages > 1 or doc.animated else _loaded(im), im)
+        out = im.copy() if doc.pages > 1 or doc.animated else _loaded(im)
+        if out.mode in ('I;16B', 'I;16L', 'I;16N'):               # jiné pořadí bajtů neumí Pillow skoro nic
+            out = out.convert('I').convert('I;16')
+        out = photoinfo.attach(out, im)
         if exif_rotate and not doc.animated:
             out = _exif_transpose(out, im)
         return out
@@ -356,6 +359,7 @@ def to_display(im: Image.Image, color_manage=True) -> Image.Image:
     mode = im.mode
     icc = im.info.get('icc_profile') if color_manage else None
     if mode in ('I;16', 'I;16B', 'I;16L', 'I;16N', 'I', 'F'):
+        im = im.convert('I') if mode in ('I;16B', 'I;16L', 'I;16N') else im
         lo, hi = im.getextrema()
         if mode == 'F' or lo < 0:
             span = (hi - lo) or 1

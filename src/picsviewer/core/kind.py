@@ -13,6 +13,8 @@ from collections import namedtuple
 
 from PIL import Image
 
+from . import ops
+
 SIDE = 1400
 MIN_SHOW = 0.6
 NAMES = {'foto': 'fotka', 'text': 'text', 'tabulka': 'tabulka nebo formulář', 'vykres': 'výkres, schéma nebo mapa',
@@ -26,7 +28,7 @@ def available():
 
 
 def _shrink(np, pil):
-    im = pil.convert('RGB')
+    im = ops.eight(pil).convert('RGB')
     k = SIDE / max(im.size)
     if k < 1:
         size = (max(1, round(im.width * k)), max(1, round(im.height * k)))

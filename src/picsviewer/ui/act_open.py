@@ -3,7 +3,7 @@ import os
 
 from PySide6.QtWidgets import QMenu, QMessageBox
 
-from ..core import activity, fileops
+from ..core import activity, fileops, ops
 from .busy import busy
 
 
@@ -97,5 +97,5 @@ class OpenActions:
             out = os.path.join(folder, fileops.unique_name(folder, stem + '.png'))
             with self.rec(f'Kopie v PNG {os.path.basename(out)}') as rec:
                 rec.will_write(out)
-                (img if img.mode in ('RGB', 'RGBA', 'L', 'LA', '1', 'P') else img.convert('RGB')).save(out, compress_level=1)
+                (img if img.mode in ('RGB', 'RGBA', 'L', 'LA', '1', 'P') else ops.eight(img).convert('RGB')).save(out, compress_level=1)
         return out
