@@ -134,17 +134,25 @@ class Page:
             out.append(Item('para', rest, breaks=True))
         return out
 
-    def variants(self, word, limit=4):
-        """Jiná možná čtení slova: co viděl první a druhý motor, bez linky na kraji, písmena místo číslic.
-        Prázdný text = návrh slovo vynechat (linka tabulky přečtená jako „|“)."""
+    def motors(self, word):
+        """Co ve slově viděl první a co druhý motor; bez podrobností (starší model) dvakrát výsledek."""
         a = b = ''
-        for ch in self._chars.get(word.key, ()):
+        chars = self._chars.get(word.key)
+        if not chars:
+            return word.text, word.text
+        for ch in chars:
             ca = cb = ch.get('c', '')
-            if ch.get('ab'):
-                ca, _sep, cb = ch['ab'].partition('|') if ch['ab'] != '||∅' else ('|', '', '')
+            if ch.get('ab'):                                     # „první|druhý“, nic se píše ∅; „||J“ = první četl svislou čárku
+                ca, cb = ('|', ch['ab'][2:]) if ch['ab'].startswith('||') else ch['ab'].partition('|')[::2]
                 ca, cb = ca.replace('∅', ''), cb.replace('∅', '')
             a += ca
             b += (ch.get('drop') or '') + cb
+        return a, b
+
+    def variants(self, word, limit=4):
+        """Jiná možná čtení slova: co viděl první a druhý motor, bez linky na kraji, písmena místo číslic.
+        Prázdný text = návrh slovo vynechat (linka tabulky přečtená jako „|“)."""
+        a, b = self.motors(word)
         t = word.text
         digits = sum(c.isdigit() for c in t)
         bare = t.strip(KRAJE)

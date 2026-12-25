@@ -26,9 +26,9 @@ class _Rows:
     než písmo a zasahoval by do sousedních; sousedství se proto posuzuje jen podle písmen, která jsou blízko (`near`).
     Drobnosti (tečky, háčky, spojovníky) k řádku patří, ale dál ho neprodlužují: po zrnu tmavé fotky by se rozlezl přes list."""
 
-    def __init__(self, np, st, dash, up=False):
+    def __init__(self, np, st, dash, straight, up=False):
         x, y, w, h = (st[:, k].astype(np.float64) for k in range(4))
-        self.np, self.dash = np, dash
+        self.np, self.dash, self.straight = np, dash, straight
         self.w, self.h = (h, w) if up else (w, h)
         self.u0, self.v0 = (-y - h, x) if up else (x, y)
         self.u1, self.v1 = self.u0 + self.w, self.v0 + self.h
@@ -149,12 +149,31 @@ class _Rows:
             return None
         hh, h, mid = b[3] - b[1], self.h[i], (self.u0[i] + self.u1[i]) / 2
         over = min(b[3], self.v1[i]) - max(b[1], self.v0[i])
-        most = 1.15 if self.dash[i] else 1.45                    # závorka je vyšší než číslice, rovná čárka už písmo není
+        bar = self.dash[i] and self.straight[i] and not (b[0] < self.u0[i] and self.u1[i] < b[2])
+        most = 1.15 if bar else 1.45                             # závorka i lomítko mezi písmeny jsou vyšší než číslice, čárka vedle ne
         tall = .5 * hh < h < most * hh and self.w[i] < .8 * hh and over > .8 * min(h, hh)
-        mx, my = (1.25 * hh if tall else .35 * hh), .35 * hh
+        dot = h < .4 * hh and self.w[i] < .4 * hh and abs(self.v1[i] - b[3]) < .3 * hh       # tečka a čárka na účaří
+        mx, my = (1.25 if tall else .8 if dot and mid > b[2] else .35) * hh, .35 * hh
         if not (b[0] - mx <= mid <= b[2] + mx and b[1] - my <= self.v[i] <= b[3] + my and (tall or h <= 1.15 * hh)):
             return None
         return 'písmeno' if tall else 'drobnost'
+
+    def stems(self, rows, loose):
+        """Stojatá čárka oddělená od řádku jen znaménkem je písmeno: „I“ v popisku „I = 5 A“. Vrátí, co zbylo."""
+        for i in list(loose):
+            if self.h[i] < 2 * self.w[i] or not self.dash[i]:
+                continue
+            for r in rows:
+                b = self.near(r, self.u0[i], self.u1[i])
+                if b is None or not .8 < self.h[i] / (b[3] - b[1]) < 1.2:
+                    continue
+                g = self._gap(r, self.row([i]))
+                marks = self._bridge(r, self.row([i]), *g, [k for k in loose if k != i]) if g else None
+                if marks:
+                    r[:] = self.row(r[4] + [i], r[5] + marks)
+                    loose = [k for k in loose if k != i and k not in marks]
+                    break
+        return loose
 
 
 def _sorted(np, ids):
@@ -179,10 +198,11 @@ def texts(cv2, np, mask, stroke):
     small = big <= d * .03
     small[0] = False
     dash = (long_ > 3.2 * thick) & (thick <= 2.4 * stroke + 1)
+    straight = area > .84 * long_ * thick                        # rovná čárka vyplní svůj obdélník, závorka je prohnutá
     cand, reach = np.flatnonzero(small & (big >= max(5, 1.6 * stroke)) & ~dash), d * .08
     wide = np.flatnonzero((h >= 7) & (h <= d * .035) & (w > d * .03) & (w <= d * .3) & (w >= 1.5 * h))
     words = [int(i) for i in wide if i and _word(np, lab, st, i)]
-    flat, up = _Rows(np, st, dash), _Rows(np, st, dash, True)
+    flat, up = _Rows(np, st, dash, straight), _Rows(np, st, dash, straight, True)
     rows = flat.chains(cand, reach)
     good, short = [r for r in rows if len(r) >= 3], [r for r in rows if len(r) < 3]
     usual = float(np.median([flat.h[r].max() for r in good])) if good else 0.0
@@ -205,6 +225,7 @@ def texts(cv2, np, mask, stroke):
         loose = frame.grow(found, loose)
         found = frame.merge(found, loose)
         loose = frame.grow(found, sorted(set(loose) - {i for r in found for i in r[4] + r[5]}))
+        loose = frame.stems(found, loose)
         for *_, letters, marks in found:
             ids = letters + marks
             x0, y0 = int(x[ids].min()), int(y[ids].min())
