@@ -102,20 +102,19 @@ def posunout(s, d):
     yield s.say('Každá úprava je v seznamu změn a jde vrátit zvlášť, i když po ní přišly další.', 'Ctrl+Z')
 
 
-@vykres('Texty jsou po převodu obrysy z předlohy. Přepsat texty je projde jeden po druhém, Tab přejde na další.', 'F2')
+@vykres('Texty jsou po převodu obrysy z předlohy. Přečte je OCR-boy, nebo jdou psát ručně: Enter zapíše a skočí na další.', 'F3')
 def prepsat(s, d):
     yield s.point(d.btn_texts) + s.click()
-    c = d.canvas
-    c.next_text()
+    p = d.texts
+    p.open()
+    yield s.point(p.btn_read) + .5
+    yield s.point(p.picture) + .5
     for text in ('R1', 'R1 4,7', 'R1 4,7 kΩ'):
-        if c.editor is None:
-            break
-        c.editor.setPlainText(text)
-        yield .5
-    yield .6
-    if c.editor is not None:
-        c.editor.finish()
-    _need(any(q.text == 'R1 4,7 kΩ' for q in c.d.shapes.values()), 'popisek se nepřepsal')
+        p.field.setPlainText(text)
+        yield .4
+    yield s.point(p.btn_ok) + s.click()
+    p.approve()
+    _need(any(q.text == 'R1 4,7 kΩ' for q in d.canvas.d.shapes.values()), 'popisek se nepřepsal')
 
 
 @vykres('Kde jsou ve schématu všechny odpory? Stačí orámovat jeden a program najde ostatní, i otočené.', 'F')

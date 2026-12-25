@@ -500,8 +500,9 @@ def _ui(rep, app, root, home, shots_dir):
     selftest_v15.run_ui(rep, app, w, shots_dir)
     from . import selftest_v16
     selftest_v16.run_ui(rep, app, w, shots_dir)
-    from . import selftest_v18
+    from . import selftest_v18, selftest_v19
     selftest_v18.run_ui(rep, app, w, shots_dir)
+    selftest_v19.run_ui(rep, app, w, shots_dir)
 
     def close():
         w.close()
