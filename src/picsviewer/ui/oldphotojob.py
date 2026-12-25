@@ -29,7 +29,7 @@ class Sheet:
         self.state, self.error = 'ceka', ''                      # ceka | hotovo | chyba
         self.size, self.dpi, self.thumb = (0, 0), 0.0, None
         self.steps, self.pos, self.auto = [('', ())], 0, ()      # auto = co našel program
-        self.touched, self.saved, self._when = False, {}, 0.0
+        self.touched, self.saved, self._when, self._kept = False, {}, 0.0, None
 
     @property
     def name(self):
@@ -98,10 +98,14 @@ class Sheet:
             return
         frames, self.saved = old
         self.state, self.steps, self.pos, self.touched = 'hotovo', [('', frames)], 0, True
+        self._kept = frames, dict(self.saved)
 
     def keep(self, memory):
-        if self.touched:
-            memory.write(self.entry.real, self.page, self.frames, self.saved)
+        """Rámečky na disk, jen když se od posledního zápisu změnily."""
+        now = self.frames, dict(self.saved)
+        if self.touched and now != self._kept:
+            memory.write(self.entry.real, self.page, *now)
+            self._kept = now
 
     def done(self, frame, path):
         """Fotka uložená: odškrtnout a zapamatovat si, kam šla."""
@@ -143,12 +147,13 @@ def screen(pil):
 
 
 def dpi_of(pil):
-    """Hustota bodů, když ji sken říká a dává smysl; jinak 0."""
+    """Hustota bodů, když ji sken říká a stránka vychází rozumně velká; jinak 0. U snímku z foťáku je v ní vymyšlené číslo."""
     try:
         d = float((pil.info.get('dpi') or (0,))[0])
-    except (TypeError, ValueError, IndexError):
+        shot = bool({33434, 33437, 37386} & set(pil.getexif().get_ifd(0x8769)))          # doba expozice, clona, ohnisko
+    except (TypeError, ValueError, IndexError, KeyError, SyntaxError, OSError):
         return 0.0
-    return d if 50 <= d <= 5000 else 0.0
+    return d if d > 0 and not shot and 7 <= max(pil.size) / d * 2.54 <= 130 else 0.0
 
 
 class Job(QThread):
@@ -249,6 +254,7 @@ class SaveJob(Job):
         """`plan` = [(list, [(číslo, rámeček, dřívější soubor nebo '')])], `ready` = (list, obraz), který už je v paměti."""
         super().__init__(parent)
         self.plan, self.opt, self.rec, self.ready, self.n = plan, opt, rec, ready, 0
+        self.at = None, 0                                        # (list, rámeček), na kterém se zrovna pracuje
         self.total = sum(len(todo) for _, todo in plan)
 
     def run(self):
@@ -266,7 +272,7 @@ class SaveJob(Job):
             self.ready = pil = None                              # další sken potřebuje paměť
 
     def _one(self, s, i, f, old, pil):
-        say = f'{s.name}: fotka {i}'
+        say, self.at = f'{s.name}: fotka {i}', (s, f.id)
         self.step.emit(self.n, 0.0, say)
         out = finish(pil, f, self.opt, lambda part: self._tell(part, say))
         if self.stopped:

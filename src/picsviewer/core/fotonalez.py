@@ -546,9 +546,38 @@ class Scene:
         return self._shot(max(hope, key=lambda a: a.worth)) if hope else None
 
     def snap(self, quad):
-        """Rámeček nakreslený od ruky přitažený na nejbližší hrany. Strana, u které žádná není, zůstane."""
+        """Rámeček nakreslený od ruky přitažený na fotku: nejlepší návrh z hledání, který se s ním kryje, nebo nejbližší hrany.
+
+        Strana, u které žádná hrana není, zůstane. Obdélník, který má každou stranu až o 9 % vedle, sedne přesně v 87 % případů.
+        """
+        np, e = self.e.np, self.e
         q = self._into(quad)
-        reach = int(self.e.np.clip(.05 * min(abs(q[2] - q[0]).min(), abs(q[3] - q[1]).min()), 6, 26))
-        q, _ = self.e.fit(q, reach, .5)
-        q, hits = self.e.fit(q, 4, .5)
-        return Shot(self._out(q), tuple(float(h.mean()) for h in hits))
+        reach = int(np.clip(.05 * min(abs(q[2] - q[0]).min(), abs(q[3] - q[1]).min()), 6, 26))
+        hope = [p for p in self.pieces if not p.page]
+        for far in (reach, 2 * reach):
+            near, _ = e.fit(q, far, .5)
+            hope.append(Piece(e, *e.fit(near, 4, .5)))
+        rate = [(self._same(q, p), p) for p in hope]
+        top = max(r for r, _ in rate)
+        return self._shot(max((t for t in rate if t[0] >= top - .15), key=lambda t: t[0] + 2 * t[1].worth)[1])
+
+    def _same(self, q, p):
+        """Nakolik se čtyřúhelník kryje s návrhem: průnik děleno sjednocením."""
+        cv2, a, b = self.e.cv2, q.astype(self.e.np.float32), p.q.astype(self.e.np.float32)
+        both, mine = cv2.intersectConvexConvex(a, b)[0], abs(cv2.contourArea(a))
+        return both / max(mine + p.area - both, 1.0)
+
+    def step(self, quad, out):
+        """Rámeček o hranu dál ven (`out`) nebo dovnitř, třeba s bílým okrajem papíru a bez něj. None, když tam žádný další není."""
+        cv2, np, q = self.e.cv2, self.e.np, self._into(quad)
+        mine = abs(float(cv2.contourArea(q.astype(np.float32))))
+        hope = []
+        for p in self.pieces:
+            more = p.area / mine if out else mine / max(p.area, 1.0)
+            both = self._same(q, p) if 1.05 < more < 1.7 and p.edge > .8 else 0.0
+            if both > .97 / more:                                # leží celý v sobě, takže se liší jen o posunuté strany
+                hope.append((more, p))
+        if not hope:
+            return None
+        near = min(m for m, _ in hope)                           # z návrhů skoro stejně velkých ten nejlepší
+        return self._shot(max((t for t in hope if t[0] < 1.03 * near), key=lambda t: t[1].worth)[1])

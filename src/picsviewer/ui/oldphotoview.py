@@ -1,7 +1,7 @@
 """Plátno okna Staré fotky: sken s rámečky fotek, které jde chytit a opravit rukou.
 
 Barva říká, co s rámečkem: zelený je jistý, žlutý je dobré si prohlédnout (nejistá strana je čárkovaně), modrý upravil uživatel,
-šedý se neuloží. Vybraný má úchyty. Co leží mimo rámečky, je ztmavené, takže je na první pohled vidět, co se uloží.
+šedý se neuloží, uložený je tmavě zelený s fajfkou. Vybraný má úchyty. Co se neuloží, je ztmavené.
 
 Rámečky jsou neměnné (`core.oldphoto.Frame`): během tažení se kreslí `ghost`, hotová úprava jde ven signálem `step` jako nový
 seznam a okno si ji zapíše jako jeden krok Zpět.
@@ -18,6 +18,7 @@ from .zoomview import SPACE, ZoomView
 HANDLE, EDGE, STEM = 9, 6, 30                # dosah úchytu rohu, strany a vzdálenost úchytu pro natočení (body obrazovky)
 START = 5                                    # o kolik se musí myš pohnout, než klepnutí začne být tažení
 LENS = 78                                    # poloměr lupy
+HOTOVO = QColor(72, 128, 92)
 NOTE = {'roh': 'Roh {0}: strany drží směr. S klávesou Ctrl se hne jen tenhle roh.', 'strana': 'Strana {0}: posune se rovnoběžně.',
         'posun': 'Posun celého rámečku.', 'natoceni': 'Natočení: {1:+.1f}°. Výřez se narovná.',
         'novy': 'Nový rámeček: po puštění se přitáhne na hrany fotky. S klávesou Alt zůstane, jak je nakreslený.'}
@@ -36,6 +37,7 @@ class FrameView(ZoomView):
         self.pil, self.size_, self.frames, self.sel, self.saved = None, (1, 1), (), 0, set()
         self.scene = None                                        # nálezy pro přitažení k hranám, až je hledání hotové
         self.look, self.shown = (), None                         # návrhy během hledání; kolik nalezených rámečků už je vidět
+        self.work = None                                         # (rámeček, díl hotové práce) během ukládání
         self.draw_new = False                                    # další tažení nakreslí rámeček i přes jiné
         self.ghost, self._grab, self._hot, self._tile = None, None, None, None
         self.at = (0.0, 0.0)                                     # poslední bod skenu pod ukazatelem
@@ -278,7 +280,15 @@ class FrameView(ZoomView):
 
     # ---------- kreslení ----------
     def color(self, f):
-        return SEDA if not f.on else MODRA if f.hand else ZLUTA if f.doubt else ZELENA
+        if not f.on:
+            return HOTOVO if f.id in self.saved else SEDA
+        return MODRA if f.hand else ZLUTA if f.doubt else ZELENA
+
+    def meaning(self, f):
+        """Slova k barvě, do vysvětlivek."""
+        if not f.on:
+            return 'uložená' if f.id in self.saved else 'neuloží se'
+        return 'upravená' if f.hand else 'ke kontrole' if f.doubt else 'jistý okraj'
 
     def paintEvent(self, _ev):
         p, dpr = QPainter(self), self.devicePixelRatioF()
@@ -391,6 +401,15 @@ class FrameView(ZoomView):
         p.setBrush(Qt.BrushStyle.NoBrush)
         p.setPen(QColor(0, 0, 0) if col == ZLUTA else QColor(255, 255, 255))
         p.drawText(r, Qt.AlignmentFlag.AlignCenter, text)
+        if self.work and self.work[0] == f.id:                   # právě se ukládá: ukazatel pod číslem
+            rail = QRectF(r.left(), r.bottom() + 5, 64, 7)
+            p.setPen(QPen(QColor(255, 255, 255), 1))
+            p.setBrush(QColor(30, 30, 34))
+            p.drawRoundedRect(rail, 3, 3)
+            p.setPen(Qt.PenStyle.NoPen)
+            p.setBrush(CERVENA)
+            p.drawRoundedRect(rail.adjusted(1.5, 1.5, -1.5 - (rail.width() - 9) * (1 - self.work[1]), -1.5), 2, 2)
+            p.setBrush(Qt.BrushStyle.NoBrush)
 
     def _paint_handles(self, p, f, q):
         foot, top = self._stem(f)

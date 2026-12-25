@@ -1,32 +1,35 @@
 """Okno Digitalizace starých fotek: na skenech najde fotky, rámečky nechá opravit a uloží narovnané výřezy.
 
 Sken se nikdy nemění. Výsledky jdou vedle něj (Sken_foto01.png…) nebo do _PicsViewer\\_output a jde je vrátit Zpět. Plátno
-s rámečky je `oldphotoview`, práce na pozadí `oldphotojob`, rámečky z minula drží `core.fotopamet`.
+s rámečky je `oldphotoview`, jejich úpravy `oldphotoedit`, ukládání `oldphotosave`, práce na pozadí `oldphotojob`, rámečky
+z minula drží `core.fotopamet`.
 """
 import os
 from dataclasses import replace
 
-from PySide6.QtCore import QSize, Qt, QTimer
-from PySide6.QtGui import QIcon, QPixmap
+from PySide6.QtCore import QRect, QSize, Qt, QTimer
+from PySide6.QtGui import QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QFormLayout, QFrame, QHBoxLayout, QLabel, QListWidget, QListWidgetItem, QMenu,
                                QMessageBox, QProgressBar, QPushButton, QSplitter, QToolButton, QVBoxLayout, QWidget)
 
-from ..core import activity, oldphoto
+from ..core import oldphoto
 from ..core.fotopamet import Memory
 from ..core.vektor import fmt, many
 from ..settings import SCHEMA
 from .busy import busy
 from .curtain import Curtain
 from .icons import icon
-from .oldphotojob import AheadJob, OpenJob, Options, Preview, SaveJob, Sheet, dpi_of, screen
+from .oldphotoedit import FrameEdits
+from .oldphotojob import AheadJob, OpenJob, Options, Preview, Sheet, dpi_of, screen
+from .oldphotosave import FOTKA, Saving
 from .oldphotoview import FrameView
 from .winsize import fit
 
-FOTKA, KE_KONTROLE = ('fotka', 'fotky', 'fotek'), ('fotku ke kontrole', 'fotky ke kontrole', 'fotek ke kontrole')
+KE_KONTROLE = ('fotku ke kontrole', 'fotky ke kontrole', 'fotek ke kontrole')
 LEVELS = 7                                                       # kolikrát hledání ukáže návrhy (ukazatel průběhu)
 
 
-class OldPhotoDialog(QDialog):
+class OldPhotoDialog(FrameEdits, Saving, QDialog):
     def __init__(self, win, entries):
         super().__init__(win)
         self.win, self.s, self.i = win, win.s, 0
@@ -50,8 +53,10 @@ class OldPhotoDialog(QDialog):
         self.ahead.wait_for = lambda: self.opening is not None
         self.ahead.found.connect(self._ahead_found)
         self.ahead.failed.connect(self._ahead_failed)
+        self.ahead.finished.connect(self._ahead_go)
         self.go(0)
-        self.ahead.start()
+        self._ahead_go()
+        self.view.setFocus()
 
     # ---------- stavba ----------
     def _build(self):
@@ -108,6 +113,14 @@ class OldPhotoDialog(QDialog):
         self.btn_new = button('Nový rámeček', 'Natáhnout rámeček kolem fotky, i přes jiný. Mimo rámečky stačí rovnou táhnout myší.',
                               self.new_frame, 'v_obdelnik', 'N')
         self.btn_snap = button('Přitáhnout k hranám', 'Vybraný rámeček se přiloží na nejbližší okraje fotky', self.snap, 'crop', 'H')
+        more = QMenu(self.btn_snap)
+        for text, key, out in (('O hranu dál ven', 'V', True), ('O hranu dál dovnitř', 'D', False)):
+            a = more.addAction(text, lambda out=out: self.step_edge(out))
+            a.setShortcut(key)
+            a.setToolTip('Třeba s bílým okrajem papíru, nebo bez něj')
+            self.addAction(a)
+        self.btn_snap.setMenu(more)
+        self.btn_snap.setPopupMode(QToolButton.ToolButtonPopupMode.MenuButtonPopup)
         self.btn_del = button('Smazat', 'Smazat vybraný rámeček (fotce ani skenu se nic nestane)', self.delete, 'delete', 'Del')
         row.addSpacing(8)
         self.btn_left = button('Doleva', 'Výsledek otočit o 90° doleva; bez vybraného rámečku všechny na skenu', lambda: self.turn(3), 'rotl', 'L')
@@ -124,8 +137,14 @@ class OldPhotoDialog(QDialog):
         side = QWidget()
         lay = QVBoxLayout(side)
         lay.setContentsMargins(4, 0, 0, 0)
-        self.title = QLabel()
+        self.title = QCheckBox()
+        self.title.setToolTip('Zaškrtnout, nebo odškrtnout všechny fotky na skenu')
+        self.title.setStyleSheet('font-weight: bold')
+        self.title.clicked.connect(lambda _on: self.tick_all(len(self.sheet.chosen) < len(self.sheet.frames)))
         lay.addWidget(self.title)
+        self.legend = QLabel()
+        self.legend.setWordWrap(True)
+        lay.addWidget(self.legend)
         self.list = QListWidget()
         self.list.setIconSize(QSize(56, 48))
         self.list.setMinimumHeight(96)
@@ -200,8 +219,10 @@ class OldPhotoDialog(QDialog):
         col.addLayout(row)
         row = QHBoxLayout()
         self.prev, self.next = QPushButton('◀ Předchozí sken'), QPushButton('Další sken ▶')
-        self.prev.clicked.connect(lambda: self.go(self.i - 1))
-        self.next.clicked.connect(lambda: self.go(self.i + 1))
+        for b, by, key in ((self.prev, -1, 'PgUp'), (self.next, 1, 'PgDown')):
+            b.clicked.connect(lambda _c=False, by=by: self.go(self.i + by))
+            b.setShortcut(key)
+            b.setToolTip(f'({key.replace("Pg", "Page")})')
         self.save_btn, self.save_all = QPushButton('Uložit zaškrtnuté'), QPushButton('Uložit ze všech skenů')
         self.save_btn.clicked.connect(lambda: self.save())
         self.save_btn.setShortcut('Ctrl+S')
@@ -230,6 +251,8 @@ class OldPhotoDialog(QDialog):
             return
         if self.opening is not None:
             self.opening.stop()
+            if self.sheet.state == 'ceka':                       # nedohledaný sken se dohledá na pozadí
+                self._ahead_go([self.sheet])
         self.i, self.pil, self.small, s = i, None, None, self.sheets[i]
         self._grow.stop()
         self.view.shown, self.view.pil = None, None
@@ -244,6 +267,7 @@ class OldPhotoDialog(QDialog):
         self.bar.setVisible(True)
         self.say(f'Načítá se {s.name}…')
         self._refresh()
+        self.view.setFocus()
 
     def _run(self, job, after=None):
         """Vlákno drží okno, dokud neskončí; jinak by ho Python uvolnil za běhu."""
@@ -276,10 +300,14 @@ class OldPhotoDialog(QDialog):
         now, at = self.sheet, self.sheets.index(s)
         self.sheets[at + 1:at + 1] = more
         self.i = self.sheets.index(now)
-        self.ahead.queue += more
-        if not self.ahead.isRunning() and not self.ahead.stopped:
-            self.ahead.start()
+        self._ahead_go(more)
         self._strip()
+
+    def _ahead_go(self, more=()):
+        """Další skeny k prohlédnutí na pozadí. Volá se i po skončení vlákna: práce mohla přibýt, zrovna když končilo."""
+        self.ahead.queue += [s for s in more if s not in self.ahead.queue]
+        if self.ahead.queue and not self.ahead.stopped and not self.ahead.isRunning():
+            self.ahead.start()
 
     def _opened(self, s, pil, small, img, pages):
         if s is not self.sheet:
@@ -292,7 +320,12 @@ class OldPhotoDialog(QDialog):
         self.view.fit()
         self.bar.setRange(0, LEVELS + 1)
         self.bar.setValue(1)
-        self.say('Hledají se okraje fotek…')
+        self._sums = None
+        if s.state == 'hotovo':                                  # rámečky už jsou, hledání jen připraví přitahování k hranám
+            self._first()
+            self.hint()
+        else:
+            self.say('Hledají se okraje fotek…')
         self._refresh()
 
     def _looking(self, s, quads):
@@ -395,14 +428,13 @@ class OldPhotoDialog(QDialog):
         it = self.strip.item(self.sheets.index(s)) if s in self.sheets else None
         if it is None:
             return
-        n, done, bad = len(s.frames), sum(f.id in s.saved for f in s.frames), len(s.doubts)
-        state = {'ceka': 'hledá se…', 'chyba': 'nejde otevřít'}.get(s.state) or ', '.join(
-            t for t in (many(n, *FOTKA), f'{bad} ke kontrole' if bad else '', f'{done} uloženo' if done else '') if t)
+        n, done, bad = len(s.frames), sum(f.id in s.saved and not f.on for f in s.frames), len(s.doubts)
+        state = {'ceka': 'hledá se…', 'chyba': 'nejde otevřít'}.get(s.state) or '\n'.join(t for t in (
+            many(n, *FOTKA) + (' ✓' if done == n > 0 else ''), f'{bad} ke kontrole' if bad else '', f'uloženo {done} z {n}' if 0 < done < n else '') if t)
         it.setText(f'{s.name}\n{state}')
         it.setToolTip(s.error or s.entry.real)
         it.setForeground(Qt.GlobalColor.red if s.state == 'chyba' else self.palette().text().color())
-        if s.thumb is not None:
-            it.setIcon(QIcon(QPixmap.fromImage(s.thumb)))
+        it.setIcon(_tile(s.thumb, self.strip.iconSize(), self.devicePixelRatioF()))
 
     def _refresh(self):
         """Seznam fotek, tlačítka a texty podle otevřeného skenu."""
@@ -463,7 +495,13 @@ class OldPhotoDialog(QDialog):
             if f.id == self.view.sel:
                 box.setCurrentItem(it)
         box.blockSignals(False)
-        self.title.setText(f'<b>Fotky na skenu: {len(s.frames)}</b> &nbsp;zaškrtnuté se uloží' if s.frames else '<b>Fotky na skenu</b>')
+        n, on = len(s.frames), len(s.chosen)
+        self.title.setText(f'Uložit {on} z {n}' if n else 'Fotky na skenu')
+        self.title.setEnabled(n > 0)
+        self.title.setCheckState(Qt.CheckState.Checked if n and on == n else Qt.CheckState.PartiallyChecked if on else Qt.CheckState.Unchecked)
+        have = dict.fromkeys((self.view.color(f).name(), self.view.meaning(f)) for f in s.frames)
+        self.legend.setText(' &nbsp; '.join(f'<span style="color:{c}">■</span>&nbsp;{t.replace(" ", "&nbsp;")}' for c, t in have))
+        self.legend.setVisible(bool(have))
 
     def _icon(self, f):
         """Miniatura výřezu s barvou rámečku; počítá se ze zmenšeného skenu."""
@@ -475,278 +513,8 @@ class OldPhotoDialog(QDialog):
             from PIL import ImageOps
             k = self.small.width / self.sheet.size[0]
             im = oldphoto.extract(self.small, replace(f, quad=tuple((x * k, y * k) for x, y in f.quad)), 52).convert('RGB')
-            self._icons[key] = QIcon(QPixmap.fromImage(screen(ImageOps.expand(im, 3, color.getRgb()[:3]))))
+            self._icons[key] = _tile(screen(ImageOps.expand(im, 3, color.getRgb()[:3])), self.list.iconSize(), self.devicePixelRatioF())
         return self._icons[key]
-
-    # ---------- úpravy rámečků ----------
-    def _stepped(self, what, frames, merge):
-        s = self.sheet
-        s.set(what, frames, merge)
-        self.view.set_frames(s.frames)
-        self._sums = None
-        self.hint()
-        self._changed()
-
-    def _changed(self):
-        self._mark(self.sheet)
-        self._refresh()
-        self._later.start()
-
-    def travel(self, by):
-        what = self.sheet.go(by)
-        if what:
-            self.view.cancel()
-            self.view.set_frames(self.sheet.frames)
-            self._sums = ('Vráceno: ' if by < 0 else 'Znovu: ') + what[0].lower() + what[1:]
-            self.hint()
-            self._changed()
-
-    def _picked(self, fid):
-        self._refresh()
-
-    def _row(self, r):
-        it = self.list.item(r)
-        if it is not None:
-            self.view.select(it.data(Qt.ItemDataRole.UserRole))
-
-    def _ticked(self, it):
-        fid = it.data(Qt.ItemDataRole.UserRole)
-        self.sheet.tick(fid, it.checkState() == Qt.CheckState.Checked)
-        self.view.set_frames(self.sheet.frames, fid)
-        self._changed()
-
-    def new_frame(self):
-        self.view.cancel()
-        self.view.draw_new = True
-        self.view.setFocus()
-        self.say('Natáhněte rámeček kolem fotky. Esc ho zruší.')
-
-    def snap(self):
-        v = self.view
-        f = v.frame()
-        if f is None or v.scene is None:
-            return
-        shot = v.scene.snap(f.quad)
-        if not any(s > .3 for s in shot.sides):
-            self.say('Poblíž rámečku není žádná zřetelná hrana. Rohy a strany jde posunout ručně.')
-            return
-        if not v.put(replace(f, quad=shot.quad, sides=shot.sides, hand=True, whole=False), 'Přitažení k hranám'):
-            self.say('Rámeček už na hranách leží.')
-
-    def delete(self):
-        v, f = self.view, self.view.frame()
-        if f is None:
-            return
-        at = v.frames.index(f)
-        rest = v.frames[:at] + v.frames[at + 1:]
-        v.sel = rest[min(at, len(rest) - 1)].id if rest else 0
-        self._stepped('Smazání rámečku', rest, False)
-
-    def turn(self, by):
-        """Otočí výsledek vybrané fotky; když není vybraná žádná, všech na skenu."""
-        v, f = self.view, self.view.frame()
-        if f is not None:
-            v.put(f.turned(by), 'Otočení výsledku')
-        elif v.frames:
-            self._stepped('Otočení všech fotek na skenu', tuple(g.turned(by) for g in v.frames), False)
-
-    def again(self):
-        s = self.sheet
-        self.view.sel = 0
-        self._stepped('Nové hledání', s.auto, False)
-        self._first()
-
-    def _asked(self, x, y):
-        """Klepnutí mimo rámečky: program zkusí najít fotku, kterou předtím vynechal."""
-        v = self.view
-        if v.scene is None:
-            return
-        shot = v.scene.at(x, y, [f.quad for f in v.frames if not f.whole])
-        if shot is None:
-            self.say('Tady program okraj fotky nevidí. Rámeček jde natáhnout tažením myši.')
-            return
-        f = oldphoto.of_shot(v.scene, shot)
-        rest = [g for g in v.frames if not g.whole]
-        v.sel = f.id
-        self._stepped('Přidaná fotka', oldphoto.in_order([*rest, f], self.sheet.size), False)
-
-    # ---------- kontrola nejistých ----------
-    def accept_frame(self):
-        """Uživatel žlutý rámeček schválil."""
-        f = self.view.frame()
-        if f is not None and f.doubt and self.view.put(replace(f, sides=(1.0,) * 4, whole=False), 'Rámeček schválený'):
-            self.next_doubt()
-
-    def next_doubt(self):
-        """Další žlutý rámeček: nejdřív na tomhle skenu, potom na dalších."""
-        s, v = self.sheet, self.view
-        ids = [f.id for f in s.frames]
-        after = ids.index(v.sel) + 1 if v.sel in ids else 0
-        order = [f for f in s.frames[after:] if f in s.doubts] or [f for f in s.frames[:after] if f in s.doubts and f.id != v.sel]
-        if order:
-            v.select(order[0].id)
-            return
-        n = len(self.sheets)
-        for k in range(1, n):
-            q = self.sheets[(self.i + k) % n]
-            if q.doubts:
-                self.go(self.sheets.index(q))
-                return
-        if not s.doubts:
-            self.say('Ke kontrole už nic nezbývá.')
-
-    # ---------- nabídka pravého tlačítka ----------
-    def _menu(self, where):
-        v, m = self.view, QMenu(self)
-        f, (x, y) = v.frame(), v.at
-        over = f is not None and f.inside(x, y)
-        if over:
-            if f.on and f.doubt:
-                m.addAction('Rámeček je v pořádku', self.accept_frame)
-            m.addAction(icon('crop'), 'Přitáhnout k hranám\tH', self.snap)
-            m.addSeparator()
-            m.addAction(icon('rotl'), 'Výsledek otočit doleva\tL', lambda: self.turn(3))
-            m.addAction(icon('rotr'), 'Výsledek otočit doprava\tR', lambda: self.turn(1))
-            m.addAction('Výsledek otočit vzhůru nohama', lambda: self.turn(2))
-            m.addSeparator()
-            m.addAction('Přiblížit fotku', lambda: v.show_frame(f))
-            m.addAction(icon('delete'), 'Smazat rámeček\tDelete', self.delete)
-        else:
-            m.addAction('Najít fotku v tomto místě', lambda: self._asked(x, y))
-        m.addSeparator()
-        m.addAction(icon('v_obdelnik'), 'Nový rámeček\tN', self.new_frame)
-        every = m.addMenu('Všechny fotky na skenu')
-        for text, by in (('Otočit doleva', 3), ('Otočit doprava', 1), ('Otočit vzhůru nohama', 2)):
-            every.addAction(text, lambda by=by: self._stepped('Otočení všech fotek na skenu', tuple(g.turned(by) for g in v.frames), False))
-        every.addSeparator()
-        for text, on in (('Zaškrtnout k uložení', True), ('Odškrtnout', False)):
-            every.addAction(text, lambda on=on: self._tick_all(on))
-        m.addAction('Celý sken\tCtrl+0', v.fit)
-        m.exec(where)
-
-    def _tick_all(self, on):
-        for f in self.sheet.frames:
-            self.sheet.tick(f.id, on)
-        self.view.set_frames(self.sheet.frames)
-        self._changed()
-
-    # ---------- náhled ----------
-    def _look(self):
-        f = self.view.frame()
-        if f is None or self.pil is None:
-            self.pair.show_pair(None, note='Vyberte rámeček: tady bude fotka PŘED a PO.' if self.pil is not None else '')
-            return
-        self.preview.ask((self.sheet, f, self.options()), self.pil, f, self.options())
-
-    def _dragged(self, ghost):
-        if ghost is None:
-            self._look()
-        elif min(ghost.size) > oldphoto.SMALL:
-            self.preview.ask((self.sheet, ghost, None), self.pil, ghost, self.options(), quick=True)
-
-    def _previewed(self, key, a, b, rim):
-        s, f, opt = key
-        if a is None:
-            self.pair.show_pair(None, note=rim)
-        elif s is self.sheet and (opt is None and self.view.ghost is not None or f == self.view.frame() and opt == self.options()):
-            self.pair.show_pair(a, b, rim)
-
-    # ---------- uložení ----------
-    def save(self, every=False):
-        if self.saving is not None:
-            return
-        sheets = [s for s in self.sheets if s.chosen] if every else [self.sheet] if self.sheet.chosen else []
-        if not sheets or (every and not self._agree(sheets)):
-            return
-        opt, plan = self.options(), []
-        for s in sheets:
-            plan.append((s, [(i, f, self._earlier(s, f, opt)) for i, f in enumerate(s.frames, 1) if f.on]))
-        n = sum(len(todo) for _, todo in plan)
-        self.rec = self.win.rec(f'Digitalizace: {many(n, *FOTKA)} z ' + (sheets[0].name if len(sheets) == 1 else f'{len(sheets)} skenů'))
-        self.rec.quiet = True
-        self.out, self.wrong = [], []
-        job = self.saving = SaveJob(self, plan, opt, self.rec, (self.sheet, self.pil) if self.pil is not None else None)
-        job.step.connect(self._saving)
-        job.saved.connect(self._one_saved)
-        job.failed.connect(lambda s, text: self.wrong.append(f'{s.name}: {text}'))
-        self.bar.setRange(0, 1000)
-        self.bar.setValue(0)
-        self.bar.setVisible(True)
-        self.btn_stop.setVisible(True)
-        self.btn_show.setVisible(False)
-        self._run(job, self._saved)
-        self._refresh()
-
-    def _agree(self, sheets):
-        """Před uložením všeho se zeptá na rámečky, které si ještě nikdo neprohlédl."""
-        n = sum(len(s.doubts) for s in sheets)
-        if not n:
-            return True
-        box = QMessageBox(QMessageBox.Icon.Question, 'Uložit ze všech skenů',
-                          f'Mezi rámečky je {many(n, "žlutý", "žluté", "žlutých")}: program si u nich není jistý okrajem fotky.', parent=self)
-        box.setInformativeText('Sken se nemění, takže výřez jde i po uložení opravit a uložit znovu.')
-        look = box.addButton('Prohlédnout žluté', QMessageBox.ButtonRole.RejectRole)
-        go = box.addButton('Uložit všechny', QMessageBox.ButtonRole.AcceptRole)
-        box.addButton(QMessageBox.StandardButton.Cancel)
-        box.setDefaultButton(look)
-        box.exec()
-        if box.clickedButton() is look:
-            self.next_doubt()
-        return box.clickedButton() is go
-
-    @staticmethod
-    def _earlier(s, f, opt):
-        """Soubor, ve kterém je dřívější podoba téže fotky a nikdo ho od té doby nezměnil: opravený výřez ho nahradí."""
-        q = s.saved.get(f.id)
-        if q is None or not q.path.lower().endswith('.' + oldphoto.FORMATY[opt.fmt][1]) or not q.mine():
-            return ''
-        return q.path if (os.path.basename(os.path.dirname(q.path)) == '_output') == opt.sub else ''
-
-    def _saving(self, n, part, what):
-        self.bar.setValue(round(1000 * (n + part) / max(1, self.saving.total)))
-        self.say(f'Ukládá se {n + 1} z {self.saving.total} – {what}…')
-
-    def _one_saved(self, s, f, path, again):
-        self.out.append((s, path, again))
-        s.done(f, path)
-        self._mark(s)
-        if s is self.sheet:
-            self.view.set_frames(s.frames)
-            self._refresh()
-
-    def _saved(self):
-        """Konec ukládání, i zastaveného: jeden krok Zpět pro všechno, co se uložilo."""
-        job, self.saving = self.saving, None
-        self.rec.commit()
-        for s in dict.fromkeys(s for s, _, _ in self.out):
-            names = [os.path.basename(p) for q, p, _ in self.out if q is s]
-            activity.get().log('ulozeno', f'Digitalizace: {many(len(names), *FOTKA)} ze skenu {s.name}', s.entry.real, soubory=names,
-                               uprava=job.opt.sila, format=job.opt.fmt)
-        self.bar.setVisible(self.opening is not None)
-        self.btn_stop.setVisible(False)
-        self.btn_show.setVisible(bool(self.out))
-        n, again = len(self.out), sum(a for _, _, a in self.out)
-        text = f'Uloženo: {many(n, *FOTKA)}' + (f' ({again} místo dřívější podoby)' if again else '')
-        if n:
-            text += f' do {os.path.dirname(self.out[-1][1])}. Vrátí je Ctrl+Z v hlavním okně.'
-        self._sums = ('Zastaveno. ' if job.stopped else '') + text
-        self.hint()
-        self.remember()
-        self._refresh()
-        self.win.status_msg(f'Uloženo {many(n, *FOTKA)} – Ctrl+Z vrátí')
-        if self.wrong:
-            QMessageBox.warning(self, 'Digitalizace', 'Některé fotky se nepodařilo uložit:\n\n' + '\n'.join(self.wrong[:12]))
-
-    def stop(self):
-        if self.saving is not None:
-            self.saving.stop()
-            self.say('Zastavuje se po rozdělané fotce…')
-
-    def show_saved(self):
-        """Zavře okno a v seznamu ukáže uložené fotky."""
-        path = self.out[-1][1]
-        self.close()
-        self.win.navigate(os.path.dirname(path), select=path)
 
     # ---------- konec ----------
     def remember(self):
@@ -790,3 +558,21 @@ class OldPhotoDialog(QDialog):
         """Křížek dělá totéž co Zavřít."""
         ev.ignore()
         self.done(0)
+
+
+def _tile(img, size, dpr):
+    """Miniatura uprostřed stejně velkého políčka: texty v seznamu jsou pod sebou a výběr obrázek nepřebarví."""
+    pm = QPixmap(size * dpr)
+    pm.fill(Qt.GlobalColor.transparent)
+    if img is not None:
+        k = min(1.0, pm.width() / img.width(), pm.height() / img.height())
+        box = QRect(0, 0, max(1, round(img.width() * k)), max(1, round(img.height() * k)))
+        box.moveCenter(pm.rect().center())
+        p = QPainter(pm)
+        p.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+        p.drawImage(box, img)
+        p.end()
+    pm.setDevicePixelRatio(dpr)
+    out = QIcon(pm)
+    out.addPixmap(pm, QIcon.Mode.Selected)
+    return out
