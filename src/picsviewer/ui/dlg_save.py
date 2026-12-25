@@ -251,38 +251,9 @@ class BatchDialog(QDialog):
         self.opts = OptionsPanel()
         l1.addWidget(self.opts)
         lay.addWidget(g1)
-        g2 = QGroupBox('Změna velikosti')
-        g2.setCheckable(True)
-        g2.setChecked(False)
-        l2 = QHBoxLayout(g2)
-        self.rmode = QComboBox()
-        for k, t in (('long', 'Delší strana (px)'), ('percent', 'Procenta'), ('box', 'Do rámečku š × v')):
-            self.rmode.addItem(t, k)
-        self.rv1 = QSpinBox(minimum=1, maximum=65000, value=1920)
-        self.rv2 = QSpinBox(minimum=1, maximum=65000, value=1080)
-        self.shrink = QCheckBox('jen zmenšovat')
-        self.shrink.setChecked(True)
-        for w in (self.rmode, self.rv1, QLabel('×'), self.rv2, self.shrink):
-            l2.addWidget(w)
-        self.g_resize = g2
-        lay.addWidget(g2)
-        g3 = QGroupBox('Jména souborů')
-        l3 = QFormLayout(g3)
-        self.tpl = QLineEdit(settings.get_raw('Batch', 'template', '{jmeno}'))
-        l3.addRow('Šablona:', self.tpl)
-        l3.addRow('', QLabel('{jmeno} původní jméno · {n} pořadí · {n:4} 4 číslice<br>'
-                             '{porizeno} datum pořízení · {datum} dnes · {s}×{v} rozměry'))
-        self.start = QSpinBox(minimum=0, maximum=999999, value=1)
-        l3.addRow('Číslovat od:', self.start)
-        self.policy = QComboBox()
-        for k, t in (('rename', 'přidat (2), (3)…'), ('overwrite', 'přepsat'), ('skip', 'přeskočit')):
-            self.policy.addItem(t, k)
-        l3.addRow('Když soubor existuje:', self.policy)
-        self.preview = QLabel()
-        self.preview.setStyleSheet('color:#333')
-        self.preview.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)     # dlouhá jména okno neroztáhnou
-        l3.addRow('Ukázka:', self.preview)
-        lay.addWidget(g3)
+        self.g_resize = self._size_group()
+        lay.addWidget(self.g_resize)
+        lay.addWidget(self._names_group())
         self.keep = QCheckBox('Zachovat metadata (EXIF, ICC)')
         self.keep.setChecked(settings.get('files.keep_meta'))
         lay.addWidget(self.keep)
@@ -310,6 +281,41 @@ class BatchDialog(QDialog):
         self._fmt_changed()
         self._mode_changed()
         fit(self, 640, 700)
+
+    def _size_group(self):
+        g = QGroupBox('Změna velikosti')
+        g.setCheckable(True)
+        g.setChecked(False)
+        row = QHBoxLayout(g)
+        self.rmode = QComboBox()
+        for k, t in (('long', 'Delší strana (px)'), ('percent', 'Procenta'), ('box', 'Do rámečku š × v')):
+            self.rmode.addItem(t, k)
+        self.rv1 = QSpinBox(minimum=1, maximum=65000, value=1920)
+        self.rv2 = QSpinBox(minimum=1, maximum=65000, value=1080)
+        self.shrink = QCheckBox('jen zmenšovat')
+        self.shrink.setChecked(True)
+        for w in (self.rmode, self.rv1, QLabel('×'), self.rv2, self.shrink):
+            row.addWidget(w)
+        return g
+
+    def _names_group(self):
+        g = QGroupBox('Jména souborů')
+        form = QFormLayout(g)
+        self.tpl = QLineEdit(self.s.get_raw('Batch', 'template', '{jmeno}'))
+        form.addRow('Šablona:', self.tpl)
+        form.addRow('', QLabel('{jmeno} původní jméno · {n} pořadí · {n:4} 4 číslice<br>'
+                               '{porizeno} datum pořízení · {datum} dnes · {s}×{v} rozměry'))
+        self.start = QSpinBox(minimum=0, maximum=999999, value=1)
+        form.addRow('Číslovat od:', self.start)
+        self.policy = QComboBox()
+        for k, t in (('rename', 'přidat (2), (3)…'), ('overwrite', 'přepsat'), ('skip', 'přeskočit')):
+            self.policy.addItem(t, k)
+        form.addRow('Když soubor existuje:', self.policy)
+        self.preview = QLabel()
+        self.preview.setStyleSheet('color:#333')
+        self.preview.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)     # dlouhá jména okno neroztáhnou
+        form.addRow('Ukázka:', self.preview)
+        return g
 
     def _browse(self):
         p = QFileDialog.getExistingDirectory(self, 'Výstupní složka', self.out.text())
