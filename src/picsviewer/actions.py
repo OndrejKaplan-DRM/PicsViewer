@@ -50,6 +50,8 @@ ACTIONS = [
     A('-'),
     A('edit_ext', 'Upravit v externím editoru', 'F4', 'Soubor', 1, 'edit'),
     A('edit_ext2', 'Upravit ve druhém editoru', 'Shift+F4', 'Soubor/Pokročilé', 3),
+    A('open_in', 'Otevřít v jiném programu řady Boy', 'Ctrl+J', 'Soubor', 1, '',
+      'Předá soubor PDF-boyi, OCR-boyi nebo Paint-Boyi, když leží ve společné složce s PicsViewerem'),
     A('open_default', 'Otevřít ve výchozím programu Windows', 'Shift+Return', 'Soubor', 2),
     A('show_in_explorer', 'Ukázat v Průzkumníku', 'Ctrl+E', 'Soubor/Pokročilé', 3),
     A('set_wallpaper', 'Nastavit jako tapetu plochy', '', 'Soubor/Pokročilé', 3),

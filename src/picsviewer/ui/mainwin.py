@@ -14,6 +14,7 @@ from . import icons, theme, toolbars
 from .act_files import FileActions
 from .act_image import ImageActions
 from .act_notes import NoteActions
+from .act_open import OpenActions
 from .act_tags import TagActions
 from .act_tools import ToolActions
 from .act_undo import HistoryPanel, UndoActions
@@ -30,8 +31,8 @@ SORTS = {'sort_name': 'name', 'sort_type': 'type', 'sort_date': 'date', 'sort_si
          'sort_taken': 'taken', 'sort_rating': 'rating'}
 
 
-class MainWindow(FileActions, ImageActions, UndoActions, ToolActions, TagActions, NoteActions, SidePanels, PaneLayout,
-                 QMainWindow):
+class MainWindow(FileActions, ImageActions, UndoActions, ToolActions, TagActions, NoteActions, OpenActions, SidePanels,
+                 PaneLayout, QMainWindow):
     def __init__(self, paths, settings, start=None):
         super().__init__()
         self.paths, self.s = paths, settings
@@ -155,6 +156,7 @@ class MainWindow(FileActions, ImageActions, UndoActions, ToolActions, TagActions
                 m = menus[key]
             m.addAction(self.qa[a.id])
             last['menu'] = top
+        self._build_open_menu()
         self.recent_menu = menus['Soubor'].addMenu('Nedávné složky')
         self.recent_menu.aboutToShow.connect(self._fill_recent)
         self.fav_menu_dyn = menus['Oblíbené']

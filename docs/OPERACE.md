@@ -26,6 +26,7 @@ Klávesa s předponou `v:` platí jen v prohlížeči obrázku, `b:` jen v sezna
 | Pokročilé › Smazat trvale | `Shift+Del` | Ú3 zanořené | `delete_perm` |
 | Upravit v externím editoru | `F4` | Ú1 na očích | `edit_ext` |
 | Pokročilé › Upravit ve druhém editoru | `Shift+F4` | Ú3 zanořené | `edit_ext2` |
+| Otevřít v jiném programu řady Boy | `Ctrl+J` | Ú1 na očích | `open_in` |
 | Otevřít ve výchozím programu Windows | `Shift+Return` | Ú2 menu | `open_default` |
 | Pokročilé › Ukázat v Průzkumníku | `Ctrl+E` | Ú3 zanořené | `show_in_explorer` |
 | Pokročilé › Nastavit jako tapetu plochy | – | Ú3 zanořené | `set_wallpaper` |
@@ -196,4 +197,4 @@ go_back · go_forward · go_up · refresh · fav_menu · view_thumbs · view_det
 
 F1 Nápověda · F2 Přejmen. · F3 Zobrazit · F4 Upravit · F5 Kopírovat · F6 Přesunout · F7 Nová složka · F8 Smazat · F9 Převést · F11 Celá obr. · F12 Prezentace
 
-Celkem 143 operací.
+Celkem 144 operací.

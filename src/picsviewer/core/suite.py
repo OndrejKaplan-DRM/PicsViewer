@@ -9,9 +9,10 @@ společný (PDF-boy docs/SADA_BOY.md): neznámé klíče se přeskakují, poško
 import json
 import os
 import subprocess
-import sys
 import time
 from dataclasses import dataclass, field
+
+from .. import paths
 
 FORMAT = 1                       # verze tvaru nastroj.json (nepovinný klíč „sada“); vyšší se nečte
 OWN_ID = 'picsviewer'
@@ -54,13 +55,6 @@ class Tool:
 
     def label(self, verb):
         return f'{self.name} – {verb.title[0].lower()}{verb.title[1:]}' if verb.title else self.name
-
-
-def program_dir():
-    """Složka programu: vedle exe, ve vývoji kořen repa."""
-    if getattr(sys, 'frozen', False):
-        return os.path.dirname(os.path.abspath(sys.executable))
-    return os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
 
 # ---------- vlastní popis ----------
@@ -163,12 +157,13 @@ def identify(folder):
 
 # ---------- hledání ----------
 def roots():
-    """Kde se hledá. Proměnná PICSVIEWER_SADA (testy, vlastní umístění) určí jedinou složku."""
+    """Kde se hledá: nad programem, o patro výš a v něm. Proměnná PICSVIEWER_SADA (testy, vlastní umístění) určí jedinou složku."""
     env = os.environ.get('PICSVIEWER_SADA')
     if env is not None:
         return [env] if os.path.isdir(env) else []
-    up = os.path.dirname(program_dir())
-    return [p for p in dict.fromkeys((up, os.path.dirname(up))) if os.path.isdir(p)]
+    here = str(paths.program_dir())
+    up = os.path.dirname(here)
+    return [p for p in dict.fromkeys((up, os.path.dirname(up), here)) if os.path.isdir(p)]
 
 
 def _dirs(folder):
@@ -185,7 +180,7 @@ def _hinted(path):
 
 def scan(folders=None):
     """Sourozenci, každý jednou: bližší složka a vlastní popis mají přednost."""
-    own, found, seen = os.path.normcase(program_dir()), {}, 0
+    own, found, seen = os.path.normcase(paths.program_dir()), {}, 0
     for root in roots() if folders is None else folders:
         for sub in sorted(_dirs(root), key=lambda p: (not _hinted(p), p)):
             seen += 1
@@ -257,9 +252,9 @@ def report():
     """Kde se sourozenci hledají a co se našlo, lidsky."""
     places = roots()
     out = ['Programy řady Boy (PDF-boy, OCR-boy, Paint-Boy) se neinstalují: stačí je rozbalit do společné složky vedle PicsVieweru.', '',
-           'Společná složka: ' + (places[0] if places else os.path.dirname(program_dir()))]
+           'Společná složka: ' + (places[0] if places else os.path.dirname(paths.program_dir()))]
     if len(places) > 1:
-        out.append('Hledá se i v: ' + places[1])
+        out.append('Hledá se i v: ' + '; '.join(places[1:]))
     found = tools(refresh=True)
     out += ['', 'Nalezeno:' if found else 'Nalezeno: nic']
     out += [f'• {t.name} {t.version}'.rstrip() + (f': {t.problem}' if t.problem else '') + f'\n   {t.folder}' for t in found]

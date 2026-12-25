@@ -2,14 +2,16 @@
 
 PicsViewer sám nečte: text rozpozná sourozenec OCR-boy (`OCRboy-cli prevod SOUBOR --proces MODEL.json --profil …`).
 Průběh chodí jako řádky JSON na stdout, výsledek je model s rámečky slov v bodech stránky (1/72 palce, vlevo nahoře).
-Hledá se: cesta z Nastavení → proměnná PICSVIEWER_OCRBOY → `nastroj.json` (id „ocr-boy“) vedle programu a ve společné
-složce Boy\\ → OCRboy-cli na PATH → ve vývoji `python -m ocrboy.cli`. Nic se nehledá při startu, až při prvním OCR.
+Hledá se: cesta z Nastavení → proměnná PICSVIEWER_OCRBOY → sourozenec ve společné složce Boy\\ (`core/suite.py`)
+→ OCRboy-cli na PATH → ve vývoji `python -m ocrboy.cli`. Nic se nehledá při startu, až při prvním OCR.
 """
 import json
 import os
 import shutil
 import sys
 import time
+
+from . import suite
 
 SMLOUVA = 1
 PROFILY = [('plny', 'Pečlivé čtení (oba motory na každém řádku)'), ('rychly', 'Rychlé čtení (asi 2× rychlejší)')]
@@ -20,25 +22,11 @@ class OcrError(OSError):
     pass
 
 
-def _program_dir():
-    if getattr(sys, 'frozen', False):
-        return os.path.dirname(os.path.abspath(sys.executable))
-    return os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-
-
-def _from_manifest(path):
-    """nastroj.json → příkaz CLI (seznam), nebo None, když to není OCR-boy se smlouvou, kterou známe."""
-    try:
-        with open(path, encoding='utf-8') as fh:
-            d = json.load(fh)
-    except (OSError, ValueError):
+def _from_tool(t):
+    """Program řady → příkaz (seznam), nebo None, když to není OCR-boy se smlouvou, kterou známe."""
+    if t is None or t.id != 'ocr-boy' or t.contract != SMLOUVA or not t.cli:
         return None
-    if d.get('id') != 'ocr-boy' or int(d.get('smlouva', 0) or 0) != SMLOUVA or not d.get('cli'):
-        return None
-    cli = os.path.join(os.path.dirname(path), d['cli'])
-    if not os.path.isfile(cli):
-        return None
-    return _wrap(cli) + ['__verze__=' + str(d.get('verze', ''))]
+    return _wrap(t.cli) + ['__verze__=' + t.version]
 
 
 def _wrap(cli):
@@ -54,27 +42,9 @@ def _wrap(cli):
 def _from_path(p):
     if not p:
         return None
-    if os.path.isdir(p):
-        m = os.path.join(p, 'nastroj.json')
-        return _from_manifest(m) if os.path.isfile(m) else None
-    if p.lower().endswith('nastroj.json'):
-        return _from_manifest(p)
+    if os.path.isdir(p) or p.lower().endswith('nastroj.json'):
+        return _from_tool(suite.read_manifest(p if os.path.isdir(p) else os.path.dirname(p)))
     return _wrap(p) if os.path.isfile(p) else None
-
-
-def _sibling_manifests():
-    pd = _program_dir()
-    out = []
-    for base in (pd, os.path.dirname(pd)):
-        try:
-            names = sorted(os.listdir(base))[:60]          # společná složka Boy\: jen pár podsložek, bez hloubky
-        except OSError:
-            continue
-        for n in names:
-            m = os.path.join(base, n, 'nastroj.json')
-            if os.path.isfile(m):
-                out.append(m)
-    return out
 
 
 def find(configured=''):
@@ -93,10 +63,10 @@ def _find(configured):
         cmd = _from_path(p)
         if cmd:
             return cmd, src
-    for m in _sibling_manifests():
-        cmd = _from_manifest(m)
-        if cmd:
-            return cmd, m
+    t = suite.find('ocr-boy')
+    cmd = _from_tool(t)
+    if cmd:
+        return cmd, t.folder
     for n in ('OCRboy-cli', 'OCRboy-cli.exe'):
         w = shutil.which(n)
         if w:

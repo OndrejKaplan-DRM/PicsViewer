@@ -73,6 +73,7 @@ class FileActions:
         h.update(self._tool_handlers())
         h.update(self._tag_handlers())
         h.update(self._note_handlers())
+        h.update(self._open_handlers())
         return h
 
     # ---------- výběr cílů ----------
@@ -381,7 +382,7 @@ class FileActions:
         ids = ['back_to_list', 'fullscreen', '-', 'zoom_toggle', 'zoom_fit', 'zoom_100', '-', 'rotate_left',
                'rotate_right', 'flip_h', 'crop', 'resize', 'color_depth', 'grayscale', 'enhance', '-', 'rate',
                'undo', 'save',
-               'save_as', 'print', 'copy', '-', 'info', 'edit_ext', 'open_default', 'delete']
+               'save_as', 'print', 'copy', '-', 'info', 'edit_ext', 'open_in', 'open_default', 'delete']
         for aid in ids:
             self._menu_item(m, aid)
         self.qa['crop'].setEnabled(self.viewer.view.sel is not None)
@@ -391,7 +392,7 @@ class FileActions:
     def _browser_menu(self, pos):
         m = QMenu(self)
         e = self.browser.current_entry()
-        ids = ['view_image', 'open_default', 'edit_ext', '-', 'copy_to', 'move_to', 'rename', 'delete', '-', 'copy', 'cut',
+        ids = ['view_image', 'open_in', 'open_default', 'edit_ext', '-', 'copy_to', 'move_to', 'rename', 'delete', '-', 'copy', 'cut',
                'paste', 'copy_path', '-', 'rate', 'save_as', 'batch', 'print', 'contact_sheet', '-', 'info',
                'show_in_explorer', 'set_wallpaper', '-', 'new_folder', 'fav_add', 'refresh']
         if e is None or e.kind in ('parent', 'dir'):

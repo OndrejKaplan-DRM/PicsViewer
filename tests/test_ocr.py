@@ -66,10 +66,21 @@ def test_find_manifest(tmp_path, monkeypatch):
     (d / 'nastroj.json').write_text(json.dumps({'id': 'ocr-boy', 'smlouva': 2, 'cli': 'cli.py'}))
     ocrboy.reset()
     monkeypatch.setenv('PICSVIEWER_OCRBOY', '')
-    monkeypatch.setattr(ocrboy, '_sibling_manifests', lambda: [])
+    monkeypatch.setenv('PICSVIEWER_SADA', '')
     monkeypatch.setattr(ocrboy.shutil, 'which', lambda n: None)
     cmd, _why = ocrboy._find(str(d))
     assert cmd is None or cmd[1:3] == ['-m', 'ocrboy.cli']      # neznámá verze smlouvy se nepoužije
+
+
+def test_find_sibling(tmp_path, monkeypatch):
+    d = tmp_path / 'Boy' / 'OCRboy'
+    d.mkdir(parents=True)
+    (d / 'OCRboy-cli.exe').write_bytes(b'')
+    (d / 'nastroj.json').write_text(json.dumps({'id': 'ocr-boy', 'smlouva': 1, 'cli': 'OCRboy-cli.exe', 'verze': '0.9.4'}))
+    monkeypatch.setenv('PICSVIEWER_SADA', str(tmp_path / 'Boy'))
+    monkeypatch.setenv('PICSVIEWER_OCRBOY', '')
+    monkeypatch.setattr(ocrboy.suite, '_cache', None)
+    assert ocrboy._find('') == ([str(d / 'OCRboy-cli.exe'), '__verze__=0.9.4'], str(d))
 
 
 def test_parse_line():

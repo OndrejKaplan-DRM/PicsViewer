@@ -41,6 +41,7 @@ SYNONYMA = {
     'keys_help': 'klávesy zkratky nápověda',
     'tour': 'tutoriál návod ukázka tipy naučit průvodce video',
     'versions': 'historie verze originál',
+    'open_in': 'pdf-boy ocr-boy paint-boy pdfboy ocrboy paintboy předat poslat sourozenec jiný program sada boy',
     'set_wallpaper': 'tapeta plocha pozadí',
     'fullscreen': 'celá obrazovka',
 }
