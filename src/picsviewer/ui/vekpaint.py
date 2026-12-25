@@ -27,13 +27,14 @@ def text_width(text, size):
 
 
 def fit_text(s, text):
-    """Přepsaný text na místo písma z předlohy: velikost a poloha tak, aby vyplnil stejnou výšku."""
+    """Přepsaný text na místo písma z předlohy: stejná výška, a když je předloha širší nebo užší, trochu se jí přizpůsobí."""
     f, _ = font(100)
     r = QFontMetricsF(f).tightBoundingRect(text)
     if '\n' in text or r.height() <= 0 or not s.box_w:
         return replace(s, text=text, box_w=0.0)
     h = s.size * 1.25
-    k = min(h / r.height(), 1.15 * s.box_w / max(r.width(), 1))   # široké písmo ať nepřeteče přes sousední čáry
+    tall, wide = h / r.height(), s.box_w / max(r.width(), 1)
+    k = min(1.1 * tall, wide) if wide > tall else min(tall, 1.1 * wide)    # široké písmo ať nepřeteče přes sousední čáry
     a = math.radians(s.rot)
     dx, dy = -r.left() * k, h / 2 - (100 * ASCENT + r.center().y()) * k
     x, y = s.pts[0]

@@ -499,6 +499,11 @@ class VekCanvas(QWidget):
             m = self._mips[n]
             p.drawPixmap(page, m, QRectF(0, 0, m.width(), m.height()))
             p.setOpacity(1)
+            p.setPen(QPen(Qt.GlobalColor.white, 4))              # pod přepsaným textem by písmo z předlohy jen dvojilo
+            p.setBrush(Qt.GlobalColor.white)
+            for i, s in self.d.origin.items():
+                if s.cut and not s.text and i in self.d.shapes and self.d.shapes[i].text:
+                    p.drawPolygon(QPolygonF([QPointF(*q) for q in geo.text_box(s)]))
         for s in self.d.visible():
             if s.id not in self.hidden:
                 color = {'nove': NEW, 'zmenene': CHANGED}.get(self.d.mark(s)) if self.show_changes else None

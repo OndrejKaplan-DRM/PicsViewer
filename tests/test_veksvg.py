@@ -52,6 +52,15 @@ def test_tam_a_zpet_beze_ztrat(d):
     assert veksvg.dumps(veksvg.loads(data)[0]) == data
 
 
+def test_dlouhy_neprepsany_text_neni_cizi_uprava(d):
+    """Zaokrouhlení obrysů písma se u dlouhého řádku nesčítá: vlastní soubor se nesmí tvářit jako upravený jinde."""
+    d.cuts[2] = (27.4849137, [[(x + .0137, 2.0261), (x + 8.4171, 2.0261), (x + 8.4171, 22.3333)] for x in range(0, 2400, 12)])
+    with d.step('Text') as k:
+        k.put(Shape('text', ((20, 700),), size=22.0817, box_w=2410, cut=2, layer='Texty'))
+    e, _, msg = veksvg.loads(veksvg.dumps(d))
+    assert msg == '' and [c.text for c in e.changes] == [c.text for c in d.changes]
+
+
 def test_svg_je_citelne_pro_ostatni(d):
     root = ET.fromstring(veksvg.dumps(d))
     assert root.get('width') == f'{1000 / 300 * 25.4:.2f}mm' and root.get('viewBox') == '0 0 1000 800'

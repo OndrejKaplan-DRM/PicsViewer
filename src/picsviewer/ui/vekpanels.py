@@ -4,8 +4,8 @@ from dataclasses import replace
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor, QIcon, QPixmap
-from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QColorDialog, QComboBox, QFormLayout, QHBoxLayout, QInputDialog, QLabel,
-                               QLineEdit, QListWidget, QListWidgetItem, QMessageBox, QPushButton, QTreeWidget, QTreeWidgetItem,
+from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QColorDialog, QComboBox, QFormLayout, QHBoxLayout, QHeaderView, QInputDialog,
+                               QLabel, QLineEdit, QListWidget, QListWidgetItem, QMessageBox, QPushButton, QTreeWidget, QTreeWidgetItem,
                                QVBoxLayout, QWidget)
 
 from ..core import vekedit, vekgeo as geo
@@ -206,6 +206,10 @@ class LayersPanel(QWidget):
         self.tree = QTreeWidget()
         self.tree.setHeaderLabels(['Vrstva', 'Zamčená', 'Tvarů'])
         self.tree.setRootIsDecorated(False)
+        head = self.tree.header()
+        head.setStretchLastSection(False)
+        head.setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
+        head.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
         self.tree.setToolTip('Zaškrtnutí ukáže nebo skryje vrstvu. Zamčená vrstva je vidět, ale nejde s ní hnout.')
         self.tree.itemChanged.connect(self._edited)
         self.tree.itemClicked.connect(lambda it, _c: self._use(it))
@@ -234,7 +238,6 @@ class LayersPanel(QWidget):
             self.tree.addTopLevelItem(it)
             if q.name == (now or self.c.style['layer']):
                 self.tree.setCurrentItem(it)
-        self.tree.resizeColumnToContents(0)
         self._busy = False
 
     def name(self):

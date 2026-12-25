@@ -49,11 +49,11 @@ def _text(x, y, rot, size, color, text, extra=''):
 
 def _outline(d, s, ident, color):
     h, polys = d.cuts[s.cut]
-    k = s.size * 1.25 / (h or 1)
+    k = round(s.size, 3) * 1.25 / (h or 1)                        # stejné zaokrouhlení jako v `pack`
     turn = f' rotate({_n(s.rot)})' if abs(s.rot) > 1e-3 else ''
-    path = ''.join('M' + ' '.join(f'{_n(x)} {_n(y)}' for x, y in p) + 'Z' for p in polys)
+    path = ''.join('M' + ' '.join(f'{_n(round(x * 20) / 20)} {_n(round(y * 20) / 20)}' for x, y in p) + 'Z' for p in polys)
     return (f'<path{ident} fill="{color}" stroke="none" fill-rule="evenodd" '
-            f'transform="translate({_n(s.pts[0][0])} {_n(s.pts[0][1])}){turn} scale({k:.5f})" d="{path}"')
+            f'transform="translate({_n(s.pts[0][0])} {_n(s.pts[0][1])}){turn} scale({k:.6f})" d="{path}"')
 
 
 def element(d, s):
@@ -101,7 +101,7 @@ def _state(d):
     return {'verze': 1, 'size': d.size, 'unit': d.unit, 'per_px': d.per_px, 'dpi': d.dpi, 'skew': round(d.skew, 4),
             'source': d.source, 'layers': [asdict(q) for q in d.layers], 'shapes': [pack(s) for s in d.shapes.values()],
             'origin': {str(i): pack(s) if d.shapes.get(i) != s else 1 for i, s in d.origin.items()},
-            'cuts': {str(n): [round(h, 2), [[round(v * 20) for p in c for v in p] for c in polys]] for n, (h, polys) in d.cuts.items()},
+            'cuts': {str(n): [round(h, 6), [[round(v * 20) for p in c for v in p] for c in polys]] for n, (h, polys) in d.cuts.items()},
             'changes': [{'text': c.text, 't': round(c.t), 'before': group(c.before), 'after': group(c.after),
                          'meta': [_meta(q) for q in c.meta]} for c in d.changes[start:][-KEEP:]]}
 
