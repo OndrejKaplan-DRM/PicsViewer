@@ -95,7 +95,7 @@ def _spadni(qapp, w):
 
 def test_po_padu_se_upravy_obnovi_a_jdou_ulozit(qapp, okno, monkeypatch):
     w = okno()
-    w.do('')
+    w.do('rotate_right')
     w.viewer.apply(lambda im: im.point(lambda v: 255 - v), 'Negativ')
     want = w.viewer.cur.tobytes()
     _spadni(qapp, w)
@@ -120,7 +120,7 @@ def test_po_padu_se_upravy_obnovi_a_jdou_ulozit(qapp, okno, monkeypatch):
 
 def test_zaloha_vznikne_sama_a_po_vraceni_zmizi(qapp, okno):
     w = okno(wait=60)
-    w.do('')
+    w.do('rotate_right')
     t = time.time()
     while not list(okno.backup.glob('*.json')) and time.time() - t < 10:
         pump(qapp, .02)
@@ -135,7 +135,7 @@ def test_zaloha_vznikne_sama_a_po_vraceni_zmizi(qapp, okno):
 def test_zahozene_upravy_zustanou_mesic(qapp, okno, monkeypatch):
     from PySide6.QtWidgets import QMessageBox
     w = okno()
-    w.do('')
+    w.do('rotate_right')
     monkeypatch.setattr(QMessageBox, 'question', staticmethod(lambda *a, **k: QMessageBox.StandardButton.Discard))
     w.close()
     kept = list((okno.backup / 'zahozene').iterdir())
@@ -145,7 +145,7 @@ def test_zahozene_upravy_zustanou_mesic(qapp, okno, monkeypatch):
 
 def test_original_mezitim_zmizel(qapp, okno, monkeypatch):
     w = okno()
-    w.do('')
+    w.do('rotate_right')
     _spadni(qapp, w)
     os.remove(okno.folder / 'Foto.png')
     w2 = okno('Jina.png')
@@ -159,7 +159,7 @@ def test_original_mezitim_zmizel(qapp, okno, monkeypatch):
 def test_plny_disk_praci_nezastavi(qapp, okno, monkeypatch):
     w = okno()
     monkeypatch.setattr(draft.safeio, 'writing', lambda *a, **k: (_ for _ in ()).throw(OSError(28, 'plno')))
-    w.do('')
+    w.do('rotate_right')
     w.drafts.save()
     w.drafts.pool.shutdown(wait=True)
     w.drafts.pool = None

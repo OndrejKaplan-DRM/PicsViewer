@@ -1,13 +1,14 @@
 """Záloha rozdělaných úprav obrázku ve složce BackUp\\rozdelane: po pádu programu nebo výpadku proudu je příští start nabídne.
 
-Jedna záloha = `<čas>_<proces>.json` (soubor, strana, kroky) a obrázek PNG nebo TIFF vedle. Dokud program běží, drží zámek
-`<čas>_<proces>.lock`; záloha bez živého zámku zbyla po pádu. Úpravy, které uživatel zahodil, se odloží do podsložky
+Jedna záloha = `<čas>_<číslo>.json` (soubor, strana, kroky) a obrázek PNG nebo TIFF vedle. Dokud program běží, drží zámek
+`<čas>_<číslo>.lock`; záloha bez živého zámku zbyla po pádu. Úpravy, které uživatel zahodil, se odloží do podsložky
 `zahozene` a smažou se po měsíci nebo když jich je moc.
 """
 import json
 import os
 import re
 import time
+import uuid
 from pathlib import Path
 
 from PIL import Image
@@ -61,7 +62,7 @@ class Store:
         """Uloží rozdělaný obrázek; předchozí zálohu téhle instance nahradí až hotová nová."""
         if self.mine is None:
             self.folder.mkdir(parents=True, exist_ok=True)
-            base = self.folder / f'{time.strftime("%Y-%m-%d_%H-%M-%S")}_{os.getpid()}'
+            base = self.folder / f'{time.strftime("%Y-%m-%d_%H-%M-%S")}_{uuid.uuid4().hex[:6]}'
             self._lock = process_lock(base)
             self._lock.tryLock(0)
             self.mine = Draft(base, {})
