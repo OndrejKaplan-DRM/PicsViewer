@@ -384,3 +384,26 @@ def test_browser_rotate_rename_delete_undo(qapp, win, samples_dir, tmp_path):
         assert os.path.exists(t)
     finally:
         shutil.rmtree(home_dir, ignore_errors=True)
+
+
+@pytest.mark.parametrize('way', ['go_up', 'go_back', 'strom', 'cela_obrazovka', 'prazdna_vedlejsi'])
+def test_jina_slozka_z_prohlizece_vede_do_seznamu(win, qapp, tmp_path, way):
+    """Obrázek ze složky, která už otevřená není, nesmí zůstat viset na obrazovce."""
+    for name in ('A', 'B'):
+        (tmp_path / 's' / name).mkdir(parents=True)
+    from PIL import Image
+    Image.new('RGB', (40, 30), 'red').save(tmp_path / 's' / 'A' / 'a.png')
+    win.navigate(str(tmp_path / 's' / 'B'))
+    win.open_path(str(tmp_path / 's' / 'A' / 'a.png'))
+    pump(qapp, 0.2)
+    assert win.mode == 'viewer' and win.viewer.current_entry().name == 'a.png'
+    if way == 'cela_obrazovka':
+        win.toggle_fullscreen()
+        win.do('go_up')
+    elif way == 'strom':
+        win.tree.path_activated.emit(str(tmp_path / 's' / 'B'))
+    else:
+        win.do({'prazdna_vedlejsi': 'next_folder'}.get(way, way))
+    pump(qapp, 0.1)
+    assert win.mode == 'browser' and not win.isFullScreen()
+    assert os.path.basename(win.cwd) == {'go_up': 's', 'cela_obrazovka': 's'}.get(way, 'B')

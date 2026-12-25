@@ -89,7 +89,10 @@ Uživatel: Ondřej (česky, tyká, konzervativní vzhled TC/WinXP, chce rychlost
 - Příkaz nad otevřeným obrázkem začíná `viewer.ready()` (jde upravit?) nebo `viewer.settle()`: počkají na načtení, takže se příkaz
   nezahodí ani neprovede na jiném obrázku. `can_edit()` je jen dotaz na stav.
 - Velikost okna jen `winsize.fit(self, š, v)`; co je vysoké, patří do `Scrolled`, cesta do `PathLabel`. Okno se musí vejít do
-  1264 × 632 bodů. Nový příkaz se zkouší sám: `tests/test_vsechny_prikazy.py` spustí celý registr ze seznamu i z prohlížeče.
+  1264 × 632 bodů. Nový příkaz se zkouší sám: `tests/test_vsechny_prikazy.py` spustí celý registr ze seznamu, z prohlížeče,
+  nad neuloženou úpravou a během načítání (musí dopadnout stejně jako po načtení).
+- Lekce z chyb a co z nich plyne pro zkoušky: `.std/lessons.md`. Nová zkouška se pouští i na verzi, kde ta chyba je; chybějící
+  vstup ji musí shodit.
 - Mazat jen přes `ui/deleting.py`, v jádru `trash.available` → `trash.send`, jinak `rec.remove` (záloha programu).
 - Ctrl+S nikdy tiše nepřepíše originál (výchozí `files.save_mode = version`); testy, které ověřují přepis, nastaví
   `overwrite` výslovně.

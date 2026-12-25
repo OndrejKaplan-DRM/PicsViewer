@@ -197,7 +197,17 @@ Seznam pro Ondřeje (co chybí proti zadání): `docs/CO_CHYBI.md`. Tady jsou te
 
 Etapy E1 až E7 mají hotový základ, stav vydání je v `CHANGELOG.md` a na stránce Releases, mezery v `docs/CO_CHYBI.md`.
 
-**Stav 2026-12-25 v 18:45:** 1.9.0 vyšla v 15:59 a ve Windows prošla (597 testů, samotest 34 z 34). 1.9.1 je na větvi `sada`:
+**Stav 2026-12-25 v 20:30:** vydaná a ve Windows ověřená je 1.9.1 (613 testů, samotest 35 z 35). Na větvi `sada` vzniká **1.10.0,
+staré fotky na skutečných stránkách alba**:
+
+- Hotové jádro: `core/fotonalez.py` (hledání fotek podle klidných ploch a hran, `Scene.find/at/snap`) a `core/oldphoto.py` (rámeček
+  `Frame`, výřez, bílý okraj, úprava, jména, uložení). Měření: 192 ze 192 fotek na skládaných skenech a 112 ze 112 na 33 dvoustranách
+  skutečného alba, 0 navíc, 0,6 s na sken. Měřidla a pravda jsou v `/mnt/project-files/picsviewer/stare-fotky/`.
+- Zbývá okno (`ui/dlg_oldphoto.py` a samotest zatím volají staré `oldphoto.find`): plátno s rámečky, které jde ručně opravit,
+  načítání a hledání na pozadí, uložení ze všech skenů, zkoušky, ukázka, dokumentace.
+- Rozbor deníku (`.std/lessons.md`): `test_vsechny_prikazy.py` teď zkouší i neuloženou úpravu a načítání.
+
+Co je v 1.9.1:
 
 - Cizí programy v čistém prostředí (`core/outside.py`). Ve Windows vyzkoušeno s hotovým PDF-boyem 0.18.0 a Paint-Boyem 1.3.0
   (`selftest_rada.py`, spouští ho `RADA=1` ve větvi `zkouska`): obě předání, obě naše volání (`--vykres`, `--stare-fotky`) i to, že

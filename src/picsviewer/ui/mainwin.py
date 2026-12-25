@@ -290,12 +290,15 @@ class MainWindow(FileActions, ImageActions, UndoActions, ToolActions, TagActions
             return
         parent = vfs.parent_of(path)
         if parent:
-            self.navigate(parent, select=e.vpath)
+            self.navigate(parent, select=e.vpath, picture=True)
         row = self.browser.model.row_of(e.vpath)
         if row >= 0:
             self.activate(self.browser.model.entries[row])
+        else:
+            self._leave_orphan()
 
-    def navigate(self, vpath, select=None, history=True, keep_scroll=False):
+    def navigate(self, vpath, select=None, history=True, keep_scroll=False, picture=False):
+        """Přejde do složky. `picture` = volající hned nato otevře obrázek, prohlížeč se kvůli tomu nezavírá."""
         try:
             entries = vfs.list_dir(vpath, self.s.get('browse.show_hidden'), self.s.get('browse.show_all'),
                                    self.s.get('browse.show_parent'))
@@ -327,7 +330,16 @@ class MainWindow(FileActions, ImageActions, UndoActions, ToolActions, TagActions
         if sb is not None:
             self.browser.view().verticalScrollBar().setValue(sb)
         self._after_navigate(vpath, changed)
+        if changed and not picture:
+            self._leave_orphan()
         return True
+
+    def _leave_orphan(self):
+        """Otevřený obrázek v nové složce není: bez návratu do seznamu by zůstal viset na obrazovce a žádný příkaz by ho neznal."""
+        if self.mode == 'viewer' and self.viewer.current_entry() is None:
+            if self.isFullScreen():
+                self.toggle_fullscreen()
+            self.back_to_list()
 
     def _after_navigate(self, vpath, changed):
         if changed:
@@ -406,10 +418,11 @@ class MainWindow(FileActions, ImageActions, UndoActions, ToolActions, TagActions
         idx = next((i for i, x in enumerate(sibs) if os.path.normcase(x.vpath) == os.path.normcase(self.cwd)), -1)
         if 0 <= idx + d < len(sibs):
             was_viewer = self.mode == 'viewer'
-            self.navigate(sibs[idx + d].vpath)
+            self.navigate(sibs[idx + d].vpath, picture=True)
             first = next((e for e in self.viewer.files if e is not self.viewer.guest), None)
             if was_viewer and first is not None:
                 self.viewer.show_entry(first)
+            self._leave_orphan()
         else:
             self.status_msg('Žádná další složka')
 
