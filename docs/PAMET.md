@@ -211,8 +211,16 @@ schématu popsaného rukou (2de4fc3) a číslo verze:
 Ukázka „Přepsat popisky“ i samotest (`selftest_v19.py`, snímek `shot_texty.png`) procházejí kartou Texty; samotest v sandboxu 29 z 29.
 
 **Jak 1.9.0 vydat:** verze je na větvi `vektory` už zvednutá a celá sada ve Windows prošla (3199d7c: 727 testů). Zbývá
-`git push origin HEAD:main`, po asi 12 minutách zkontrolovat `ci-results` (`status.txt`, `selftest.json`, snímky včetně
+`git push origin origin/vektory:main`, po asi 12 minutách zkontrolovat `ci-results` (`status.txt`, `selftest.json`, snímky včetně
 `shot_texty.png`) a vydání, potom krátká zpráva Ondřejovi.
+
+**Rozdělané pro 1.10 (větev `sada`):** nabídka „Otevřít v…“ pro PDF-boy, OCR-boy a Paint-Boy. Dohoda řady je v PDF-boy
+`docs/SADA_BOY.md` (tvar `nastroj.json`, kde se hledá, zástupné symboly); vzor kódu PDF-boy `core/suite.py`, Paint-Boy
+`src/App/Suite.cs`. PicsViewer zatím `nastroj.json` nemá, sourozenci ho poznají jen podle `PicsViewer.exe`. Plán: jádro
+`core/suite.py` (popis, hledání, spuštění; `core/ocrboy.py` ho použije místo vlastního hledání), nabídka v menu Soubor a v místní
+nabídce plněná až při otevření, soubor s neuloženými úpravami se nepředá potichu ve staré podobě, formát, který sourozenec nečte,
+se předá jako kopie PNG do `_PicsViewer\_output`, sestavení zapíše `nastroj.json` vedle exe a samotest ho zkontroluje. Slovesa
+pro ostatní: otevřít, převést výkres na čáry, narovnat staré fotky.
 
 1. Výkres: čisté kružnice z ruční kresby, otevření DXF. Z E6 chybí rozlišení schéma × plán × mapa; tabulky bez linek se čtou jako
    text. Chybí skutečné katastrální mapy a výkresy na zkoušku (čeká se na ně od Ondřeje).
