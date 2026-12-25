@@ -65,7 +65,8 @@ def test_format_ktery_program_necte_se_preda_jako_png(boy):
     assert labels('foto.heic') == [('Paint-Boy – upravit obrázek', True)]
 
 
-@pytest.mark.parametrize('text', ['', '{', '[]', '{"id": 5}', '{"nazev": "x"}', '[' * 100000])
+@pytest.mark.parametrize('text', ['', '{', '[]', '{"id": 5}', '{"nazev": "x"}', '[' * 100000],
+                         ids=['prazdny', 'neuplny', 'pole', 'cislo', 'bez_id', 'hluboky'])   # jméno testu jde do prostředí
 def test_poskozeny_popis_nabidku_nerozbije(boy, text):
     boy('PDFboy', text, 'PDFboy.exe')
     t, = suite.tools()
