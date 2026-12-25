@@ -179,6 +179,7 @@ Klávesa s předponou `v:` platí jen v prohlížeči obrázku, `b:` jen v sezna
 | Operace | Klávesy | Úroveň | Id |
 |---|---|---|---|
 | Najít funkci… | `Ctrl+Shift+F` | Ú1 na očích | `palette` |
+| Ukázky (animované tipy)… | – | Ú2 menu | `tour` |
 | Klávesové zkratky | `F1` | Ú2 menu | `keys_help` |
 | Mám problém… | `Shift+F1` | Ú1 na očích | `problem` |
 | Podporované formáty… | – | Ú2 menu | `formats_help` |
@@ -192,4 +193,4 @@ go_back · go_forward · go_up · refresh · fav_menu · view_thumbs · view_det
 
 F1 Nápověda · F2 Přejmen. · F3 Zobrazit · F4 Upravit · F5 Kopírovat · F6 Přesunout · F7 Nová složka · F8 Smazat · F9 Převést · F11 Celá obr. · F12 Prezentace
 
-Celkem 139 operací.
+Celkem 140 operací.

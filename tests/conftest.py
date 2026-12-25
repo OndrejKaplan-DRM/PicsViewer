@@ -53,6 +53,36 @@ def _cleanup_after_test():
     gc.collect()
 
 
+@pytest.fixture(autouse=True)
+def windows_locks(monkeypatch):
+    """Zámky jako ve Windows: soubor, který má proces otevřený, nejde nahradit, přejmenovat ani smazat.
+
+    V Linuxu to jde vždy, takže zapomenutý otevřený soubor (vícestránkový TIFF, PDF) odhalil až běh ve Windows."""
+    if not os.path.isdir('/proc/self/fd'):
+        yield
+        return
+
+    def guard(name):
+        real = getattr(os, name)
+
+        def run(*a, **kw):
+            if not kw:
+                held = set()
+                for fd in os.listdir('/proc/self/fd'):
+                    try:
+                        held.add(os.readlink(f'/proc/self/fd/{fd}'))
+                    except OSError:
+                        pass
+                for p in a:
+                    if os.path.realpath(p) in held:
+                        raise PermissionError(13, 'Soubor je otevřený (zámek jako ve Windows)', str(p))
+            return real(*a, **kw)
+        monkeypatch.setattr(os, name, run)
+    for name in ('replace', 'rename', 'remove', 'unlink'):
+        guard(name)
+    yield
+
+
 @pytest.fixture()
 def win(qapp, samples_dir, tmp_path):
     """Hlavní okno nad složkou vzorků s vlastní domovskou složkou (testy může přepsat vlastním)."""

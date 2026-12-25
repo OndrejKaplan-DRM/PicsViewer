@@ -1,0 +1,113 @@
+"""Zobrazený soubor nesmí zůstat otevřený: ve Windows by nešel uložit, přejmenovat ani smazat."""
+import os
+import sys
+
+import pytest
+from conftest import pump
+from PIL import Image
+
+from picsviewer.core import fileops, vfs
+
+pytestmark = pytest.mark.skipif(sys.platform == 'win32', reason='otevřené soubory se tu čtou z /proc')
+
+
+def held(path):
+    out = []
+    for fd in os.listdir('/proc/self/fd'):
+        try:
+            if os.readlink(f'/proc/self/fd/{fd}') == os.path.realpath(path):
+                out.append(fd)
+        except OSError:
+            pass
+    return out
+
+
+def tiff(p, **kw):
+    ims = [Image.new('RGB', (60, 40), c) for c in ('red', 'green', 'blue')]
+    ims[0].save(p, save_all=True, append_images=ims[1:], **kw)
+
+
+def gif(p):
+    ims = [Image.new('RGB', (60, 40), c) for c in ('red', 'green', 'blue')]
+    ims[0].save(p, save_all=True, append_images=ims[1:], duration=60, loop=0)
+
+
+def pdf(p):
+    ims = [Image.new('RGB', (300, 200), c) for c in ('red', 'green')]
+    ims[0].save(p, save_all=True, append_images=ims[1:])
+
+
+MAKE = {
+    'vice.tif': tiff,
+    'vice_lzw.tif': lambda p: tiff(p, compression='tiff_lzw'),
+    'seda.tif': lambda p: Image.new('L', (400, 300), 90).save(p),            # Pillow by ho namapoval do paměti
+    'paleta.bmp': lambda p: Image.new('P', (400, 300), 3).save(p),
+    'fotka.jpg': lambda p: Image.new('RGB', (400, 300), 'navy').save(p),
+    'animace.gif': gif,
+    'animace.png': gif,
+    'animace.webp': gif,
+    'strany.pdf': pdf,
+    'ikona.ico': lambda p: Image.new('RGBA', (64, 64), 'navy').save(p, sizes=[(16, 16), (32, 32), (64, 64)]),
+}
+
+
+@pytest.mark.parametrize('name', MAKE)
+def test_miniatura_a_vlastnosti_soubor_pusti(tmp_path, name):
+    """Po miniatuře ani po načtení strany soubor nikdo nedrží a údaje pro panel Informace jdou dál přečíst."""
+    from picsviewer.core import imageio, meta
+    p = str(tmp_path / name)
+    MAKE[name](p)
+    e = vfs.entry_for(p)
+    im, _ = imageio.thumbnail(e, 128)
+    assert im is not None and im.getbbox() is not None and held(p) == []
+    doc = imageio.open_doc(e)
+    shown = imageio.render(doc, 0)
+    pil = doc._pil if doc.kind == 'image' else None
+    before = meta.gather(e, doc, pil, shown)
+    doc.detach()
+    assert held(p) == [] and meta.gather(e, doc, pil, shown) == before
+
+
+@pytest.mark.parametrize('name', MAKE)
+def test_zobrazeny_soubor_neni_otevreny(win, qapp, tmp_path, name):
+    """Po zobrazení (i při běžící animaci a po přechodu na druhou stranu) soubor nikdo nedrží a jde přejmenovat."""
+    p = str(tmp_path / name)
+    MAKE[name](p)
+    Image.new('RGB', (30, 20), 'white').save(tmp_path / 'z.png')
+    win.open_path(p)
+    pump(qapp, 0.8)
+    if win.mode != 'viewer':
+        win.enter_viewer()
+        pump(qapp, 0.5)
+    assert win.viewer.view.img is not None and not win.viewer.view.img.isNull()
+    assert held(p) == []
+    if name.startswith(('vice', 'strany')):
+        win.viewer.open_index(win.viewer.index, 1)
+        pump(qapp, 0.5)
+        assert win.viewer.page == 1 and held(p) == []
+    if name.startswith('animace'):
+        assert win.viewer.anim_doc is not None
+        first = win.viewer.anim_frame
+        pump(qapp, 0.25)
+        assert win.viewer.anim_frame != first
+    new = fileops.rename(vfs.entry_for(p), 'nove' + os.path.splitext(name)[1])
+    assert os.path.exists(new) and not os.path.exists(p)
+
+
+def test_udaje_zustanou_i_po_zavreni_souboru(tmp_path):
+    """EXIF vícestránkového TIFF jde číst i potom, co prohlížeč soubor pustil."""
+    from picsviewer.core import imageio, meta
+    ex = Image.Exif()
+    ex[0x010F] = 'Meopta'
+    ex.get_ifd(0x8769)[0x9003] = '1975:06:01 10:20:30'
+    ex[0x8769] = 0                                              # bez ukazatele Pillow část EXIF nezapíše
+    p = str(tmp_path / 'a.tif')
+    tiff(p, exif=ex)
+    e = vfs.entry_for(p)
+    doc = imageio.open_doc(e)
+    im = imageio.render(doc, 0)
+    before = meta.gather(e, doc, doc._pil, im)
+    doc.detach()
+    assert held(p) == []
+    assert meta.gather(e, doc, doc._pil, im) == before
+    assert 'Meopta' in str(before) and '1975' in str(before)

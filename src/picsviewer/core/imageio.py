@@ -72,15 +72,30 @@ class Doc:
                 self._pdf.close()
             self._pdf = None
 
+    def detach(self):
+        """Pustí soubor z ruky, údaje (EXIF, počet stran) a vykreslenou stranu si nechá. Otevřený soubor ve Windows nejde
+        uložit, přejmenovat ani smazat. Další stranu už pak vykreslit nejde, na tu je nové `open_doc`."""
+        if self._pil is None:
+            self.close()
+            return
+        try:
+            ex = self._pil.getexif()                # části EXIF se čtou ze souboru až na požádání: vyzvednout teď
+            for ifd in (0x8769, 0x8825, 0xA005):
+                ex.get_ifd(ifd)
+        except Exception:   # noqa: BLE001 – vadný EXIF
+            pass
+        self._pil.__exit__(None, None, None)        # zavře jen soubor; close() by zahodil i obraz
+
 
 # ---------- otevření ----------
-def open_doc(entry: vfs.Entry, exif_rotate=True, raw_full=False) -> Doc:
+def open_doc(entry: vfs.Entry, exif_rotate=True, raw_full=False, in_memory=False) -> Doc:
+    """`in_memory`: obrázek se čte z paměti, ne ze souboru (animace hraje dlouho a soubor by celou dobu držela)."""
     ensure_plugins()
     fmt = entry.fmt
     reader = fmt.read if fmt else 'pil'
     try:
         if reader in ('pil', 'pilwin', 'pilgs'):
-            return _open_pil(entry, fmt)
+            return _open_pil(entry, fmt, in_memory)
         if reader == 'svg':
             return Doc(entry, fmt, 'svg', 1, _data=vfs.read_bytes(entry))
         if reader == 'pdf':
@@ -117,9 +132,16 @@ def friendly_error(e) -> str:
     return f'{type(e).__name__}: {s}'
 
 
-def _open_pil(entry, fmt):
+def _open_image(entry, in_memory=False):
+    im = Image.open(io.BytesIO(vfs.read_bytes(entry)) if in_memory else vfs.open_source(entry))
+    if getattr(im, 'filename', ''):
+        im.filename = ''        # bez jména Pillow soubor nenamapuje do paměti (mapa by ho ve Windows zamkla)
+    return im
+
+
+def _open_pil(entry, fmt, in_memory=False):
     try:
-        im = Image.open(vfs.open_source(entry))
+        im = _open_image(entry, in_memory)
     except Image.UnidentifiedImageError as e:
         raise LoadError('Soubor není rozpoznaný obrázek nebo je poškozený.') from e
     n = getattr(im, 'n_frames', 1) or 1
@@ -393,16 +415,16 @@ def thumbnail(entry: vfs.Entry, px: int, shell=True):
     if entry.kind == 'archive':
         return _thumb_from(archive_cover(entry, px * 2), px), meta
     if reader in ('pil', 'pilwin', 'pilgs'):
-        im = Image.open(vfs.open_source(entry))
-        meta['w'], meta['h'] = im.size
-        meta['taken'] = exif_taken(im)
-        if im.format == 'JPEG':
-            im.draft('RGB' if im.mode != 'L' else 'L', (px, px))
-        elif getattr(im, 'n_frames', 1) > 1:
-            im.seek(0)
-        im.load()
-        im = _exif_transpose(im, im) if im.format in ('JPEG', 'TIFF', 'WEBP', 'PNG', 'HEIF', 'AVIF', 'JXL', 'MPO') else im
-        return _thumb_from(im, px), meta
+        with _open_image(entry) as im:              # bez `with` zůstane soubor s více stranami otevřený
+            meta['w'], meta['h'] = im.size
+            meta['taken'] = exif_taken(im)
+            if im.format == 'JPEG':
+                im.draft('RGB' if im.mode != 'L' else 'L', (px, px))
+            elif getattr(im, 'n_frames', 1) > 1:
+                im.seek(0)
+            im.load()
+            turn = im.format in ('JPEG', 'TIFF', 'WEBP', 'PNG', 'HEIF', 'AVIF', 'JXL', 'MPO')
+            return _thumb_from(_exif_transpose(im, im) if turn else im, px), meta
     if reader in ('svg', 'pdf', 'raw', 'dicom', 'office', 'epub', 'text'):
         if reader in ('office', 'epub', 'text'):
             from . import docrender

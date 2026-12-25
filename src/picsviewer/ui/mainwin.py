@@ -2,7 +2,7 @@
 import fnmatch
 import os
 
-from PySide6.QtCore import QByteArray, QFileSystemWatcher, QSize, Qt, QTimer
+from PySide6.QtCore import QFileSystemWatcher, QSize, Qt, QTimer
 from PySide6.QtGui import QAction, QActionGroup, QKeySequence
 from PySide6.QtWidgets import QComboBox, QDockWidget, QLineEdit, QMainWindow, QMessageBox, QStackedWidget, QToolBar
 
@@ -19,6 +19,7 @@ from .act_tools import ToolActions
 from .act_undo import HistoryPanel, UndoActions
 from .sidepanels import SidePanels
 from .browser import BrowserPane
+from .panes import PaneLayout
 from .panels import FavoritesPanel, FKeyBar, FolderTree, InfoPanel, PreviewPanel, StatusBarLabels
 from .thumbloader import ThumbLoader
 from .viewer import ViewerPane
@@ -27,7 +28,8 @@ SORTS = {'sort_name': 'name', 'sort_type': 'type', 'sort_date': 'date', 'sort_si
          'sort_taken': 'taken', 'sort_rating': 'rating'}
 
 
-class MainWindow(FileActions, ImageActions, UndoActions, ToolActions, TagActions, NoteActions, SidePanels, QMainWindow):
+class MainWindow(FileActions, ImageActions, UndoActions, ToolActions, TagActions, NoteActions, SidePanels, PaneLayout,
+                 QMainWindow):
     def __init__(self, paths, settings, start=None):
         super().__init__()
         self.paths, self.s = paths, settings
@@ -49,7 +51,6 @@ class MainWindow(FileActions, ImageActions, UndoActions, ToolActions, TagActions
         self.back_hist, self.fwd_hist = [], []
         self._fs_from_browser = False
         self._ocr = None                 # otevřené okno Přečíst text
-        self._states = {}
         self.qa = {}
         self._build_docks()
         self._build_actions()
@@ -266,25 +267,6 @@ class MainWindow(FileActions, ImageActions, UndoActions, ToolActions, TagActions
         pics = os.path.join(os.path.expanduser('~'), 'Pictures')
         return pics if os.path.isdir(pics) else os.path.expanduser('~')
 
-    def _restore_layout(self):
-        g = self.s.get_raw('Layout', 'geometry')
-        if g:
-            self.restoreGeometry(QByteArray.fromBase64(g.encode('ascii')))
-        else:
-            self.resize(1280, 820)
-        for mode in ('browser', 'viewer'):
-            st = self.s.get_raw('Layout', f'state_{mode}')
-            if st:
-                self._states[mode] = QByteArray.fromBase64(st.encode('ascii'))
-        if 'browser' in self._states:
-            self.restoreState(self._states['browser'])
-
-    def save_layout(self):
-        self._states[self.mode if not self.isFullScreen() else 'viewer'] = self.saveState()
-        self.s.set_raw('Layout', 'geometry', bytes(self.saveGeometry().toBase64()).decode('ascii'))
-        for mode, st in self._states.items():
-            self.s.set_raw('Layout', f'state_{mode}', bytes(st.toBase64()).decode('ascii'))
-
     # ---------- navigace ----------
     def open_path(self, path):
         """Otevře složku, archiv nebo soubor (z příkazové řádky, adresního řádku, přetažení)."""
@@ -438,15 +420,10 @@ class MainWindow(FileActions, ImageActions, UndoActions, ToolActions, TagActions
         if e is None or e.kind in ('parent', 'dir'):
             return False
         if self.mode != 'viewer':
-            self._states['browser'] = self.saveState()
             self.mode = 'viewer'
             toolbars.fill(self)
+            self._panes_to_viewer()
             self.stack.setCurrentWidget(self.viewer)
-            if 'viewer' in self._states:
-                self.restoreState(self._states['viewer'])
-            else:
-                for d in self.docks.values():
-                    d.hide()
             self.tb_address.hide()
         self.viewer.set_files(self.browser.model.entries)
         self.viewer.show_entry(e)
@@ -467,12 +444,10 @@ class MainWindow(FileActions, ImageActions, UndoActions, ToolActions, TagActions
             if self.viewer.view.digit_handler is not None:
                 self.act_quick_sort()        # třídění končí s návratem do seznamu
             self.viewer.stop_animation()
-            self._states['viewer'] = self.saveState()
             self.mode = 'browser'
             toolbars.fill(self)
+            self._panes_to_browser()
             self.stack.setCurrentWidget(self.browser)
-            if 'browser' in self._states:
-                self.restoreState(self._states['browser'])
             self.tb_address.show()
             e = self.viewer.current_entry()
             if e:
@@ -486,7 +461,7 @@ class MainWindow(FileActions, ImageActions, UndoActions, ToolActions, TagActions
             self._fs_from_browser = self.mode == 'browser'
             if self.mode == 'browser' and not self.enter_viewer():
                 return
-            self._states['viewer'] = self.saveState()
+            self._fs_panes = self._panes()
             self._was_max = self.isMaximized()
             for w in (self.menuBar(), self.statusBar(), self.tb_main, self.tb_fkeys, self.tb_address,
                       *self.docks.values()):
@@ -501,8 +476,7 @@ class MainWindow(FileActions, ImageActions, UndoActions, ToolActions, TagActions
             self.statusBar().setVisible(self.qa['panel_status'].isChecked())
             self.tb_main.setVisible(self.qa['panel_toolbar'].isChecked())
             self.tb_fkeys.setVisible(self.qa['panel_fkeys'].isChecked())
-            if 'viewer' in self._states:
-                self.restoreState(self._states['viewer'])
+            self._set_panes(self._fs_panes)
             self.viewer.view.unsetCursor()
             if self._fs_from_browser and self.mode == 'viewer':
                 self._fs_from_browser = False

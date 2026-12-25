@@ -335,12 +335,9 @@ class FileActions:
         QuickLook(self).run()
 
     def act_reset_layout(self):
-        self._states.clear()
         self.s.set_section('Layout', {})
-        for d in self.docks.values():
-            d.setFloating(False)
-            d.show()
-        self.status_msg('Rozložení oken se obnoví po restartu programu (panely jsou zobrazené).')
+        self.reset_panes()
+        self.status_msg('Rozložení oken je výchozí; pořadí a šířky panelů se srovnají po restartu programu.')
 
     def act_clear_cache(self):
         self.cache.clear()

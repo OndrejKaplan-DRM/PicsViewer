@@ -68,7 +68,9 @@ def save_edit(entry, target, image, page, geom, pixel, keep_meta=True, oriented=
         transform(entry.real, lambda im: ops.geometry(im, geom), target, keep_meta)
         return all_of(n, fmt)
     if fmt == 'ICO':
-        _ico(Image.open(entry.real), lambda i, im: image.convert('RGBA').resize(im.size, Image.Resampling.LANCZOS), target)
+        with open(entry.real, 'rb') as fh:
+            ico = Image.open(io.BytesIO(fh.read()))         # z paměti: výstup smí být tentýž soubor
+        _ico(ico, lambda i, im: image.convert('RGBA').resize(im.size, Image.Resampling.LANCZOS), target)
         return f'{all_of(n, fmt)} z upraveného obrázku'
     raise NotPossible(f'Soubor má {unit(n, fmt)} a úprava platí jen pro jeden.')
 

@@ -211,6 +211,7 @@ class FKeyBar(QWidget):
         for key, aid, label in fkeys:
             b = QPushButton(f'{key} {label}')
             b.setObjectName('fkey')
+            b.setProperty('aid', aid)
             b.setFocusPolicy(Qt.FocusPolicy.NoFocus)
             b.clicked.connect(lambda _=False, a=aid: self.triggered.emit(a))
             lay.addWidget(b, 1)

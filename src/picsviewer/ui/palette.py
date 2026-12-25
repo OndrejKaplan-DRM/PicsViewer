@@ -36,6 +36,7 @@ SYNONYMA = {
     'ai_check': 'ai umělá inteligence vygenerováno původ',
     'problem': 'chyba nefunguje pomoc podpora hlášení',
     'keys_help': 'klávesy zkratky nápověda',
+    'tour': 'tutoriál návod ukázka tipy naučit průvodce video',
     'versions': 'historie verze originál',
     'set_wallpaper': 'tapeta plocha pozadí',
     'fullscreen': 'celá obrazovka',

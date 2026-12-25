@@ -38,7 +38,7 @@ class ImageActions:
             'loupe': lambda: self.status_msg('Lupa: v prohlížeči podržte klávesu Z'),
             'info': self.act_info, 'format_info': self.act_format_info, 'settings': self.act_settings,
             'keys_help': lambda: dialogs.KeysHelp(self, self.keymap).exec(),
-            'palette': self.act_palette,
+            'palette': self.act_palette, 'tour': self.act_tour,
             'formats_help': lambda: dialogs.FormatsDialog(self).exec(),
             'about': lambda: dialogs.about(self, self.paths),
         })
@@ -309,6 +309,10 @@ class ImageActions:
     def act_format_info(self):
         e = self.viewer.current_entry() if self.mode == 'viewer' else self.browser.current_entry()
         dialogs.FormatsDialog(self, e.fmt if e and e.fmt else None).exec()
+
+    def act_tour(self, topic=None):
+        from . import tour
+        return tour.show(self, topic)
 
     def act_palette(self, run=True):
         from .palette import Palette

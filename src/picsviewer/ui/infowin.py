@@ -100,6 +100,7 @@ class InfoDialog(QDialog):
                 pil_src = doc._pil if doc.kind == 'image' else None
                 shown = imageio.render(doc, 0)
                 self.sections = meta.gather(entry, doc, pil_src, shown)
+                doc.detach()
             except imageio.LoadError as e:
                 self.sections = meta.gather(entry) + [('Chyba', [('Načtení', str(e))])]
         else:

@@ -126,8 +126,7 @@ def decode(entry, page, view, opts, max_side=None) -> Result:
         if view is not None and view.width() > 0 and (q.width() > view.width() or q.height() > view.height()):
             r.fit = q.scaled(view, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation)
         r.nbytes = q.sizeInBytes() + _pil_bytes(pil) + (r.fit.sizeInBytes() if r.fit is not None else 0)
-        if not (doc.animated or doc.pages > 1):
-            doc.close()
+        doc.detach()
     except imageio.LoadError as e:
         r.error = str(e)
     except Exception as e:   # noqa: BLE001

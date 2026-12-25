@@ -199,6 +199,8 @@ ACTIONS = [
     # --- Nápověda ---
     A('palette', 'Najít funkci…', 'Ctrl+Shift+F', 'Nápověda', 1, 'search',
       'Každá funkce i volba nastavení podle slova, i ty zanořené v Pokročilém'),
+    A('tour', 'Ukázky (animované tipy)…', '', 'Nápověda', 2, 'tips',
+      'Deset minutových ukázek nad cvičnými obrázky; funkce si jde po nich hned vyzkoušet'),
     A('keys_help', 'Klávesové zkratky', 'F1', 'Nápověda', 2, 'help'),
     A('problem', 'Mám problém…', 'Shift+F1', 'Nápověda', 1, 'problem',
       'Co se dělo, kam zmizel soubor, jak vrátit změnu; balíček s popisem problému'),

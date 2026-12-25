@@ -192,7 +192,7 @@ class ViewerPane(QWidget):
         if not (r.doc is not None and r.doc.animated and self.settings.get('view.animate')):
             return
         try:
-            self.anim_doc = imageio.open_doc(r.entry)
+            self.anim_doc = imageio.open_doc(r.entry, in_memory=True)
         except imageio.LoadError:
             return
         self.anim_frame = 0
