@@ -1,0 +1,1 @@
+tests/test_nahodna_prace.py tests/test_tour.py -k "vykres or presne_stav"

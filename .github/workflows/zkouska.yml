@@ -1,0 +1,56 @@
+name: zkouska-windows
+# Rychlá zkouška vybraných testů ve Windows, bez sestavení a bez vydání: push do větve `zkouska`.
+# Co se pustí, je v souboru .github/zkouska.txt (argumenty pytestu), výpis je ve větvi zkouska-results.
+on:
+  push:
+    branches: [zkouska]
+permissions:
+  contents: write
+concurrency:
+  group: zkouska-windows
+  cancel-in-progress: true
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: '1'
+      PYTHONIOENCODING: utf-8
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - name: Závislosti
+        shell: bash
+        run: |
+          mkdir -p out
+          pip install -r requirements.txt -r requirements-dev.txt > out/pip.log 2>&1 || (tail -50 out/pip.log; exit 1)
+      - name: Vybrané testy
+        shell: bash
+        run: |
+          set +e
+          if [ -f .github/zkouska.env ]; then set -a; . .github/zkouska.env; set +a; fi
+          xargs python -X faulthandler -m pytest -v -s --durations=25 < .github/zkouska.txt > out/pytest.log 2>&1
+          echo "PYTEST_RC=$?" >> $GITHUB_ENV
+          tail -40 out/pytest.log
+      - name: Výsledky do větve zkouska-results
+        if: always()
+        shell: bash
+        run: |
+          set +e
+          echo "run=${GITHUB_RUN_ID} sha=${GITHUB_SHA} pytest_rc=${PYTEST_RC}" > out/status.txt
+          git config user.name "ci"; git config user.email "ci@users.noreply.github.com"
+          mkdir -p /tmp/res && cp -r out/* /tmp/res/
+          git checkout --orphan zkouska-results
+          git rm -rf --cached . > /dev/null
+          git clean -fdq
+          cp -r /tmp/res/* .
+          shopt -s nullglob
+          git add -f -- *.txt *.log *.json *.png
+          git commit -qm "zkouška ${GITHUB_RUN_ID} ${GITHUB_SHA::7}"
+          git push -f origin zkouska-results
+          exit 0

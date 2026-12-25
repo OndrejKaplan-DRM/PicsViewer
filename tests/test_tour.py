@@ -1,7 +1,9 @@
 """Ukázky: každý tip se dohraje nad cvičnou složkou, nic nezůstane změněné a soubory uživatele zůstanou, jak jsou."""
 import os
 import random
+import sys
 import time
+import traceback
 
 import pytest
 
@@ -11,27 +13,33 @@ from picsviewer.ui import demo, tour, tourtips
 
 
 def play(win, qapp, topic, limit=60):
-    """Přehraje téma zrychleně; vrátí okno ukázky po dohrání."""
+    """Přehraje téma zrychleně; vrátí okno ukázky po dohrání. Chyba tipu ukázku zastaví: vypíše se a okno se zavře, jinak by
+    hrálo dál na pozadí a kazilo testy po něm."""
     d = tour.show(win, topic)
-    done = []
+    done, errors = [], []
+    hook, sys.excepthook = sys.excepthook, lambda *a: errors.append(''.join(traceback.format_exception(*a)))
     d.end_card = lambda: done.append(1)
     d.player.strict = True
     d.player.speed = d.stage.speed = 60
     end = time.time() + limit
-    while not done and time.time() < end:
-        qapp.processEvents()
-        time.sleep(.002)
-    assert done, f'ukázka {topic} se nedohrála'
+    try:
+        while not done and not errors and time.time() < end:
+            qapp.processEvents()
+            time.sleep(.002)
+        assert not errors, errors[0]
+        assert done, f'ukázka {topic} se nedohrála, stojí u tipu {d.player.i}: {d.player.tips[d.player.i][0]}'
+    except AssertionError:
+        d.close()
+        raise
+    finally:
+        sys.excepthook = hook
     return d
 
 
 @pytest.mark.parametrize('topic', [t[0] for t in tourtips.TOPICS])
-def test_topic_plays_to_the_end(win, qapp, topic, monkeypatch):
-    errors = []
-    monkeypatch.setattr('sys.excepthook', lambda *a: errors.append(a))
+def test_topic_plays_to_the_end(win, qapp, topic):
     log, before = activity.get(), sorted(os.listdir(win.cwd))
     d = play(win, qapp, topic)
-    assert not errors, errors
     assert sorted(os.listdir(d.practice.folder)) == sorted(d.practice.names)      # po ukázce je vše vrácené
     assert d.mode == 'browser' and d.s.get('ui.toolbar_pins') == '' and not d.s.get('view.keep_zoom')
     root = d.root

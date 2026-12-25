@@ -56,8 +56,8 @@ class Work:
         notes._cache.clear()
         self.log.append('restart')
 
-    def last(self):
-        return '\n  '.join(self.log[-8:])
+    def last(self, n=8):
+        return '\n  '.join(self.log[-n:])
 
 
 # ---------- akce společné oběma zkouškám ----------
@@ -185,6 +185,14 @@ def changed(a, b):
     return sorted(k for k in a.keys() | b.keys() if a.get(k) != b.get(k))
 
 
+def step_back(w, fn):
+    """Zpět nebo Znovu; nikdo cizí ve složce není, takže dotaz „soubor se mezitím změnil“ je chyba deníku."""
+    try:
+        return fn().label
+    except filejournal.ConflictError as ex:
+        raise AssertionError(f'zbytečný dotaz: {ex}\n  {w.last(25)}') from ex
+
+
 @pytest.mark.parametrize('seed', range(FROM, TO))
 def test_zpet_a_znovu_vrati_presne_stav(tmp_path, seed):
     from PIL import Image
@@ -213,12 +221,12 @@ def test_zpet_a_znovu_vrati_presne_stav(tmp_path, seed):
             else:
                 assert now == before, f'změna bez záznamu pro Zpět: {changed(before, now)}\n  {w.last()}'
         elif what == 'zpět' and past:
-            w.log.append(f'zpět ({w.journal.undo().label})')       # ConflictError = zbytečný dotaz, nikdo cizí tu není
+            w.log.append(f'zpět ({step_back(w, w.journal.undo)})')
             future.append(now)
             want, now = past.pop(), snapshot(w)
             assert now == want, f'Zpět nevrátilo {changed(want, now)}\n  {w.last()}'
         elif what == 'znovu' and future:
-            w.log.append(f'znovu ({w.journal.redo().label})')
+            w.log.append(f'znovu ({step_back(w, w.journal.redo)})')
             past.append(now)
             want, now = future.pop(), snapshot(w)
             assert now == want, f'Znovu nezopakovalo {changed(want, now)}\n  {w.last()}'
