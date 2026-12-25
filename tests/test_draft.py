@@ -64,7 +64,6 @@ def okno(qapp, tmp_path):
     def open_(start='Foto.png', wait=4000):
         paths = Paths(str(tmp_path / 'home'))
         s = Settings(paths.ini)
-        s.set('ui.confirm_exit', False) if 'ui.confirm_exit' in getattr(s, 'SCHEMA', {}) else None
         w = MainWindow(paths, s, start=str(d / start))
         w.drafts.timer.setInterval(wait)
         w.show()
@@ -85,11 +84,9 @@ def okno(qapp, tmp_path):
 def _spadni(qapp, w):
     """Záloha je na disku a program zmizí bez rozloučení."""
     w.drafts.save()
-    w.drafts.pool.shutdown(wait=True)
-    w.drafts.pool = None
+    w.drafts.wait()
     w.drafts.store._lock.unlock()
     w.viewer.history_changed.disconnect(w.drafts._changed)
-    w.drafts._kept = False
 
 
 def test_po_padu_se_upravy_obnovi_a_jdou_ulozit(qapp, okno, monkeypatch):
@@ -107,13 +104,11 @@ def test_po_padu_se_upravy_obnovi_a_jdou_ulozit(qapp, okno, monkeypatch):
     v = w2.viewer
     assert v.current_entry().name == 'Foto.png' and v.cur.tobytes() == want and v.cur.size == (200, 320)
     assert 'Negativ' in v.history_labels()[1]
-    w2.drafts.pool.shutdown(wait=True)
-    w2.drafts.pool = None
+    w2.drafts.wait()
     assert len(list(okno.backup.glob('*.json'))) == 1            # stará záloha pryč, nová na místě
     path = v.save()
     assert versions.is_version(path) and Image.open(path).convert('RGB').tobytes() == want
-    w2.drafts.pool.shutdown(wait=True)
-    w2.drafts.pool = None
+    w2.drafts.wait()
     assert list(okno.backup.glob('*.json')) == [] and w2.drafts.store.left() == []
 
 
@@ -155,16 +150,81 @@ def test_original_mezitim_zmizel(qapp, okno, monkeypatch):
     assert e.name.startswith('Foto_') and 'zahozene' in e.real and w2.viewer.cur.size == (200, 320)
 
 
+def test_zahozeni_vrati_puvodni_obraz_i_na_obrazovku(qapp, okno, monkeypatch):
+    """Zahodit, vrátit se do seznamu a otevřít znovu: dřív tam zůstal upravený obraz, jako by se uložil."""
+    from PySide6.QtWidgets import QMessageBox
+    w = okno()
+    was = w.viewer.view.img.copy()
+    w.viewer.apply(lambda im: im.point(lambda v: 255 - v), 'Negativ')
+    assert w.viewer.view.img != was
+    monkeypatch.setattr(QMessageBox, 'question', staticmethod(lambda *a, **k: QMessageBox.StandardButton.Discard))
+    w.do('back_to_list')
+    w.open_path(str(okno.folder / 'Foto.png'))
+    pump(qapp, .2)
+    assert w.mode == 'viewer' and not w.viewer.modified and w.viewer.view.img == was
+    w.do('dropped_edits')
+    assert w.mode == 'browser' and [e.name[:5] for e in w.browser.model.entries if e.kind == 'file'] == ['Foto_']
+
+
+def test_zrusene_ulozit_jako_upravu_nezahodi(qapp, okno, monkeypatch):
+    """Obrázek v archivu se ukládá přes okno Uložit jako. Uložit na dotaz a pak Zrušit: úprava musí zůstat."""
+    import zipfile
+
+    from PySide6.QtWidgets import QMessageBox
+
+    from picsviewer.ui import dlg_save
+    w = okno()
+    with zipfile.ZipFile(okno.folder / 'arch.zip', 'w') as z:
+        z.write(okno.folder / 'Foto.png', 'a.png')
+        z.write(okno.folder / 'Jina.png', 'b.png')
+    w.open_path(str(okno.folder / 'arch.zip'))
+    w.open_path(next(e.vpath for e in w.browser.model.entries if e.name == 'a.png'))
+    pump(qapp, .3)
+    w.do('rotate_right')
+    monkeypatch.setattr(QMessageBox, 'question', staticmethod(lambda *a, **k: QMessageBox.StandardButton.Save))
+    monkeypatch.setattr(dlg_save.SaveAsDialog, 'exec', lambda self: 0)
+    w.do('next')
+    w.do('back_to_list')
+    assert w.mode == 'viewer' and w.viewer.modified and w.viewer.current_entry().name == 'a.png'
+    out = okno.folder / 'venku.png'
+    monkeypatch.setattr(dlg_save.SaveAsDialog, 'exec', lambda self: 1)
+    monkeypatch.setattr(dlg_save.SaveAsDialog, 'values', lambda self: (str(out), 'PNG', {}, False))
+    monkeypatch.setattr(dlg_save.SaveAsDialog, 'whole', lambda self: False)
+    w.do('next')
+    pump(qapp, .3)
+    assert Image.open(out).size == (200, 320) and w.viewer.current_entry().name == 'b.png'
+
+
+def test_vypnuti_windows_ulozi_bez_dotazu(qapp, okno, monkeypatch):
+    w = okno()
+    w.do('rotate_right')
+    w.drafts.session_end()
+    assert len(list(okno.backup.glob('*.json'))) == 1 and w.viewer.modified
+
+
+def test_dotaz_rekne_co_a_odkud(qapp, okno, monkeypatch):
+    from PySide6.QtWidgets import QMessageBox
+    w = okno()
+    w.do('rotate_right')
+    _spadni(qapp, w)
+    os.utime(okno.folder / 'Foto.png', (1e9, 1e9))
+    seen = []
+    monkeypatch.setattr(QMessageBox, 'exec', lambda self: seen.append(self.text() + self.informativeText()))
+    monkeypatch.setattr(QMessageBox, 'clickedButton', lambda self: next(b for b in self.buttons() if b.text() == 'Zahodit'))
+    w2 = okno('Jina.png')
+    w2.drafts.offer()
+    assert '„Foto.png“' in seen[0] and 'Otočeno doprava' in seen[0] and 'starší podoby' in seen[0]
+    assert w2.drafts.store.left() == [] and len(list((okno.backup / 'zahozene').iterdir())) == 1
+
+
 def test_plny_disk_praci_nezastavi(qapp, okno, monkeypatch):
     w = okno()
     with monkeypatch.context() as m:
         m.setattr(draft.safeio, 'writing', lambda *a, **k: (_ for _ in ()).throw(OSError(28, 'plno')))
         w.do('rotate_right')
         w.drafts.save()
-        w.drafts.pool.shutdown(wait=True)
-        w.drafts.pool = None
+        w.drafts.wait()
     assert w.viewer.modified and not list(okno.backup.glob('*.json'))
     w.drafts.save()                                              # místo se uvolnilo: další pokus projde
-    w.drafts.pool.shutdown(wait=True)
-    w.drafts.pool = None
+    w.drafts.wait()
     assert len(list(okno.backup.glob('*.json'))) == 1

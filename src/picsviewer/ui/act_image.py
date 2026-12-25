@@ -19,6 +19,7 @@ class ImageActions:
         h.update({
             'save': self.act_save, 'save_as': self.act_save_as, 'batch': self.act_batch, 'print': self.act_print,
             'undo': self.act_undo, 'redo': self.act_redo, 'revert': v.revert, 'journal_clear': self.act_journal_clear,
+            'dropped_edits': lambda: self.drafts.show_dropped(),
             'crop': self.act_crop, 'resize': self.act_resize, 'canvas': self.act_canvas, 'rotate_any': self.act_rotate_any,
             'grayscale': lambda: self.edit(ops.grayscale, 'Stupně šedi'),
             'negative': lambda: self.edit(ops.invert, 'Negativ'),
@@ -229,8 +230,9 @@ class ImageActions:
             return
         from ..core.meta import short_size
         self.status_msg(f'Uloženo: {os.path.basename(path)} ({short_size(n)})')
+        self.viewer.exported = path
         if self.mode == 'viewer' and e is not None and os.path.normcase(path) == os.path.normcase(e.real):
-            self.viewer.discard_edits()
+            self.viewer.forget_edits()
             self._after_save(path)
         elif os.path.normcase(os.path.dirname(path)) == os.path.normcase(self.cwd or ''):
             self.refresh(quiet=True)
@@ -258,6 +260,7 @@ class ImageActions:
         if errors:
             QMessageBox.warning(self, 'Uložit jako', '\n'.join(errors))
         elif out:
+            self.viewer.exported = out[0]
             self.status_msg(f'Uloženo: {os.path.basename(out[0])}' + (f' až {os.path.basename(out[-1])}' if len(out) > 1 else ''))
         self.refresh(quiet=True)
 

@@ -24,6 +24,7 @@ SYNONYMA = {
     'batch': 'hromadně dávka přejmenovat mnoho souborů najednou',
     'delete': 'odstranit vymazat koš',
     'undo': 'vrátit krok zpět omyl obnovit',
+    'dropped_edits': 'neuložené ztracené smazané úpravy obnovit zachránit záloha pád',
     'compare': 'rozdíl porovnat dva obrázky',
     'dupes': 'duplicity stejné fotky podobné',
     'settings': 'možnosti předvolby konfigurace',

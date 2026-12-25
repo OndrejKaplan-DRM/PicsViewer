@@ -1,4 +1,4 @@
-"""Záloha rozdělaných úprav obrázku ve složce BackUp\\rozdelane: po pádu programu nebo výpadku proudu je příští start nabídne.
+"""Záloha rozdělaných úprav obrázku ve složce BackUp\\rozdelane: po pádu programu nebo výpadku proudu ji nabídne příští start.
 
 Jedna záloha = `<čas>_<číslo>.json` (soubor, strana, kroky) a obrázek PNG nebo TIFF vedle. Dokud program běží, drží zámek
 `<čas>_<číslo>.lock`; záloha bez živého zámku zbyla po pádu. Úpravy, které uživatel zahodil, se odloží do podsložky
@@ -18,6 +18,8 @@ from . import safeio
 
 KEEP_DAYS, KEEP_MB = 30, 500
 PNG = ('1', 'L', 'LA', 'I;16', 'P', 'RGB', 'RGBA')               # ostatní režimy barev (CMYK, Lab, F) umí jen TIFF
+WITH = ('icc_profile', 'transparency')                           # co patří k obrazu; údaje fotky vrátí originál
+FIELDS = {'soubor', 'jmeno', 'strana', 'kroky', 'geom', 'pixel', 'obrazek'}
 
 
 def _stamp(path):
@@ -29,7 +31,7 @@ def _stamp(path):
 
 
 class Draft:
-    """Záloha na disku. `about`: soubor, jmeno, strana, kroky, geom, pixel, stav (velikost a čas originálu), kdy, obrazek."""
+    """Záloha na disku. `about`: soubor, jmeno, strana, kroky, geom, pixel, dpi, stav (velikost a čas originálu), kdy, obrazek."""
 
     def __init__(self, base, about):
         self.base, self.about = Path(base), about
@@ -58,6 +60,10 @@ class Store:
         self.folder = Path(folder)
         self.mine = self._lock = None                            # záloha téhle instance programu
 
+    @property
+    def dropped(self):
+        return self.folder / 'zahozene'
+
     def write(self, img, path, page, steps, geom=(), pixel=True):
         """Uloží rozdělaný obrázek; předchozí zálohu téhle instance nahradí až hotová nová."""
         if self.mine is None:
@@ -68,18 +74,19 @@ class Store:
             self.mine = Draft(base, {})
         png, base = img.mode in PNG, self.mine.base
         out = Path(f'{base}.{"png" if png else "tif"}')
-        bare = img.copy()
-        bare.info = {}
-        with safeio.writing(str(out), durable=False) as tmp:
+        bare = img._new(img.im)                                  # týž obraz v paměti, jen vlastní údaje: hlavní vlákno s ním dál pracuje
+        bare.info = {k: img.info[k] for k in WITH if img.info.get(k) is not None}
+        with safeio.writing(str(out)) as tmp:
             bare.save(tmp, 'PNG', compress_level=1) if png else bare.save(tmp, 'TIFF')
-        self.mine.about = {'soubor': path, 'jmeno': os.path.basename(path), 'strana': page, 'kroky': list(steps), 'geom': list(geom),
-                           'pixel': bool(pixel), 'stav': _stamp(path), 'kdy': time.time(), 'obrazek': out.name}
+        self.mine.about = {'soubor': path, 'jmeno': os.path.basename(path), 'strana': page, 'kroky': list(steps),
+                           'geom': list(geom), 'pixel': bool(pixel), 'stav': _stamp(path), 'kdy': time.time(),
+                           'dpi': [float(v) for v in img.info.get('dpi') or ()], 'obrazek': out.name}
         safeio.write_bytes(f'{base}.json', json.dumps(self.mine.about, ensure_ascii=False).encode('utf-8'))
         Path(f'{base}.{"tif" if png else "png"}').unlink(missing_ok=True)
 
     def drop(self):
         """Uloženo, nebo vráceno do původního stavu: zálohu už nikdo nepotřebuje."""
-        if self.mine is not None:
+        if self.mine is not None and self.mine.about:
             self.mine.drop()
             self.mine.about = {}
 
@@ -88,13 +95,13 @@ class Store:
         d = draft or self.mine
         if d is None or not d.about or not d.image.exists():
             return ''
-        folder = self.folder / 'zahozene'
-        folder.mkdir(exist_ok=True)
+        self.dropped.mkdir(exist_ok=True)
         name = re.sub(r'[<>:"/\\|?*]+', '_', os.path.splitext(d.about['jmeno'])[0])[:60] or 'obrazek'
-        dst = folder / f'{name}_{time.strftime("%Y-%m-%d_%H-%M-%S")}{d.image.suffix}'
+        dst = self.dropped / f'{name}_{time.strftime("%Y-%m-%d_%H-%M-%S")}{d.image.suffix}'
         safeio.move_file(str(d.image), str(dst))
         d.drop()
-        self._tidy(folder)
+        d.about = {}
+        self._tidy()
         return str(dst)
 
     def close(self):
@@ -105,7 +112,7 @@ class Store:
     def left(self):
         """Zálohy, které zbyly po spadlém programu, od nejnovější."""
         out = []
-        for p in self.folder.glob('*.json'):
+        for p in list(self.folder.glob('*.json')) if self.folder.is_dir() else ():
             base = p.with_suffix('')
             if self.mine is not None and base == self.mine.base:
                 continue
@@ -114,16 +121,15 @@ class Store:
                 continue                                         # patří jinému běžícímu oknu
             lock.unlock()
             try:
-                d = Draft(base, json.loads(p.read_text(encoding='utf-8')))
-                if d.image.exists():
-                    out.append(d)
-            except (OSError, ValueError, KeyError):
+                about = json.loads(p.read_text(encoding='utf-8'))
+            except (OSError, ValueError):
                 continue
+            if isinstance(about, dict) and FIELDS <= about.keys() and (self.folder / about['obrazek']).is_file():
+                out.append(Draft(base, about))
         return sorted(out, key=lambda d: -d.about.get('kdy', 0))
 
-    @staticmethod
-    def _tidy(folder):
-        files = sorted(((f.stat().st_mtime, f.stat().st_size, f.path) for f in os.scandir(folder)), reverse=True)
+    def _tidy(self):
+        files = sorted(((f.stat().st_mtime, f.stat().st_size, f.path) for f in os.scandir(self.dropped)), reverse=True)
         room = KEEP_MB * 2**20
         for k, (when, size, path) in enumerate(files):
             room -= size

@@ -193,7 +193,7 @@ class FileActions:
             return
         def leave():
             if self.mode == 'viewer':
-                self.viewer.discard_edits()
+                self.viewer.abandon()
                 self.viewer.stop_animation()
         res = deleting.run(self, ents, recycle, before=leave)
         if res is None:

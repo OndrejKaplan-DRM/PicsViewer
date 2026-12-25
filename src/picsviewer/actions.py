@@ -60,6 +60,8 @@ ACTIONS = [
       'Vrátí poslední úpravu obrázku, a když žádná není, poslední změnu souboru (uložení, otočení, přejmenování…)'),
     A('redo', 'Znovu', 'Ctrl+Y; Ctrl+Shift+Z', 'Úpravy', 1, 'redo'),
     A('revert', 'Vrátit všechny úpravy obrázku', '', 'Úpravy', 2),
+    A('dropped_edits', 'Zahozené úpravy…', '', 'Úpravy', 2, '',
+      'Upravené obrázky, které se neuložily: program je drží ještě měsíc'),
     A('before_after', 'Před / po (čára, vedle sebe)', 'v:O', 'Úpravy', 1, 'beforeafter',
       'Porovná úpravy s originálem: příčná čára (táhne se myší), dva snímky vedle sebe, vypnuto'),
     A('journal_clear', 'Vymazat historii změn souborů…', '', 'Úpravy/Historie', 3),

@@ -60,6 +60,7 @@ class ViewerPane(QWidget):
         self.slide_timer = QTimer(self, timeout=self._slide_tick)
         self.fullscreen = False
         self.journal = None        # FileJournal, nastaví hlavní okno
+        self.exported = None       # kam zapsalo poslední „Uložit jako“ (None = zrušeno)
         self.view.action.connect(self.action)
         self.view.zoom_changed.connect(lambda z: self._emit_status())
         self.apply_settings()
@@ -305,6 +306,7 @@ class ViewerPane(QWidget):
     def apply(self, fn, label, geom=None, refit=True):
         if not self.can_edit():
             return False
+        self.stop_animation()
         st = self.hist[self.hpos]
         self.push(EditState(label, fn(st.img), st.geom + [geom] if geom else st.geom, st.pixel or not geom), refit)
         self.action.emit(f'status:{label} – Ctrl+Z vrátí')
@@ -314,7 +316,6 @@ class ViewerPane(QWidget):
 
     def push(self, state, refit=True):
         """Další krok úprav; vrácené kroky za ním zmizí."""
-        self.stop_animation()
         del self.hist[self.hpos + 1:]
         self.hist.append(state)
         self.hpos += 1
@@ -374,8 +375,7 @@ class ViewerPane(QWidget):
         if not self.modified:
             return True
         if not self.settings.get('view.confirm_unsaved'):
-            self.abandoned.emit()
-            return True
+            return self.abandon()
         from PySide6.QtWidgets import QMessageBox
         e = self.current_entry()
         how = ('přes otevřený soubor' if self.settings.get('files.save_mode') == 'overwrite' or not e
@@ -387,14 +387,32 @@ class ViewerPane(QWidget):
         if b == QMessageBox.StandardButton.Cancel:
             return False
         if b == QMessageBox.StandardButton.Save:
-            return self.save() is not False
-        self.abandoned.emit()
+            return bool(self.save())               # zrušené okno Uložit jako znamená zůstat u rozdělané práce
+        return self.abandon()
+
+    def abandon(self):
+        """Uživatel úpravy nechce. Hlavní okno z nich ještě odloží zálohu (ui/draftkeeper.py)."""
+        if self.modified:
+            self.abandoned.emit()
         self.discard_edits()
         return True
 
-    def discard_edits(self):
+    def forget_edits(self):
+        """Úpravy jsou uložené: historie začíná znovu, obrazovka zůstává."""
         if self.hist:
             self._set_history(self.hist[:1])
+
+    def discard_edits(self):
+        """Úpravy zmizí i z obrazovky, jinak by se při návratu k obrázku tvářily jako uložené."""
+        shown, r = self.modified, self.result
+        self.forget_edits()
+        if shown and r is not None and not r.error:
+            self.view.set_image(r.qimg, r.fit)
+
+    def _save_elsewhere(self):
+        self.exported = None
+        self.action.emit('save_as')
+        return self.exported
 
     def lossless_jpeg_possible(self):
         e = self.current_entry()
@@ -411,12 +429,10 @@ class ViewerPane(QWidget):
             self.action.emit('status:Není co uložit')
             return None
         if e.inner or not e.fmt or not e.fmt.writable:
-            self.action.emit('save_as')
-            return None
+            return self._save_elsewhere()
         if multiframe.is_pdf(e) and not multiframe.only_rotated(self.geom_ops, self.pixel_edit):
             self.action.emit('status:Do PDF jde zapsat jen otočení strany; upravenou stranu uložte jako obrázek')
-            self.action.emit('save_as')
-            return None
+            return self._save_elsewhere()
         if overwrite is None:
             overwrite = self.settings.get('files.save_mode') == 'overwrite'
         if overwrite and self._changed_outside(e):
@@ -450,7 +466,7 @@ class ViewerPane(QWidget):
             rec.commit()
         activity.get().log('ulozeno' if overwrite else 'verze', f'{steps} → {os.path.basename(target)} ({how})', target,
                            z=e.real, kroky=steps)
-        self.discard_edits()
+        self.forget_edits()
         self.action.emit(f'saved:{target}')
         if overwrite:
             self.action.emit(f'status:Uloženo {how}: {e.name}'
