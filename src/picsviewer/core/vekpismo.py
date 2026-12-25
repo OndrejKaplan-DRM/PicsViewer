@@ -218,7 +218,7 @@ def texts(cv2, np, mask, stroke):
         if used.isdisjoint(r) and fits(flat.h[r].max()) and (full < .92 if len(r) == 2 else usual and full < .7):
             good.append(r)
     used |= {i for r in good for i in r} | set(words)
-    loose = [i for i in np.flatnonzero(small).tolist() if i not in used]
+    loose = [i for i in np.flatnonzero(small | dash & (big <= d * .04)).tolist() if i and i not in used]    # závorka je vyšší než písmena
     out, areas, turns = np.zeros(n, np.int32), [], []
     for frame, turn, groups in ((flat, 0, good + [[i] for i in words]), (up, -90, tall)):
         found = frame.merge([frame.row(r) for r in groups])
