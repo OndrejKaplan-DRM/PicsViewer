@@ -224,7 +224,7 @@ def _merge_lines(cv2, np, lines, mask, dark, stroke, wave=0.0):
             size = hi - lo
             tol = .5 * max(stroke, a.w) + .8 + wave
             reach = 3 * stroke + 5
-            straight = np.abs(o1 - o2) <= np.maximum(.045 * size, .9 + wave)
+            straight = np.abs(o1 - o2) <= np.maximum(.045 * size, max(.9, .3 * stroke) + wave)
             near = (gap <= reach) & (np.maximum(np.abs(o1), np.abs(o2)) <= tol + .012 * np.maximum(gap, 0)) & straight
             near &= np.abs(p[:, 4] - a.w) <= .45 * np.maximum(p[:, 4], a.w) + 1
             for i in np.flatnonzero(near)[np.argsort(gap[near])]:

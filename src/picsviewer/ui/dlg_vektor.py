@@ -13,7 +13,7 @@ from PySide6.QtGui import QAction, QKeySequence, QShortcut
 from PySide6.QtWidgets import (QCheckBox, QDialog, QFileDialog, QFrame, QHBoxLayout, QLabel, QMenu, QMessageBox, QProgressBar,
                                QPushButton, QSlider, QSplitter, QTabWidget, QToolButton, QVBoxLayout)
 
-from ..core import vekedit, veksvg, versions
+from ..core import activity, vekedit, veksvg, versions
 from ..core.vektor import PAPER, Drawing, fmt, many
 from . import vekfiles, vektools
 from .icons import icon
@@ -45,7 +45,7 @@ class VectorDialog(EditActions, QDialog):
         self.path, self.back, self.pil, self.job, self.live = '', b'', None, None, LivePaint()
         self.options, self.clip, self._pasted = dict(VOLBY), [], 0
         self.known = vekfiles.digest(svg) if svg else None       # soubor `path`, jak ho program naposled viděl
-        self.rescue = vekfiles.Rescue(win.paths.backup / 'vykresy', f'{source}|{name}')
+        self.rescue = vekfiles.Rescue(win.paths.backup / 'vykresy', f'{source}|{name}', name)
         self._auto = QTimer(self, singleShot=True, interval=8000, timeout=self._autosave)
         self._grow = QTimer(self, interval=40, timeout=self._reveal)
         self._build()
@@ -491,6 +491,11 @@ class VectorDialog(EditActions, QDialog):
             if r == B.Cancel or r == B.Save and not self.save():
                 ev.ignore()
                 return
+            if r == B.Discard:                                   # omylem zahozená práce zůstane ještě měsíc v záloze
+                self._autosave()
+                kept = self.rescue.put_aside()
+                if kept:
+                    activity.get().log('zmena', f'Úpravy výkresu zahozeny, měsíc zůstanou v záloze {kept}', self.rescue.folder)
         self._auto.stop()
         self._grow.stop()
         self.find.stop()

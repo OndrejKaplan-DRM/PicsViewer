@@ -2,6 +2,7 @@
 import hashlib
 import io
 import os
+import re
 import time
 
 from ..core import activity, safeio, vekdxf, veksvg, versions
@@ -74,10 +75,11 @@ def export(win, d, path, kind, title=''):
 
 class Rescue:
     """Rozdělaný výkres se průběžně ukládá do složky BackUp\\vykresy, aby ho nevzal pád programu ani vypnutí počítače.
-    Po uložení nebo zahození se záloha smaže; když zbyla, editor ji při dalším otevření téhož souboru nabídne."""
+    Po uložení se záloha smaže; když zbyla, editor ji při dalším otevření téhož souboru nabídne. Zahozená práce se jen
+    odloží pod jménem originálu a časem, smaže se až po měsíci."""
 
-    def __init__(self, folder, key):
-        self.folder = str(folder)
+    def __init__(self, folder, key, name=''):
+        self.folder, self.name = str(folder), re.sub(r'[^\w.-]+', '_', os.path.splitext(name)[0])[:60] or 'vykres'
         name = hashlib.sha256(safeio.key(key).encode()).hexdigest()[:24]
         self.path = os.path.join(self.folder, name + '.svg')
 
@@ -106,8 +108,10 @@ class Rescue:
             pass
 
     def put_aside(self):
-        """Uživatel zálohu nechce: přejmenuje se, ať nepřekáží, a smaže se až po měsíci."""
+        """Uživatel rozdělanou práci nechce: přejmenuje se, ať nepřekáží, a smaže se až po měsíci. Vrací nové jméno."""
+        name = f'{self.name}_zahozeno_{time.strftime("%Y-%m-%d_%H-%M-%S")}.svg'
         try:
-            os.replace(self.path, f'{self.path[:-4]}_{int(time.time())}.svg')
+            os.replace(self.path, os.path.join(self.folder, name))
         except OSError:
-            pass
+            return ''
+        return name
