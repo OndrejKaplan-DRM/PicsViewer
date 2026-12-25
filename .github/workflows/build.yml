@@ -43,8 +43,8 @@ jobs:
           echo "PYTEST_RC=$?" >> $GITHUB_ENV
           tail -40 out/pytest.log
           exit 0
-      - name: Diagnostika pádu (cdb, jen když pytest spadl)
-        if: env.PYTEST_RC != '0'
+      - name: Diagnostika pádu (cdb, jen po pádu procesu; rc 1 = neprošlý test, tam stačí pytest.log)
+        if: env.PYTEST_RC != '0' && env.PYTEST_RC != '1'
         shell: pwsh
         env:
           QT_QPA_PLATFORM: offscreen

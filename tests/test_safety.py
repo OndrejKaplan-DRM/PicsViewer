@@ -90,9 +90,30 @@ def test_paths_folders_and_undo_migration(tmp_path):
     for d in (p.config, p.cache, p.logs, p.denik):
         assert d.is_dir()
     (p.temp / 'k').mkdir(parents=True)
+    (p.temp / 'volny.txt').write_text('x', encoding='ascii')
     p.clean_temp()
     assert p.temp.is_dir() and not os.listdir(p.temp)
     assert p.log.parent == p.logs
+
+
+def test_druhe_okno_nesmaze_rozdelanou_praci(tmp_path):
+    """Čtení textu běží a dvojklik spustí program podruhé: jeho úklid nesmí sáhnout na dočasné soubory prvního."""
+    import subprocess
+    import sys
+    from picsviewer.paths import Paths
+    home = str(tmp_path / 'home')
+    prvni = Paths(home)
+    d = prvni.temp_dir('ocr')
+    open(os.path.join(d, 'strana1.png'), 'wb').close()
+    druhy = 'import sys; from picsviewer.paths import Paths; p = Paths(sys.argv[1]); p.temp_dir("zbytek"); p.clean_temp()'
+    env = dict(os.environ, PYTHONPATH=os.pathsep.join(sys.path))
+    subprocess.run([sys.executable, '-c', druhy, home], check=True, env=env, timeout=60)
+    prvni.clean_temp()       # tlačítko Vyprázdnit Dočasné ve stejném okně
+    left = [n for n in os.listdir(prvni.temp) if not n.endswith('.lock')]
+    assert os.path.exists(os.path.join(d, 'strana1.png')) and left == [os.path.basename(d)], 'zbytek po skončeném má zmizet'
+    prvni.free_temp(d)
+    prvni.clean_temp()
+    assert not os.listdir(prvni.temp)
 
 
 # ---------- okno ----------

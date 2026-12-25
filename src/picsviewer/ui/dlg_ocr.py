@@ -91,7 +91,7 @@ class OcrDialog(QDialog):
         self.setWindowTitle('Přečíst text' + (f' – {label or entries[0].name}' if len(entries) == 1 else f' – {len(entries)} souborů'))
         self.setWindowFlag(Qt.WindowType.WindowMaximizeButtonHint, True)
         self.resize(1240, 820)
-        root = os.path.join(str(win.paths.temp), f'ocr_{time.time_ns()}')
+        root = win.paths.temp_dir('ocr')
         self.jobs = [OcrJob(self, e, os.path.join(root, str(i)), image, label) for i, e in enumerate(entries)]
         for j in self.jobs:
             j.changed.connect(self._job_changed)
@@ -363,7 +363,7 @@ class OcrDialog(QDialog):
         for j in self.jobs:
             j.cleanup()
         import shutil
-        shutil.rmtree(self.root, ignore_errors=True)
+        self.win.paths.free_temp(self.root)
         super().closeEvent(ev)
         self.deleteLater()
 

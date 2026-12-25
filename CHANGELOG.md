@@ -1,5 +1,12 @@
 # Změny
 
+## 1.7.0 (2026-12-25)
+
+- **Co je na obrázku** (Nástroje, nebo odkaz ve stavovém řádku): program pozná fotku, text, tabulku nebo formulář a výkres
+  (schéma, plán, mapu) a nabídne úpravy, které k němu patří. Druh jde v okně přepnout ručně; s označeným výřezem se
+  posuzuje jen výřez. U fotek se ve stavovém řádku nic nehlásí a nápověda jde vypnout v Nastavení → Prohlížení.
+- Převod čar na vektory program zatím neumí a okno to u výkresu říká.
+
 ## 1.6.0 (2026-12-25)
 
 - **Ukázky** (Nápověda → Ukázky): deset témat po zhruba minutě, dohromady 61 tipů, a jedenáctá volba namíchá 5 až 14 tipů
@@ -16,6 +23,8 @@
 - Panely Informace a Historie drží velikost a při přepínání se jen schovají. Dřív po druhém otevření fotky zůstala jejich
   lišta záložek viset přes obrázek.
 - Titulky panelů jsou bílé na modré, dřív byly černé a špatně čitelné.
+- Náhled sešitů XLSX z jiných programů (například z exportů) nezůstane prázdný a čísla mají formát z Excelu: částky bez
+  zaokrouhlení, oddělené tisíce, měna, procenta.
 
 ## 1.5.1 (2026-12-25)
 

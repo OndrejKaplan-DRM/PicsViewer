@@ -100,7 +100,6 @@ def main(argv=None):
     sys.excepthook = _excepthook(str(paths.log))
     from .core import activity
     act = activity.install(activity.Activity(paths.denik, paths.archive))
-    paths.clean_temp()
     from .core import winshell
     winshell.keep_com_alive()
     QGuiApplication.setHighDpiScaleFactorRoundingPolicy(Qt.HighDpiScaleFactorRoundingPolicy.PassThrough)
@@ -115,6 +114,7 @@ def main(argv=None):
     start = os.path.abspath(args.path) if args.path else None
     if start and not args.bench_start and settings.get('ui.single_instance') and instance.send_to_running(chan, start):
         return 0      # běžící okno soubor otevřelo (dvojklik v Průzkumníku)
+    paths.clean_temp()
     from .ui.mainwin import MainWindow
     win = MainWindow(paths, settings, start=start)
     win.show()

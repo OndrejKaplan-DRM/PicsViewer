@@ -20,6 +20,7 @@ from .act_undo import HistoryPanel, UndoActions
 from .sidepanels import SidePanels
 from .browser import BrowserPane
 from .panes import PaneLayout
+from .kindhint import KindHint
 from .panels import FavoritesPanel, FKeyBar, FolderTree, InfoPanel, PreviewPanel, StatusBarLabels
 from .thumbloader import ThumbLoader
 from .viewer import ViewerPane
@@ -209,6 +210,8 @@ class MainWindow(FileActions, ImageActions, UndoActions, ToolActions, TagActions
                                                                                      'zoom', 'page', 'ms')}))
         v.current_changed.connect(self._viewer_current)
         v.loaded.connect(self._viewer_loaded)
+        self.kind_hint = KindHint(self)
+        v.current_changed.connect(lambda _e: self.kind_hint.clear())
         v.view.pixel_info.connect(self._pixel_status)
         v.view.selection_changed.connect(self._sel_status)
         v.decoder.done.connect(self._preview_done)
@@ -445,6 +448,7 @@ class MainWindow(FileActions, ImageActions, UndoActions, ToolActions, TagActions
                 self.act_quick_sort()        # třídění končí s návratem do seznamu
             self.viewer.stop_animation()
             self.mode = 'browser'
+            self.kind_hint.clear()
             toolbars.fill(self)
             self._panes_to_browser()
             self.stack.setCurrentWidget(self.browser)
@@ -525,6 +529,7 @@ class MainWindow(FileActions, ImageActions, UndoActions, ToolActions, TagActions
         except OSError as e:
             QMessageBox.warning(self, 'Nastavení', f'Nastavení se nepodařilo uložit:\n{e}')
         self.loader.stop()
+        self.kind_hint.stop()
         self.viewer.shutdown()
         vfs.close_archives()
         super().closeEvent(ev)

@@ -162,6 +162,16 @@ qimgv – skok do další složky; macOS Quick Look – mezerník.
 - ☑ Panel nástrojů se základní sadou (seznam 11, prohlížeč 14 ikon), úplný panel jako volba.
 - ☑ Ukázky (Nápověda): 10 témat, 61 tipů, náhodná směs 5 až 14 tipů, ve cvičné složce.
 
+## 5h. Druh obsahu (1.7)
+
+- ☑ Co je na obrázku (Nástroje, odkaz ve stavovém řádku): fotka, text, tabulka nebo formulář, výkres (schéma, plán, mapa);
+  nabídka úprav podle druhu, ruční přepnutí, posouzení jen výřezu, vypnutí v Nastavení → Prohlížení.
+- Měření jádra `core/kind.py` (2026-12-25). Na čem se meze ladily: 51 obrázků a stran z paklu Boy-UseCases, 50 správně, jedna
+  „nejasné“. Mimo ladění: 25 z 25 fotek z testovacích dat OpenCV; 60 náhodných stran veřejných listin posouzených okem: 54
+  určených, z toho 1 zřejmá chyba (malá tabulka jako výkres, pak opravená) a 4 tabulky bez linek jako text, 6 stran (razítka,
+  podpisy, obálka) „nejasné“. Výkresy a mapy jen 6 souborů paklu a 4 cizí půdorysy, to je na jistotu málo.
+- ☐ Rozlišit schéma, plán a mapu mezi sebou; poznat tabulku bez linek.
+
 ## 6. Ukládání, převody, tisk
 
 | Funkce | Úroveň | Stav |
@@ -189,7 +199,7 @@ qimgv – skok do další složky; macOS Quick Look – mezerník.
 
 ## 8. Návrhy do dalších verzí (☐)
 
-- ☐ Etapy E6 a E7 podle `docs/ROZVAHA_1.3.md`: rozpoznání druhu obsahu, vektorizace schémat a map.
+- ☐ Etapa E7 podle `docs/ROZVAHA_1.3.md`: vektorizace schémat a map; z E6 hledání podle nakresleného vzoru.
 - ☐ Pořadí souborů stejné jako v okně Průzkumníku, dvojice RAW + JPEG jako jeden snímek, formát EXR.
 
 - ☐ Věrný náhled DOCX/XLSX přes nainstalovaný Office nebo LibreOffice (volitelné, pomalé).

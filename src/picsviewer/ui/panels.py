@@ -218,13 +218,14 @@ class FKeyBar(QWidget):
 
 
 class StatusBarLabels:
-    KEYS = ['pos', 'name', 'dims', 'size', 'zoom', 'page', 'pixel', 'sel', 'ms']
+    KEYS = ['pos', 'name', 'dims', 'size', 'zoom', 'page', 'kind', 'pixel', 'sel', 'ms']
 
     def __init__(self, statusbar):
         self.labels = {}
         for k in self.KEYS:
             lab = QLabel()
-            lab.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+            lab.setTextInteractionFlags(Qt.TextInteractionFlag.LinksAccessibleByMouse if k == 'kind' else
+                                        Qt.TextInteractionFlag.TextSelectableByMouse)
             statusbar.addPermanentWidget(lab, 2 if k in ('name', 'sel') else 0)
             self.labels[k] = lab
 

@@ -32,6 +32,7 @@ SYNONYMA = {
     'note': 'komentář poznámka popisek',
     'old_photos': 'sken skenování staré fotky album narovnat oříznout',
     'ocr': 'ocr text rozpoznat přečíst vytáhnout text sken dokument',
+    'kind': 'druh obsahu rozpoznat typ schéma plán mapa výkres tabulka text fotka co to je',
     'info': 'exif metadata vlastnosti informace',
     'ai_check': 'ai umělá inteligence vygenerováno původ',
     'problem': 'chyba nefunguje pomoc podpora hlášení',

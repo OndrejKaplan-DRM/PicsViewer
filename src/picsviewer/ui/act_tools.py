@@ -16,6 +16,7 @@ class ToolActions:
             'assoc': lambda: AssocDialog(self).exec(), 'contact_sheet': self.act_contact_sheet,
             'problem': self.act_problem, 'versions': self.act_versions, 'before_after': self.act_before_after,
             'save_over': self.act_save_over, 'old_photos': self.act_old_photos, 'ocr': self.act_ocr,
+            'kind': self.act_kind,
         }
 
     def act_old_photos(self, run=True):
@@ -51,6 +52,41 @@ class ToolActions:
         if run:
             dlg.show()
             dlg.open_or_start()
+        return dlg
+
+    def act_kind(self, run=True):
+        """Co je na obrázku: druh obsahu (celý obrázek, stránka nebo výřez) a úpravy, které k němu patří."""
+        from ..core import imageio, kind
+        from .kindhint import KindDialog
+        v, name = self.viewer, ''
+        if self.mode == 'viewer':
+            im, name = v.cur, getattr(v.current_entry(), 'name', '')
+            sel = v.view.sel
+            if im is not None and sel is not None and sel.width() > 63 and sel.height() > 63:
+                im = im.crop((sel.x(), sel.y(), sel.x() + sel.width(), sel.y() + sel.height()))
+                name += ' (výřez)'
+        else:
+            e = next((e for e in self.targets() if e.kind == 'file' and e.fmt), None)
+            im = None
+            if e is not None:
+                name = e.name
+                try:
+                    doc = imageio.open_doc(e)
+                    im = imageio.render(doc, 0)
+                    doc.detach()
+                except imageio.LoadError as err:
+                    self.status_msg(f'{name}: {err}')
+                    return None
+        if im is None:
+            self.status_msg('Co je na obrázku: vyberte nebo otevřete obrázek.')
+            return None
+        dlg = KindDialog(self, kind.classify(im), name)
+        if run:
+            dlg.exec()
+            if dlg.chosen:
+                if self.mode != 'viewer' and dlg.chosen in ('auto_adjust', 'enhance', 'grayscale', 'rotate_any', 'crop'):
+                    self.enter_viewer()
+                self.do(dlg.chosen)
         return dlg
 
     # ---------- bezpečí (1.3) ----------

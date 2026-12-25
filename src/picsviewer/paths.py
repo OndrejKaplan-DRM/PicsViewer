@@ -10,15 +10,24 @@ Pracovní složky programu (jasná jména, 1.3):
     PracovniDenik/   co se s programem dělo, den po dni (core/activity.py)
     Logy/            technické záznamy: chyby, pády, časy startu
     Archiv/          sbalené staré deníky a logy (zip po měsících)
-    Docasne/         dočasné soubory; maže se při startu
+    Docasne/         dočasné soubory; při startu se smaže, co nepatří běžícímu oknu
 """
 import json
 import os
 import shutil
 import sys
+import time
 from pathlib import Path
 
 APP_NAME = 'PicsViewer'
+
+
+def _lock(d: Path):
+    """Zámek vedle složky (`jmeno.lock`); po pádu programu ho Qt pozná jako opuštěný podle čísla procesu."""
+    from PySide6.QtCore import QLockFile
+    lock = QLockFile(f'{d}.lock')
+    lock.setStaleLockTime(0)
+    return lock
 
 
 def _is_writable(d: Path) -> bool:
@@ -65,6 +74,7 @@ class Paths:
         self.logs = self.home / 'Logy'
         self.archive = self.home / 'Archiv'
         self.temp = self.home / 'Docasne'
+        self._temp_locks = {}        # jméno složky → zámek (jen složky téhle instance)
         for d in (self.config, self.cache, self.logs, self.denik):
             d.mkdir(parents=True, exist_ok=True)
         self._migrate_undo()
@@ -88,9 +98,35 @@ class Paths:
         except (OSError, ValueError):
             pass
 
+    def temp_dir(self, prefix):
+        """Nová složka v Docasne se zámkem: dokud tenhle program běží, nesmaže ji ani jiné spuštěné okno."""
+        d = self.temp / f'{prefix}_{time.time_ns()}'
+        d.mkdir(parents=True)
+        lock = _lock(d)
+        lock.tryLock(0)
+        self._temp_locks[d.name] = lock
+        return str(d)
+
+    def free_temp(self, d):
+        """Konec práce se složkou z `temp_dir`: smazat a odemknout (co drží Windows, uklidí příští start)."""
+        shutil.rmtree(d, ignore_errors=True)
+        lock = self._temp_locks.pop(os.path.basename(d), None)
+        if lock is not None:
+            lock.unlock()
+
     def clean_temp(self):
-        shutil.rmtree(self.temp, ignore_errors=True)
+        """Smaže z Docasne zbytky po skončených programech; složky, se kterými se právě pracuje, nechá být."""
         self.temp.mkdir(parents=True, exist_ok=True)
+        items = {p.name for p in self.temp.iterdir()}
+        for name in {n.removesuffix('.lock') for n in items} - set(self._temp_locks):
+            p, lock = self.temp / name, _lock(self.temp / name)
+            if not lock.tryLock(0):
+                continue
+            if p.is_dir():
+                shutil.rmtree(p, ignore_errors=True)
+            else:
+                p.unlink(missing_ok=True)
+            lock.unlock()
         return self.temp
 
     @property

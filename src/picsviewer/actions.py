@@ -183,6 +183,8 @@ ACTIONS = [
     A('ai_scan', 'Najít obrázky se stopami AI ve složce…', '', 'Nástroje', 2),
     A('ocr', 'Přečíst text (OCR)…', 'Ctrl+Shift+T', 'Nástroje', 2, 'ocr',
       'Text z fotky nebo skenu přes OCR-boy: živý průběh, sporná slova barevně, schválení po jednom, uložení textu'),
+    A('kind', 'Co je na obrázku…', '', 'Nástroje', 2, '',
+      'Pozná fotku, text, tabulku nebo výkres (schéma, plán, mapu) a nabídne úpravy, které k němu patří'),
     A('old_photos', 'Digitalizace starých fotek…', 'Ctrl+Shift+G', 'Nástroje', 2, 'oldphoto',
       'Najde fotky na skenu, narovná je, ořízne a šetrně upraví (vybledlé barvy, nádech); originál skenu zůstane'),
     A('compare', 'Porovnat vedle sebe…', 'Ctrl+K', 'Nástroje', 1, 'compare',

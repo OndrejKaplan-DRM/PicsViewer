@@ -82,6 +82,7 @@ SCHEMA = {
     'view.color_manage': Opt('bool', True, 'Správa barev: převést vložený profil ICC do sRGB', 'Prohlížení'),
     'view.animate': Opt('bool', True, 'Přehrávat animace (GIF, WebP, APNG)', 'Prohlížení'),
     'view.fs_overlay': Opt('bool', True, 'Na celé obrazovce ukázat jméno a pořadí', 'Prohlížení'),
+    'view.kind_hint': Opt('bool', True, 'Ve stavovém řádku napovědět, co je na obrázku (text, tabulka, výkres)', 'Prohlížení'),
     'view.loupe': Opt('int', 3, 'Lupa (klávesa Z): zvětšení', 'Prohlížení', min=2, max=8, level=3),
     'view.slideshow_s': Opt('float', 3.0, 'Prezentace: interval (s)', 'Prohlížení', min=0.5, max=60),
     'view.confirm_unsaved': Opt('bool', True, 'Ptát se na uložení upraveného obrázku', 'Prohlížení'),

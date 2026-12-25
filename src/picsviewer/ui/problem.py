@@ -216,7 +216,7 @@ class ProblemDialog(QDialog):
         rows = []
         for title, d, what in (('BackUp', p.backup, 'zálohy pro Zpět / Znovu'), ('PracovniDenik', p.denik, 'co se dělo'),
                                ('Logy', p.logs, 'chyby, pády, časy startu'), ('Archiv', p.archive, 'sbalené staré dny'),
-                               ('Docasne', p.temp, 'maže se při startu'), ('cache', p.cache, 'miniatury')):
+                               ('Docasne', p.temp, 'maže se samo'), ('cache', p.cache, 'miniatury')):
             size, n = activity.folder_size(d) if os.path.isdir(d) else (0, 0)
             rows.append(f'<tr><td><b>{title}</b></td><td align=right>{meta.short_size(size)}</td>'
                         f'<td align=right>{_files(n)}</td><td>{what}</td></tr>')

@@ -73,7 +73,7 @@ class DemoWindow(MainWindow):
             if key in KEEP:
                 settings.set(key, owner.s.get(key))
         settings.set('files.confirm_delete', False)
-        self.root, self.real_log = root, activity.get()
+        self.root, self.real_log, self.owner_paths = root, activity.get(), owner.paths
         self.stage = self.player = None
         activity.install(activity.Activity(paths.denik, paths.archive))
         super().__init__(paths, settings, start=self.practice.folder)
@@ -139,7 +139,7 @@ class DemoWindow(MainWindow):
         super().closeEvent(ev)
         if ev.isAccepted():
             activity.install(self.real_log)
-            shutil.rmtree(self.root, ignore_errors=True)      # co drží Windows, smaže příští start (Docasne)
+            self.owner_paths.free_temp(self.root)
 
 
 def show(win, topic=None):
@@ -149,8 +149,7 @@ def show(win, topic=None):
         if not c.exec():
             return None
         topic = c.topic
-    root = os.path.join(str(win.paths.temp), f'ukazka_{time.time_ns()}')
-    os.makedirs(root, exist_ok=True)
+    root = win.paths.temp_dir('ukazka')
     demo = DemoWindow(win, root)
     demo.setWindowModality(Qt.WindowModality.ApplicationModal)     # hlavní okno zatím čeká, nic se neplete
     demo.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
