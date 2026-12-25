@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QFileDialog, QForm
                                QMessageBox, QPushButton, QSpinBox, QVBoxLayout)
 
 from ..core import imageio, meta, safeio, xmpmeta
+from ..core.vekgeo import MM_INCH
 from .thumbloader import pil_to_qimage
 from .winsize import fit
 
@@ -24,7 +25,7 @@ KEYS = ('cols', 'rows', 'gap_mm', 'caption', 'stars', 'header', 'fill', 'paper',
 
 
 def mm(v, dpi):
-    return v / 25.4 * dpi
+    return v / MM_INCH * dpi
 
 
 def grid(rect, cols, rows, gap, header_h, cap_h):
@@ -304,7 +305,7 @@ class ContactSheetDialog(QDialog):
                           + ('strana' if pages == 1 else 'strany' if pages < 5 else 'stran')
                           + f', {o["cols"] * o["rows"]} na stranu')
         from PySide6.QtGui import QPixmap
-        dpi = max(30, min(80, 470 / (page_size_mm(o)[1] / 25.4)))
+        dpi = max(30, min(80, 470 / (page_size_mm(o)[1] / MM_INCH)))
         img = page_image(self.src, o, 0, dpi)
         self.preview.setPixmap(QPixmap.fromImage(img))
 

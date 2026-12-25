@@ -13,7 +13,8 @@ from PySide6.QtWidgets import (QComboBox, QDialog, QHBoxLayout, QLabel, QListWid
 
 from ...core import ocrboy
 from .. import keys
-from ..winsize import fit
+from ..winsize import WORK, fit
+from ..zoomview import STEP
 from .ocrcanvas import OcrCanvas, OcrScroll
 from .ocrjob import CTENO, OcrJob
 from .ocrreview import ReviewPanel
@@ -93,7 +94,7 @@ class OcrDialog(QDialog):
         entries = entries if isinstance(entries, (list, tuple)) else [entries]
         self.setWindowTitle('Přečíst text' + (f' – {label or entries[0].name}' if len(entries) == 1 else f' – {len(entries)} souborů'))
         self.setWindowFlag(Qt.WindowType.WindowMaximizeButtonHint, True)
-        fit(self, 1240, 820)
+        fit(self, *WORK)
         root = win.paths.temp_dir('ocr')
         self.jobs = [OcrJob(self, e, os.path.join(root, str(i)), image, label) for i, e in enumerate(entries)]
         for j in self.jobs:
@@ -132,8 +133,8 @@ class OcrDialog(QDialog):
         top.addStretch(1)
         self.canvas = OcrCanvas()
         self.scroll = OcrScroll(self.canvas)
-        for t, tip, fn in (('−', 'Zmenšit (Ctrl + kolečko)', lambda: self.scroll.zoom_by(1 / 1.25)),
-                           ('+', 'Zvětšit (Ctrl + kolečko)', lambda: self.scroll.zoom_by(1.25)),
+        for t, tip, fn in (('−', 'Zmenšit (Ctrl + kolečko)', lambda: self.scroll.zoom_by(1 / STEP)),
+                           ('+', 'Zvětšit (Ctrl + kolečko)', lambda: self.scroll.zoom_by(STEP)),
                            ('Na šířku', 'Přizpůsobit šířce okna', self.scroll.fit)):
             b = QPushButton(t)
             b.setToolTip(tip)

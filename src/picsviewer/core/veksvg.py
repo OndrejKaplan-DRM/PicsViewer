@@ -42,14 +42,14 @@ def _text(x, y, rot, size, color, text, extra=''):
     turn = f' transform="rotate({_n(rot)} {_n(x)} {_n(y)})"' if abs(rot) > 1e-3 else ''
     rows = text.split('\n')
     body = escape(rows[0]) if len(rows) == 1 else ''.join(
-        f'<tspan x="{_n(x)}" y="{_n(y + (ASCENT + 1.25 * i) * size)}">{escape(r)}</tspan>' for i, r in enumerate(rows))
+        f'<tspan x="{_n(x)}" y="{_n(y + (ASCENT + vekgeo.LINE_H * i) * size)}">{escape(r)}</tspan>' for i, r in enumerate(rows))
     return (f'<text x="{_n(x)}" y="{_n(y + ASCENT * size)}" font-size="{_n(size)}" font-family="Arial, sans-serif" fill="{color}" '
             f'stroke="none"{turn}{extra}>{body}')
 
 
 def _outline(d, s, ident, color):
     h, polys = d.cuts[s.cut]
-    k = round(s.size, 3) * 1.25 / (h or 1)                        # stejné zaokrouhlení jako v `pack`
+    k = round(s.size, 3) * vekgeo.LINE_H / (h or 1)                        # stejné zaokrouhlení jako v `pack`
     turn = f' rotate({_n(s.rot)})' if abs(s.rot) > 1e-3 else ''
     path = ''.join('M' + ' '.join(f'{_n(round(x * 20) / 20)} {_n(round(y * 20) / 20)}' for x, y in p) + 'Z' for p in polys)
     return (f'<path{ident} fill="{color}" stroke="none" fill-rule="evenodd" '
@@ -85,10 +85,10 @@ def element(d, s):
         segs, arrows, (x, y, rot) = vekgeo.dim_parts(s, d.dim_text(s))
         inner = ''.join(f'<line x1="{_n(a[0])}" y1="{_n(a[1])}" x2="{_n(b[0])}" y2="{_n(b[1])}"/>' for a, b in segs)
         inner += ''.join(f'<polygon points="{_pts(p)}" fill="{color}" stroke="none"/>' for p in arrows)
-        inner += _text(x, y, rot, s.size or 12.0, color, d.dim_text(s)) + '</text>'
+        inner += _text(x, y, rot, s.size or vekgeo.DIM_SIZE, color, d.dim_text(s)) + '</text>'
         return f'<g{ident} class="kota"{_look(s)}>{note}{inner}</g>'
     x, y = s.pts[0]                                              # komentář: značka s textem v bublině
-    r = .6 * (s.size or 14.0)
+    r = .6 * (s.size or vekgeo.NOTE_SIZE)
     return (f'<circle{ident} cx="{_n(x)}" cy="{_n(y)}" r="{_n(r)}" fill="#ffe08a" stroke="{s.color or NOTE_COLOR}" '
             f'stroke-width="{_n(r / 5)}"><title>{escape(s.text)}</title></circle>')
 
@@ -114,7 +114,7 @@ def dumps(d, background=b'', clean=False):
     """SVG jako bajty. `background` = JPEG nebo PNG předlohy; uloží se jako skrytá vrstva, aby šlo pokračovat i jinde.
     `clean` = jen kresba: bez seznamu změn, předlohy a skrytých vrstev (na předání dál)."""
     w, h = d.size
-    unit = (lambda v: f'{v / d.dpi * 25.4:.2f}mm') if d.dpi else _n
+    unit = (lambda v: f'{v / d.dpi * vekgeo.MM_INCH:.2f}mm') if d.dpi else _n
     out = [HEAD + f'width="{unit(w)}" height="{unit(h)}" viewBox="0 0 {_n(w)} {_n(h)}" style="background:#fff">\n']
     if not clean:
         state = escape(json.dumps(_state(d), ensure_ascii=False, separators=(',', ':')))
@@ -230,7 +230,7 @@ def _take(d, q):
     s = replace(q.shape, note=q.note, layer=q.layer)
     if q.outline:
         n = max(d.cuts, default=0) + 1
-        d.cuts[n] = (s.size * 1.25, [list(p) for p in q.outline])
+        d.cuts[n] = (s.size * vekgeo.LINE_H, [list(p) for p in q.outline])
         s = replace(s, cut=n)
     return s
 

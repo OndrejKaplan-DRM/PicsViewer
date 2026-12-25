@@ -19,7 +19,8 @@ from ...shortcuts import WINDOWS
 from .. import keys
 from ..icons import icon
 from ..thumbloader import pil_to_qimage
-from ..winsize import fit
+from ..winsize import WORK, fit
+from ..zoomview import STEP
 from . import vekfiles, vektools
 from .vekactions import EditActions
 from .vekcanvas import VekCanvas
@@ -43,7 +44,7 @@ class VectorDialog(EditActions, QDialog):
         self.win, self.name, self.source, self.load, self.svg, self.page = win, name, source, load, svg, page
         self.setWindowTitle(f'Výkres – {name}')
         self.setWindowFlag(Qt.WindowType.WindowMaximizeButtonHint, True)
-        fit(self, 1240, 820)
+        fit(self, *WORK)
         self.path, self.back, self.pil, self.job, self.live = '', b'', None, None, LivePaint()
         self.options, self.clip, self._pasted, self._waits = dict(VOLBY), [], 0, 0
         self.known = vekfiles.digest(svg) if svg else None       # soubor `path`, jak ho program naposled viděl
@@ -150,8 +151,8 @@ class VectorDialog(EditActions, QDialog):
         self.fade.setToolTip('Jak silně prosvítá sken pod výkresem; úplně vlevo je jen výkres')
         self.fade.valueChanged.connect(self._fade)
         row.addWidget(self.fade)
-        button('−', 'Zmenšit (kolečko)', lambda: c.zoom_by(1 / 1.3))
-        button('+', 'Zvětšit (kolečko)', lambda: c.zoom_by(1.3))
+        button('−', 'Zmenšit (kolečko)', lambda: c.zoom_by(1 / STEP))
+        button('+', 'Zvětšit (kolečko)', lambda: c.zoom_by(STEP))
         self.btn_fit = button('Celý', 'Celý výkres do okna', c.fit)
         row.addWidget(keys.help_button(self, 'vector'))
         return row
@@ -183,7 +184,8 @@ class VectorDialog(EditActions, QDialog):
                 continue
             add(key, WINDOWS['vector'].keys[key][0], vektools.hint(key), lambda key=key: self.use(key)).setCheckable(True)
         add('meritko', 'Měřítko', 'Skutečná délka jedné čáry; od ní se pak počítají všechny míry a DXF', self.scale)
-        add('vzor', 'Najít podobné', 'Ukázat nebo nakreslit, co hledat: program najde ostatní výskyty, i otočené a zrcadlové', self.look).setCheckable(True)
+        add('vzor', 'Najít podobné', 'Ukázat nebo nakreslit, co hledat: program najde ostatní výskyty, i otočené a zrcadlové',
+            self.look).setCheckable(True)
         col.addStretch(1)
         return col
 

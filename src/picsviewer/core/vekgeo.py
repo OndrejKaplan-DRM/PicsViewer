@@ -7,6 +7,12 @@ import math
 import unicodedata
 from dataclasses import replace
 
+LINE_H = 1.25                                # výška řádku textu v násobku velikosti písma
+DIM_SIZE = 12.0                              # písmo kóty, když nemá vlastní velikost
+NOTE_SIZE = 14.0                             # značka komentáře, když nemá vlastní velikost
+WHOLE = 359.5                                # od kolika stupňů je oblouk celá kružnice
+MM_INCH = 25.4                               # milimetrů v palci
+
 # šířky znaků písma Arial v tisícinách velikosti; co tu není, má 556 (číslice a většina malých písmen)
 WIDTHS = {c: w for w, chars in {
     222: "ijlı", 191: "'", 260: '|', 278: ' !,./\\:;[]fItľ', 333: '-()`r²³', 334: '{}', 355: '"„“', 389: '*', 400: '°', 469: '^',
@@ -79,7 +85,7 @@ def dim_parts(s, text):
     a, b = dim_line(s)
     ln = dist(a, b) or 1.0
     ux, uy = (b[0] - a[0]) / ln, (b[1] - a[1]) / ln
-    h = s.size or 12.0
+    h = s.size or DIM_SIZE
     over = math.copysign(.35 * h, s.off or 1.0)                   # vynášecí čáry kousek přesahují
     nx, ny = uy, -ux
     segs = [(a, b)] + [(p, (q[0] + nx * over, q[1] + ny * over)) for p, q in zip(s.pts, (a, b)) if abs(s.off) > .1]
@@ -103,7 +109,7 @@ def text_len(text):
 def text_box(s):
     """Rohy textu (natočeného kolem levého horního rohu). Šířka je podle písma, u obrysů z předlohy změřená v `box_w`."""
     w = s.box_w or s.size * text_len(s.text)
-    h = s.size * 1.25 * max(1, s.text.count('\n') + 1)
+    h = s.size * LINE_H * max(1, s.text.count('\n') + 1)
     x, y = s.pts[0]
     r = math.radians(s.rot)
     ux, uy = math.cos(r), math.sin(r)

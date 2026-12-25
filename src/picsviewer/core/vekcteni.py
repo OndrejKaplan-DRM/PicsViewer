@@ -116,7 +116,7 @@ class Strips:
         np, s = self.np, self.home[cut]
         u, v = np.meshgrid((np.arange(w) - edge) / k + lo[0], (np.arange(h) - edge) / k + lo[1])     # body řádku → obrys
         v = v + np.interp(u[0], *base)
-        turn, z = math.radians(s.rot), s.size * 1.25 / (self.d.cuts[cut][0] or 1)
+        turn, z = math.radians(s.rot), s.size * vekgeo.LINE_H / (self.d.cuts[cut][0] or 1)
         c, q = math.cos(turn) * z, math.sin(turn) * z
         x = ((c * u - q * v + s.pts[0][0] + .5) * self.k - .5).astype(np.float32)                    # obrys → předloha
         y = ((q * u + c * v + s.pts[0][1] + .5) * self.k - .5).astype(np.float32)
@@ -181,7 +181,7 @@ class Strips:
             b = vekgeo.bbox(s)
             if no == cut or b[0] * k > x1 or b[2] * k < x0 or b[1] * k > y1 or b[3] * k < y0:
                 continue
-            turn, z = math.radians(s.rot), s.size * 1.25 / (self.d.cuts[no][0] or 1)
+            turn, z = math.radians(s.rot), s.size * vekgeo.LINE_H / (self.d.cuts[no][0] or 1)
             c, q = math.cos(turn) * z, math.sin(turn) * z
             glyphs = [np.array(p, float) @ np.array([[c, q], [-q, c]]) + s.pts[0] for p in self.d.cuts[no][1]]
             glyphs = [np.round((p * k - (x0, y0)) * 16).astype(np.int32) for p in glyphs]

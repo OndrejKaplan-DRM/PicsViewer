@@ -10,7 +10,7 @@ from ..core import imageio, meta, ops
 from . import keys
 from .imageview import ImageView
 from .thumbloader import pil_to_qimage
-from .winsize import fit
+from .winsize import WORK, fit
 
 
 class Pane(QFrame):
@@ -68,7 +68,7 @@ class CompareDialog(QDialog):
         super().__init__(parent)
         self.setWindowTitle('Porovnání obrázků')
         self.setWindowFlag(Qt.WindowType.WindowMaximizeButtonHint, True)
-        fit(self, 1280, 760)
+        fit(self, *WORK)
         km = getattr(parent, 'keymap', None)
         QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
         try:

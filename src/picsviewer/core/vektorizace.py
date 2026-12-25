@@ -14,6 +14,7 @@ import math
 from dataclasses import dataclass, field
 
 from . import vekpapir
+from .vekgeo import WHOLE
 from .vekpismo import outlines, shapes, slope, texts
 
 SIDE = 5000                       # delší strana při rozpoznávání; větší sken se zmenší
@@ -546,7 +547,7 @@ def level(t, pil):
         return round(img.width / 2 + x * c + y * s, 3), round(img.height / 2 - x * s + y * c, 3)
     for q in t.lines:
         (q.x1, q.y1), (q.x2, q.y2) = at(q.x1, q.y1), at(q.x2, q.y2)
-    t.arcs = [(*at(x, y), r, b - t.skew if e - b < 359.5 else b, e - t.skew if e - b < 359.5 else e, v) for x, y, r, b, e, v in t.arcs]
+    t.arcs = [(*at(x, y), r, b - t.skew if e - b < WHOLE else b, e - t.skew if e - b < WHOLE else e, v) for x, y, r, b, e, v in t.arcs]
     t.fills = [(f[0], *at(f[1], f[2]), f[3]) if f[0] == 'kruh' else (f[0], [at(*p) for p in f[1]]) for f in t.fills]
     for i, (x, y, bw, bh) in enumerate(t.texts):
         polys = [[at(x + u, y + v) for u, v in p] for p in t.glyphs[i]]

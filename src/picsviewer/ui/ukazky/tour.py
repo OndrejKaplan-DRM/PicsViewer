@@ -14,7 +14,7 @@ from ...paths import Paths
 from ...settings import SCHEMA, Settings
 from .. import icons
 from ..mainwin import MainWindow
-from ..winsize import fit
+from ..winsize import WORK, fit
 from . import tourtips
 from .demo import Practice
 from .tourstage import Player, Stage
@@ -153,7 +153,7 @@ def show(win, topic=None):
     demo = DemoWindow(win, root)
     demo.setWindowModality(Qt.WindowModality.ApplicationModal)     # hlavní okno zatím čeká, nic se neplete
     demo.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
-    demo.resize(min(1280, win.width()), min(820, win.height()))
+    demo.resize(min(WORK[0], win.width()), min(WORK[1], win.height()))
     demo.move(win.pos())
     demo.show()
     demo.play(topic)

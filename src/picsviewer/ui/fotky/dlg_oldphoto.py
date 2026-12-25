@@ -19,7 +19,8 @@ from ...settings import SCHEMA
 from .. import keys
 from ..busy import busy
 from ..icons import icon
-from ..winsize import fit
+from ..winsize import WORK, fit
+from ..zoomview import STEP
 from .curtain import Curtain
 from .oldphotoedit import FrameEdits
 from .oldphotojob import AheadJob, OpenJob, Options, Preview, Sheet, dpi_of, screen
@@ -36,7 +37,7 @@ class OldPhotoDialog(FrameEdits, Saving, QDialog):
         self.win, self.s, self.i, self.note = win, win.s, 0, note
         self.setWindowTitle('Digitalizace starých fotek')
         self.setWindowFlag(Qt.WindowType.WindowMaximizeButtonHint, True)
-        fit(self, 1300, 840)
+        fit(self, *WORK)
         self.memory = Memory(win.paths.backup / 'stare_fotky')
         self.sheets = [Sheet(e) for e in entries]
         self.pil = self.small = self.opening = self.saving = self.wish = None
@@ -131,8 +132,8 @@ class OldPhotoDialog(FrameEdits, Saving, QDialog):
         row.addSpacing(8)
         self.btn_again = button('Najít znovu', 'Vrátit rámečky tak, jak je našel program (jde vzít zpět)', self.again, 'refresh')
         row.addStretch(1)
-        button('−', 'Oddálit (kolečko myši)', lambda: v.zoom_by(1 / 1.3))
-        button('+', 'Přiblížit (kolečko myši); dvojklik na fotku ji přiblíží celou', lambda: v.zoom_by(1.3))
+        button('−', 'Oddálit (kolečko myši)', lambda: v.zoom_by(1 / STEP))
+        button('+', 'Přiblížit (kolečko myši); dvojklik na fotku ji přiblíží celou', lambda: v.zoom_by(STEP))
         self.btn_fit = button('Celý sken', 'Celý sken do okna (dvojklik vedle fotek)', v.fit)
         row.addWidget(keys.help_button(self, 'old_photos'))
         return row

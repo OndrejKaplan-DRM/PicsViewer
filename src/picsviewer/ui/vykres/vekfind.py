@@ -106,7 +106,8 @@ class FindPanel(QWidget):
     def from_selection(self):
         c = self.c
         shapes = [c.d.shapes[i] for i in sorted(c.sel) if c.d.shapes[i].kind in ('cara', 'lomena', 'kruh', 'oblouk')]
-        return self._use(hledani.from_shapes(shapes) if shapes else None, 'Nejdřív je potřeba vybrat čáry, obdélníky nebo kružnice, které mají být vzorem.')
+        return self._use(hledani.from_shapes(shapes) if shapes else None,
+                         'Nejdřív je potřeba vybrat čáry, obdélníky nebo kružnice, které mají být vzorem.')
 
     def _use(self, pattern, sorry):
         if pattern is None:

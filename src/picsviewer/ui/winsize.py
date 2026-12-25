@@ -8,6 +8,7 @@ from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import QFrame, QLabel, QScrollArea, QSizePolicy
 
 FRAME = (16, 40)        # rám a titulek, které k velikosti okna přidá Windows
+WORK = (1280, 820)      # okno na celou práci: hlavní, Výkres, Staré fotky, Čtení textu, Porovnání
 
 
 def room(win):

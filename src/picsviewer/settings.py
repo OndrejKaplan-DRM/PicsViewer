@@ -96,8 +96,8 @@ SCHEMA = {
     'files.save_mode': Opt('choice', 'version', 'Uložit (Ctrl+S) upravený obrázek', 'Soubory',
                            C('version=jako novou verzi vedle originálu (Foto_v02.0.jpg), originál nechat',
                              'overwrite=přes otevřený soubor (Ctrl+Z ho vrátí)'), level=1,
-                           tip='Verze se neřetězí: další úprava verze Foto_v02.0 dá Foto_v02.1, nová úprava originálu Foto_v03.0. Přes originál vždy uloží '
-                           'Soubor → Pokročilé → Uložit přes originál.'),
+                           tip='Verze se neřetězí: další úprava verze Foto_v02.0 dá Foto_v02.1, nová úprava originálu Foto_v03.0. '
+                           'Přes originál vždy uloží Soubor → Pokročilé → Uložit přes originál.'),
     'diary.keep_days': Opt('int', 30, 'Pracovní deník: dny ve složce, starší sbalit do Archivu', 'Soubory',
                            min=3, max=3650, level=3),
     'files.keep_meta': Opt('bool', True, 'Při ukládání zachovat EXIF a profil ICC', 'Soubory'),

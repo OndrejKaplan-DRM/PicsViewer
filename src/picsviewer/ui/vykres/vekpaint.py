@@ -32,7 +32,7 @@ def fit_text(s, text):
     r = QFontMetricsF(f).tightBoundingRect(text)
     if '\n' in text or r.height() <= 0 or not s.box_w:
         return replace(s, text=text, box_w=0.0)
-    h = s.size * 1.25
+    h = s.size * vekgeo.LINE_H
     tall, wide = h / r.height(), s.box_w / max(r.width(), 1)
     over = 1 + min(.1, .5 * s.size / s.box_w)                              # kolik smí text přečnívat; dlouhý řádek skoro nic
     k = min(1.1 * tall, wide) if wide > tall else min(tall, over * wide)   # široké písmo ať nepřeteče přes sousední čáry
@@ -111,11 +111,11 @@ class Painter:
             for t in arrows:
                 p.drawPolygon(QPolygonF([QPointF(*q) for q in t]))
             text = self.d.dim_text(s)
-            size = s.size or 12.0
+            size = s.size or vekgeo.DIM_SIZE
             over = (size * vekgeo.text_len(text) - text_width(text, size)) / 2     # šířka z tabulky × skutečná: vystředit
             self._rows(p, x, y, rot, size, text, c, over)
         elif s.kind == 'poznamka':
-            r = .6 * (s.size or 14.0)
+            r = .6 * (s.size or vekgeo.NOTE_SIZE)
             p.setPen(QPen(color or QColor(s.color or NOTE_COLOR), max(r / 5, px)))
             p.setBrush(QColor('#ffe08a'))
             p.drawEllipse(QPointF(*s.pts[0]), r, r)
@@ -145,7 +145,7 @@ class Painter:
         p.setFont(f)
         p.setPen(color)
         for i, row in enumerate(text.split('\n')):
-            p.drawText(QPointF(dx / k, 100 * (ASCENT + 1.25 * i)), row)
+            p.drawText(QPointF(dx / k, 100 * (ASCENT + vekgeo.LINE_H * i)), row)
         p.restore()
 
     def _text(self, p, s, color, px, boxes):
@@ -153,7 +153,7 @@ class Painter:
             self._rows(p, *s.pts[0], s.rot, s.size, s.text, color)
             return
         if s.cut in self.d.cuts:
-            k = s.size * 1.25 / (self.d.cuts[s.cut][0] or 1)
+            k = s.size * vekgeo.LINE_H / (self.d.cuts[s.cut][0] or 1)
             p.save()
             p.translate(*s.pts[0])
             p.rotate(s.rot)
@@ -182,7 +182,7 @@ def paper(d):
     """Velikost papíru v milimetrech: podle rozlišení skenu, jinak na A4."""
     w, h = d.size
     if d.dpi >= 50:
-        return w / d.dpi * 25.4, h / d.dpi * 25.4
+        return w / d.dpi * vekgeo.MM_INCH, h / d.dpi * vekgeo.MM_INCH
     k = min(210 / min(w, h), 297 / max(w, h))
     return w * k, h * k
 

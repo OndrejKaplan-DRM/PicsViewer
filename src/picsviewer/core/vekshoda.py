@@ -19,7 +19,7 @@ NAPODOBENINY = {'Ω': '0oOQ©G2', 'µ': 'uwpyi', '²': '2?*zZž"’', '³': '3?*
 CISLICE = {'0': 'oOQD', '1': 'lI|i!', '2': 'zZ', '5': 'sS', '6': 'b', '8': 'B', '9': 'g'}
 SMITKA = '|¦_~`•·'                           # linka nebo zrno papíru přečtené jako znak
 BEZNE = 'Ωµ²³°×≈±Ø⌀'                         # značky, které na výkresu čekáme: když je motor vidí, nejspíš tam jsou
-PISMO = re.compile(r'[^\w\s.,:;()\[\]/%+*="„“”\'&#<>-]|[^\W\d_a-zA-ZáčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]')     # znak mimo češtinu
+PISMO = re.compile(r'[^\w\s.,:;()\[\]/%+*="„“”\'&#<>-]|[^\W\d_a-zA-ZáčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]')     # mimo češtinu
 ZNACKA = re.compile(r'[A-ZČŠŽ]{1,3}\d{1,3}[a-z]?$')                     # R1, C12, TR3a
 CISLO = re.compile(r'[(±+-]?\d+([.,:/]\d+)*[).,;]?$')
 SLOVO = re.compile(r'[(„"]?([A-ZÁ-Ž]?[a-zá-ž]{3,}|[A-ZÁ-Ž]{2,}|mm|cm|dm|km|kg|do|na|od|po|ze|ve|se|pr|tl|st|bm)[).,:;“"]*$')

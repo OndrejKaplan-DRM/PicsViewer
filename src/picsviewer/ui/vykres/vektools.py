@@ -143,7 +143,9 @@ class DrawTool(Tool):
 
 
 class LineTool(DrawTool):
-    key, hint = 'cara', 'Čára: klik na začátek a na konec, další klik navazuje. Napsané číslo = délka, 1500<45 = délka a úhel. Esc nebo pravé tlačítko končí.'
+    key = 'cara'
+    hint = ('Čára: klik na začátek a na konec, další klik navazuje. Napsané číslo = délka, 1500<45 = délka a úhel. '
+            'Esc nebo pravé tlačítko končí.')
 
     def next(self, p):
         if geo.dist(self.base, p) > .01:

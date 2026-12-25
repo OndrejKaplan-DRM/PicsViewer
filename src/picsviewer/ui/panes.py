@@ -7,7 +7,7 @@ restoreState proto běží jen jednou, při startu.
 from PySide6.QtCore import QByteArray, Qt
 from PySide6.QtWidgets import QTabBar
 
-from .winsize import fit
+from .winsize import WORK, fit
 
 
 class PaneLayout:
@@ -16,7 +16,7 @@ class PaneLayout:
         if g:
             self.restoreGeometry(QByteArray.fromBase64(g.encode('ascii')))
         else:
-            fit(self, 1280, 820)
+            fit(self, *WORK)
         self._browser_state = None
         st = self.s.get_raw('Layout', 'state_browser')
         if st:

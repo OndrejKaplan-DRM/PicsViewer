@@ -144,7 +144,7 @@ class Drawing:
             v = sorted(v)
             return v[len(v) // 2] if v else other
         w = middle([s.w for s in self.shapes.values() if s.kind == 'cara' and s.layer == MAIN], max(1.0, max(self.size) / 1000))
-        h = middle([s.size * 1.25 / .716 if not s.text else s.size for s in self.shapes.values() if s.kind == 'text'],
+        h = middle([s.size * vekgeo.LINE_H / .716 if not s.text else s.size for s in self.shapes.values() if s.kind == 'text'],
                    max(self.size) / 70)
         return round(w, 1), round(h, 1)
 
@@ -322,7 +322,7 @@ def from_trace(t, source='', dpi=0.0):
         shapes.append(Shape('cara', ((q.x1, q.y1), (q.x2, q.y2)), layer=name, w=round(max(q.w, .5), 2),
                             dash=tuple(round(v, 1) for v in q.dash)))
     for cx, cy, r, a, b, w in t.arcs:
-        full = b - a >= 359.5
+        full = b - a >= vekgeo.WHOLE
         shapes.append(Shape('kruh' if full else 'oblouk', ((cx, cy),), layer=ROUND, r=r, a0=0.0 if full else a,
                             a1=360.0 if full else b, w=round(max(w, .5), 2)))
     for f in t.fills:
@@ -335,7 +335,7 @@ def from_trace(t, source='', dpi=0.0):
         if turn:                                                 # psané zdola nahoru: obrysy se uloží ve směru čtení
             glyphs, y, w, h = [[(h - v, u) for u, v in q] for q in glyphs], y + h, h, w
         d.cuts[n] = (float(h), glyphs)
-        shapes.append(Shape('text', ((x, y),), layer=TEXT, size=round(h / 1.25, 2), box_w=float(w), cut=n, rot=float(turn)))
+        shapes.append(Shape('text', ((x, y),), layer=TEXT, size=round(h / vekgeo.LINE_H, 2), box_w=float(w), cut=n, rot=float(turn)))
     d.layers = [Layer(n) for n in (MAIN, THIN, THICK, ROUND, FULL, TEXT) if n == MAIN or any(s.layer == n for s in shapes)]
     if t.paper:
         d.layers.append(Layer(PAPER, '#7aa7d9', visible=False))

@@ -9,6 +9,7 @@ from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import QWidget
 
+STEP = 1.3                                   # tlačítka + a −: o kolik se pohled zvětší
 SPACE = 'mezernik'                           # drží se mezerník, další tažení levým tlačítkem posouvá pohled
 
 

@@ -114,7 +114,7 @@ class _Writer:
         """Řádky textu; DXF chce levý dolní roh účaří a výšku velkých písmen."""
         c, q = math.cos(math.radians(rot)), math.sin(math.radians(rot))
         for i, row in enumerate(text.split('\n')):
-            up = (ASCENT + 1.25 * i) * size
+            up = (ASCENT + vekgeo.LINE_H * i) * size
             self.add(*self.head(s, 'TEXT'), *self.xy((x - up * q, y + up * c)), (40, float(size * .716 * self.k)), (1, _str(row)),
                      (50, float(-rot % 360)))
 
@@ -137,7 +137,7 @@ class _Writer:
                      (51, float(-s.a0 % 360)))
         elif s.kind == 'text' and not s.text and s.cut in d.cuts:
             h, polys = d.cuts[s.cut]
-            k, r = s.size * 1.25 / (h or 1), math.radians(s.rot)
+            k, r = s.size * vekgeo.LINE_H / (h or 1), math.radians(s.rot)
             c, q, (x0, y0) = k * math.cos(r), k * math.sin(r), s.pts[0]
             for p in polys:
                 self.poly(s, [(x0 + x * c - y * q, y0 + x * q + y * c) for x, y in p], True)
@@ -149,11 +149,11 @@ class _Writer:
                 self.line(s, a, b)
             for p in arrows:
                 self.solid(s, p)
-            self.text(s, x, y, rot, s.size or 12.0, d.dim_text(s))
+            self.text(s, x, y, rot, s.size or vekgeo.DIM_SIZE, d.dim_text(s))
         elif s.kind == 'poznamka':
-            r = .6 * (s.size or 14.0)
+            r = .6 * (s.size or vekgeo.NOTE_SIZE)
             self.add(*self.head(s, 'CIRCLE'), *self.xy(s.pts[0]), (40, float(r * self.k)))
-            self.text(s, s.pts[0][0] + 1.6 * r, s.pts[0][1] - r, 0.0, s.size or 14.0, s.text)
+            self.text(s, s.pts[0][0] + 1.6 * r, s.pts[0][1] - r, 0.0, s.size or vekgeo.NOTE_SIZE, s.text)
 
     # ---------- soubor ----------
     def run(self):

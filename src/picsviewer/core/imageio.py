@@ -457,8 +457,9 @@ def thumbnail(entry: vfs.Entry, px: int, shell=True):
 
 def _doc_crop(im, entry):
     """Miniatura textu: horní část stránky, aby bylo písmo čitelné (vložené miniatury se neořezávají)."""
+    from .office import PAGE_H, PAGE_W
     if entry.ext in ('.pptx', '.pptm', '.ppsx', '.epub', '.xlsx', '.xlsm', '.xltx', '.csv', '.tsv', '.ods', '.odp',
-                     '.odg') or abs(im.width / im.height - 910 / 1286) > 0.02:
+                     '.odg') or abs(im.width / im.height - PAGE_W / PAGE_H) > 0.02:
         return im      # snímky, obálky, oříznuté tabulky a vložené miniatury beze změny
     w, h = im.size
     if w <= h:

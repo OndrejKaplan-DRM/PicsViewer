@@ -6,7 +6,7 @@ import math
 import re
 from dataclasses import dataclass
 
-from . import vektor
+from . import vekgeo, vektor
 from .vektor import Shape
 
 INK = '{http://www.inkscape.org/namespaces/inkscape}'
@@ -232,7 +232,7 @@ def _px(v, default=0.0):
     m = re.match(r'\s*([-+\d.eE]+)\s*(\w*)', v or '')
     if not m:
         return default
-    k = {'mm': 96 / 25.4, 'cm': 96 / 2.54, 'in': 96, 'pt': 96 / 72, 'pc': 16}.get(m[2], 1)
+    k = {'mm': 96 / vekgeo.MM_INCH, 'cm': 96 / 2.54, 'in': 96, 'pt': 96 / 72, 'pc': 16}.get(m[2], 1)
     try:
         return float(m[1]) * k
     except ValueError:
@@ -343,7 +343,7 @@ class Reader:
             pts = [[apply(m, *p) for p in q[0]] for q in parts]
             x0, y0 = min(p[0] for q in pts for p in q), min(p[1] for q in pts for p in q)
             x1, y1 = max(p[0] for q in pts for p in q), max(p[1] for q in pts for p in q)
-            self._add(layer, key, note, Shape('text', ((x0, y0),), layer=layer, size=max(y1 - y0, .1) / 1.25, box_w=x1 - x0,
+            self._add(layer, key, note, Shape('text', ((x0, y0),), layer=layer, size=max(y1 - y0, .1) / vekgeo.LINE_H, box_w=x1 - x0,
                                               color=look['fill'] if look['fill'] != '#000000' else ''),
                       tuple([(x - x0, y - y0) for x, y in q] for q in pts))
             return
@@ -386,7 +386,7 @@ class Reader:
         groups = []                                              # řádky pod sebou se stejným začátkem = jeden text
         for x, y, s, t in rows:
             g = groups[-1] if groups else None
-            if g and abs(g[0] - x) < .1 and abs(y - g[4] - 1.25 * s) < .3 * s and s == g[2]:
+            if g and abs(g[0] - x) < .1 and abs(y - g[4] - vekgeo.LINE_H * s) < .3 * s and s == g[2]:
                 g[3] += '\n' + t
                 g[4] = y
             else:
