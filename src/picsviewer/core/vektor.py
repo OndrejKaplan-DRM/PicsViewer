@@ -133,6 +133,20 @@ class Drawing:
         q = self.layer(s.layer)
         return q is None or q.visible and not q.locked
 
+    def origin_cuts(self):
+        """Nepřepsané texty z předlohy podle čísla obrysů (když uživatel svůj přepis smaže)."""
+        return {s.cut: s for s in self.origin.values() if s.cut and not s.text}
+
+    def habits(self):
+        """Běžná tloušťka čáry a velikost písma výkresu: s nimi se kreslí nové tvary."""
+        def middle(v, other):
+            v = sorted(v)
+            return v[len(v) // 2] if v else other
+        w = middle([s.w for s in self.shapes.values() if s.kind == 'cara' and s.layer == MAIN], max(1.0, max(self.size) / 1000))
+        h = middle([s.size * 1.25 / .716 if not s.text else s.size for s in self.shapes.values() if s.kind == 'text'],
+                   max(self.size) / 70)
+        return round(w, 1), round(h, 1)
+
     def group_of(self, ids):
         """Vybrané tvary a s nimi celé jejich skupiny."""
         groups = {self.shapes[i].group for i in ids if i in self.shapes} - {0}
@@ -162,51 +176,47 @@ class Drawing:
 
     # ---------- změny ----------
     @contextmanager
-    def step(self, text, merge=False):
-        """Jedna vratná změna. `merge` = připojit k předchozí stejné, když je čerstvá (posun šipkami)."""
-        k = Step(self)
+    def step(self, text, merge=False, **meta):
+        """Jedna vratná změna. `merge` = připojit k předchozí stejné, když je čerstvá (posun šipkami). `meta` = nové
+        hodnoty měřítka, vrstev a podobně (`per_px`, `unit`, `layers`, `origin`…), které se vrátí spolu s tvary."""
+        k, old, new = Step(self), {n: _copy(getattr(self, n)) for n in meta}, {n: _copy(v) for n, v in meta.items()}
+        self._put({}, new)
         try:
             yield k
         except BaseException:
-            self._put(k.before)
+            self._put(k.before, old)
             raise
-        same = [i for i in k.after if k.before[i] == k.after[i]]
-        for i in same:
+        for i in [i for i in k.after if k.before[i] == k.after[i]]:
             del k.before[i], k.after[i]
-        if not k.after:
+        if not k.after and old == new:
             return
         last = self.changes[-1] if self.changes else None
         if merge and last and last.text == text and set(last.after) == set(k.after) and time.time() - last.t < 1.5 \
                 and last is not self.saved:
             last.after, last.t = k.after, time.time()
         else:
-            self.changes.append(Change(text, k.before, k.after))
+            self.changes.append(Change(text, k.before, k.after, (old, new) if old != new else ()))
         self.undone.clear()
 
     def set_meta(self, text, **values):
-        """Změna měřítka nebo vrstev (`per_px`, `unit`, `layers`) jako vratný krok."""
-        old = {k: _copy(getattr(self, k)) for k in values}
-        if old == values:
-            return
-        for k, v in values.items():
-            setattr(self, k, _copy(v))
-        self.changes.append(Change(text, meta=(old, {k: _copy(v) for k, v in values.items()})))
-        self.undone.clear()
+        """Změna měřítka nebo vrstev jako vratný krok."""
+        with self.step(text, **values):
+            pass
 
-    def _put(self, state):
+    def _put(self, state, meta=None):
         for i, s in state.items():
             if s is None:
                 self.shapes.pop(i, None)
             else:
                 self.shapes[i] = s
+        for n, v in (meta or {}).items():
+            setattr(self, n, _copy(v))
 
     def undo(self):
         if not self.changes:
             return None
         c = self.changes.pop()
-        self._put(c.before)
-        for k, v in (c.meta[0] if c.meta else {}).items():
-            setattr(self, k, _copy(v))
+        self._put(c.before, c.meta[0] if c.meta else None)
         self.undone.append(c)
         return c
 
@@ -214,24 +224,22 @@ class Drawing:
         if not self.undone:
             return None
         c = self.undone.pop()
-        self._put(c.after)
-        for k, v in (c.meta[1] if c.meta else {}).items():
-            setattr(self, k, _copy(v))
+        self._put(c.after, c.meta[1] if c.meta else None)
         self.changes.append(c)
         return c
 
     def later(self, change):
-        """Tvary z této změny, které se od té doby změnily znovu (jejich pozdější úprava by se vrácením ztratila)."""
-        return [i for i, s in change.after.items() if self.shapes.get(i) != s]
+        """Co z této změny se od té doby změnilo znovu (pozdější úprava by se vrácením ztratila): čísla tvarů a jména hodnot."""
+        meta = change.meta[1] if change.meta else {}
+        return [i for i, s in change.after.items() if self.shapes.get(i) != s] + [n for n, v in meta.items() if getattr(self, n) != v]
 
     def revert(self, change):
         """Vrátí jednu starší změnu, novější ponechá. Sama je novým krokem, takže jde vrátit zpátky."""
-        if change.meta:
-            self.set_meta(f'Vráceno: {change.text}', **change.meta[0])
-            return
-        with self.step(f'Vráceno: {change.text}') as k:
+        with self.step(f'Vráceno: {change.text}', **(change.meta[0] if change.meta else {})) as k:
             for i, s in change.before.items():
                 k.remove(i) if s is None else k.put(s)
+            for s in list(self.shapes.values()):                  # vrácením vrstev nesmí tvar přijít o tu svou
+                self.need_layer(s.layer)
 
     @property
     def dirty(self):
@@ -278,7 +286,7 @@ NOTE_COLOR = '#c07000'
 
 
 def _copy(v):
-    return [replace(q) for q in v] if isinstance(v, list) else v
+    return [replace(q) for q in v] if isinstance(v, list) else dict(v) if isinstance(v, dict) else v
 
 
 def fmt(v, digits=None):

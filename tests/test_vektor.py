@@ -1,5 +1,6 @@
 """Výkres z vektorů: geometrie tvarů, kroky změn, vrácení jedné změny, měřítko, výkres z rozpoznaného obrázku."""
 import math
+from dataclasses import replace
 
 import pytest
 
@@ -272,3 +273,40 @@ def test_zarovnani_a_kopie():
     assert geo.bbox(n[ids[0]]) == pytest.approx((0, 0, 10, 10))
     assert geo.bbox(vekedit.resize(d, ids[:1], 2)[ids[0]]) == pytest.approx((-5, -5, 15, 15))
     assert vekedit.flip(d, ids[:1])[ids[0]].pts[0] == (10, 0)
+
+
+def test_vrstva_a_tvary_se_vraceji_spolu():
+    d = Drawing(100, 100)
+    with d.step('A') as k:
+        a = k.put(line(0, 0, 9, 0))
+    layers = [vektor.Layer(vektor.MAIN), vektor.Layer('Rozvody', '#0000ff')]
+    with d.step('Přesun do nové vrstvy', layers=layers) as k:
+        k.put(replace(a, layer='Rozvody'))
+    layers[1].color = '#ff0000'                                  # cizí změna seznamu se výkresu nesmí dotknout
+    assert d.layer('Rozvody').color == '#0000ff' and len(d.changes) == 2
+    c = d.undo()
+    assert d.layer('Rozvody') is None and d.shapes[a.id].layer == vektor.MAIN
+    d.redo()
+    assert d.shapes[a.id].layer == 'Rozvody' and d.layer('Rozvody')
+    with d.step('Nová čára') as k:
+        k.put(line(5, 5, 9, 9, layer='Rozvody'))
+    assert d.later(c) == []
+    d.revert(c)                                                  # vrstvu potřebuje novější čára, proto zůstane
+    assert d.shapes[a.id].layer == vektor.MAIN and d.layer('Rozvody') is not None
+
+
+def test_nove_rozpoznani_jde_vratit():
+    from picsviewer.core import veksvg
+    d = Drawing(100, 100)
+    with d.step('A') as k:
+        a = k.put(line(0, 0, 9, 0))
+    d.origin = dict(d.shapes)
+    with d.step('Nové rozpoznání', origin={7: line(1, 1, 2, 2, id=7)}, size=(50.0, 60.0)) as k:
+        k.remove(a.id)
+        k.put(line(1, 1, 2, 2, id=7))
+    with d.step('Posun') as k:
+        k.put(line(3, 3, 4, 4, id=7))
+    e = veksvg.loads(veksvg.dumps(d))[0]
+    assert [c.text for c in e.changes] == ['Posun'] and e.mark(e.shapes[7]) == 'zmenene'
+    d.undo(), d.undo()
+    assert d.size == (100, 100) and d.origin == {a.id: a} and list(d.shapes) == [a.id]

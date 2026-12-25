@@ -223,6 +223,12 @@ MDI = {   # název ikony -> (Material Design Icons 6, barva)
     'note': ('note-text-outline', GOLD), 'oldphoto': ('image-auto-adjust', EDIT),
     'search': ('magnify', NAV), 'ocr': ('text-recognition', VIEW), 'tips': ('lightbulb-on-outline', GOLD),
     'pin': ('pin-outline', GRAY),
+    'vektor': ('vector-polyline-edit', EDIT), 'v_vyber': ('cursor-default-outline', GRAY), 'v_cara': ('vector-line', NAV),
+    'v_lomena': ('vector-polyline', NAV), 'v_obdelnik': ('vector-rectangle', NAV), 'v_kruznice': ('vector-circle-variant', NAV),
+    'v_oblouk': ('vector-curve', NAV), 'v_text': ('format-text', NAV), 'v_kota': ('arrow-expand-horizontal', VIEW),
+    'v_poznamka': ('comment-text-outline', GOLD), 'v_mereni': ('ruler', VIEW), 'v_meritko': ('ruler-square', VIEW),
+    'v_orez': ('content-cut', EDIT), 'v_protahnout': ('arrow-expand-right', EDIT), 'v_rozdelit': ('ray-start-end', EDIT),
+    'v_vzor': ('image-search-outline', AI),
 }
 ICON_PX = 18           # panel nástrojů (o ~10 % víc než klasických 16 px)
 

@@ -468,14 +468,15 @@ def _wave(np, parts, tol, side):
 
 
 # ---------- celek ----------
-def trace(pil, say=None, wave=None):
+def trace(pil, say=None, wave=None, show=None):
     """Rozpozná výkres. `say(podil, co)` hlásí postup, a když vrátí False, rozpoznávání skončí výsledkem None.
-    `wave` = o kolik bodů se smí čára prohnout a pořád být rovná (zvlněný papír); None = odhadne se samo."""
+    `wave` = o kolik bodů se smí čára prohnout a pořád být rovná (zvlněný papír); None = odhadne se samo.
+    `show(druh, data)` dostává průběžné nálezy v bodech obrázku: písmo, plné tvary, osy čar."""
     import cv2
     import numpy as np
 
     from . import vekgraf
-    say = say or (lambda part, what: None)
+    say, show = say or (lambda part, what: None), show or (lambda kind, data: None)
     g = np.asarray(pil.convert('L'))
     k = min(1.0, SIDE / max(g.shape))
     if k < 1:
@@ -489,6 +490,7 @@ def trace(pil, say=None, wave=None):
     if say(.2, 'Odděluje se písmo') is False:
         return None
     boxes, letters = texts(cv2, np, mask, stroke)
+    show('pismo', [tuple(v / k for v in b) for b in boxes])
     draw = mask & (1 - letters)
     if say(.3, 'Hledají se plné tvary') is False:
         return None
@@ -517,6 +519,7 @@ def trace(pil, say=None, wave=None):
                 _, cx, cy, r, q = kind
                 w = 2 * float(np.median(dist[(q[:, 1]).astype(int), (q[:, 0]).astype(int)]))
                 arcs.append((cx, cy, r, q, w))
+    show('osy', [(q.x1 / k, q.y1 / k, q.x2 / k, q.y2 / k) for q in lines])
     if say(.6, 'Zpřesňují se čáry') is False:
         return None
     lines += [Line(*q) for q in faint if not _in_text(q, boxes)]
@@ -547,3 +550,32 @@ def _scale(t, k):
     t.texts = [tuple(round(v * k) for v in b) for b in t.texts]
     t.glyphs = [[[(x * k, y * k) for x, y in c] for c in g] for g in t.glyphs]
     return t
+
+
+def level(t, pil):
+    """Srovná výkres i předlohu do vodorovna podle převažujícího směru čar. Vrací (výsledek, obrázek)."""
+    if abs(t.skew) < .02:
+        return t, pil
+    from PIL import Image
+    w, h = pil.size
+    rim = pil.convert('RGB').resize((64, 64)).crop((0, 0, 64, 4)).resize((1, 1)).getpixel((0, 0))
+    img = pil.convert('RGB').rotate(t.skew, Image.Resampling.BICUBIC, expand=True, fillcolor=rim)
+    img.info.update({q: v for q, v in pil.info.items() if q in ('dpi', 'icc_profile')})
+    a = math.radians(t.skew)
+    c, s = math.cos(a), math.sin(a)
+
+    def at(x, y):
+        x, y = x - w / 2, y - h / 2
+        return round(img.width / 2 + x * c + y * s, 3), round(img.height / 2 - x * s + y * c, 3)
+    for q in t.lines:
+        (q.x1, q.y1), (q.x2, q.y2) = at(q.x1, q.y1), at(q.x2, q.y2)
+    t.arcs = [(*at(x, y), r, b - t.skew if e - b < 359.5 else b, e - t.skew if e - b < 359.5 else e, v) for x, y, r, b, e, v in t.arcs]
+    t.fills = [(f[0], *at(f[1], f[2]), f[3]) if f[0] == 'kruh' else (f[0], [at(*p) for p in f[1]]) for f in t.fills]
+    for i, (x, y, bw, bh) in enumerate(t.texts):
+        polys = [[at(x + u, y + v) for u, v in p] for p in t.glyphs[i]]
+        pts = [p for q in polys for p in q] or [at(x, y), at(x + bw, y + bh)]
+        x0, y0 = min(p[0] for p in pts), min(p[1] for p in pts)
+        t.texts[i] = x0, y0, max(p[0] for p in pts) - x0, max(p[1] for p in pts) - y0
+        t.glyphs[i] = [[(u - x0, v - y0) for u, v in p] for p in polys]
+    t.size, t.skew = img.size, 0.0
+    return t, img

@@ -93,33 +93,39 @@ def element(d, s):
 
 
 def _state(d):
-    """Vše, co se do prvků SVG nevejde."""
+    """Vše, co se do prvků SVG nevejde. Změny před novým rozpoznáním se neukládají (patří k jiným tvarům a předloze)."""
     def group(q):
         return {str(i): pack(s) if s else None for i, s in q.items()}
+    start = max((i + 1 for i, c in enumerate(d.changes) if c.meta and 'origin' in c.meta[0]), default=0)
     return {'verze': 1, 'size': d.size, 'unit': d.unit, 'per_px': d.per_px, 'dpi': d.dpi, 'skew': round(d.skew, 4),
             'source': d.source, 'layers': [asdict(q) for q in d.layers], 'shapes': [pack(s) for s in d.shapes.values()],
             'origin': {str(i): pack(s) if d.shapes.get(i) != s else 1 for i, s in d.origin.items()},
             'cuts': {str(n): [round(h, 2), [[round(v * 20) for p in c for v in p] for c in polys]] for n, (h, polys) in d.cuts.items()},
             'changes': [{'text': c.text, 't': round(c.t), 'before': group(c.before), 'after': group(c.after),
-                         'meta': [_meta(q) for q in c.meta]} for c in d.changes[-KEEP:]]}
+                         'meta': [_meta(q) for q in c.meta]} for c in d.changes[start:][-KEEP:]]}
 
 
 def _meta(q):
     return {k: [asdict(v) for v in x] if k == 'layers' else x for k, x in q.items()}
 
 
-def dumps(d, background=b''):
-    """SVG jako bajty. `background` = JPEG nebo PNG předlohy; uloží se jako skrytá vrstva, aby šlo pokračovat i jinde."""
+def dumps(d, background=b'', clean=False):
+    """SVG jako bajty. `background` = JPEG nebo PNG předlohy; uloží se jako skrytá vrstva, aby šlo pokračovat i jinde.
+    `clean` = jen kresba: bez seznamu změn, předlohy a skrytých vrstev (na předání dál)."""
     w, h = d.size
     unit = (lambda v: f'{v / d.dpi * 25.4:.2f}mm') if d.dpi else _n
-    out = [HEAD + f'width="{unit(w)}" height="{unit(h)}" viewBox="0 0 {_n(w)} {_n(h)}">\n',
-           f'<metadata><pv:vykres>{escape(json.dumps(_state(d), ensure_ascii=False, separators=(",", ":")))}</pv:vykres></metadata>\n']
-    if background:
+    out = [HEAD + f'width="{unit(w)}" height="{unit(h)}" viewBox="0 0 {_n(w)} {_n(h)}">\n']
+    if not clean:
+        state = escape(json.dumps(_state(d), ensure_ascii=False, separators=(',', ':')))
+        out.append(f'<metadata><pv:vykres>{state}</pv:vykres></metadata>\n')
+    if background and not clean:
         mime = 'png' if background[:4] == b'\x89PNG' else 'jpeg'
         out.append('<g inkscape:groupmode="layer" inkscape:label="Předloha" sodipodi:insensitive="true" style="display:none">'
                    f'<image id="predloha" width="{_n(w)}" height="{_n(h)}" preserveAspectRatio="none" '
                    f'xlink:href="data:image/{mime};base64,{base64.b64encode(background).decode()}"/></g>\n')
     for lay in d.layers:
+        if clean and not lay.visible:
+            continue
         attr = '' if lay.visible else ' style="display:none"'
         attr += ' sodipodi:insensitive="true"' if lay.locked else ''
         out.append(f'<g inkscape:groupmode="layer" inkscape:label={quoteattr(lay.name)} stroke="{lay.color}" fill="none" '
