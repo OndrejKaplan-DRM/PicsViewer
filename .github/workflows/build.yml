@@ -49,9 +49,11 @@ jobs:
           QT_QPA_PLATFORM: offscreen
         run: |
           set +e
-          python -X faulthandler -m pytest -v -s tests > out/pytest.log 2>&1
-          echo "PYTEST_RC=$?" >> $GITHUB_ENV
-          tail -40 out/pytest.log
+          python -X faulthandler -m pytest -v -n 3 --dist loadfile --durations=30 tests > out/pytest.log 2>&1
+          RC=$?
+          if grep -q "crashed while running" out/pytest.log; then RC=99; fi   # spadl celý proces, ne jen test
+          echo "PYTEST_RC=$RC" >> $GITHUB_ENV
+          tail -60 out/pytest.log
           exit 0
       - name: Diagnostika pádu (cdb, jen po pádu procesu; rc 1 = neprošlý test, tam stačí pytest.log)
         if: env.PYTEST_RC != '0' && env.PYTEST_RC != '1'

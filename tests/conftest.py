@@ -7,6 +7,8 @@ import pytest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'src'))
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
+if os.name == 'nt':      # bez okna nemá Qt ve Windows žádné písmo a místo textu kreslí obdélníčky
+    os.environ.setdefault('QT_QPA_FONTDIR', os.path.join(os.environ.get('WINDIR', r'C:\Windows'), 'Fonts'))
 if sys.platform == 'win32':
     # platform.uname() se ve Windows ptá WMI (COM). Zavolat dřív než Qt: výsledek se uloží a pozdější volání
     # z knihoven už COM hlavního vlákna nerozhodí (offscreen Qt nemá OleInitialize, viz core/trash.py).
