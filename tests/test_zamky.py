@@ -10,7 +10,6 @@ from PIL import Image
 from picsviewer.core import fileops, vfs
 
 
-
 def held(path):
     out = []
     if not os.path.isdir('/proc/self/fd'):
@@ -90,9 +89,11 @@ def test_zobrazeny_soubor_neni_otevreny(win, qapp, tmp_path, name):
         assert win.viewer.page == 1 and held(p) == []
     if name.startswith('animace'):
         assert win.viewer.anim_doc is not None
-        first = win.viewer.anim_frame
-        pump(qapp, 0.25)
-        assert win.viewer.anim_frame != first
+        first, seen = win.viewer.anim_frame, set()
+        for _ in range(40):              # tři snímky po 60 ms se točí dokola: jeden pevný okamžik by mohl trefit zase první
+            pump(qapp, 0.03)
+            seen.add(win.viewer.anim_frame)
+        assert seen - {first}, 'animace stojí'
     new = fileops.rename(vfs.entry_for(p), 'nove' + os.path.splitext(name)[1])
     assert os.path.exists(new) and not os.path.exists(p)
 
