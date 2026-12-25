@@ -5,8 +5,6 @@ ani nastavení. Po poslední ukázce si jde funkce v tomtéž okně hned vyzkou�
 """
 import os
 import random
-import shutil
-import time
 
 from PySide6.QtCore import QSize, Qt
 from PySide6.QtWidgets import QDialog, QHBoxLayout, QLabel, QListWidget, QListWidgetItem, QPushButton, QVBoxLayout

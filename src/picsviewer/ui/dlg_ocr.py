@@ -362,7 +362,6 @@ class OcrDialog(QDialog):
             self.win._ocr = None
         for j in self.jobs:
             j.cleanup()
-        import shutil
         self.win.paths.free_temp(self.root)
         super().closeEvent(ev)
         self.deleteLater()

@@ -8,6 +8,7 @@ Postup (OpenCV, importuje se líně, 20–160 ms na obrázek):
 
 Meze pravidel jsou nastavené na paklu Boy-UseCases a ověřené na jiných obrázcích (viz docs/FUNKCE.md, oddíl Druh obsahu).
 """
+import importlib.util
 from collections import namedtuple
 
 import numpy as np
@@ -21,11 +22,8 @@ Kind = namedtuple('Kind', 'id sure why')
 
 
 def available():
-    try:
-        import cv2  # noqa: F401
-        return True
-    except ImportError:
-        return False
+    """Je k dispozici OpenCV? Jen se podívá, nenačítá ho (volá se z okna při každém obrázku)."""
+    return importlib.util.find_spec('cv2') is not None
 
 
 def _shrink(pil):

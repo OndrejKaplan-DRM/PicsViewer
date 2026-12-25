@@ -6,8 +6,12 @@
   (schéma, plán, mapu) a nabídne úpravy, které k němu patří. Druh jde v okně přepnout ručně; s označeným výřezem se
   posuzuje jen výřez. U fotek se ve stavovém řádku nic nehlásí a nápověda jde vypnout v Nastavení → Prohlížení.
 - Převod čar na vektory program zatím neumí a okno to u výkresu říká.
+- **Druhé spuštění programu nesmaže rozdělané čtení textu.** Dvojklik na další obrázek dosud při startu vyprázdnil složku
+  `Docasne` i s podklady, se kterými první okno zrovna pracovalo. Teď se maže jen to, co zbylo po skončených programech.
 
 ## 1.6.0 (2026-12-25)
+
+Samostatně nevyšla, změny jsou součástí 1.7.0.
 
 - **Ukázky** (Nápověda → Ukázky): deset témat po zhruba minutě, dohromady 61 tipů, a jedenáctá volba namíchá 5 až 14 tipů
   náhodně. Ukazatel sám kliká na skutečná tlačítka programu a u každého tipu je vidět klávesa i cesta v nabídce. Hraje se
@@ -28,7 +32,7 @@
 
 ## 1.5.1 (2026-12-25)
 
-Samostatně nevyšla, změny jsou součástí 1.6.0.
+Samostatně nevyšla, změny jsou součástí 1.7.0.
 
 Nic omylem nepřepsat ani nesmazat. Opravy k prověrce z 24. 12. (15 nálezů) a k jednomu dalšímu, na který se přišlo při opravě.
 
