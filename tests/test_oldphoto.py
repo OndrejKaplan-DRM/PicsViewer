@@ -100,6 +100,39 @@ def test_bily_okraj_papiru():
     assert O.without_rim(im) is im
 
 
+@pytest.mark.parametrize('kind', ['prouzek', 'nakrivo', 'polaroid', 'obloha', 'popsany'])
+def test_bily_okraj_u_skutecnych_fotek(kind):
+    """Proužek podkladu před papírem, fotka vytištěná trochu nakřivo, široký spodek, obloha splývající s papírem, datum na okraji."""
+    from PIL import ImageDraw
+    im, rim = alba.krajina(500, 360, 2, sky=(150, 160, 175)), (25, 25, 25, 25)
+    if kind == 'obloha':
+        im = alba.krajina(500, 360, 2, sky=(243, 240, 231))
+    paper = Image.new('RGB', (550, 480 if kind == 'polaroid' else 410), (244, 241, 232))
+    paper.paste(im, (25, 25))
+    if kind == 'polaroid':
+        rim = 25, 25, 25, 95
+    elif kind == 'nakrivo':
+        paper = Image.new('RGB', (550, 410), (244, 241, 232))
+        big = im.convert('RGBA').rotate(.6, expand=True, resample=Image.BICUBIC)
+        paper.paste(big, ((550 - big.width) // 2, (410 - big.height) // 2), big)
+    elif kind == 'prouzek':
+        paper.paste((104, 104, 106), (0, 402, 550, 410))
+        paper.paste((112, 112, 114), (0, 0, 5, 410))
+    elif kind == 'popsany':
+        ImageDraw.Draw(paper).text((230, 393), 'srpen 1975', fill=(60, 60, 90))
+    got = O.white_rim(paper)
+    assert all(b - 2 <= a <= b + 7 for a, b in zip(got, rim)), (got, rim)
+
+
+def test_svetla_fotka_bez_okraje_se_neorizne():
+    """Vybledlá obloha a zem jsou u kraje klidné a stejně světlé, ale rovnou hranou nekončí: okraj papíru to není."""
+    im = np.asarray(alba.krajina(560, 700, 3)).astype(float)
+    y, x = np.mgrid[0:700, 0:560]
+    fade = np.clip(np.minimum(np.minimum(x, 559 - x), np.minimum(y, 699 - y)) / 60, 0, 1)[..., None]           # k okrajům do ztracena
+    pale = Image.fromarray((im * fade + np.array((214, 205, 182)) * (1 - fade)).astype(np.uint8))
+    assert O.white_rim(pale) == (0, 0, 0, 0)
+
+
 # ---------- úprava ----------
 def test_uprava_je_setrna():
     im = alba.krajina(500, 360, 2)

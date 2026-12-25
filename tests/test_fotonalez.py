@@ -29,6 +29,15 @@ def test_sklo_skeneru_a_stin():
         assert max(abs(v) for v in alba.vedle(s.quad, t)) < 3.5, alba.vedle(s.quad, t)
 
 
+@pytest.mark.parametrize('shade', [6, 9, 11])
+def test_tmavy_podklad_a_siroky_stin(shade):
+    """Šedé víko a široký měkký stín: rámeček končí na papíru, i když je konec stínu taky hrana. Tmavá zem na fotce bez okraje
+    s nejširším stínem splývá, tam se to nežádá."""
+    scan, truth = alba.sklo(shade, (112, 112, 114))
+    for s, t in list(zip(match(Scene(scan).find(), truth), truth))[shade > 6:]:
+        assert max(abs(v) for v in alba.vedle(s.quad, t)) < 3.5, alba.vedle(s.quad, t)
+
+
 def test_zmenseny_sken_da_rohy_v_bodech_skenu():
     scan, truth = alba.sklo()
     small = scan.resize((scan.width // 2, scan.height // 2), Image.BOX)

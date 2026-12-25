@@ -208,10 +208,13 @@ def _plain(pil):
 
 
 def white_rim(pil):
-    """Kolik bodů (vlevo, nahoře, vpravo, dole) zabírá bílý okraj papíru kolem fotky. Bez okraje samé nuly."""
+    """Kolik bodů (vlevo, nahoře, vpravo, dole) zabírá bílý okraj papíru kolem fotky. Bez okraje samé nuly.
+
+    Okraj je světlý papír, který na třech stranách končí rovnou hranou. Obloha splývající s papírem hranu nemá, a proto nerozhoduje:
+    na takové straně se bere šířka ostatních. Tenký proužek podkladu nebo stínu před papírem nevadí, ořízne se s ním."""
     import cv2
     import numpy as np
-    k = min(1.0, 700 / max(pil.size))
+    k = min(1.0, 900 / max(pil.size))
     im = pil.convert('RGB')
     if k < 1:
         im = im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.Resampling.BOX)
@@ -220,22 +223,47 @@ def white_rim(pil):
     if min(h, w) < 40:
         return 0, 0, 0, 0
     views = [a.transpose(1, 0, 2), a, a[:, ::-1].transpose(1, 0, 2), a[::-1]]
-    e = max(2, round(.006 * min(h, w)))
-    tint = [np.median(v[e:2 * e, 2 * e:-2 * e], axis=(0, 1)) for v in views]
-    paper = np.median(tint, axis=0)
-    if paper[0] < 150 or sum(float(np.abs(t - paper).max()) < 10 for t in tint) < 3:
+    near = max(4, round(.025 * min(h, w)))                        # kde papír začíná nejpozději
+    tint = []
+    for v in views:                                               # barva papíru: nejsvětlejší z klidných řádků u kraje
+        rows = v[1:near, near:-near]
+        mid = np.median(rows, axis=1)
+        calm = (np.abs(rows - mid[:, None]).max(axis=2) < 8).mean(axis=1) > .7
+        tint.append(mid[calm][int(np.argmax(mid[calm][:, 0]))] if calm.any() else None)
+    known = [t for t in tint if t is not None]
+    paper = np.median(known, axis=0) if len(known) > 2 else np.zeros(3)
+    light = [t is not None and float(np.abs(t - paper).max()) < 12 for t in tint]
+    if paper[0] < 150 or sum(light) < 3:
         return 0, 0, 0, 0                                         # okraje se liší, takže to papír kolem fotky není
-    deep = []
-    for v in views:
-        like = (np.abs(v[:v.shape[0] // 4, 2 * e:-2 * e] - paper).max(axis=2) < 14).mean(axis=1)
-        out = np.flatnonzero(like[e:] < .9)
-        deep.append(e + int(out[0]) if len(out) else 0)
-    known = sorted(d for d in deep if d > e)
-    if len(known) < 3:
+    deep = [_rim_end(np, v[:v.shape[0] // 4, near:-near], paper, near) if on else 0 for v, on in zip(views, light)]
+    seen = sorted(d for d in deep if d)
+    if len(seen) < 3:
         return 0, 0, 0, 0
-    usual = known[len(known) // 2]
-    deep = [d if d <= 2.5 * usual else usual for d in deep]       # přepálená obloha splývá s papírem
-    return tuple(int(math.ceil((d + 1) / k)) if d > e else 0 for d in deep)
+    deep = [seen[len(seen) // 2] if on and not d else d for d, on in zip(deep, light)]
+    return tuple(int(math.ceil((d + 1) / k)) if d else 0 for d in deep)
+
+
+def _rim_end(np, v, paper, near):
+    """Hloubka, ve které papír podél strany končí rovnou hranou; smí být o kousek nakřivo. Bez takové hrany 0."""
+    like = np.abs(v - paper).max(axis=2) < 14
+    start = np.where(like[:near + 1].any(axis=0), like[:near + 1].argmax(axis=0), -1)
+    row = np.arange(len(v))[:, None]
+    gone = ~like & (row > start) & (start >= 0)
+    gone[:-1] &= ~like[1:]                                        # zrnko prachu není konec papíru
+    end = np.where(gone.any(axis=0), gone.argmax(axis=0), -1)
+    x, best = np.linspace(-.5, .5, v.shape[1]), (0, 0.0, 0.0)
+    ok = end > 0
+    if ok.mean() < .4:
+        return 0
+    for skew in np.arange(-.02, .0201, .0025) * v.shape[1]:       # do 1,2° k papíru
+        level = end[ok] - skew * x[ok]
+        for at in np.unique(np.round(level)):
+            n = int((np.abs(level - at) <= 1.5).sum())
+            if n > best[0]:
+                best = n, float(at), float(skew)
+    n, at, skew = best
+    early = float((end[ok] < at + skew * x[ok] - 3).sum()) / v.shape[1]
+    return at + abs(skew) / 2 if n >= .4 * v.shape[1] and early < .25 and at > 2 else 0
 
 
 def without_rim(pil):

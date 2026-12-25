@@ -20,6 +20,7 @@ LEVELS = (1.0, 1.5, 2.2, 3.2, 4.6, 6.5, 9.0)  # jak velký skok jasu ještě pat
 LEAST = .008                                 # nejmenší fotka jako díl plochy skenu
 RIM = 6                                      # okolí návrhu v narovnaném obrázku
 LONG = 3.6                                   # nejvyšší poměr stran (delší jsou popisky)
+PAPER = 185                                  # jas (0 až 255), pod kterým proužek vedle fotky není bílý okraj papíru
 
 
 @dataclass(frozen=True)
@@ -143,14 +144,15 @@ class Edges:
             line = self.cv2.blur(hit.astype(np.float32), (5, 1)) * 5                   # podíl vzorků s hranou do jednoho bodu
             part = np.minimum(line, 1).mean(axis=0)
             good = [j for j in range(4, len(off) - 4) if part[j] > .75 and part[j] >= part[j - 4:j + 5].max() - .02]
-            near = [j for j in good if abs(off[j]) <= 3]
-            if not near:
+            near, force = [j for j in good if abs(off[j]) <= 3], jump.mean(axis=0)
+            here = max(near, key=lambda j: part[j] - .02 * abs(off[j])) if near else int(np.argmin(np.abs(off)))
+            shade = [j for j in good if near and 1.5 <= off[here] - off[j] <= 5.5 and self._shade(col[:, j:here + 1], base)
+                     or 2.5 <= off[here] - off[j] <= 9 and force[j] > 5 * force[here] and self._bare(col[:, j:here + 1], base)]
+            if shade:
+                here = max(shade, key=lambda j: force[j])
+            elif not near:
                 lines.append((a, b))
                 continue
-            here = max(near, key=lambda j: part[j] - .02 * abs(off[j]))
-            shade = [j for j in good if 1.5 <= off[here] - off[j] <= 5.5 and self._shade(col[:, j:here + 1], base)]
-            if shade:
-                here = max(shade, key=lambda j: jump[:, j].mean())
             ends = []
             for half in (slice(0, len(t) // 2), slice(len(t) // 2, None)):
                 w = (jump * hit)[half, here - 3:here + 4].sum(axis=0) + 1e-6
@@ -172,6 +174,16 @@ class Edges:
         if n > 6 and ramp[int(.8 * len(ramp))] - ramp[int(.3 * len(ramp))] < 2.5:
             return False                                         # stejnoměrný pruh je bílý okraj papíru
         return 3 < base[0] - mid[0] < 120 and float(np.abs(mid - base)[1:].max()) < 14 and even > .85
+
+    def _bare(self, col, base):
+        """Je mezi výraznou hranou a místem, kde rámeček leží, jen podklad nebo stín? Světlý pruh může být okraj papíru, ten patří k fotce."""
+        np, n = self.np, col.shape[1]
+        if base is None:
+            return False
+        inner = col[:, 5:-2] if n > 9 else col[:, -3:-1]         # výrazná hrana je rozmazaná, kus vedle ní se nepočítá
+        mid = np.median(inner, axis=(0, 1))
+        even = float((np.abs(inner - np.median(inner, axis=0)).max(axis=2) < 10).mean())
+        return mid[0] < PAPER and -14 < base[0] - mid[0] < 120 and float(np.abs(mid - base)[1:].max()) < 14 and even > .85
 
     def level(self, q):
         """Návrh narovnaný na obdélník i s okolím RIM bodů: (barvy, převod do něj)."""
