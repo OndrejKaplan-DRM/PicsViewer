@@ -214,13 +214,13 @@ Ukázka „Přepsat popisky“ i samotest (`selftest_v19.py`, snímek `shot_text
 `git push origin origin/vektory:main`, po asi 12 minutách zkontrolovat `ci-results` (`status.txt`, `selftest.json`, snímky včetně
 `shot_texty.png`) a vydání, potom krátká zpráva Ondřejovi.
 
-**Rozdělané pro 1.10 (větev `sada`):** nabídka „Otevřít v…“ pro PDF-boy, OCR-boy a Paint-Boy. Dohoda řady je v PDF-boy
-`docs/SADA_BOY.md` (tvar `nastroj.json`, kde se hledá, zástupné symboly); vzor kódu PDF-boy `core/suite.py`, Paint-Boy
-`src/App/Suite.cs`. PicsViewer zatím `nastroj.json` nemá, sourozenci ho poznají jen podle `PicsViewer.exe`. Plán: jádro
-`core/suite.py` (popis, hledání, spuštění; `core/ocrboy.py` ho použije místo vlastního hledání), nabídka v menu Soubor a v místní
-nabídce plněná až při otevření, soubor s neuloženými úpravami se nepředá potichu ve staré podobě, formát, který sourozenec nečte,
-se předá jako kopie PNG do `_PicsViewer\_output`, sestavení zapíše `nastroj.json` vedle exe a samotest ho zkontroluje. Slovesa
-pro ostatní: otevřít, převést výkres na čáry, narovnat staré fotky.
+**Rozdělané pro 1.10 (větev `sada`, vychází z `vektory`):** nabídka „Otevřít v…“ (Ctrl+J) a popis `nastroj.json` podle dohody řady
+(PDF-boy `docs/SADA_BOY.md`). Hotové: `core/suite.py` (popis, hledání, spuštění; používá ho i `core/ocrboy.py`), `ui/act_open.py`
+(nabídka, dotaz na neuložené úpravy, kopie v PNG pro formát, který program nečte), přepínače `--vykres` a `--stare-fotky` (i do
+běžícího okna přes `ui/instance.py`), zápis popisu při sestavení, `selftest_v110.py`, testy `test_suite.py` a `test_open_in.py`,
+seznam změn. Zbývá: celá sada testů a zkouška ve Windows (větev `zkouska`), prohlédnout `shot_otevrit_v.png`, tip v ukázkách,
+řádek v `docs/FUNKCE.md`, zkouška se skutečným PDF-boyem a Paint-Boyem v CI (jejich vydání jsou veřejná), říct vláknům
+PDF-boye a Paint-Boye, že PicsViewer popis od 1.10 má.
 
 1. Výkres: čisté kružnice z ruční kresby, otevření DXF. Z E6 chybí rozlišení schéma × plán × mapa; tabulky bez linek se čtou jako
    text. Chybí skutečné katastrální mapy a výkresy na zkoušku (čeká se na ně od Ondřeje).
