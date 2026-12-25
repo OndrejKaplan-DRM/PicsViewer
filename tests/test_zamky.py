@@ -111,3 +111,50 @@ def test_udaje_zustanou_i_po_zavreni_souboru(tmp_path):
     assert held(p) == []
     assert meta.gather(e, doc, doc._pil, im) == before
     assert 'Meopta' in str(before) and '1975' in str(before)
+
+
+def _zabalit(p, src):
+    if p.endswith('.zip'):
+        import zipfile
+        with zipfile.ZipFile(p, 'w', zipfile.ZIP_DEFLATED) as z:
+            for f in src:
+                z.write(f, 'album/' + os.path.basename(f))
+    elif p.endswith('.7z'):
+        import py7zr
+        with py7zr.SevenZipFile(p, 'w') as z:
+            for f in src:
+                z.write(f, 'album/' + os.path.basename(f))
+    else:
+        import tarfile
+        with tarfile.open(p, 'w:gz' if p.endswith('gz') else 'w') as t:
+            for f in src:
+                t.add(f, 'album/' + os.path.basename(f))
+
+
+@pytest.mark.parametrize('name', ['album.zip', 'album.tar', 'album.tar.gz', 'album.7z'])
+def test_archiv_neni_otevreny(win, qapp, tmp_path, name):
+    """Archiv v seznamu (s obálkou) i po prohlédnutí fotky uvnitř jde smazat; obsah se čte pokaždé celý a správně."""
+    pics = tmp_path / 'zdroj'
+    pics.mkdir()
+    src = []
+    for i, c in enumerate(('red', 'green', 'blue')):
+        Image.new('RGB', (80 + i, 60), c).save(pics / f'{i}.png')
+        src.append(str(pics / f'{i}.png'))
+    folder = tmp_path / 'archivy'
+    folder.mkdir()
+    p = str(folder / name)
+    _zabalit(p, src)
+    arc = vfs.get_archive(p)
+    for _ in range(2):
+        for f in reversed(src):
+            with open(f, 'rb') as fh:
+                assert arc.read('album/' + os.path.basename(f)) == fh.read()
+    assert held(p) == []
+    win.open_path(str(folder))
+    pump(qapp, 0.8)
+    win.activate(win.browser.current_entry() or vfs.entry_for(p))
+    pump(qapp, 0.4)
+    win.navigate(str(folder))
+    pump(qapp, 0.4)
+    assert held(p) == []
+    os.remove(p)

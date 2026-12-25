@@ -27,7 +27,7 @@ class SortTargetsDialog(QDialog):
         self.resize(640, 420)
         lay = QVBoxLayout(self)
         lay.addWidget(QLabel('V prohlížeči zapněte třídění klávesou <b>T</b>. Pak číslice <b>1–9</b> pošle obrázek do '
-                             'složky a ukáže další, <b>0</b> obrázek přeskočí. Každý krok vrátí Ctrl+Z.'))
+                             'složky a ukáže další, <b>0</b> obrázek přeskočí. Každý krok vrátí Ctrl+Z.', wordWrap=True))
         grid = QGridLayout()
         self.edits = {}
         for r, k in enumerate(SORT_KEYS):

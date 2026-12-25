@@ -124,6 +124,7 @@ class Stage(QWidget):
         if keys is not None:
             self.bubble.keys(keys)
         self._place_bubble(self.mark)
+        self.raise_()
         return reading_time(text)
 
     def rect(self, target):
@@ -174,6 +175,7 @@ class Stage(QWidget):
     def _go(self, to, dur=0.75, during=None):
         self.a, self.b, self.t, self.dur, self.during = QPointF(self.pos_), QPointF(to), 0.0, dur / self.speed, during
         self.anim.start()
+        self.raise_()               # otevřený panel se umí vysunout nad jeviště
         self.update()
         return dur + 0.1
 
@@ -232,6 +234,7 @@ class Stage(QWidget):
         self.box.show()
         self.raise_()
         self.mark = None
+        self._place_bubble()
         return 0.8
 
     def unembed(self):

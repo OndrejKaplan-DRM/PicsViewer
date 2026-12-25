@@ -99,14 +99,16 @@ def safe_member(name: str) -> bool:
 
 
 class _Archive:
-    """Otevřený archiv: seznam členů a čtení dat (s malou cache)."""
+    """Obsah archivu: seznam členů a čtení dat. Soubor se otevírá jen na čtení a hned zavírá, jinak by archiv, jehož
+    obálka je v seznamu vidět, ve Windows nešel smazat, přejmenovat ani přesunout."""
 
     def __init__(self, path):
         self.path = path
         self.lock = threading.Lock()
         self.members = {}   # vnitřní cesta -> (velikost, mtime)
         self.kind = ''
-        self._zip = self._tar = None
+        self._zip = None    # seznam členů bez otevřeného souboru
+        self._tar = {}      # vnitřní cesta -> (kde v archivu začínají data, velikost)
         self._names = {}    # zobrazované jméno -> jméno v archivu
         low = path.lower()
         if low.endswith(('.zip', '.cbz')) or zipfile.is_zipfile(path):
@@ -122,7 +124,8 @@ class _Archive:
 
     def _open_zip(self):
         self.kind = 'zip'
-        self._zip = zipfile.ZipFile(self.path)
+        with zipfile.ZipFile(self.path) as self._zip:
+            pass
         for zi in self._zip.infolist():
             name = zi.filename
             if not (zi.flag_bits & 0x800):
@@ -143,11 +146,14 @@ class _Archive:
 
     def _open_tar(self):
         self.kind = 'tar'
-        self._tar = tarfile.open(self.path)
-        for ti in self._tar.getmembers():
-            if ti.isfile():
-                self.members[ti.name.lstrip('./')] = (ti.size, float(ti.mtime))
-                self._names[ti.name.lstrip('./')] = ti.name
+        with tarfile.open(self.path) as tar:
+            for ti in tar.getmembers():
+                if ti.isfile():
+                    name = ti.name.lstrip('./')
+                    self.members[name] = (ti.size, float(ti.mtime))
+                    self._names[name] = ti.name
+                    if not ti.issparse():
+                        self._tar[name] = (ti.offset_data, ti.size)
 
     def _open_7z(self):
         import py7zr   # líný import: jen když je potřeba
@@ -174,10 +180,18 @@ class _Archive:
             return sevenzip.read(self.path, name, SEVENZIP_PATH[0])
         with self.lock:
             if self._zip:
-                return self._zip.read(name)
-            if self._tar:
-                fh = self._tar.extractfile(name)
-                return fh.read() if fh else b''
+                with open(self.path, 'rb') as self._zip.fp:     # seznam členů zůstává, otevře se jen soubor
+                    try:
+                        return self._zip.read(name)
+                    finally:
+                        self._zip.fp = None
+            if self.kind == 'tar':
+                with tarfile.open(self.path) as tar:
+                    if inner in self._tar:
+                        tar.fileobj.seek(self._tar[inner][0])
+                        return tar.fileobj.read(self._tar[inner][1])
+                    fh = tar.extractfile(name)
+                    return fh.read() if fh else b''
             import py7zr
             from py7zr.io import BytesIOFactory
             with py7zr.SevenZipFile(self.path) as z:
@@ -201,11 +215,6 @@ class _Archive:
             elif head:
                 files[head] = (size, mt)
         return dirs, files
-
-    def close(self):
-        for h in (self._zip, self._tar):
-            if h:
-                h.close()
 
 
 SEVENZIP_PATH = ['']     # nastavená cesta k 7z.exe (Nastavení → Soubory), prázdné = najít
@@ -239,16 +248,13 @@ def get_archive(path) -> _Archive:
         if a is None:
             a = _Archive(path)
             if len(_arch_cache) > 8:
-                old = _arch_cache.pop(next(iter(_arch_cache)))
-                old.close()
+                _arch_cache.pop(next(iter(_arch_cache)))
             _arch_cache[key] = a
         return a
 
 
 def close_archives():
     with _arch_lock:
-        for a in _arch_cache.values():
-            a.close()
         _arch_cache.clear()
 
 

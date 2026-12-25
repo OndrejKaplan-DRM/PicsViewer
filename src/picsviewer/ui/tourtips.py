@@ -91,7 +91,7 @@ def lupa(s):
         r = v.image_rect()
         v._loupe, v._mouse = True, r.topLeft() + type(r.topLeft())(r.width() * x, r.height() * y)
         v.update()
-    yield s.drag((.2, .62), (.62, .8), move) + 1.2
+    yield s.drag((.74, .6), (.29, .67), move) + 1.2
 
 
 def zamek(s):
@@ -287,7 +287,7 @@ def hromadne(s):
     from .dlg_save import BatchDialog
     yield s.select('Hory_01.jpg', 'Hory_02.jpg', 'More_01.jpg') + s.point('batch')
     yield s.say('Dávka přejmenuje nebo převede desítky souborů najednou. Dva soubory se nikdy neuloží přes sebe.', 'Ctrl+B')
-    yield s.embed(BatchDialog(s.win, s.win.browser.selected_entries(), s.win.s), .6, .78)
+    yield s.embed(BatchDialog(s.win, s.win.browser.selected_entries(), s.win.s), .66, .92)
     s.box.dialog.r_ren.setChecked(True)
     yield 2.4
 
@@ -413,7 +413,7 @@ def davka(s):
     from .dlg_save import BatchDialog
     yield s.select('Hory_01.jpg', 'Hory_02.jpg', 'More_01.jpg', 'Zapad_slunce.jpg') + s.point('batch')
     yield s.say('Celou složku zmenší nebo převede Dávka. Výsledky jdou do vlastní složky a originály zůstanou.', 'Ctrl+B')
-    yield s.embed(BatchDialog(s.win, s.win.browser.selected_entries(), s.win.s), .6, .78) + 2.0
+    yield s.embed(BatchDialog(s.win, s.win.browser.selected_entries(), s.win.s), .66, .92) + 2.0
 
 
 def arch(s):
@@ -445,8 +445,8 @@ def editor(s):
 
 # ---------- text z obrázku ----------
 def _radky():
-    from .demo import RADKY
-    return [(.09, (y - px) / 640, .62 if px < 34 else .42, px * 1.45 / 640) for _t, y, px, _b in RADKY]
+    from .demo import RADKY, radek
+    return [radek(i) for i in range(len(RADKY))]
 
 
 def precist(s):
@@ -468,19 +468,21 @@ def barvy_textu(s):
 
 
 def schvalit(s):
+    from .demo import radek
     yield s.open('Faktura.png')
-    s.mark = s.rect('img:0.5,0.63').adjusted(-60, 0, 60, 0)
+    x, y, w, h = radek(4, jen_cena=True)
+    s.lines([(x, y, w, h)], '#c81e1e')
     yield s.say('Sporná slova se schvalují po jednom, podobně jako Najít a nahradit ve Wordu: přijmout, opravit, nebo nechat označené.')
-    yield s._go(s.rect('img:0.5,0.63').center()) + 1.2
+    yield s._go(s.rect(f'img:{x + w / 2},{y + h}').center()) + 1.2
 
 
 def pecliveji(s):
     from .dlg_settings import SettingsDialog
     d = SettingsDialog(s.win, s.win.s, s.win.keymap)
+    yield s.embed(d, .92, .74)
     d.focus('ocr.profile')
-    yield s.embed(d, .7, .74)
     yield s.say('Pečlivé čtení trvá déle, ale méně chybuje v číslech a diakritice. Na obyčejný text stačí rychlé.')
-    yield 1.2
+    yield s.point(d.widgets['ocr.profile']) + 1.2
 
 
 def kam_text(s):
@@ -507,7 +509,7 @@ def pripnout(s):
     yield s.point('palette')
     yield s.say('Co se používá často, jde z okna Najít funkci připnout na panel nástrojů. Pravým tlačítkem se zase odepne.')
     toolbars.set_pin(s.win, 'contact_sheet', True)
-    s.raise_()
+    yield .4
     yield s.point('contact_sheet') + 1.4
 
 

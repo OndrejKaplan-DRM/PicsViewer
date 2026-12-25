@@ -5,13 +5,13 @@ import random
 import shutil
 
 from PySide6.QtCore import QPointF, QRectF, Qt
-from PySide6.QtGui import QColor, QFont, QImage, QLinearGradient, QPainter, QPainterPath, QPen, QTransform
+from PySide6.QtGui import QColor, QFont, QFontMetricsF, QImage, QLinearGradient, QPainter, QPainterPath, QPen, QTransform
 
 W, H = 1200, 800
 RADKY = [('Faktura č. 2026-0147', 150, 34, True), ('Dodavatel: Truhlářství Dub, Lesní 12, Říčany', 235, 20, False),
-         ('Odběratel: Jana Vzorová, Květná 7, Žďár', 275, 20, False), ('Police dubová 120 × 30 cm        2 ks      3 480 Kč', 380, 20, False),
-         ('Montáž a doprava                             1 ks      1 250 Kč', 420, 20, False),
-         ('Celkem k úhradě                                         4 730 Kč', 500, 24, True), ('Splatnost: 15. 1. 2027', 560, 20, False)]
+         ('Odběratel: Jana Vzorová, Květná 7, Žďár', 275, 20, False), ('Police dubová 120 × 30 cm|2 ks|3 480 Kč', 380, 20, False),
+         ('Montáž a doprava|1 ks|1 250 Kč', 420, 20, False), ('Celkem k úhradě||4 730 Kč', 500, 24, True),
+         ('Splatnost: 15. 1. 2027', 560, 20, False)]
 
 
 def _paint(fn, w=W, h=H, bg='#ffffff'):
@@ -142,15 +142,33 @@ def sken_alba():
     return _paint(fn, 1200, 1000, '#fbfbf9')
 
 
+def _bunky(row):
+    """[(text, x zleva, šířka)] jednoho řádku faktury: popis vlevo, množství a cena zarovnané doprava."""
+    text, _y, px, bold = row
+    f = QFont('Tahoma')
+    f.setPixelSize(px)
+    f.setBold(bold)
+    fm = QFontMetricsF(f)
+    out = [(t, right, fm.horizontalAdvance(t)) for t, right in zip(text.split('|'), (0, 600, 830))]
+    return f, [(t, right - w if right else 90, w) for t, right, w in out if t]
+
+
+def radek(i, jen_cena=False):
+    """Obdélník řádku faktury (nebo jen jeho ceny) v poměrných souřadnicích obrázku: x, y, šířka, výška."""
+    _t, y, px, _b = RADKY[i]
+    cells = _bunky(RADKY[i])[1][-1 if jen_cena else 0:]
+    x, end = cells[0][1] - 8, cells[-1][1] + cells[-1][2] + 8
+    return x / 920, (y - px) / 640, (end - x) / 920, px * 1.45 / 640
+
+
 def faktura():
     def fn(p):
-        for text, y, px, bold in RADKY:
-            f = QFont('Tahoma')
-            f.setPixelSize(px)
-            f.setBold(bold)
+        for row in RADKY:
+            f, cells = _bunky(row)
             p.setFont(f)
             p.setPen(QColor('#1a1a1a'))
-            p.drawText(QPointF(90, y), text)
+            for text, x, _w in cells:
+                p.drawText(QPointF(x, row[1]), text)
         p.setPen(QPen(QColor('#444444'), 2))
         for y in (335, 455):
             p.drawLine(90, y, 830, y)
