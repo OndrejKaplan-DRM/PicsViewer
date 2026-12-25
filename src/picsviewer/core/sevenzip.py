@@ -10,6 +10,8 @@ import shutil
 import subprocess
 import sys
 
+from .. import paths
+
 TIMEOUT = 60
 _found = {}
 
@@ -18,17 +20,11 @@ class SevenZipError(OSError):
     pass
 
 
-def _program_dir():
-    if getattr(sys, 'frozen', False):
-        return os.path.dirname(os.path.abspath(sys.executable))
-    return os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-
-
 def candidates(configured=''):
     out = []
     if configured:
         out.append(configured)
-    pd = _program_dir()
+    pd = str(paths.program_dir())
     for base in (pd, os.path.dirname(pd)):
         for sub in ('', '7-Zip', '7zip'):
             out += [os.path.join(base, sub, n) for n in ('7z.exe', '7zz.exe')]

@@ -219,13 +219,19 @@ qimgv – skok do další složky; macOS Quick Look – mezerník.
 | České dialogy Qt (Ano/Ne, Uložit…) | — | ◐ |
 | Samotest exe (`--selftest`), záznam chyb do `cache\PicsViewer.log` | — | ✓ CI |
 
+## 7b. Řada Boy (1.10)
+
+- ☑ Otevřít v jiném programu řady (Ctrl+J, menu Soubor, místní nabídka): PDF-boy, OCR-boy a Paint-Boy ze společné složky, podle
+  `nastroj.json` nebo podle jména programu. Neuložené úpravy: dotaz, co předat; formát, který druhý program nečte, jako kopie v PNG.
+- ☑ Popis `nastroj.json` vedle programu a přepínače `--vykres` a `--stare-fotky`: sourozenec předá sken rovnou k převodu na čáry
+  nebo k digitalizaci, i do už běžícího okna.
+
 ## 8. Návrhy do dalších verzí (☐)
 
 - ☐ Výkres: otevření DXF.
 - ☐ Pořadí souborů stejné jako v okně Průzkumníku, dvojice RAW + JPEG jako jeden snímek, formát EXR.
 
 - ☐ Věrný náhled DOCX/XLSX přes nainstalovaný Office nebo LibreOffice (volitelné, pomalé).
-- ☐ Sada „Boy“: menu „Otevřít v…“ pro PDF-boy, OCR-boy a Paint-Boy podle `nastroj.json` v sourozeneckých složkách.
 - ☐ Štítky jako strom (lr:hierarchicalSubject), hromadné přejmenování štítku ve složce.
 - ☐ Detekce AI z pixelů (model klasifikátoru) – zatím jen metadata; ověření podpisu C2PA offline (knihovna c2pa).
 - ☐ Mazání z Koše a trvalé smazání vratně (dnes vrací jen mazání do Koše).

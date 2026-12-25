@@ -444,6 +444,13 @@ def editor(s):
     yield 1.0
 
 
+def rada_boy(s):
+    yield s.open('Faktura.png')
+    yield s.point('open_in')
+    yield s.say('PDF-boy, OCR-boy a Paint-Boy se nabídnou samy, když leží ve společné složce vedle PicsVieweru.', 'Ctrl+J')
+    yield 1.0
+
+
 # ---------- text z obrázku ----------
 def _radky():
     from .demo import RADKY, radek
@@ -564,7 +571,7 @@ TOPICS = [
         ('Uložit zvlášť', ulozit_fotky), ('Popsat, kdo na nich je', popsat)]),
     ('prevod', 'Převod, tisk a arch', 'Jiný formát, menší fotky, tisk, PDF', 'convert', [
         ('Uložit jako', ulozit_jako), ('Celá složka najednou', davka), ('Kontaktní arch', arch), ('Tisk', tisk),
-        ('Obrázek ze schránky', schranka), ('Jiný editor', editor)]),
+        ('Obrázek ze schránky', schranka), ('Jiný editor', editor), ('Předat programu řady Boy', rada_boy)]),
     ('text', 'Text z obrázku', 'Přečtení skenu, kontrola a schválení textu', 'ocr', [
         ('Přečíst text', precist), ('Co znamenají barvy', barvy_textu), ('Schválit sporná slova', schvalit),
         ('Pečlivě, nebo rychle', pecliveji), ('Kde je výsledek', kam_text)]),
