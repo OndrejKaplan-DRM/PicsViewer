@@ -40,6 +40,8 @@ Uživatel: Ondřej (česky, tyká, konzervativní vzhled TC/WinXP, chce rychlost
 | Digitalizace starých fotek (OpenCV: najít, narovnat, oříznout, šetrně upravit) | `core/oldphoto.py`, `ui/dlg_oldphoto.py` |
 | Čtení textu přes OCR-boy | `core/ocrboy.py` (hledání a spuštění), `core/ocrmodel.py` (model, sporná slova), `core/ocrexport.py` (Word, Excel, TXT), okno `ui/dlg_ocr.py`, `ocrjob.py`, `ocrrun.py`, `ocrcanvas.py`, `ocrreview.py` |
 | Řada Boy: popis `nastroj.json`, hledání sourozenců, „Otevřít v…“ (Ctrl+J), přepínače `--vykres`, `--stare-fotky` | `core/suite.py`, `ui/act_open.py`, `ui/instance.py` (`then_do`); dohoda v PDF-boy `docs/SADA_BOY.md` |
+| Spouštění cizích programů (editor, 7-Zip, OCR-boy, sourozenci) v čistém prostředí | `core/outside.py` (`start`, `run`, `open_file`) |
+| Velikost oken podle obrazovky, posuvný obsah, dlouhá cesta v okně | `ui/winsize.py` (`fit`, `Scrolled`, `PathLabel`) |
 | Najít funkci, panel nástrojů a připínání | `ui/palette.py`, `ui/toolbars.py` (`BASE` = základní sada ikon) |
 | Druh obsahu (fotka, text, tabulka, výkres) a nabídka úprav | `core/kind.py` (měření a pravidla), `ui/kindhint.py` (`OFFER`, odkaz ve stavovém řádku, okno) |
 | Výkres: převod na čáry (`trace`), pomocníci | `core/vektorizace.py`; `vekgraf.py` (osy na úsečky a oblouky), `vekpismo.py` (oddělení písma), `vekpapir.py` (okolí listu, linky papíru), `sheet.py` (srovnání fotky) |
@@ -82,6 +84,12 @@ Uživatel: Ondřej (česky, tyká, konzervativní vzhled TC/WinXP, chce rychlost
   proti `pravda/*.svg` i na skutečných fotkách, ne jen testy.
 - Přesun, přejmenování a smazání souboru jen přes `safeio.patiently` (nebo `move_file`, `replace`): počká na vlastní čtení na
   pozadí i na antivirus. Kdo čte soubor na pozadí ve vlákně, obalí to `with safeio.reading(cesta)`.
+- Cizí program spouštět jen přes `core/outside.py`: hotové exe (PyInstaller) předává dětem svoje `PATH`, `QT_PLUGIN_PATH` a složku
+  knihoven a jiný program na Qt pak načte ty naše. Hlídá `tests/test_outside.py`.
+- Příkaz nad otevřeným obrázkem začíná `viewer.ready()` (jde upravit?) nebo `viewer.settle()`: počkají na načtení, takže se příkaz
+  nezahodí ani neprovede na jiném obrázku. `can_edit()` je jen dotaz na stav.
+- Velikost okna jen `winsize.fit(self, š, v)`; co je vysoké, patří do `Scrolled`, cesta do `PathLabel`. Okno se musí vejít do
+  1264 × 632 bodů. Nový příkaz se zkouší sám: `tests/test_vsechny_prikazy.py` spustí celý registr ze seznamu i z prohlížeče.
 - Mazat jen přes `ui/deleting.py`, v jádru `trash.available` → `trash.send`, jinak `rec.remove` (záloha programu).
 - Ctrl+S nikdy tiše nepřepíše originál (výchozí `files.save_mode = version`); testy, které ověřují přepis, nastaví
   `overwrite` výslovně.

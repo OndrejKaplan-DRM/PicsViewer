@@ -197,24 +197,20 @@ Seznam pro Ondřeje (co chybí proti zadání): `docs/CO_CHYBI.md`. Tady jsou te
 
 Etapy E1 až E7 mají hotový základ, stav vydání je v `CHANGELOG.md` a na stránce Releases, mezery v `docs/CO_CHYBI.md`.
 
-**Stav 2026-12-25 v 15:45:** 1.8.2 vyšla a ve Windows prošla (454 testů, samotest 31 z 31). 1.9.0 je hotová na větvi `sada` (obsahuje
-i větev `vektory`), čeká na vydání:
+**Stav 2026-12-25 v 18:45:** 1.9.0 vyšla v 15:59 a ve Windows prošla (597 testů, samotest 34 z 34). 1.9.1 je na větvi `sada`:
 
-- Kolmé přívody při posunu, tažení, změně velikosti i šipkách (`core/vekkolmo.py`, zatržítko vedle Přichytávat).
-- Řádky písma na nakloněném a zvlněném listu, svislé kóty, závorky a lomítka v řádku (`core/vekpismo.py`).
-- Přepis popisků přes OCR-boy: `core/vekcteni.py` poskládá popisky na listy (výřez, doostřený výřez, obrysy písmen), OCR-boy je přečte,
-  `core/vekshoda.py` ze šesti čtení vybere jedno a karta Texty (`ui/vektexty.py`) ukazuje průběh a dává schvalovat sporné. Změřeno
-  se skutečným OCR-boyem 0.8 v Linuxu: na šesti výkresech paklu 71 ze 78 správně, 65 zapsaných samo a z nich žádný špatně, 7 až
-  10 s na výkres; zátěž 144 popisků v šesti písmech 141 správně, 130 jistých, žádný špatně (před poslední úpravou řádků).
-- Řada Boy podle dohody v PDF-boy `docs/SADA_BOY.md`: `core/suite.py` (popis `nastroj.json`, hledání, spuštění; používá ho
-  i `core/ocrboy.py`), `ui/act_open.py` (nabídka Ctrl+J, dotaz na neuložené úpravy, kopie v PNG), přepínače `--vykres`
-  a `--stare-fotky` i do běžícího okna (`ui/instance.py`). Skutečný kód PDF-boye 0.16.2 popis přečte a nabídne všechna tři slovesa
-  (zkoušeno v Linuxu); s hotovými programy ve Windows to nikdo nezkoušel.
-- Čekání na otevřený soubor (`safeio.patiently`, `safeio.reading`): dosud ve Windows selhalo Zpět hned po uložení.
+- Cizí programy v čistém prostředí (`core/outside.py`). Ve Windows vyzkoušeno s hotovým PDF-boyem 0.17.0 a Paint-Boyem 1.3.0
+  (`selftest_rada.py`, spouští ho `RADA=1` ve větvi `zkouska`): obě předání, obě naše volání (`--vykres`, `--stare-fotky`) i to, že
+  PDF-boy vidí náš popis. Bez čištění by dítě zdědilo `PATH`, `QT_PLUGIN_PATH` a `QML2_IMPORT_PATH` do naší složky `_internal`.
+- Příkaz počká na načítaný obrázek (`viewer.ready`, `viewer.settle`), mazání se ptá až nad obrázkem, který je vidět.
+- Okna podle obrazovky (`ui/winsize.py`), našlo se na snímcích z Windows s obrazovkou 1024 × 768.
+- `tests/test_vsechny_prikazy.py` spustí každý příkaz; hned našel nefunkční hvězdičku s oblíbenými složkami.
 
-**Jak 1.9.0 vydat:** `git push origin origin/sada:main`, po asi 12 minutách zkontrolovat `ci-results` (`status.txt`, `selftest.json`,
-snímky včetně `shot_texty.png` a `shot_otevrit_v.png`) a vydání, krátká zpráva Ondřejovi, říct vláknům PDF-boye a Paint-Boye, že
-PicsViewer popis od 1.9 má.
+Co umí výkres, popisky a předávání v řadě Boy, je popsané v CHANGELOG 1.9.0 a v mapě v `CLAUDE.md`. Měření popisků: na šesti
+výkresech paklu 71 ze 78 správně, 65 zapsaných samo a žádný z nich špatně, 7 až 10 s na výkres.
+
+**Jak vydat:** celá sada ve větvi `zkouska` (asi 8 minut), pak `git push origin HEAD:main`, po asi 12 minutách zkontrolovat
+`ci-results` (`status.txt`, `selftest.json`, snímky) a vydání, krátká zpráva Ondřejovi, zápis do STANDARDS.
 
 1. Výkres: čisté kružnice z ruční kresby, otevření DXF. Z E6 chybí rozlišení schéma × plán × mapa; tabulky bez linek se čtou jako
    text. Chybí skutečné katastrální mapy a výkresy na zkoušku (čeká se na ně od Ondřeje).
@@ -229,6 +225,11 @@ Viz `docs/FUNKCE.md` §8: věrný náhled přes Office/LibreOffice,
 štítky jako strom, detekce AI z pixelů, ověření podpisu C2PA.
 
 ## Deník sešn
+
+- **2026-12-25 v 18:45 (sešna 6):** 1.9.1. Past PyInstalleru: hotové exe nastaví `SetDllDirectoryW` a `QT_PLUGIN_PATH`/`PATH` na své
+  knihovny a obojí se dědí na spuštěné programy. Past PySide: `QMenu.exec` jde v testu podstrčit jen v podtřídě, ne na třídě
+  (`exec` má statickou i obyčejnou podobu); test proto nabídku nechá otevřít a zavře ji časovačem. Snímky z Windows si prohlížet:
+  useknutá okna na nich byla vidět od začátku, žádný test je nehlásil.
 
 - **2026-12-25 v 15:45 (sešna 6):** vzácný pád testu (1 z asi 60 běhů) byl skutečná chyba: Zpět narazilo na soubor, který program
   sám četl na pozadí. Čtení kódu nic nenašlo, kopie testů s výpisem stavu ve smyčkách na pozadí ho chytila za dvě minuty. Past:

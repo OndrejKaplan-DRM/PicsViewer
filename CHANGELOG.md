@@ -1,5 +1,21 @@
 # Změny
 
+## 1.9.1 (2026-12-25)
+
+- **Příkaz stisknutý dřív, než se obrázek načte, se už neztratí.** Úprava, uložení, tisk, kopie do schránky, čtení textu i výkres
+  na načtení počkají a pak se provedou. Dosud program jen napsal, že se obrázek ještě načítá. Úprava spuštěná ze seznamu
+  proto stačí jednou.
+- **Smazat jde až obrázek, který je vidět.** Při rychlém listování zůstává na obrazovce chvíli předchozí fotka; otázka na smazání
+  se teď objeví, až je načtená ta, které se týká.
+- **Okna se vejdou na menší obrazovku** (1366 × 768, Full HD se zvětšením 150 %). Digitalizace starých fotek, Čtení textu, Výkres,
+  Porovnání, Dávkový převod a další mívaly tlačítka dole za hlavním panelem Windows. Obrázky v okně Staré fotky se teď
+  zvětšují s oknem a okno jde maximalizovat.
+- **Externí editor a ostatní programy řady Boy** se spouštějí v čistém prostředí. Dosud zdědily cestu ke knihovnám PicsVieweru,
+  takže jiný program na Qt nebo OpenCV mohl načíst cizí knihovnu a spadnout.
+- Opraveno: oblíbené složky na hvězdičce v panelu nástrojů a na Ctrl+D se neotevřely (nabídka Oblíbené nahoře fungovala).
+- Hledání duplicit a stop AI: dlouhá cesta ke složce okno neroztáhne a průběh je vidět přes celou šířku.
+- Vyzkoušeno ve Windows s hotovým PDF-boyem 0.17.0 a Paint-Boyem 1.3.0: obrázek si převezmou, okno se otevře do jedné vteřiny.
+
 ## 1.9.0 (2026-12-25)
 
 - **Výkres: popisky přečte OCR-boy.** Karta Texty (tlačítko Přepsat texty) pošle OCR-boyi všechny popisky, které jsou po převodu

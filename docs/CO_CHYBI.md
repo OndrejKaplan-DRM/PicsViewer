@@ -1,6 +1,6 @@
 # Co PicsViewer zatím neumí nebo není ověřené
 
-Stav k 1.9.0 (2026-12-25). Poctivý seznam proti zadání z 13. a 24. 12.; co se udělá, se odsud smaže.
+Stav k 1.9.1 (2026-12-25). Poctivý seznam proti zadání z 13. a 24. 12.; co se udělá, se odsud smaže.
 
 ## Chybí celé
 
@@ -21,7 +21,6 @@ Stav k 1.9.0 (2026-12-25). Poctivý seznam proti zadání z 13. a 24. 12.; co se
   Popisky psané rukou sám nezapisuje, jen navrhuje: na jedné skutečné fotce vyšel správně první návrh u 7 ze 14 a další 4
   byly v nabídce. Písmena, která se dotýkají čáry, zůstanou součástí čáry.
 - Druh obsahu: schéma, plán a mapu od sebe nerozliší (všechno je „výkres“). Tabulku bez linek čte jako text.
-- Úprava zadaná dřív, než se velký obrázek načte, se neprovede; program to jen napíše do stavového řádku.
 - Vrácení změn: trvalé smazání (Shift+Del) vrátit nejde, program se na něj vždy ptá.
 
 ## Neověřené na skutečném počítači

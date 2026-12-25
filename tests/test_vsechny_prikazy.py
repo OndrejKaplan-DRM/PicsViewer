@@ -1,7 +1,7 @@
 """Každý příkaz programu jde spustit ze seznamu i z prohlížeče, nespadne a jeho okno se vejde na malý notebook.
 
-Nabídka oblíbených složek padala od první verze a nikdo si toho nevšiml, protože ji žádný test neotevřel. Tenhle projde
-registr příkazů celý, takže nový příkaz se zkouší sám."""
+Hvězdička s oblíbenými složkami padala nejmíň od verze 1.2 a nikdo si toho nevšiml, protože ji žádný test neotevřel. Tenhle
+projde registr příkazů celý, takže nový příkaz se zkouší sám."""
 import os
 import shutil
 import sys
