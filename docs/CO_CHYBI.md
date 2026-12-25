@@ -19,6 +19,8 @@ Stav k 1.9.0 (2026-12-25). Poctivý seznam proti zadání z 13. a 24. 12.; co se
 - Fotka zvlněné mapy: rohy vyjdou i o několik bodů vedle, protože papír není rovný. Sken je přesný na desetiny bodu.
 - Přepis popisků přes OCR-boy: na šesti cvičných výkresech přečetl správně 71 ze 78, sám zapsal 65 a mezi nimi žádný špatně.
   Zbytek čeká na schválení. Nejslabší je rozmazaná fotka schématu, tam se schvaluje skoro všechno (značka Ω se plete s 0).
+  Popisky psané rukou sám nezapisuje, jen navrhuje: na jedné skutečné fotce vyšel správně první návrh u 7 ze 14 a další 4
+  byly v nabídce. Písmena, která se dotýkají čáry, zůstanou součástí čáry.
 - Druh obsahu: schéma, plán a mapu od sebe nerozliší (všechno je „výkres“). Tabulku bez linek čte jako text.
 - Úprava zadaná dřív, než se velký obrázek načte, se neprovede; program to jen napíše do stavového řádku.
 - Vrácení změn: trvalé smazání (Shift+Del) vrátit nejde, program se na něj vždy ptá.
