@@ -162,6 +162,24 @@ def same_file(a, b):
         return key(a) == key(b)
 
 
+def true_name(path):
+    """Jméno souboru, jak je opravdu na disku: ve Windows je `foto.gif` i `Foto.GIF` tentýž soubor."""
+    name = os.path.basename(path)
+    if os.name == 'nt':
+        import ctypes
+        from ctypes import wintypes
+        k = ctypes.WinDLL('kernel32')
+        k.FindFirstFileW.argtypes = [wintypes.LPCWSTR, ctypes.POINTER(wintypes.WIN32_FIND_DATAW)]
+        k.FindFirstFileW.restype = wintypes.HANDLE
+        k.FindClose.argtypes = [wintypes.HANDLE]
+        found = wintypes.WIN32_FIND_DATAW()
+        h = k.FindFirstFileW(path, ctypes.byref(found))
+        if h is not None and h != wintypes.HANDLE(-1).value:
+            k.FindClose(h)
+            name = found.cFileName or name
+    return name
+
+
 def key(path):
     """Klíč pro porovnání cest: absolutní a ve Windows bez ohledu na velikost písmen."""
     return os.path.normcase(os.path.abspath(path))

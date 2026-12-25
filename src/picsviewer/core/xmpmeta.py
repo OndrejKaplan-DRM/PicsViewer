@@ -376,6 +376,8 @@ def write(path, rating=None, label=None, keywords=None, mode='embed', keep_mtime
     if kind == 'soubor':
         try:
             before = to_meta(read_embedded(path))
+            if rec is not None:
+                rec.will_touch(path)
             write_embedded(path, rating, label, keywords, keep_mtime)
             if rec is not None:
                 rec.meta(path, before, to_meta(read_embedded(path)), keep_mtime)

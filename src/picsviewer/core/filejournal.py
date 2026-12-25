@@ -40,6 +40,7 @@ class Item:
     src: str = ''              # move: původní cesta
     backup: str = ''           # swap: druhá verze souboru
     data: str = ''             # meta: JSON {before, after, keep_mtime}
+    was: str = ''              # swap: jméno na disku, když se od cesty liší velikostí písmen (Foto.gif × foto.gif)
 
 
 @dataclass
@@ -101,6 +102,18 @@ def _content(folder):
     return ['dir', n, h.hexdigest()[:16]]
 
 
+def _renamed(e, path, back):
+    """Jak se soubor jmenoval před přesuny záznamu (back) nebo po nich; None = přesun se ho netýká."""
+    out = None
+    for it in reversed(e.items) if back else e.items:
+        if it.op == 'move':
+            a, b = (it.path, it.src) if back else (it.src, it.path)
+            p, a_key = os.path.normcase(out or path), os.path.normcase(a)
+            if p == a_key or p.startswith(a_key.rstrip(os.sep) + os.sep):
+                out = b + (out or path)[len(a):]
+    return out
+
+
 def _move(a, b):
     if os.path.isdir(b) and not os.path.isdir(a):
         raise OSError(f'{b}: cíl je složka')
@@ -141,6 +154,8 @@ class Recorder:
         it = Item('swap', path, backup=self._slot(path))
         if os.path.exists(path):
             shutil.copy2(path, it.backup)
+            name = safeio.true_name(path)
+            it.was = name if name != os.path.basename(path) else ''
         self.e.items.append(it)
 
     def created(self, path):
@@ -149,6 +164,10 @@ class Recorder:
 
     def moved(self, src, dst):
         self.e.items.append(Item('move', dst, src=src))
+
+    def will_touch(self, path):
+        """Před zápisem štítků do souboru. Ten se nezálohuje, stačí jeho stav: Zpět podle něj pozná cizí změnu."""
+        self.e.before.setdefault(path, _state(path))
 
     def meta(self, path, before, after, keep_mtime=True):
         """Změna hodnocení a štítků v souboru (volat PO zápisu); before/after = (hodnocení, značka, štítky)."""
@@ -328,9 +347,9 @@ class FileJournal:
         if not force:
             self._check(e, e.after)
         self._run(e, True, force)
-        e.undone = True
+        was, e.undone = e.before, True
         e.before = _states(e)
-        self._retouched(e)
+        self._retouched(e, was)
         self._changed()
         self._log('vraceno', e)
         return e
@@ -342,9 +361,9 @@ class FileJournal:
         if not force:
             self._check(e, e.before)
         self._run(e, False, force)
-        e.undone = False
+        was, e.undone = e.after, False
         e.after = _states(e)
-        self._retouched(e)
+        self._retouched(e, was)
         self._changed()
         self._log('znovu', e)
         return e
@@ -371,18 +390,29 @@ class FileJournal:
                 raise OSError(f'{ex.strerror or ex}: {name}. Nic se nezměnilo.') from ex
             raise
 
-    def _retouched(self, e):
-        """Zápis štítků mění velikost souboru i při vrácení. Sousední záznamy ji převezmou, jinak se další Zpět ptá."""
-        meta = {i.path for i in e.items if i.op == 'meta'}
+    def _retouched(self, e, was):
+        """Zápis štítků mění velikost souboru i při vrácení. Sousední záznamy ji převezmou, jinak se další Zpět ptá.
+
+        Soubor se v nich mohl jmenovat jinak, stopa proto vede i přes přejmenování a přesuny, také celých složek.
+        `was` = stav před touto změnou: kde navazuje jiný, soubor mezitím změnil jiný program a dotaz tam patří.
+        """
         at = next((k for k, x in enumerate(self.entries) if x is e), None)
-        if not meta or at is None:
+        if at is None:
             return
-        near = reversed(self.entries[:at]) if e.undone else self.entries[at + 1:]
-        for x in near:
-            seen = x.after if e.undone else x.before
-            for p in [p for p in meta if p in seen]:
-                seen[p] = _state(p)
-                meta.discard(p)
+        near = self.entries[:at][::-1] if e.undone else self.entries[at + 1:]
+        for p in {i.path for i in e.items if i.op == 'meta'}:
+            new, old = _state(p), was.get(p)
+            for x in near:
+                seen = x.after if e.undone else x.before
+                k = next((q for q in seen if os.path.normcase(q) == os.path.normcase(p)), None)
+                if k is not None:
+                    if old is not None and seen[k] != old:
+                        break
+                    old, seen[k] = seen[k], new
+                there = _renamed(x, p, e.undone)
+                if there is None and k is not None:
+                    break
+                p = there or p
 
     def _aside(self, path):
         """Cizí soubor stojí vrácení v cestě a uživatel chce pokračovat: odloží se, nepřepíše."""
@@ -406,6 +436,8 @@ class FileJournal:
                 raise
             if os.path.lexists(tmp):
                 _move(tmp, it.backup)
+            if undo and it.was and os.path.lexists(it.path):
+                os.rename(it.path, os.path.join(os.path.dirname(it.path), it.was))
         elif it.op == 'move':
             a, b = (it.path, it.src) if undo else (it.src, it.path)
             if force and os.path.lexists(a) and os.path.lexists(b) and not safeio.same_file(a, b):

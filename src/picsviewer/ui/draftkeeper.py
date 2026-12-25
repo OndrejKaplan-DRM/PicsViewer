@@ -8,7 +8,7 @@ from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import QMessageBox
 
 from ..core import activity, draft, vfs
-from .viewer import EditState
+from .viewedit import EditState
 
 WAIT = 4000                                                      # ms od první nezálohované úpravy; další úpravy odklad neprodlužují
 

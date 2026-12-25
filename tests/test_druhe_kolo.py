@@ -273,6 +273,65 @@ def test_zpet_se_po_vraceni_stitku_zbytecne_nepta(data, jr):
     assert os.path.exists(str(data / 'a.jpg'))
 
 
+def save_rename_tag(folder, jr, between=lambda p: None):
+    """Uložit a.jpg → přejmenovat na b.jpg → dát hvězdičky; `between` smí mezitím do souboru sáhnout."""
+    from PIL import Image
+    p = str(folder / 'a.jpg')
+    Image.new('RGB', (60, 40), 'red').save(p, quality=95)
+    with jr.record('Uložení') as rec:
+        rec.will_write(p)
+        Image.new('RGB', (61, 40), 'blue').save(p, quality=95)
+    with jr.record('Přejmenování') as rec:
+        fileops.rename(vfs.entry_for(p), 'b.jpg', rec)
+    p = str(folder / 'b.jpg')
+    between(p)
+    with jr.record('Štítky') as rec:
+        xmpmeta.write(p, rating=4, keywords=['moře'], mode='embed', rec=rec)
+    return p
+
+
+def test_zpet_se_po_stitcich_nepta_ani_pres_prejmenovani(data, jr):
+    from PIL import Image
+    save_rename_tag(data, jr)
+    for _round in range(2):
+        for _step in range(3):
+            jr.undo()                         # dřív: „a.jpg: od té doby změněn“
+        assert Image.open(data / 'a.jpg').size == (60, 40)
+        for _step in range(3):
+            jr.redo()
+        assert xmpmeta.read_embedded(str(data / 'b.jpg')).rating == 4
+
+
+def test_zpet_po_stitcich_pozna_upravu_z_jineho_programu(data, jr):
+    from PIL import Image
+
+    def other_program(p):
+        time.sleep(0.01)
+        Image.new('RGB', (62, 40), 'green').save(p, quality=95)
+    p = save_rename_tag(data, jr, other_program)
+    jr.undo()                                 # štítky pryč, cizí úprava zůstala
+    assert Image.open(p).size == (62, 40)
+    with pytest.raises(ConflictError):
+        jr.undo()                             # dřív: bez dotazu, a po další akci byla cizí úprava pryč
+
+
+@pytest.mark.skipif(os.name != 'nt', reason='jen ve Windows je Foto.txt a foto.txt tentýž soubor')
+def test_zpet_vrati_i_velikost_pismen_ve_jmene(data, jr):
+    write(str(data / 'Foto.txt'), 'původní')
+    before = sorted(os.listdir(data))
+    with jr.record('Uložení') as rec:
+        rec.will_write(str(data / 'foto.txt'))
+        os.remove(data / 'Foto.txt')
+        write(str(data / 'foto.txt'), 'nový')
+    after = sorted(os.listdir(data))
+    assert 'foto.txt' in after
+    for _round in range(2):
+        jr.undo()
+        assert sorted(os.listdir(data)) == before          # dřív zůstalo malé f
+        jr.redo()
+        assert sorted(os.listdir(data)) == after
+
+
 def test_vymazani_historie_rekne_o_smazanych_souborech(win, tmp_path, monkeypatch):
     from PySide6.QtWidgets import QMessageBox
     folder = tmp_path / 'karta'
