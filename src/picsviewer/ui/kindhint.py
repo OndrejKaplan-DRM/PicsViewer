@@ -28,13 +28,12 @@ OFFER = {
         ('rotate_any', 'Narovnat…', 'Rovné linky pomohou při čtení.'),
         ('crop', 'Oříznout na výběr', 'Nejdřív označte tabulku tažením pravým tlačítkem.')],
     'vykres': [
+        ('vector', 'Převést na čáry a upravit…', 'Čáry, kružnice a popisky půjde posouvat, kótovat, přepisovat a uložit jako SVG, DXF nebo PDF.'),
         ('auto_adjust', 'Zvýraznit čáry', 'Vyrovná šedý nebo vybledlý podklad.'),
-        ('grayscale', 'Stupně šedi', 'Odstraní barevný nádech papíru.'),
         ('rotate_any', 'Narovnat…', 'Otočení o pár stupňů.'),
         ('ocr', 'Přečíst popisky…', 'Kóty, čísla parcel a popisy součástek jako text.')],
 }
-NOTE = {'vykres': 'Převod čar na vektory, které by šly dál upravovat, program zatím neumí.',
-        'nejasne': 'Druh se nepodařilo určit. Níže ho lze vybrat ručně.'}
+NOTE = {'nejasne': 'Druh se nepodařilo určit. Níže ho lze vybrat ručně.'}
 
 
 def stars(sure):

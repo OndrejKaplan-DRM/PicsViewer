@@ -28,8 +28,21 @@ def default_path(source, page=None):
     return versions.next_path(path) if os.path.exists(path) else path
 
 
+def digest(data):
+    return hashlib.sha256(data).digest()
+
+
+def digest_of(path):
+    """Otisk souboru, nebo None, když tam žádný není."""
+    try:
+        with open(path, 'rb') as f:
+            return digest(f.read())
+    except OSError:
+        return None
+
+
 def save_svg(win, d, path, back):
-    """Uloží pracovní SVG. Předchozí podobu souboru zálohuje deník Zpět."""
+    """Uloží pracovní SVG a vrátí jeho otisk. Předchozí podobu souboru zálohuje deník Zpět."""
     data = veksvg.dumps(d, back)
     with win.rec(f'Uložit výkres: {os.path.basename(path)}') as rec:
         rec.quiet = True
@@ -37,6 +50,7 @@ def save_svg(win, d, path, back):
         safeio.write_bytes(path, data)
     d.set_saved()
     activity.get().log('ulozeno', f'Výkres uložen: {len(d.shapes)} tvarů, {len(d.changes)} změn', path)
+    return digest(data)
 
 
 def export(win, d, path, kind, title=''):

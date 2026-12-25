@@ -185,7 +185,7 @@ ACTIONS = [
       'Text z fotky nebo skenu přes OCR-boy: živý průběh, sporná slova barevně, schválení po jednom, uložení textu'),
     A('kind', 'Co je na obrázku…', '', 'Nástroje', 2, '',
       'Pozná fotku, text, tabulku nebo výkres (schéma, plán, mapu) a nabídne úpravy, které k němu patří'),
-    A('vector', 'Převést výkres na čáry (SVG, DXF)…', 'Ctrl+Shift+V', 'Nástroje', 2, 'vektor',
+    A('vector', 'Převést výkres na čáry a upravit (SVG, DXF)…', 'Ctrl+Shift+V', 'Nástroje', 2, 'vektor',
       'Ze skenu schématu, plánu nebo mapy udělá čáry, kružnice a texty, které jdou upravovat, kótovat a uložit'),
     A('old_photos', 'Digitalizace starých fotek…', 'Ctrl+Shift+G', 'Nástroje', 2, 'oldphoto',
       'Najde fotky na skenu, narovná je, ořízne a šetrně upraví (vybledlé barvy, nádech); originál skenu zůstane'),

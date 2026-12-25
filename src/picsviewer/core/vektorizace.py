@@ -13,7 +13,7 @@ Souřadnice jsou v bodech zdrojového obrázku, počátek vlevo nahoře (střed 
 import math
 from dataclasses import dataclass, field
 
-from .vekpismo import outlines, shapes, texts
+from .vekpismo import outlines, shapes, slope, texts
 
 SIDE = 5000                       # delší strana při rozpoznávání; větší sken se zmenší
 
@@ -537,8 +537,8 @@ def trace(pil, say=None, wave=None, show=None):
     _ends(cv2, np, dark, lines, stroke)
     _snap(lines, stroke, rings)
     lines = [q for q in lines if q.length >= max(3.0, 1.5 * stroke)]
-    out = Traced((pil.width, pil.height), skew, stroke / k, wave / k, lines, rings, fills, boxes,
-                 [outlines(cv2, np, dark, letters, b) for b in boxes])
+    glyphs = [outlines(cv2, np, dark, letters, b) for b in boxes]
+    out = Traced((pil.width, pil.height), slope(np, boxes, glyphs, skew), stroke / k, wave / k, lines, rings, fills, boxes, glyphs)
     return _scale(out, 1 / k) if k < 1 else out
 
 
@@ -553,7 +553,7 @@ def _scale(t, k):
 
 
 def level(t, pil):
-    """Srovná výkres i předlohu do vodorovna podle převažujícího směru čar. Vrací (výsledek, obrázek)."""
+    """Srovná výkres i předlohu do vodorovna (`t.skew`). Vrací (výsledek, obrázek)."""
     if abs(t.skew) < .02:
         return t, pil
     from PIL import Image

@@ -1,6 +1,7 @@
 """Oddělení písma od kresby (pomocník `vektorizace`): kusy velikosti písmen složené do řádků, slova slitá rozmazáním.
 
-`shapes` měří souvislé kusy masky, `texts` vrátí oblasti písma a masku toho, co je písmo a na čáry se převádět nemá.
+`shapes` měří souvislé kusy masky, `texts` vrátí oblasti písma a masku toho, co je písmo a na čáry se převádět nemá,
+`slope` určí sklon listu podle dlouhých řádků.
 """
 
 
@@ -104,6 +105,31 @@ def texts(cv2, np, mask, stroke):
                 b[:] = [min(b[0], x[i]), min(b[1], y[i]), max(b[2], x[i] + w[i]), max(b[3], y[i] + h[i])]
                 break
     return [(int(b[0]), int(b[1]), int(b[2] - b[0]), int(b[3] - b[1])) for b in _merge(boxes, 1.6)], out[lab]
+
+
+def slope(np, boxes, glyphs, lines):
+    """Sklon listu ve stupních. Hranice parcel ani zmačkané zdi vodorovné být nemusí, dlouhé řádky písma ano: když se
+    mezi sebou shodnou a čáry (`lines`) míří jinam, platí písmo. Jinak platí čáry, jejich směr je změřený přesněji."""
+    rows = []
+    for box, polys in zip(boxes, glyphs):
+        c = np.array([(np.mean([u for u, _ in p]), np.mean([v for _, v in p]), np.ptp([v for _, v in p])) for p in polys])
+        if len(c) < 12:
+            continue
+        usual = np.median(c[:, 2])
+        c = c[c[:, 2] > .5 * usual]                              # bez teček a háčků
+        i, j = np.triu_indices(len(c), 1)
+        far = np.abs(c[j, 0] - c[i, 0]) > .3 * box[2]
+        if box[2] > 10 * usual and far.any():
+            rows.append((float(np.median(((c[j, 1] - c[i, 1]) / (c[j, 0] - c[i, 0] + 1e-9))[far])), box[2]))
+    if not rows:
+        return lines
+    a, w = np.array(sorted(rows)).T
+    a = np.degrees(np.arctan(a))
+    mid = float(a[np.searchsorted(np.cumsum(w), w.sum() / 2)])
+    same = np.abs(a - mid) < 1
+    if abs(mid - lines) < .4 or w[same].sum() < .7 * w.sum():
+        return lines
+    return float((a[same] * w[same]).sum() / w[same].sum())
 
 
 def outlines(cv2, np, dark, letters, box, up=3):

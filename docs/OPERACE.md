@@ -165,6 +165,7 @@ Klávesa s předponou `v:` platí jen v prohlížeči obrázku, `b:` jen v sezna
 | Najít obrázky se stopami AI ve složce… | – | Ú2 menu | `ai_scan` |
 | Přečíst text (OCR)… | `Ctrl+Shift+T` | Ú2 menu | `ocr` |
 | Co je na obrázku… | – | Ú2 menu | `kind` |
+| Převést výkres na čáry a upravit (SVG, DXF)… | `Ctrl+Shift+V` | Ú2 menu | `vector` |
 | Digitalizace starých fotek… | `Ctrl+Shift+G` | Ú2 menu | `old_photos` |
 | Porovnat vedle sebe… | `Ctrl+K` | Ú1 na očích | `compare` |
 | Najít duplicity a podobné fotky… | – | Ú2 menu | `dupes` |
@@ -194,4 +195,4 @@ go_back · go_forward · go_up · refresh · fav_menu · view_thumbs · view_det
 
 F1 Nápověda · F2 Přejmen. · F3 Zobrazit · F4 Upravit · F5 Kopírovat · F6 Přesunout · F7 Nová složka · F8 Smazat · F9 Převést · F11 Celá obr. · F12 Prezentace
 
-Celkem 141 operací.
+Celkem 142 operací.

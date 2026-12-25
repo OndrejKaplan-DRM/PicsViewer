@@ -13,7 +13,7 @@ from PySide6.QtGui import QAction, QKeySequence, QShortcut
 from PySide6.QtWidgets import (QCheckBox, QDialog, QFileDialog, QFrame, QHBoxLayout, QLabel, QMenu, QMessageBox, QProgressBar,
                                QPushButton, QSlider, QSplitter, QTabWidget, QToolButton, QVBoxLayout)
 
-from ..core import vekedit, veksvg
+from ..core import vekedit, veksvg, versions
 from ..core.vektor import Drawing, fmt, many
 from . import vekfiles, vektools
 from .icons import icon
@@ -43,10 +43,11 @@ class VectorDialog(EditActions, QDialog):
         self.resize(1240, 820)
         self.path, self.back, self.pil, self.job, self.live = '', b'', None, None, LivePaint()
         self.options, self.clip, self._pasted = dict(VOLBY), [], 0
-        self.rescue = vekfiles.Rescue(win.paths.backup / 'vykresy', f'{source or name}|{page}')
-        self._build()
+        self.known = vekfiles.digest(svg) if svg else None       # soubor `path`, jak ho program naposled viděl
+        self.rescue = vekfiles.Rescue(win.paths.backup / 'vykresy', f'{source}|{name}')
         self._auto = QTimer(self, singleShot=True, interval=8000, timeout=self._autosave)
         self._grow = QTimer(self, interval=40, timeout=self._reveal)
+        self._build()
 
     # ---------- stavba ----------
     def _build(self):
@@ -234,10 +235,11 @@ class VectorDialog(EditActions, QDialog):
             QMessageBox.warning(self, 'Výkres', f'{self.name}: {e}')
             self.close()
             return
-        own = b'urn:picsviewer:vykres' in self.svg
-        self.path = self.source if own and self.source.lower().endswith('.svg') else ''      # cizí SVG se nepřepisuje
+        own = b'urn:picsviewer:vykres' in self.svg and not note  # cizí SVG ani upravené jinde se nepřepisuje, může v něm být víc
+        self.path = self.source if own and self.source.lower().endswith('.svg') else ''
         self._show(d)
-        self.status.setText(note or f'Otevřeno: {len(d.shapes)} tvarů' + ('.' if own else ', uloží se jako nový soubor.'))
+        self.status.setText(' '.join(t for t in (f'Otevřeno: {many(len(d.shapes), "tvar", "tvary", "tvarů")}.', note,
+                                                 '' if own else 'Uloží se jako nový soubor, tenhle zůstane beze změny.') if t))
 
     def _restore(self):
         try:
@@ -385,7 +387,7 @@ class VectorDialog(EditActions, QDialog):
         self.btn_texts.setEnabled(any(s.kind == 'text' and not s.text for s in d.shapes.values()))
         self.scale_info.setText(f'100 b = {d.label(100)}' if d.per_px else 'bez měřítka')
         self.setWindowTitle(f'Výkres – {os.path.basename(self.path) or self.name}' + (' *' if d.dirty else ''))
-        if d.dirty and hasattr(self, '_auto'):
+        if d.dirty and not self._auto.isActive():
             self._auto.start()
 
     def _tool_changed(self, key):
@@ -405,20 +407,25 @@ class VectorDialog(EditActions, QDialog):
 
     def _autosave(self):
         d = self.canvas.d
-        if d.dirty and self.canvas.tool.base is None:
+        if d.dirty and self.canvas.tool.base is not None:        # uprostřed kreslení ne, zkusí to znovu za chvíli
+            self._auto.start()
+        elif d.dirty:
             try:
                 self.rescue.write(d, self._backdrop())
             except OSError:
                 pass                                             # záloha navíc; o chybě při uložení se uživatel dozví
 
     def save(self):
-        """SVG vedle originálu. Poprvé pod volným jménem, pak do téhož souboru (předchozí podoba je v Zpět hlavního okna)."""
+        """SVG vedle originálu. Poprvé pod volným jménem, pak do téhož souboru (předchozí podoba je v Zpět hlavního okna).
+        Když soubor mezitím změnil někdo jiný, uloží se vedle něj další verze."""
         c = self.canvas
         c._place_editor()
         if not (c.d.shapes or c.d.changes):
             return ''
-        path = self.path
-        if not path:
+        path, other = self.path, ''
+        if path and vekfiles.digest_of(path) not in (None, self.known):
+            path, other = versions.next_path(path), os.path.basename(path)
+        elif not path:
             if self.source:
                 path = vekfiles.default_path(self.source, self.page)
             else:
@@ -426,7 +433,7 @@ class VectorDialog(EditActions, QDialog):
                 if not path:
                     return ''
         try:
-            vekfiles.save_svg(self.win, c.d, path, self._backdrop() if self.win.s.get('vektor.embed') else b'')
+            self.known = vekfiles.save_svg(self.win, c.d, path, self._backdrop() if self.win.s.get('vektor.embed') else b'')
         except OSError as e:
             QMessageBox.warning(self, 'Uložit výkres', f'Uložení se nepovedlo: {e}')
             return ''
@@ -434,7 +441,7 @@ class VectorDialog(EditActions, QDialog):
         self._auto.stop()
         self.rescue.drop()
         c.touch()
-        self.status.setText(f'Uloženo: {path}')
+        self.status.setText(f'Uloženo: {path}' + (f'. Soubor {other} mezitím změnil jiný program, zůstal beze změny.' if other else ''))
         self.win.refresh(quiet=True)
         return path
 
