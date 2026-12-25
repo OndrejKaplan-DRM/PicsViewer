@@ -301,7 +301,8 @@ class TextsPanel(QWidget):
                 self.heard_of[p.cut] = texts[1] or texts[0]
         self.sync()
         self.bar.setRange(0, 100)
-        self.bar.setValue(int(100 * (page + sum(s >= CTENO for s in j.lstate) / len(rows)) / n))
+        done = sum((s >= CTENO) + (s >= HOTOVO) for s in j.lstate) / (2 * len(rows))      # přečtený prvním motorem = půl práce
+        self.bar.setValue(int(100 * (page + done) / n))
         p = rows[j.now] if 0 <= j.now < len(rows) else None
         if p is not None:
             self.now = p.cut
