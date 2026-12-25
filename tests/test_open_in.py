@@ -19,7 +19,7 @@ def boy(tmp_path, monkeypatch):
     (root / 'PDFboy' / 'nastroj.json').write_text(json.dumps({'id': 'pdf-boy', 'nazev': 'PDF-boy', 'okno': 'PDFboy.exe', 'slovesa': [
         {'id': 'sloucit', 'popis': 'Sloučit do jednoho PDF', 'pripony': ['.pdf', '.png'], 'okno': True, 'min': 2, 'argumenty': ['{soubory}']}]}))
     monkeypatch.setenv('PICSVIEWER_SADA', str(root))
-    monkeypatch.setattr(suite, '_cache', None)
+    suite._found.clear()
     sent = []
     monkeypatch.setattr(suite, 'launch', lambda t, v, files: sent.append((t.id, v.id, files)))
     return sent

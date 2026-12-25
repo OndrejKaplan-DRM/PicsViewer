@@ -25,7 +25,7 @@ KNOWN = {
     'ocr-boy': ('OCR-boy', 'OCRboy', 'OCRboy-cli', 'Přečíst text ze skenu a fotky', ['.pdf', *IMAGES]),
     'paint-boy': ('Paint-Boy', 'PaintBoy', '', 'Upravit obrázek', IMAGES),
 }
-_cache = None
+_found = {}            # složky, kde se hledalo → (kdy, nalezené programy)
 
 
 @dataclass
@@ -203,11 +203,12 @@ def scan(folders=None):
 
 def tools(refresh=False):
     """Sourozenci s krátkou pamětí: nabídka se otevírá často a disk se neprohledává pokaždé."""
-    global _cache
     key, now = tuple(roots()), time.monotonic()
-    if refresh or _cache is None or _cache[0] != key or now - _cache[1] > CACHE_S:
-        _cache = key, now, scan()
-    return list(_cache[2])
+    when, found = _found.get(key, (0, None))
+    if refresh or found is None or now - when > CACHE_S:
+        _found.clear()
+        _found[key] = now, (found := scan())
+    return list(found)
 
 
 def find(tid):

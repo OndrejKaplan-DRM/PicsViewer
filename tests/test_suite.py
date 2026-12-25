@@ -15,7 +15,7 @@ def boy(tmp_path, monkeypatch):
     root = tmp_path / 'Boy'
     root.mkdir()
     monkeypatch.setenv('PICSVIEWER_SADA', str(root))
-    monkeypatch.setattr(suite, '_cache', None)
+    suite._found.clear()
 
     def add(folder, manifest=None, *files):
         d = root / folder
@@ -24,7 +24,7 @@ def boy(tmp_path, monkeypatch):
             (d / f).write_bytes(b'')
         if manifest is not None:
             (d / 'nastroj.json').write_text(manifest if isinstance(manifest, str) else json.dumps(manifest), encoding='utf-8')
-        suite._cache = None
+        suite._found.clear()
         return d
     add.root = root
     return add

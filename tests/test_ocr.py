@@ -79,7 +79,7 @@ def test_find_sibling(tmp_path, monkeypatch):
     (d / 'nastroj.json').write_text(json.dumps({'id': 'ocr-boy', 'smlouva': 1, 'cli': 'OCRboy-cli.exe', 'verze': '0.9.4'}))
     monkeypatch.setenv('PICSVIEWER_SADA', str(tmp_path / 'Boy'))
     monkeypatch.setenv('PICSVIEWER_OCRBOY', '')
-    monkeypatch.setattr(ocrboy.suite, '_cache', None)
+    ocrboy.suite._found.clear()
     assert ocrboy._find('') == ([str(d / 'OCRboy-cli.exe'), '__verze__=0.9.4'], str(d))
 
 

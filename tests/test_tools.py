@@ -171,19 +171,29 @@ def test_single_instance_channel(qapp, tmp_path):
     class Fake(QWidget):
         def open_path(self, p):
             got.append(p)
+
+        def do(self, action):
+            got.append(action)
     w = Fake()
     name = instance.channel_name(tmp_path) + '-test'
     srv = instance.serve(name, w)
     src = os.path.join(os.path.dirname(__file__), '..', 'src')
     code = ('import sys; from PySide6.QtCore import QCoreApplication; a = QCoreApplication([]); '
             'from picsviewer.ui import instance; '
-            f'sys.exit(0 if instance.send_to_running({name!r}, sys.argv[1]) else 3)')
+            f'sys.exit(0 if instance.send_to_running({name!r}, *sys.argv[1:]) else 3)')
     try:
         assert srv is not None
         env = dict(os.environ, PYTHONPATH=os.path.abspath(src), PYTHONUTF8='1')
         proc = subprocess.Popen([sys.executable, '-c', code, 'C:\\Fotky\\léto.jpg'], env=env)
         assert wait(qapp, lambda: proc.poll() is not None, 20)
         assert proc.returncode == 0 and got == ['C:\\Fotky\\léto.jpg']
+        # sourozenec z řady Boy chce sken rovnou na čáry (--vykres); cizí akci zvenčí spustit nejde
+        for then, done in (('vector', ['sken.png', 'vector']), ('delete', ['sken.png'])):
+            got.clear()
+            proc = subprocess.Popen([sys.executable, '-c', code, 'sken.png', then], env=env)
+            assert wait(qapp, lambda: proc.poll() is not None, 20) and proc.returncode == 0
+            pump(qapp, 0.2)
+            assert got == done
         assert not instance.send_to_running(name + 'x', 'nic', timeout_ms=100)
     finally:
         if srv is not None:
