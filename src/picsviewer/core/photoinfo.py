@@ -154,6 +154,9 @@ def exif_bytes(ex):
         for tag, value in _raw(part).items():
             if isinstance(value, _Raw):
                 part[tag] = value
+    for tag in (EXIF_IFD, GPS_IFD):
+        if not ex.get_ifd(tag):                          # část bez údajů norma nedovoluje a get_ifd ji právě založilo
+            ex._ifds.pop(tag, None)
     return ex.tobytes()
 
 

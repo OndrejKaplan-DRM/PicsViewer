@@ -161,6 +161,12 @@ def test_png_zmeneny_v_pruzkumniku(tmp_path, what):
     assert 'Pořízeno' not in dict(parts.get('Fotoaparát (EXIF)', ()))
 
 
+def test_nazev_z_pruzkumniku_plati_vic_nez_stary_popis():
+    """PNG převedený z JPEG má popis i v EXIF. Průzkumník nový název zapíše jen do XMP a starý popis z něj odebere."""
+    im = picture(exif=popis.facts(TEXT, '1974')['exif'], xmp=xmp(ALT.replace('description', 'title').format('Nový název')))
+    assert popis.read(im).text == 'Nový název'
+
+
 @pytest.mark.parametrize('attrs, day, taken', [
     (' photoshop:DateCreated="1974"', None, '1974|1974'), (' photoshop:DateCreated="1974-07"', None, '1974:07|červenec 1974'),
     (' exif:DateTimeOriginal="2024-05-01T10:20:30.55+02:00"', None, '2024:05:01 10:20:30'),

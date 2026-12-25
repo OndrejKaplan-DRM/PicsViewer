@@ -7,6 +7,7 @@ from dataclasses import replace
 
 from PySide6.QtCore import QStringListModel, Qt, Signal
 from PySide6.QtWidgets import QCompleter, QGridLayout, QLabel, QLineEdit, QMenu, QToolButton, QWidget
+from shiboken6 import isValid
 
 from ...core import popis
 from ...core.vektor import many
@@ -61,7 +62,8 @@ class Line(QLineEdit):
 
     def focusOutEvent(self, ev):
         super().focusOutEvent(ev)
-        self.done.emit()
+        if isValid(self.more):                                   # když program končí, políčko už nemusí být celé
+            self.done.emit()
 
 
 class Describing:

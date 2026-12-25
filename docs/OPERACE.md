@@ -248,6 +248,7 @@ Tabulka je v `src/picsviewer/shortcuts.py`; F1 v okně ukáže jen jeho klávesy
 | Výsledek otočit doprava | R |
 | Celý sken do okna | Ctrl+0 |
 | Další rámeček ke kontrole | F3 |
+| Napsat popis a datum vybrané fotky | F2 |
 | Předchozí sken | PgUp |
 | Další sken | PgDown |
 | Uložit zaškrtnuté fotky | Ctrl+S |
@@ -255,6 +256,7 @@ Tabulka je v `src/picsviewer/shortcuts.py`; F1 v okně ukáže jen jeho klávesy
 | Posunout rámeček o bod, se Shiftem o deset | Šipky |
 | Natočit rámeček o desetinu stupně, se Shiftem o stupeň | Ctrl+šipky do stran |
 | Zrušit rozdělané tažení nebo kreslení rámečku | Esc |
+| Další políčko, za datem další fotka; Esc zpátky k rámečkům | Enter v popisu a datu |
 | Posunout pohled | Mezerník + tažení |
 
 ### Čtení textu

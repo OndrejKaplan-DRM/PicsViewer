@@ -1,4 +1,4 @@
-"""Samotest verze 1.4 (volá selftest._ui): chytrá poznámka a digitalizace starých fotek (OpenCV v exe)."""
+"""Samotest verze 1.4 (volá selftest._ui): chytrá poznámka a staré fotky (OpenCV v exe), od 1.11 i jejich popis a datum."""
 import os
 import time
 
@@ -9,7 +9,7 @@ def run_ui(rep, app, w, shots_dir):
     def notes_and_photos():
         import numpy as np
         from PIL import Image, ImageDraw
-        from .core import fotonalez, notes, oldphoto
+        from .core import fotonalez, imageio, notes, oldphoto, popis
         folder = os.path.join(str(w.paths.home), 'fotky14')
         os.makedirs(folder, exist_ok=True)
         p = os.path.join(folder, 'IMG_0001.jpg')
@@ -40,12 +40,21 @@ def run_ui(rep, app, w, shots_dir):
         dlg.resize(1180, 760)
         dlg.show()
         _until(app, lambda: dlg.view.scene is not None and dlg.view.shown is None and dlg.opening is None, 'hledání fotek v okně')
+        dlg.describe()
+        dlg.who.setText('Babička Anna a Jiří Žák, Šumava')
+        dlg.when.setText('léto 1962')
         _pump(app, 0.5)                                          # náhled PŘED a PO
         dlg.grab().save(os.path.join(shots_dir, 'shot_oldphoto.png'))
         dlg.save()
         _until(app, lambda: dlg.saving is None, 'uložení fotek')
         made = sorted(n for n in os.listdir(folder) if n.startswith('album_sken_foto'))
         need(made == [f'album_sken_foto0{n}.png' for n in (1, 2, 3)], f'uložené fotky: {made}, {dlg.status.text()}')
+        said, day = _said(os.path.join(folder, made[0]))
+        need(said == 'Babička Anna a Jiří Žák, Šumava, léto 1962' and day == '1962:07:01 12:00:00|1962', f'popis v uložené fotce: {said!r}, {day!r}')
+        packed = os.path.join(folder, 'sbalene.jxl')             # údaje sbalené přes brotli: je v sestaveném programu?
+        imageio.ensure_plugins()
+        scan.resize((240, 330)).save(packed, 'JXL', xmp=popis.facts('Děda', '1962')['xmp'], compress_metadata=True)
+        need(_said(packed) == ('Děda, 1962', '1962:01:01 12:00:00|1962'), f'popis v JPEG XL: {_said(packed)}')
         dlg.close()
         w.do('undo')
         need(not [n for n in os.listdir(folder) if n.startswith('album_sken_foto')], 'Zpět uložené fotky neodstranilo')
@@ -54,6 +63,13 @@ def run_ui(rep, app, w, shots_dir):
         import cv2
         return f'poznámka {t_note} ms, OpenCV {cv2.__version__}, 3 fotky na skenu za {t_find} ms, uložené a vrácené'
     _check(rep, 'ui_notes_photos_14', notes_and_photos)
+
+
+def _said(path):
+    from PIL import Image
+    from .core import popis
+    with Image.open(path) as im:
+        return popis.read(im).text, popis.taken(im)
 
 
 def _until(app, ok, what, seconds=30):

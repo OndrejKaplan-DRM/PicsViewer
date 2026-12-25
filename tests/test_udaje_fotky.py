@@ -250,3 +250,16 @@ def test_jxl_exif_podle_normy(tmp_path):
 def test_jxl_poskozene_bloky(data):
     """Useknutý nebo vadný soubor nesmí čtení shodit ani zacyklit."""
     assert not any(photoinfo.jxl(data).values())
+
+
+@pytest.mark.parametrize('writer', ['JPEG', 'PNG', 'WEBP', 'TIFF', 'JXL', 'AVIF'])
+def test_bez_prazdnych_casti_exif(tmp_path, writer):
+    """Fotka bez polohy dostávala prázdnou část GPS. Norma ji zakazuje a přísnější programy na ni upozorní."""
+    imageio.ensure_plugins()
+    p = str(tmp_path / ('a.' + writer.lower()))
+    im = picture()
+    im.info.update(popis.facts(TITLE, '24. 12. 1974'))
+    saveimg.save(im, p, writer, {})
+    with Image.open(p) as back:
+        ex = back.getexif()
+        assert 0x8825 not in ex and ex.get_ifd(0x8769)[0x9003] == '1974:12:24 12:00:00'
