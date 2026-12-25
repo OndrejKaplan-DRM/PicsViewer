@@ -1,4 +1,4 @@
-"""Samotest verze 1.6 (volá selftest._ui): zobrazený soubor není zamčený a ukázky se v hotovém programu dohrají."""
+"""Samotest verzí 1.6 a 1.7 (volá selftest._ui): zobrazený soubor není zamčený, ukázky se dohrají, druh obsahu se pozná."""
 import os
 import time
 import zipfile
@@ -68,5 +68,31 @@ def run_ui(rep, app, w, shots_dir):
             _pump(app, 0.3)
         total = sum(len(x[4]) for x in tourtips.TOPICS)
         return f'{played} tipů ze {total} dohráno za {time.perf_counter() - t:.1f} s (30× zrychleně)'
+
+    def kinds():
+        """Tabulka nakreslená linkami a čísly: poznat na pozadí a ukázat ve stavovém řádku."""
+        from PIL import Image, ImageDraw, ImageFont
+        im = Image.new('RGB', (1000, 1400), '#f6f4ee')
+        d, f = ImageDraw.Draw(im), ImageFont.load_default(size=20)
+        for r in range(31):
+            d.line((80, 100 + r * 38, 920, 100 + r * 38), fill='#222', width=2)
+        for x in (80, 420, 590, 760, 920):
+            d.line((x, 100, x, 1240), fill='#222', width=2)
+        for r in range(30):
+            for x in (92, 450, 620, 790):
+                d.text((x, 108 + r * 38), f'{(r + 3) * x % 97531} Kc', font=f, fill='#222')
+        p = os.path.join(str(w.paths.home), 'tabulka17.png')
+        im.save(p)
+        w.open_path(p)
+        end = time.time() + 20
+        while w.kind_hint.last is None and time.time() < end:
+            _pump(app, 0.05)
+        k = w.kind_hint.last
+        need(k is not None and k.id == 'tabulka', f'druh obsahu: {k}')
+        need(w.status.labels['kind'].text(), 've stavovém řádku chybí nápověda')
+        w.grab().save(os.path.join(shots_dir, 'shot_druh.png'))
+        w.back_to_list()
+        return f'{k.id}, jistota {k.sure:.2f}, {k.why}'
     _check(rep, 'ui_locks_16', locks)
     _check(rep, 'ui_tours_16', tours)
+    _check(rep, 'ui_kind_17', kinds)

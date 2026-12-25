@@ -78,6 +78,16 @@ def test_maly_obrazek_a_prazdny_list():
     assert kind.classify(Image.new('RGB', (900, 1200), 'white')).id == 'nejasne'
 
 
+def test_start_okna_nenacita_opencv_ani_numpy():
+    """Rozpoznání druhu se načítá až s prvním obrázkem na pozadí; hlavní okno se kvůli němu nesmí otevírat déle."""
+    import subprocess
+    import sys
+    code = 'import sys, picsviewer.ui.mainwin; print([m for m in ("numpy", "cv2") if m in sys.modules])'
+    out = subprocess.run([sys.executable, '-c', code], capture_output=True, text=True, check=True, timeout=60,
+                         env=dict(os.environ, PYTHONPATH=os.pathsep.join(sys.path)))
+    assert out.stdout.strip() == '[]'
+
+
 def test_nabidka_ma_jen_existujici_akce():
     from picsviewer.actions import BY_ID
     assert set(kindhint.OFFER) == set(kind.NAMES) - {'nejasne'}

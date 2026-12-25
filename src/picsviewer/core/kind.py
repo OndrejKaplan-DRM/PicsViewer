@@ -1,6 +1,6 @@
 """Druh obsahu obrázku: fotka, text, tabulka nebo formulář, výkres (schéma, plán, mapa). Podle něj program nabídne, co s ním.
 
-Postup (OpenCV, importuje se líně, 20–160 ms na obrázek):
+Postup (OpenCV a numpy se načtou až při prvním měření, start programu nezdrží; 20–160 ms na obrázek):
 1. `measure(pil)` – zmenšení na 1 400 px, srovnání podkladu (stín, zažloutlý papír) a měření: podíl čistého papíru, počet
    kusů velikosti písmen a z nich složených řádků, dlouhé úsečky podle směru a jejich křížení, velké souvislé kresby,
    tloušťka tahů, počet barev.
@@ -11,7 +11,6 @@ Meze pravidel jsou nastavené na paklu Boy-UseCases a ověřené na jiných obr�
 import importlib.util
 from collections import namedtuple
 
-import numpy as np
 from PIL import Image
 
 SIDE = 1400
@@ -26,7 +25,7 @@ def available():
     return importlib.util.find_spec('cv2') is not None
 
 
-def _shrink(pil):
+def _shrink(np, pil):
     im = pil.convert('RGB')
     k = SIDE / max(im.size)
     if k < 1:
@@ -35,7 +34,7 @@ def _shrink(pil):
     return np.asarray(im)
 
 
-def _flat(cv2, g):
+def _flat(cv2, np, g):
     """Jas vydělený podkladem (0–1): papír vyjde kolem 1 i pod stínem nebo na zažloutlém listu."""
     h, w = g.shape
     n = max(3, max(w, h) // 160 * 2 + 1)
@@ -45,7 +44,7 @@ def _flat(cv2, g):
     return np.clip(g / np.maximum(bg, 1), 0, 1)
 
 
-def _letters(cv2, ink, m):
+def _letters(cv2, np, ink, m):
     """Kusy velikosti písmen, řádky z nich složené a velké souvislé kresby."""
     h, w = ink.shape
     d = max(w, h)
@@ -67,7 +66,7 @@ def _letters(cv2, ink, m):
     m['thick'] = float(np.percentile(cv2.distanceTransform(ink, cv2.DIST_L2, 3)[ink > 0], 90)) if ink.any() else 0.0
 
 
-def _lines(cv2, g, m):
+def _lines(cv2, np, g, m):
     """Dlouhé úsečky v délkách delší strany: vodorovné, svislé, šikmé; počet křížení vodorovných se svislými."""
     d = max(g.shape)
     seg = cv2.createLineSegmentDetector(cv2.LSD_REFINE_STD).detect(g)[0]
@@ -91,15 +90,16 @@ def _lines(cv2, g, m):
 
 def measure(pil):
     import cv2
-    a = _shrink(pil)
+    import numpy as np
+    a = _shrink(np, pil)
     g = cv2.cvtColor(a, cv2.COLOR_RGB2GRAY)
-    flat = _flat(cv2, g)
+    flat = _flat(cv2, np, g)
     ink = (flat < .72).astype(np.uint8)
     q = (a[::4, ::4] >> 4).reshape(-1, 3).astype(np.int32)
     m = {'paper': float((flat > .88).mean()), 'ink': float(ink.mean()),
          'colors': len(np.unique(q[:, 0] * 256 + q[:, 1] * 16 + q[:, 2])) / 4096}
-    _letters(cv2, ink, m)
-    _lines(cv2, g, m)
+    _letters(cv2, np, ink, m)
+    _lines(cv2, np, g, m)
     return m
 
 
