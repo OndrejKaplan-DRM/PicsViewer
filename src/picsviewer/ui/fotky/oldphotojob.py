@@ -173,7 +173,8 @@ def dpi_of(pil):
 
 def scanned(pil, path):
     """Kdy sken vznikl: podle EXIF, jinak podle souboru."""
-    return imageio.exif_taken(pil)[:19] or time.strftime('%Y:%m:%d %H:%M:%S', time.localtime(os.path.getmtime(path)))
+    day, _, rough = imageio.exif_taken(pil).partition('|')
+    return day if day and not rough else time.strftime('%Y:%m:%d %H:%M:%S', time.localtime(os.path.getmtime(path)))
 
 
 class Job(QThread):
@@ -301,7 +302,7 @@ class SaveJob(Job):
         if folder and not os.path.isdir(folder):
             os.makedirs(folder)
         path, again = target(s.entry.real, i, self.opt.fmt, folder, s.page + 1 if s.pages > 1 else 0, s.saved.get(f.id))
-        about = popis.facts(f.who, f.when, scanned(pil, s.entry.real))
+        about = popis.facts(f.who, f.when, scanned(pil, s.entry.real), self.opt.fmt)
         self.rec.will_write(path)
         oldphoto.save(out, path, self.opt.fmt, pil, about)
         self.saved.emit(s, f, path, again)

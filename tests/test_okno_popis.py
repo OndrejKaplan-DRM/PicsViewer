@@ -33,7 +33,8 @@ def steps(d):
 def read(path):
     with Image.open(path) as im:
         im.load()
-        return popis.read(im)
+        found = popis.read(im)
+        return found.text, found.sure
 
 
 def test_popis_a_datum_jsou_v_ulozene_fotce(okno):

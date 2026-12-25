@@ -22,10 +22,22 @@ LABELS = {'Red': ('Červená', '#d32f2f'), 'Yellow': ('Žlutá', '#f9a825'), 'Gr
           'Blue': ('Modrá', '#1976d2'), 'Purple': ('Fialová', '#7b1fa2')}
 EMBED_EXTS = {'.jpg', '.jpeg', '.jpe', '.jfif', '.png', '.webp'}
 MS_PERCENT = {0: 0, 1: 1, 2: 25, 3: 50, 4: 75, 5: 99}
-LANG, DATE = '{http://www.w3.org/XML/1998/namespace}lang', '{http://ns.adobe.com/photoshop/1.0/}DateCreated'
-ACDSEE = '{http://ns.acdsee.com/iptc/1.0/}caption'
+LANG, DC, EXIF = '{http://www.w3.org/XML/1998/namespace}lang', '{http://purl.org/dc/elements/1.1/}', '{http://ns.adobe.com/exif/1.0/}'
+# co o fotce říkají slova a data (viz About); ACDSee má na popis svoje vlastní pole
+SAID = {'text': DC + 'description', 'own': '{http://ns.acdsee.com/iptc/1.0/}caption', 'title': DC + 'title', 'comment': EXIF + 'UserComment',
+        'created': '{http://ns.adobe.com/photoshop/1.0/}DateCreated', 'taken': EXIF + 'DateTimeOriginal'}
 XMP_JPEG_HDR = b'http://ns.adobe.com/xap/1.0/\0'
 PNG_KEY = b'XML:com.adobe.xmp'
+
+
+@dataclass(frozen=True)
+class About:
+    """Popis, název a komentář fotky z XMP. `created` je datum vzniku, může být i jen rok nebo rok a měsíc; `taken` celý okamžik."""
+    text: str = ''
+    title: str = ''
+    comment: str = ''
+    created: str = ''
+    taken: str = ''
 
 
 @dataclass
@@ -92,18 +104,24 @@ def parse(xml):
 
 
 def about(xml):
-    """(popis, datum vzniku) z paketu XMP; datum může být i jen rok nebo rok a měsíc. Popis z ACDSee má svoje vlastní pole."""
+    """Text nebo bajty XMP → About (nečitelné XMP = prázdné)."""
     try:
         root = ET.fromstring(_strip(xml.decode('utf-8', 'replace') if isinstance(xml, bytes) else xml or ''))
     except ET.ParseError:
-        return '', ''
-    text, own, created = '', '', ''
-    for d in root.iter(q('rdf', 'Description')):
-        lines = {li.get(LANG, ''): (li.text or '').strip() for li in d.iterfind(f"{q('dc', 'description')}/*/{q('rdf', 'li')}")}
-        text = text or lines.get('x-default') or next(iter(lines.values()), '')
-        own = own or d.get(ACDSEE) or d.findtext(ACDSEE) or ''
-        created = created or d.get(DATE) or d.findtext(DATE) or ''
-    return text or own.strip(), created.strip()
+        return About()
+    parts = list(root.iter(q('rdf', 'Description')))
+    said = {key: next(filter(None, (_said(d, tag) for d in parts)), '') for key, tag in SAID.items()}
+    own = said.pop('own')
+    return About(**{**said, 'text': said['text'] or own})
+
+
+def _said(d, tag):
+    """Pole zapsané jako atribut, prostý text nebo překlady do více jazyků (přednost má výchozí)."""
+    node = d.find(tag)
+    if node is None:
+        return (d.get(tag) or '').strip()
+    lines = {li.get(LANG, ''): (li.text or '').strip() for li in node.iterfind('*/' + q('rdf', 'li'))}
+    return lines.get('x-default') or next(iter(lines.values()), '') or (node.text or '').strip()
 
 
 def _canon_label(lab):

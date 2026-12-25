@@ -77,6 +77,27 @@ class Bubble(QFrame):
         self.kb.setVisible(bool(text))
 
 
+class Box(QFrame):
+    """Rám vloženého okna: díl okna ukázky, ale nikdy menší než jeho obsah, jinak by se prvky kreslily přes sebe."""
+
+    def __init__(self, win, w, h):
+        super().__init__(win)
+        self.win, self.part = win, (w, h)
+        self.setFrameShape(QFrame.Shape.WinPanel)
+        self.setFrameShadow(QFrame.Shadow.Raised)
+        self.setAutoFillBackground(True)
+
+    def fit(self):
+        least, ww, wh = self.minimumSizeHint(), self.win.width(), self.win.height()
+        w, h = min(ww - 4, max(int(ww * self.part[0]), least.width())), min(wh - 4, max(int(wh * self.part[1]), least.height()))
+        self.setGeometry((ww - w) // 2, min(62, wh - h - 2), w, h)
+
+    def event(self, ev):
+        if ev.type() == QEvent.Type.LayoutRequest:               # obsah přibyl, třeba když program našel fotky
+            self.fit()
+        return super().event(ev)
+
+
 class Stage(QWidget):
     def __init__(self, win, practice):
         super().__init__(win)
@@ -213,10 +234,7 @@ class Stage(QWidget):
     def embed(self, dialog, w=.8, h=.74):
         """Vloží skutečné okno programu do jeviště (bez cizího okna navrch) a vrátí dobu na rozkoukání."""
         self.unembed()
-        self.box = QFrame(self.win)
-        self.box.setFrameShape(QFrame.Shape.WinPanel)
-        self.box.setFrameShadow(QFrame.Shadow.Raised)
-        self.box.setAutoFillBackground(True)
+        self.box = Box(self.win, w, h)
         lay = QVBoxLayout(self.box)
         lay.setContentsMargins(3, 3, 3, 3)
         title = QLabel(dialog.windowTitle())
@@ -225,8 +243,7 @@ class Stage(QWidget):
         lay.addWidget(title)
         lay.addWidget(dialog, 1)
         self.box.dialog = dialog
-        bw, bh = int(self.win.width() * w), int(self.win.height() * h)
-        self.box.setGeometry((self.win.width() - bw) // 2, 62, bw, bh)
+        self.box.fit()
         dialog.show()
         self.box.show()
         self.raise_()

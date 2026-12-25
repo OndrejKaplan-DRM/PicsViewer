@@ -4,7 +4,7 @@ import io
 import struct
 
 import pytest
-from PIL import Image
+from PIL import Image, PngImagePlugin
 
 from picsviewer.core import imageio, meta, oldphoto, photoinfo, popis, vfs, xmpmeta
 
@@ -70,18 +70,19 @@ def test_ulozeny_soubor(tmp_path, fmt, who, text, about, sure, taken):
     path = str(tmp_path / ('foto.' + oldphoto.FORMATY[fmt][1]))
     scan = Image.new('RGB', (300, 200), '#c8b090')
     scan.info['dpi'] = (300, 300)
-    oldphoto.save(scan.copy(), path, fmt, scan, popis.facts(who, text, '2026:12:25 10:00:00'))
+    oldphoto.save(scan.copy(), path, fmt, scan, popis.facts(who, text, '2026:12:25 10:00:00', fmt))
     with Image.open(path) as im:
-        assert popis.read(im) == (about, sure) and imageio.exif_taken(im) == taken
+        assert popis.read(im) == popis.Found(about, sure) and imageio.exif_taken(im) == taken
         ex = photoinfo.exif_of(im)
         part = ex.get_ifd(photoinfo.EXIF_IFD)
-        assert photoinfo.text(ex.get(0x010E)) == about and photoinfo.text(ex.get(0x9C9B), 0x9C9B) == about
+        said = '' if fmt == 'png' else about                       # v PNG je popis jen v XMP, viz test_png_zmeneny_v_pruzkumniku
+        assert photoinfo.text(ex.get(0x010E)) == said and photoinfo.text(ex.get(0x9C9B), 0x9C9B) == said
         assert part.get(0x9004) == ('2026:12:25 10:00:00' if taken else None)      # samotné datum skenu by vypadalo jako datum fotky
         assert round(im.info['dpi'][0]) == 300
     if about:                                                      # hodnocení se zapíše vedle popisu, ne místo něj
         xmpmeta.write(path, rating=4)
         with Image.open(path) as im:
-            assert popis.read(im) == (about, sure)
+            assert popis.read(im) == popis.Found(about, sure)
         assert xmpmeta.read(path).rating == 4
 
 
@@ -101,7 +102,8 @@ def exif(tag, value, part=0):
 
 def xmp(inside, attrs=''):
     return (f'<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="{xmpmeta.RDF}"><rdf:Description xmlns:dc="http://purl.org/dc/elements/1.1/" '
-            f'xmlns:acdsee="http://ns.acdsee.com/iptc/1.0/" xmlns:photoshop="http://ns.adobe.com/photoshop/1.0/"{attrs}>{inside}</rdf:Description>'
+            f'xmlns:acdsee="http://ns.acdsee.com/iptc/1.0/" xmlns:photoshop="http://ns.adobe.com/photoshop/1.0/" '
+            f'xmlns:exif="http://ns.adobe.com/exif/1.0/"{attrs}>{inside}</rdf:Description>'
             '</rdf:RDF></x:xmpmeta>').encode()
 
 
@@ -125,13 +127,58 @@ WAYS = {
 
 @pytest.mark.parametrize('way', WAYS)
 def test_popis_jineho_programu(way):
-    assert popis.read(picture(**WAYS[way])) == (TEXT, '')
+    assert popis.read(picture(**WAYS[way])) == popis.Found(TEXT)
 
 
 @pytest.mark.parametrize('junk', [exif(0x010E, b'OLYMPUS DIGITAL CAMERA         '), exif(0x010E, b'SONY DSC'), {'comment': b'CREATOR: gd-jpeg v1.0, quality = 90'},
                                   exif(0x9286, b'ASCII\0\0\0' + bytes(60), 0x8769), exif(0x9286, bytes(range(1, 60)), 0x8769), {}])
 def test_co_napsal_fotak_neni_popis(junk):
-    assert popis.read(picture(**junk)) == ('', '')
+    assert popis.read(picture(**junk)) == popis.Found()
+
+
+# Co ve Windows udělá s XMP úprava ve vlastnostech souboru (Podrobnosti): opsáno ze skutečného výsledku, viz test_pruzkumnik.py
+NEW, SUMMER, OTHER = '<{0}><rdf:Alt><rdf:li xml:lang="x-default">{1}</rdf:li></rdf:Alt> </{0}>', '1974-07-01T12:00:00', '1980-05-06T10:11:12'
+EXPLORER = {
+    'nazev': (SUMMER, NEW.format('dc:title', 'Nový'), popis.Found('Nový', '1974')), 'bez_nazvu': (SUMMER, '', popis.Found('', '1974')),
+    'datum': (OTHER, ALT.format(TEXT), popis.Found(TEXT, moved='1980:05:06 10:11:12')),
+    'komentar': (SUMMER, ALT.format(TEXT) + NEW.format('exif:UserComment', 'Půjčil Karel'), popis.Found(TEXT, '1974', comment='Půjčil Karel')),
+}
+
+
+@pytest.mark.parametrize('what', EXPLORER)
+def test_png_zmeneny_v_pruzkumniku(tmp_path, what):
+    """EXIF v PNG Průzkumník nevidí ani nemění, proto v něm zůstává původní datum."""
+    day, inside, found = EXPLORER[what]
+    path, info = str(tmp_path / 'foto.png'), PngImagePlugin.PngInfo()
+    info.add_itxt('XML:com.adobe.xmp', xmp(inside, f' photoshop:DateCreated="1974" exif:DateTimeOriginal="{day}"').decode())
+    Image.new('RGB', (40, 30)).save(path, exif=popis.facts(TEXT, 'léto 1974', fmt='png')['exif'], pnginfo=info)
+    with Image.open(path) as im:
+        assert popis.read(im) == found and imageio.exif_taken(im) == (found.moved or '1974:07:01 12:00:00|1974')
+        parts = dict(meta.gather(vfs.entry_for(path), None, im))
+    shown = dict(parts.get('Popis', ()))
+    assert shown.get('Text', '') == found.text and shown.get('Komentář', '') == found.comment
+    assert shown['Datum'].startswith('06.05.1980 10:11' if found.moved else '1974 (den')
+    assert 'Pořízeno' not in dict(parts.get('Fotoaparát (EXIF)', ()))
+
+
+@pytest.mark.parametrize('attrs, day, taken', [
+    (' photoshop:DateCreated="1974"', None, '1974|1974'), (' photoshop:DateCreated="1974-07"', None, '1974:07|červenec 1974'),
+    (' exif:DateTimeOriginal="2024-05-01T10:20:30.55+02:00"', None, '2024:05:01 10:20:30'),
+    (' exif:DateTimeOriginal="2024-05-01T10:20Z"', None, '2024:05:01 10:20:00'), (' exif:DateTimeOriginal="2024"', None, ''), ('', None, ''),
+    (' exif:DateTimeOriginal="2024-05-01T10:20:30"', '2020:01:01 08:00:00', '2020:01:01 08:00:00'),
+])
+def test_datum_jen_v_xmp(attrs, day, taken):
+    """Fotka z Lightroomu nebo skener bez EXIF; u JPEG platí EXIF, protože ten mění i Průzkumník."""
+    more = {'exif': exif(0x9003, day, 0x8769)['exif']} if day else {}
+    im = picture(xmp=xmp('', attrs), **more)
+    assert imageio.exif_taken(im) == taken and (meta.fmt_taken(taken) == '') == (not taken)
+
+
+def test_nazev_i_komentar_z_pruzkumniku():
+    ex = Image.Exif()
+    ex[0x9C9B], ex[0x9C9C] = 'Jiný název'.encode('utf-16-le'), 'Půjčil Karel'.encode('utf-16-le')
+    im = picture(exif=photoinfo.exif_bytes(ex), xmp=xmp(ALT.format(TEXT)))
+    assert popis.read(im) == popis.Found(TEXT, title='Jiný název', comment='Půjčil Karel')
 
 
 @pytest.mark.parametrize('created, taken, sure', [

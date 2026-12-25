@@ -3,6 +3,9 @@
 U starých fotek bývá datum známé jen zhruba, programy ale řadí fotky podle úplného dne. Do souboru proto jde dvojí údaj:
 do EXIF celý den, u roku nebo ročního období doplněný (okno předem ukáže, jaký), a do XMP a do popisu jen to, co je opravdu
 známé. Karta Informace podle toho pozná, že den je doplněný, a neukáže ho jako skutečný.
+
+U PNG čte Průzkumník Windows jen XMP a při změně názvu nebo data přepíše jen ten (ověřeno ve Windows). Popis je proto v PNG
+jen na jednom místě a datum z XMP má při čtení přednost, jinak by program ukazoval, co už neplatí.
 """
 import datetime
 import re
@@ -169,12 +172,12 @@ def caption(who, text):
 
 # ---------- zápis ----------
 XMP = ('<?xpacket begin="\ufeff" id="W5M0MpCehiHzreSzNTczkc9d"?>\n<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="' + xmpmeta.RDF + '">'
-       '<rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:photoshop="http://ns.adobe.com/photoshop/1.0/"{date}>'
-       '{text}</rdf:Description></rdf:RDF></x:xmpmeta>\n<?xpacket end="w"?>')
+       '<rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:photoshop="http://ns.adobe.com/photoshop/1.0/" '
+       'xmlns:exif="http://ns.adobe.com/exif/1.0/"{date}>{text}</rdf:Description></rdf:RDF></x:xmpmeta>\n<?xpacket end="w"?>')
 XMP_TEXT = '<dc:description><rdf:Alt><rdf:li xml:lang="x-default">{}</rdf:li></rdf:Alt></dc:description>'
 
 
-def facts(who, text, scanned=''):
+def facts(who, text, scanned='', fmt=''):
     """Údaje do `Image.info` nového souboru: EXIF (čte ho Průzkumník i foťákové programy) a XMP. Prázdné, když není co zapsat."""
     about, w = caption(who, text), when(text)[0]
     if not about and w is None:
@@ -182,42 +185,67 @@ def facts(who, text, scanned=''):
     ex = Image.Exif()
     part = ex.get_ifd(photoinfo.EXIF_IFD)
     part[0x9000] = b'0232'
-    if about:
+    if about and fmt != 'png':
         ex[0x010E] = photoinfo.utf8(about)
         ex[0x9C9B] = about.encode('utf-16-le', 'ignore') + b'\0\0'                 # název v Průzkumníku, háčky v něm čte spolehlivě
     if w is not None:
         part[0x9003] = w.exif
         if scanned:                                               # samotné datum skenu by Průzkumník ukázal jako datum fotky
             part[0x9004] = scanned
-    packet = XMP.format(date=f' photoshop:DateCreated={quoteattr(w.iso)}' if w else '', text=XMP_TEXT.format(escape(about)) if about else '')
+    date = f' photoshop:DateCreated={quoteattr(w.iso)} exif:DateTimeOriginal="{w.exif[:10].replace(":", "-")}T{NOON}"' if w else ''
+    packet = XMP.format(date=date, text=XMP_TEXT.format(escape(about)) if about else '')
     return {'exif': photoinfo.exif_bytes(ex), 'xmp': packet.encode('utf-8', 'ignore')}
 
 
 # ---------- čtení ----------
+@dataclass(frozen=True)
+class Found:
+    """Co je k fotce napsané, ať to zapsal jakýkoli program."""
+    text: str = ''                                                # popis
+    sure: str = ''                                                # datum tak přesně, jak je známé: „1974“, „červenec 1974“, „24. 12. 1968“
+    title: str = ''                                               # název a komentář, jen když říkají něco jiného než popis
+    comment: str = ''
+    moved: str = ''                                               # okamžik pořízení z XMP, když ho EXIF nemá nebo má jiný
+
+
 def read(im):
-    """(popis, datum tak přesně, jak je známé) z otevřeného obrázku, ať ho popsal jakýkoli program: XMP, EXIF, IPTC."""
-    text, created = xmpmeta.about(_packet(im))
-    ex = photoinfo.exif_of(im)
+    """Popis a datum z otevřeného obrázku: XMP, EXIF, IPTC, komentář JPEG."""
+    x, ex = xmpmeta.about(_packet(im)), photoinfo.exif_of(im)
     part = ex.get_ifd(photoinfo.EXIF_IFD)
-    if not text:
-        tags = [(ex.get(tag), tag) for tag in (0x010E, 0x9C9B, 0x9C9C)] + [(part.get(photoinfo.USER_COMMENT), photoinfo.USER_COMMENT)]
-        found = [photoinfo.text(*pair) for pair in tags] + photoinfo.iptc(im).get(120, []) + [photoinfo.text(im.info.get('comment'))]
-        text = next((t for t in found if t and '\ufffd' not in t and not re.search(r'[\x00-\x08\x0e-\x1f]', t) and not JUNK.search(t)), '')
-    return text, known(created, photoinfo.text(part.get(0x9003)))
+    exif = {tag: _human(photoinfo.text(where.get(tag), tag)) for where, tag in ((ex, 0x010E), (ex, 0x9C9B), (ex, 0x9C9C), (part, photoinfo.USER_COMMENT))}
+    title, comment = x.title or exif[0x9C9B], x.comment or exif[0x9C9C] or exif[photoinfo.USER_COMMENT]
+    text = next(filter(None, (x.text, x.title, exif[0x010E], title, comment, *map(_human, photoinfo.iptc(im).get(120, [])),
+                              _human(photoinfo.text(im.info.get('comment'))))), '')
+    old, day = photoinfo.text(part.get(0x9003)), _moment(im, part, x)
+    return Found(text, known(x.created, day), *(t if t not in text else '' for t in (title, comment)), day if day != old else '')
 
 
 def beside(path):
-    """Popis z vedlejšího souboru .xmp (fotky RAW a formáty, do kterých se údaje nezapisují)."""
+    """Totéž z vedlejšího souboru .xmp (fotky RAW a formáty, do kterých se údaje nezapisují)."""
     side = xmpmeta.find_sidecar(path)
     try:
         with open(side, 'rb') as fh:
-            return xmpmeta.about(fh.read())[0]
+            x = xmpmeta.about(fh.read())
     except OSError:
-        return ''
+        return Found()
+    text = x.text or x.title or x.comment
+    return Found(text, title=x.title if x.title not in text else '', comment=x.comment if x.comment not in text else '')
+
+
+def _human(text):
+    """Prázdné, když text nenapsal člověk, ale foťák nebo program, nebo když nejde přečíst."""
+    return '' if '\ufffd' in text or re.search(r'[\x00-\x08\x0e-\x1f]', text) or JUNK.search(text) else text
 
 
 def _packet(im):
     return im.info.get('xmp') or im.info.get(photoinfo.XMP_TEXT) or ''
+
+
+def _moment(im, part, x):
+    """Okamžik pořízení „1974:07:01 12:00:00“ z EXIF, a když tam není, z XMP; u PNG má přednost XMP."""
+    day, m = photoinfo.text(part.get(0x9003)), re.match(r'(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)(?::(\d\d))?', x.taken)
+    whole = '{}:{}:{} {}:{}:{}'.format(*m.groups('00')) if m else ''
+    return whole or day if photoinfo.XMP_TEXT in im.info else day or whole
 
 
 def known(created, taken):
@@ -229,8 +257,13 @@ def known(created, taken):
 
 
 def taken(im):
-    """Datum pořízení pro seznam: hodnota z EXIF, za svislou čarou to, co je z ní opravdu známé."""
+    """Datum pořízení pro seznam: „1974:07:01 12:00:00“, za svislou čarou to, co je z něj opravdu známé. Bez dne jen „1974|1974“."""
     ex = im.getexif()
-    day = photoinfo.text(ex.get_ifd(photoinfo.EXIF_IFD).get(0x9003) or ex.get(0x0132))
-    sure = known(xmpmeta.about(_packet(im))[1], day) if day.endswith(NOON) else ''
+    part, sure = ex.get_ifd(photoinfo.EXIF_IFD), ''
+    day = photoinfo.text(part.get(0x9003))
+    if not day or day.endswith(NOON) or photoinfo.XMP_TEXT in im.info:         # u fotky z foťáku stačí EXIF, XMP se nečte
+        x = xmpmeta.about(_packet(im))
+        day = _moment(im, part, x)
+        sure = known(x.created, day)
+        day = day or (x.created.replace('-', ':') if sure else photoinfo.text(ex.get(0x0132)))
     return f'{day}|{sure}' if sure else day

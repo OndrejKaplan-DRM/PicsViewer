@@ -1,6 +1,6 @@
 """Tipy ukázky „Staré fotky ze skeneru“: skutečné okno Digitalizace nad cvičnou stránkou alba, myš v něm hraje jeviště."""
 from ...core import vfs
-from .tourmouse import drag, need, press, spot
+from .tourmouse import drag, need, press, spot, write
 
 
 def okno(text, keys=''):
@@ -75,6 +75,19 @@ def ozivit(s, d):
     yield s.say('Síla úpravy jde změnit nebo vypnout, aby barvy zůstaly věrné. Sken se nemění nikdy.')
 
 
+@okno('Kdo je na fotce, je dobré zapsat hned, dokud to někdo ví. Popis i datum se uloží přímo do fotky a ukáže je i Průzkumník.', 'F2')
+def popsat(s, d):
+    d.view.select(d.view.frames[0].id)
+    for line, text in ((d.who, 'Babička u chalupy'), (d.when, 'léto 1968')):
+        yield s.point(line) + s.click()
+        line.setFocus()
+        yield from write(line, text)
+    f = d.view.frame()
+    need((f.who, f.when) == ('Babička u chalupy', 'léto 1968'), 'popis se nezapsal')
+    yield s.point(d.about)
+    yield s.say('Datum stačí zhruba. Řádek pod ním hned řekne, kam se fotka podle něj zařadí. Stejné datum jde dát i ostatním.')
+
+
 @okno('Uloží se jen zaškrtnuté fotky, každá do svého souboru vedle skenu. Vrátí je Zpět v hlavním okně.', 'Ctrl+S')
 def ulozit(s, d):
     yield s.point(d.save_btn) + s.click()
@@ -87,11 +100,5 @@ def ulozit(s, d):
     yield s.say('Uložené mají fajfku. Když se rámeček potom opraví, nové uložení nahradí jen tu svou fotku.')
 
 
-def popsat(s):
-    yield s.select('Sken_alba.jpg') + s.point('note')
-    yield s.say('Kdo je na fotce, je dobré zapsat hned, dokud to někdo ví. K fotce patří poznámka Ctrl+N a štítky Ctrl+T.', 'Ctrl+N')
-    yield 1.0
-
-
 TIPY = [('Jak skenovat', sken), ('Najít fotky na skenu', najit), ('Opravit rámeček', opravit), ('Přidat vynechanou fotku', pridat),
-        ('Oživit barvy', ozivit), ('Uložit zvlášť', ulozit), ('Popsat, kdo na nich je', popsat)]
+        ('Oživit barvy', ozivit), ('Popsat, kdo na nich je', popsat), ('Uložit zvlášť', ulozit)]

@@ -1,4 +1,4 @@
-"""Skutečná myš v ukázkách: klik a tažení nad plátnem (`ZoomView`), ukazatel jeviště jede s ní."""
+"""Skutečná myš v ukázkách: klik a tažení nad plátnem (`ZoomView`), ukazatel jeviště jede s ní. A psaní do políčka."""
 from PySide6.QtCore import QEvent, QPoint, QPointF, QRect, Qt
 from PySide6.QtGui import QMouseEvent
 from PySide6.QtWidgets import QApplication
@@ -43,4 +43,13 @@ def drag(s, c, a, b):
     s.during = None
     mouse(c, QEvent.Type.MouseMove, *b)
     mouse(c, QEvent.Type.MouseButtonRelease, *b)
+    yield .5
+
+
+def write(line, text):
+    """Psaní do políčka po písmenech. Ne stisky kláves: ty během ukázky patří přehrávači (mezerník je pauza)."""
+    line.clear()
+    for ch in text:
+        line.insert(ch)
+        yield .07
     yield .5

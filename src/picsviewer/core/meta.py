@@ -298,13 +298,14 @@ def gps_rows(g):
 def about_rows(entry, im):
     """Popis fotky a její datum, když je známý jen den, měsíc nebo rok: (řádky, jestli datum v EXIF nahrazují)."""
     from . import popis
-    text, sure = popis.read(im) if im is not None else ('', '')
-    if not text and entry.kind == 'file' and not entry.inner:
-        text = popis.beside(entry.real)
-    day = photo_day(im) if sure else ''
-    if day and sure != day:
-        sure += f' (den není známý, fotka se řadí jako {day})'
-    return [(k, v) for k, v in (('Text', text), ('Datum', sure)) if v], bool(sure)
+    f = popis.read(im) if im is not None else popis.Found()
+    if not f.text and entry.kind == 'file' and not entry.inner:
+        side = popis.beside(entry.real)
+        f = popis.Found(side.text, f.sure, side.title, side.comment, f.moved)
+    day, date = photo_day(im) if f.sure else '', f.sure or fmt_taken(f.moved)
+    if day and date != day:
+        date += f' (den není známý, fotka se řadí jako {day})'
+    return [(k, v) for k, v in (('Text', f.text), ('Název', f.title), ('Komentář', f.comment), ('Datum', date)) if v], bool(date)
 
 
 def photo_day(im):
