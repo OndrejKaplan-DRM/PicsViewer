@@ -205,10 +205,9 @@ alba**: kód je hotový, chybí poslední zkoušky a vydání.
   připojuje je jen `ui/keys.attach`; ne `button.setShortcut`, to smaže každé `setText`), přehled kláves F1 v každém okně, složky
   `ui/vykres`, `ui/fotky`, `ui/cteni`, `ui/ukazky`. Dotčené zkoušky prošly (234), celá sada od té doby ještě neběžela.
 - **Další krok, v tomhle pořadí:**
-  1. Ověřit `saveimg.encode` nad obrázkem, který už se jednou uložil do jiného formátu: Pillow si na něm nechá `encoderconfig`
-     z JPEG a další uložení do TIFF spadne („function takes exactly 6 arguments“). Okno Uložit jako počítá odhad velikosti nad
-     tímtéž obrázkem, takže se to může stát i uživateli. Zkouška všech dvojic: `pary.py` ve sdílené složce `stare-fotky`. Oprava:
-     ukládat vždy čerstvou kopii (v `prepare`), zkouška do `tests/`.
+  1. Hotovo, chyba se nepotvrdila: `Image.save` si nastavení po předchozím uložení sám vynuluje, takže Uložit jako je v pořádku
+     (vyzkoušené všechny dvojice formátů). Past platí jen pro `save_all=True, append_images=[…]` s obrázkem, který se předtím
+     uložil do JPEG; program takové stránky vždycky vyrábí čerstvé.
   2. Dřívější podobu uložené fotky posoudit až těsně před zápisem (`oldphotojob._one`), ne na začátku ukládání (`_earlier`): při
      dlouhém ukládání by ji mezitím mohl změnit jiný program. Rámečky najít i po přejmenování skenu (podle velikosti a času).
      Potom staré fotky do `tests/test_nahodna_prace.py`.
