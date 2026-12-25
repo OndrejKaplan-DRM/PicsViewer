@@ -123,6 +123,7 @@ def test_zaloha_vznikne_sama_a_po_vraceni_zmizi(qapp, okno):
     t = time.time()
     while list(okno.backup.glob('*.json')) and time.time() - t < 10:
         pump(qapp, .02)
+    w.drafts.wait()                                              # popis a obrázek maže vlákno po sobě
     assert not list(okno.backup.glob('*.json')) and not list(okno.backup.glob('*.png'))
 
 

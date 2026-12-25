@@ -197,25 +197,24 @@ Seznam pro Ondřeje (co chybí proti zadání): `docs/CO_CHYBI.md`. Tady jsou te
 
 Etapy E1 až E7 mají hotový základ, stav vydání je v `CHANGELOG.md` a na stránce Releases, mezery v `docs/CO_CHYBI.md`.
 
-**Stav 2026-12-25 v 21:40:** vydaná a ve Windows ověřená je 1.9.1. Na větvi `sada` je **1.10.0, staré fotky na skutečných stránkách
-alba**: kód je hotový, chybí poslední zkoušky a vydání.
+**Stav 2026-12-25 v noci:** poslední vydání je **1.10.0, staré fotky na skutečných stránkách alba**. Na větvi `sada` je totéž.
 
-- Hotové: hledání (`core/fotonalez.py`, `core/oldphoto.py`, paměť rámečků `core/fotopamet.py`), okno s ručně opravitelnými rámečky
-  (`ui/fotky/`), ukázka „Staré fotky“, 16bitové skeny (`ops.eight`), jedna tabulka kláves samostatných oken (`shortcuts.py`,
-  připojuje je jen `ui/keys.attach`; ne `button.setShortcut`, to smaže každé `setText`), přehled kláves F1 v každém okně, složky
-  `ui/vykres`, `ui/fotky`, `ui/cteni`, `ui/ukazky`. Dotčené zkoušky prošly (234), celá sada od té doby ještě neběžela.
-- **Další krok, v tomhle pořadí:**
-  1. Hotovo, chyba se nepotvrdila: `Image.save` si nastavení po předchozím uložení sám vynuluje, takže Uložit jako je v pořádku
-     (vyzkoušené dvojice formátů, bez cílů AVIF, HEIF a JXL). Past platí jen pro `save_all=True, append_images=[…]` s obrázkem, který se předtím
-     uložil do JPEG; program takové stránky vždycky vyrábí čerstvé.
-  2. Hotovo: dřívější podobu uložené fotky posuzuje `fotopamet.target` až těsně před zápisem a rámečky se najdou i po přejmenování
-     nebo přesunu skenu. Zbývá přidat ukládání starých fotek do `tests/test_nahodna_prace.py` (přes `fotopamet.target`).
-  3. `selftest_klavesy.py`: skutečné stisky (`keybd_event`, české rozložení `00000405`) v hotovém exe: Ctrl+2 = oblíbená složka 2,
-     Alt+4 = hvězdičky, Ctrl+0 ve Výkresu; i s vypnutým filtrem `Digits`, ať je vidět, že bez něj to nejde. Ctrl a klávesa „+ 1“ bez
-     nastavené oblíbené složky má zvětšovat.
-  4. `CHANGELOG` 1.10.0, verze, `CO_CHYBI`, mapa v `CLAUDE.md` (nové složky a moduly), `gen_docs`, celá sada, samotest v Linuxu, větev
-     `zkouska` s `RADA=1` (titulek okna starých fotek je pořád „Digitalizace…“), potom vydání.
-- Měřidla a pravda: `/mnt/project-files/picsviewer/stare-fotky/`.
+Co je v 1.10.0:
+
+- Hledání fotek (`core/fotonalez.py`), rámečky a výřez (`core/oldphoto.py`), paměť rámečků (`core/fotopamet.py`), okno s ručně
+  opravitelnými rámečky (`ui/fotky/`), ukázka „Staré fotky“. Změřeno na 33 dvoustranách skutečného alba: 112 ze 112 fotek, nic navíc;
+  na skládaných skenech 192 ze 192. Měřidla a pravda: `/mnt/project-files/picsviewer/stare-fotky/`.
+- Kam se smí uložit opravená fotka, rozhoduje `fotopamet.target` až těsně před zápisem. Rámečky se najdou i po přejmenování nebo
+  přesunu skenu (podle velikosti a času souboru); kopie vedle originálu začíná znovu.
+- Klávesy samostatných oken jsou v jedné tabulce (`shortcuts.py`, připojuje je jen `ui/keys.attach`), F1 v každém okně je ukáže.
+- Česká klávesnice: Ctrl+číslice bez Shiftu Qt samo nenajde. Potvrdily to skutečné stisky ve Windows (`selftest_klavesy.py`: bez
+  filtru `keys.Digits` Ctrl+2 nic neudělá, s ním otevře složku). Okno na pozadí si popředí samo nevezme, dostane ho až po vlastní
+  registrované zkratce (F22) nebo po kliknutí na titulek.
+- 16bitové skeny (`ops.eight`), složky `ui/vykres`, `ui/fotky`, `ui/cteni`, `ui/ukazky`.
+- Zkoušky: `tests/test_nahodna_prace.py` umí i staré fotky včetně cizích zásahů do souborů; `tests/test_volani.py` hledá volání metod,
+  které už neexistují (smazaná `Memory.forget` shodila ukázku a testy okna o tom nevěděly).
+- Past Pillow platí jen pro `save_all=True, append_images=[…]` s obrázkem, který se předtím uložil do JPEG; `Image.save` si nastavení
+  sám vynuluje, takže Uložit jako je v pořádku (vyzkoušené dvojice formátů, bez cílů AVIF, HEIF a JXL).
 
 Co je v 1.9.1:
 
@@ -229,15 +228,15 @@ Co je v 1.9.1:
 Co umí výkres, popisky a předávání v řadě Boy, je popsané v CHANGELOG 1.9.0 a v mapě v `CLAUDE.md`. Měření popisků: na šesti
 výkresech paklu 71 ze 78 správně, 65 zapsaných samo a žádný z nich špatně, 7 až 10 s na výkres.
 
-**Jak vydat:** celá sada ve větvi `zkouska` (asi 8 minut), pak `git push origin HEAD:main`, po asi 12 minutách zkontrolovat
+**Jak vydat:** celá sada ve větvi `zkouska` (asi 10 minut, s `RADA=1` 14), pak `git push origin HEAD:main`, po asi 12 minutách zkontrolovat
 `ci-results` (`status.txt`, `selftest.json`, snímky) a vydání, krátká zpráva Ondřejovi, zápis do STANDARDS.
 
 1. Výkres: čisté kružnice z ruční kresby, otevření DXF. Z E6 chybí rozlišení schéma × plán × mapa; tabulky bez linek se čtou jako
    text. Chybí skutečné katastrální mapy a výkresy na zkoušku (čeká se na ně od Ondřeje).
-2. Dodělat E2: zadní strana fotky, 16bitový TIFF, digitalizace na skutečném skenu (čeká se na sken od Ondřeje).
+2. Staré fotky: popis a datum rovnou do uložené fotky (EXIF, XMP), zadní strana fotky (`_rub`), vyzkoušet na skenu od Ondřeje.
 3. Z rešerše stížností na prohlížeče chybí: pořadí souborů stejné jako v okně Průzkumníku, dvojice RAW + JPEG, EXR.
-4. Neověřeno člověkem na T460: start a rychlost, tažení příčky Před / po, Ctrl+1…9 a Alt+0…9 na české klávesnici, RAW,
-   čtení textu se skutečným OCR-boyem ve Windows (v CI hraje jeho roli napodobenina, v Linuxu běžel skutečný).
+4. Neověřeno člověkem na T460: start a rychlost, tažení příčky Před / po, RAW, čtení textu se skutečným OCR-boyem ve Windows
+   (v CI hraje jeho roli napodobenina, v Linuxu běžel skutečný).
 
 ## Další kroky (návrhy)
 
@@ -245,6 +244,9 @@ Viz `docs/FUNKCE.md` §8: věrný náhled přes Office/LibreOffice,
 štítky jako strom, detekce AI z pixelů, ověření podpisu C2PA.
 
 ## Deník sešn
+
+- **2026-12-25 v noci (sešna 6):** 1.10.0. Zkouška, která skutečnou cestou neprojde, nic neříká: klávesy se od začátku zkoušely hotovými
+  událostmi Qt, a přitom na české klávesnici ve Windows nefungovaly. Po smazání „nepoužité“ metody nestačí testy okolo ní.
 
 - **2026-12-25 v 18:45 (sešna 6):** 1.9.1. Past PyInstalleru: hotové exe nastaví `SetDllDirectoryW` a `QT_PLUGIN_PATH`/`PATH` na své
   knihovny a obojí se dědí na spuštěné programy. Past PySide: `QMenu.exec` jde v testu podstrčit jen v podtřídě, ne na třídě
