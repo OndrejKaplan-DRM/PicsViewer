@@ -207,8 +207,9 @@ Etapy E1 až E7 mají hotový základ, stav vydání je v `CHANGELOG.md` a na st
   se skutečným OCR-boyem 0.8 v Linuxu: na šesti výkresech paklu 71 ze 78 správně, 65 zapsaných samo a z nich žádný špatně, 7 až
   10 s na výkres; zátěž 144 popisků v šesti písmech 141 správně, 130 jistých, žádný špatně (před poslední úpravou řádků).
 
-**Jak 1.9.0 vydat:** ukázka „Přepsat texty“ (`ui/tourtips_vykres.py`) a samotest ať projdou kartou Texty, potom rychlá zkouška přes větev
-`zkouska`, zvednout verzi (`__init__.py`, `project.json`, nadpis v CHANGELOG), push do `main`, zkontrolovat `ci-results` a snímky.
+Ukázka „Přepsat popisky“ i samotest (`selftest_v19.py`, snímek `shot_texty.png`) procházejí kartou Texty; samotest v sandboxu 29 z 29.
+
+**Jak 1.9.0 vydat:** přečíst výsledek zkoušky ve Windows (větev `zkouska-results`, běh z b9b0b98 spuštěný 25. 12. ve 14:53), zvednout verzi (`__init__.py`, `project.json`, nadpis v CHANGELOG), push do `main`, zkontrolovat `ci-results` a snímky.
 
 1. Výkres: čisté kružnice z ruční kresby, otevření DXF. Z E6 chybí rozlišení schéma × plán × mapa; tabulky bez linek se čtou jako
    text. Chybí skutečné katastrální mapy a výkresy na zkoušku (čeká se na ně od Ondřeje).
