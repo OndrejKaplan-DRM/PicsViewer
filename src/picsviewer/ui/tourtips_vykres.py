@@ -1,11 +1,8 @@
 """Tipy ukázky „Výkresy a schémata“: skutečné okno Výkres nad cvičným schématem a plánem, myš v něm hraje jeviště."""
-from PySide6.QtCore import QEvent, QPoint, QPointF, QRect, Qt
-from PySide6.QtGui import QMouseEvent
-from PySide6.QtWidgets import QApplication
+from PySide6.QtCore import QEvent
 
 from ..core import vfs
-
-LEFT, NONE = Qt.MouseButton.LeftButton, Qt.MouseButton.NoButton
+from .tourmouse import drag, mouse, need, press
 
 
 def vykres(text, keys='', name='Schema.png'):
@@ -36,46 +33,6 @@ def vykres(text, keys='', name='Schema.png'):
     return wrap
 
 
-def _need(ok, what):
-    """Ukázka má předvést skutečný výsledek; když se nepovedl, přehrávač tip přeskočí a zapíše proč."""
-    if not ok:
-        raise RuntimeError(what)
-
-
-def _spot(s, c, x, y, half=1):
-    """Místo výkresu jako obdélník v okně ukázky."""
-    p = c.mapTo(s.win, c.to_view(x, y).toPoint())
-    return QRect(p - QPoint(half, half), p + QPoint(half, half))
-
-
-def _mouse(c, kind, x, y):
-    p, b = c.to_view(x, y), NONE if kind == QEvent.Type.MouseMove else LEFT
-    down = LEFT if kind != QEvent.Type.MouseButtonRelease else NONE
-    QApplication.sendEvent(c, QMouseEvent(kind, p, QPointF(c.mapToGlobal(p)), b, down, Qt.KeyboardModifier.NoModifier))
-
-
-def _press(s, c, x, y):
-    """Klik do výkresu."""
-    yield s.point(_spot(s, c, x, y, 6))
-    _mouse(c, QEvent.Type.MouseButtonPress, x, y)
-    _mouse(c, QEvent.Type.MouseButtonRelease, x, y)
-    yield s.click()
-
-
-def _drag(s, c, a, b):
-    """Tažení ve výkresu z bodu do bodu; ukazatel jeviště jede s myší."""
-    yield s.point(_spot(s, c, *a, 6))
-    _mouse(c, QEvent.Type.MouseButtonPress, *a)
-    yield s.click()
-    s.mark = None
-    at = lambda k: (a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k)      # noqa: E731
-    yield s._go(QPointF(_spot(s, c, *b).center()), 1.4, lambda k: _mouse(c, QEvent.Type.MouseMove, *at(k)))
-    s.during = None
-    _mouse(c, QEvent.Type.MouseMove, *b)
-    _mouse(c, QEvent.Type.MouseButtonRelease, *b)
-    yield .5
-
-
 def prevest(s):
     yield s.open('Schema.png')
     yield s.point('vector')
@@ -95,8 +52,8 @@ def _prevod(s, d):
 
 @vykres('Součástka se posune tažením myší. Přívody zůstanou připojené a rovné, posunou se s ní nebo se zalomí.', 'V')
 def posunout(s, d):
-    yield from _drag(s, d.canvas, (300, 158), (300, 88))
-    _need(d.canvas.d.changes, 'součástka se neposunula')
+    yield from drag(s, d.canvas, (300, 158), (300, 88))
+    need(d.canvas.d.changes, 'součástka se neposunula')
     d.tabs.setCurrentWidget(d.changes)
     yield s.point(d.changes.list)
     yield s.say('Každá úprava je v seznamu změn a jde vrátit zvlášť, i když po ní přišly další.', 'Ctrl+Z')
@@ -114,17 +71,17 @@ def prepsat(s, d):
         yield .4
     yield s.point(p.btn_ok) + s.click()
     p.approve()
-    _need(any(q.text == 'R1 4,7 kΩ' for q in d.canvas.d.shapes.values()), 'popisek se nepřepsal')
+    need(any(q.text == 'R1 4,7 kΩ' for q in d.canvas.d.shapes.values()), 'popisek se nepřepsal')
 
 
 @vykres('Kde jsou ve schématu všechny odpory? Stačí orámovat jeden a program najde ostatní, i otočené.', 'F')
 def najit(s, d):
     yield s.point(d.buttons['vzor']) + s.click()
     d.look()
-    yield from _drag(s, d.canvas, (215, 122), (385, 238))
+    yield from drag(s, d.canvas, (215, 122), (385, 238))
     while d.find.job is not None:
         yield .1
-    _need(len(d.find.good()) == 2, 'stejné součástky se nenašly')
+    need(len(d.find.good()) == 2, 'stejné součástky se nenašly')
     yield s.point(d.find.list)
     yield s.say('Nalezená místa jdou vybrat najednou, okomentovat nebo nahradit vzorem. Klik na místo ho ze seznamu vyřadí.')
 
@@ -136,11 +93,11 @@ def meritko(s, d):
     d.ask_scale(960, '9,6 m')
     yield s.point(d.buttons['kota']) + s.click()
     d.use('kota')
-    yield from _press(s, c, 800, 350)
-    _mouse(c, QEvent.Type.MouseMove, 800, 410)
-    yield from _press(s, c, 800, 410)
+    yield from press(s, c, 800, 350)
+    mouse(c, QEvent.Type.MouseMove, 800, 410)
+    yield from press(s, c, 800, 410)
     d.use('vyber')
-    _need(any(q.kind == 'kota' for q in c.d.shapes.values()), 'kóta nevznikla')
+    need(any(q.kind == 'kota' for q in c.d.shapes.values()), 'kóta nevznikla')
     yield s.say('Kóta se připojí ke zdi a ukazuje skutečnou délku. Když se zeď posune, číslo se samo změní.', 'K')
 
 

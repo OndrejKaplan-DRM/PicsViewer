@@ -1,95 +1,193 @@
-"""1.4 digitalizace starých fotek: nalezení na skenu, narovnání, šetrná úprava, uložení bez změny originálu."""
+"""Digitalizace starých fotek, jádro: rámeček a jeho úpravy, narovnaný výřez, bílý okraj, šetrná úprava, jména a paměť rámečků."""
+import math
 import os
 
 import numpy as np
-from PIL import Image, ImageDraw
+import pytest
+from PIL import Image
 
-from conftest import pump
+import alba
 from picsviewer.core import oldphoto as O
+from picsviewer.core.fotonalez import Scene
+from picsviewer.core.fotopamet import Memory, Saved
 
-SPEC = [(600, 800, 900, 650, 4.0), (1800, 850, 700, 950, -6.5), (1250, 2300, 1500, 1000, 1.5)]
-
-
-def make_scan(bg=(246, 246, 243)):
-    scan = Image.new('RGB', (2550, 3500), bg)
-    rng = np.random.default_rng(1)
-    for cx, cy, w, h, a in SPEC:
-        ph = Image.fromarray((rng.random((h, w, 3)) * 60 + np.array([150, 120, 80])).astype(np.uint8))
-        ImageDraw.Draw(ph).ellipse((w * .3, h * .2, w * .7, h * .8), fill=(70, 50, 30))
-        ph = ph.convert('RGBA').rotate(-a, expand=True, resample=Image.BICUBIC)
-        scan.paste(ph, (int(cx - ph.width / 2), int(cy - ph.height / 2)), ph)
-    return scan
+ROVNY = O.Frame(((100, 100), (500, 100), (500, 400), (100, 400)))
 
 
-def test_find_three_photos_with_angles():
-    for bg in ((246, 246, 243), (12, 12, 14)):          # bílé i černé víko skeneru
-        boxes = O.find(make_scan(bg))
-        assert len(boxes) == 3
-        for b, (cx, cy, w, h, a) in zip(boxes, SPEC):    # pořadí po řádcích, zleva doprava
-            assert abs(b.angle - a) < 0.6 and abs(b.cx - cx) < 15 and abs(b.w - w) < 25 and abs(b.h - h) < 25
+# ---------- rámeček ----------
+def test_roh_drzi_smer_stran():
+    f = ROVNY.tilted(7).with_corner(2, 560, 470)
+    a, b, c, d = f.quad
+    assert c == pytest.approx((560, 470)) and f.hand
+    for u, v in ((np.subtract(b, a), np.subtract(d, a)), (np.subtract(c, b), np.subtract(b, a)), (np.subtract(d, c), np.subtract(c, b))):
+        assert abs(np.dot(u, v)) < 1e-6 * np.hypot(*u) * np.hypot(*v)         # z obdélníku zůstal obdélník
+    assert f.angle == pytest.approx(7)
+    free = ROVNY.with_corner(2, 560, 470, free=True)
+    assert free.quad == ((100, 100), (500, 100), (560, 470), (100, 400))      # s Ctrl se hne jen ten jeden
 
 
-def test_extract_upright_and_restore_conservative():
-    scan = make_scan()
-    b = O.find(scan)[1]
-    c = O.extract(scan, b)
-    assert abs(c.width - 700) < 40 and abs(c.height - 950) < 40
-    a = np.asarray(c).astype(float)
-    edge = np.concatenate([a[:3].reshape(-1, 3), a[-3:].reshape(-1, 3)])
-    assert edge.mean() < 230                              # ořez nenechal bílé pozadí skenu
-    faded = Image.fromarray((np.asarray(c) * 0.4 + 140).astype(np.uint8))   # vybledlá fotka
-    r = np.asarray(O.restore(faded, 'jemne')).astype(float)
-    f = np.asarray(faded).astype(float)
-    assert r.std() > f.std() * 1.15                       # kontrast se vrátil
-    assert np.abs(r.mean() - f.mean()) < 40               # ale nic přehnaného
+def test_strana_posun_a_natoceni():
+    f = ROVNY.with_side(1, 550, 200)
+    assert f.quad == ((100, 100), (550, 100), (550, 400), (100, 400))
+    assert ROVNY.moved(10, -5).quad[0] == (110, 95)
+    t = ROVNY.tilted(90)
+    assert t.center == pytest.approx(ROVNY.center) and t.quad[0] == pytest.approx((450, 50))
+
+
+def test_uprava_ramecek_nerozbije():
+    """Strana přetažená přes protější, nebo roh přes střed: zůstane poslední dobrá podoba."""
+    assert ROVNY.with_side(1, 90, 200).quad == ROVNY.quad
+    assert ROVNY.with_corner(0, 600, 500).quad == ROVNY.quad
+    assert ROVNY.with_corner(0, 520, 380, free=True).quad == ROVNY.quad
+    assert min(ROVNY.with_side(2, 0, 113).size) >= O.SMALL
+
+
+def test_ktery_ramecek_si_prohlednout():
+    sure = O.Frame(ROVNY.quad, (1, 1, .9, 1))
+    weak = O.Frame(ROVNY.quad, (1, .4, .9, .2))
+    assert sure.doubt == '' and weak.doubt == 'pravý a levý okraj není zřetelný'
+    assert weak.moved(1, 0).doubt == ''                           # co uživatel upravil sám, to nezpochybňovat
+    assert 'celý' in O.Frame(ROVNY.quad, whole=True).doubt
+
+
+def test_poradi_cteni():
+    at = lambda x, y: O.box(x, y, x + 200, y + 150)               # noqa: E731
+    four = [at(700, 420), at(100, 90), at(420, 100), at(80, 400)]
+    assert [f.quad[0] for f in O.in_order(four, (1000, 700))] == [(100, 90), (420, 100), (80, 400), (700, 420)]
+    album = [at(1500, 90), at(100, 100), at(1100, 420), at(110, 400), at(1090, 100)]        # rozevřené album: levá strana, pak pravá
+    assert [f.quad[0][0] for f in O.in_order(album, (2000, 700))] == [100, 110, 1090, 1500, 1100]
+
+
+# ---------- výřez ----------
+def test_vyrez_je_rovny_a_bez_podkladu():
+    """Fotka natočená o 5° se narovná na svůj rozměr a na kraji nezůstane proužek víka."""
+    scan, truth = alba.sklo()
+    found = O.frames(Scene(scan))
+    assert len(found) == 2
+    out = O.extract(scan, found[1])
+    assert out.size == pytest.approx((520 + 48, 400 + 48), abs=8)
+    a = np.asarray(out).astype(float)
+    rim = np.concatenate([a[:2].reshape(-1, 3), a[-2:].reshape(-1, 3), a[:, :2].reshape(-1, 3), a[:, -2:].reshape(-1, 3)])
+    assert np.percentile(rim[:, 2], 90) < 236                     # bílý okraj papíru je teplý (232), víko studené (238)
+    want = np.asarray(alba.s_okrajem(alba.krajina(520, 400, 6), 24).resize(out.size)).astype(float)
+    assert np.abs(a - want)[30:-30, 30:-30].mean() < 14           # obsah sedí na původní fotku
+
+
+def test_otoceni_vysledku():
+    scan = Image.new('RGB', (600, 500), 'white')
+    scan.paste((200, 0, 0), (100, 100, 500, 130))                 # červený pruh nahoře
+    up = O.extract(scan, ROVNY)
+    assert up.size == (400, 300) and up.getpixel((200, 5))[1] < 60
+    right = O.extract(scan, ROVNY.turned(1))
+    assert right.size == (300, 400) and right.getpixel((295, 200))[1] < 60 and ROVNY.turned(1).size == (300, 400)
+    assert O.extract(scan, ROVNY.turned(2)).getpixel((200, 295))[1] < 60
+    assert ROVNY.turned(3).turned(1) == ROVNY
+
+
+def test_ramecek_pres_kraj_skenu():
+    """Část mimo sken je bílá, ne černá ani rozmazaná; zmenšený náhled má stejný poměr stran."""
+    scan = Image.new('RGB', (600, 500), (90, 60, 40))
+    out = O.extract(scan, ROVNY.moved(200, 0))
+    assert out.size == (400, 300) and out.getpixel((390, 150)) == (255, 255, 255) and out.getpixel((10, 150)) == (90, 60, 40)
+    assert O.extract(scan, ROVNY, 100).size == (100, 75)
+
+
+def test_bily_okraj_papiru():
+    im = alba.krajina(500, 360, 2, sky=(150, 160, 175))
+    a, b, c, d = O.white_rim(alba.s_okrajem(im, 25))
+    assert all(24 <= v <= 30 for v in (a, b, c, d)), (a, b, c, d)
+    assert O.white_rim(im) == (0, 0, 0, 0)                        # fotka bez okraje se neořezává
+    assert O.without_rim(im) is im
+
+
+# ---------- úprava ----------
+def test_uprava_je_setrna():
+    im = alba.krajina(500, 360, 2)
+    faded = Image.fromarray((np.asarray(im) * .4 + 130).astype(np.uint8))
+    f, r = (np.asarray(x).astype(float) for x in (faded, O.restore(faded, 'jemne')))
+    assert r.std() > f.std() * 1.15 and abs(r.mean() - f.mean()) < 40         # kontrast se vrátil, ale nic přehnaného
     assert np.array_equal(np.asarray(O.restore(faded, 'nic')), np.asarray(faded))
+    order = np.argsort(f[..., 0].ravel()[::997])
+    assert (np.diff(r[..., 0].ravel()[::997][order]) >= 0).all()             # tmavší místo nikdy nezesvětlí nad světlejší
 
 
-def test_save_names_and_formats(tmp_path):
+def test_odsumeni_jde_zastavit():
+    im, parts = alba.krajina(900, 1600, 2), []
+    out = O.restore(im, 'stredne', lambda part: parts.append(part) or len(parts) < 2)
+    assert len(parts) == 2 and out.size == im.size
+
+
+# ---------- jména a uložení ----------
+def test_jmena_a_formaty(tmp_path):
     p = str(tmp_path / 'Sken 1975.tif')
     assert os.path.basename(O.out_name(p, 3, 'jpeg')) == 'Sken 1975_foto03.jpg'
-    im = Image.new('RGB', (40, 30), (120, 90, 60))
-    src = Image.new('RGB', (1, 1))
+    assert os.path.basename(O.out_name(p, 3, 'png', None, 12)) == 'Sken 1975_s12_foto03.png'
+    im, src = Image.new('RGB', (40, 30), (120, 90, 60)), Image.new('RGB', (1, 1))
     src.info['dpi'] = (600, 600)
-    O.save(im, str(tmp_path / 'a.jpg'), 'jpeg', src)
-    with Image.open(tmp_path / 'a.jpg') as j:
+    O.save(im, O.out_name(p, 1, 'jpeg'), 'jpeg', src)
+    with Image.open(O.out_name(p, 1, 'jpeg')) as j:
         assert round(j.info['dpi'][0]) == 600
-    O.save(im, str(tmp_path / 'a.png'), 'png')
-    assert Image.open(tmp_path / 'a.png').getpixel((5, 5)) == (120, 90, 60)
+    path, n = O.free_name(p, 1, 'png')
+    assert n == 2 and path.endswith('_foto02.png')                # fotka 1 už je, i když v jiném formátu
+    O.save(im, path, 'png')
+    with Image.open(path) as q:
+        assert q.getpixel((5, 5)) == (120, 90, 60)
 
 
-def test_ui_dialog_saves_photos_and_undo(qapp, tmp_path):
-    from picsviewer.core import activity
-    from picsviewer.paths import Paths
-    from picsviewer.settings import Settings
-    from picsviewer.ui.mainwin import MainWindow
-    d = tmp_path / 'skeny'
-    d.mkdir()
-    sp = d / 'album_01.jpg'
-    make_scan().save(sp, quality=92)
-    orig = sp.read_bytes()
-    paths = Paths(str(tmp_path / 'home'))
-    activity.install(activity.Activity(paths.denik, paths.archive))
-    w = MainWindow(paths, Settings(paths.ini), start=str(d))
-    w.resize(1200, 800)
-    w.show()
-    pump(qapp, 0.4)
-    try:
-        w.open_path(str(sp))
-        pump(qapp, 0.8)
-        dlg = w.act_old_photos(run=False)
-        assert dlg.list.count() == 3
-        dlg.grab().save(str(tmp_path / 'shot_oldphoto.png'))
-        from PySide6.QtWidgets import QMessageBox
-        QMessageBox.information = staticmethod(lambda *a, **k: None)
-        dlg.save()
-        outs = sorted(f for f in os.listdir(d) if '_foto' in f)
-        assert outs == ['album_01_foto01.png', 'album_01_foto02.png', 'album_01_foto03.png']
-        assert sp.read_bytes() == orig                    # originál skenu beze změny
-        dlg.close()
-        w.do('undo')
-        assert not any('_foto' in f for f in os.listdir(d))
-    finally:
-        w.close()
-        pump(qapp, 0.1)
-        activity.install(None)
+# ---------- paměť rámečků ----------
+def test_pamet_ramecku(tmp_path):
+    scan, out = tmp_path / 'sken.png', tmp_path / 'sken_foto01.png'
+    Image.new('L', (60, 40)).save(scan)
+    Image.new('L', (20, 10)).save(out)
+    m = Memory(tmp_path / 'home' / 'stare_fotky')
+    assert m.read(str(scan)) is None
+    a, b = ROVNY.tilted(3).turned(1), O.Frame(((1.5, 2), (9, 2), (9, 9), (1, 9)), (.3, 1, 1, 1), on=False)
+    from picsviewer.core import safeio
+    saved = {a.id: Saved(str(out), safeio.stamp(str(out)), a.moved(1, 1))}
+    m.write(str(scan), 0, (a, b), saved)
+    m.write(str(scan), 1, (b,), {})
+    (c, d), again = m.read(str(scan))
+    for old, new in ((a, c), (b, d)):
+        assert np.allclose(old.quad, new.quad, atol=.006) and (old.turn, old.on, old.hand) == (new.turn, new.on, new.hand)
+    assert d.doubt == b.doubt and again[c.id].mine() and again[c.id].frame.quad[0] == pytest.approx(a.moved(1, 1).quad[0], abs=.006)
+    assert len(m.read(str(scan), 1)[0]) == 1
+    Image.new('L', (20, 11)).save(out)
+    os.utime(out, (1, 1))
+    (e, _), changed = m.read(str(scan))
+    assert changed[e.id].path == str(out) and not changed[e.id].mine()        # výsledek mezitím někdo změnil: nepřepisovat
+    Image.new('L', (61, 40)).save(scan)
+    os.utime(scan, (2, 2))
+    assert m.read(str(scan)) is None                              # jiný sken pod stejným jménem
+
+
+@pytest.mark.parametrize('text', ['', '{', '[]', '{"stav": 1}', 'nic'])
+def test_pokazena_pamet_nevadi(tmp_path, text):
+    scan = tmp_path / 'sken.png'
+    Image.new('L', (60, 40)).save(scan)
+    m = Memory(tmp_path / 'pamet')
+    m.write(str(scan), 0, (ROVNY,), {})
+    f, = (tmp_path / 'pamet').iterdir()
+    f.write_text(text)
+    assert m.read(str(scan)) is None
+
+
+def test_stara_pamet_se_uklidi(tmp_path):
+    m = Memory(tmp_path / 'pamet')
+    m.tidy()                                                      # složka ještě není
+    for name in ('a.png', 'b.png'):
+        Image.new('L', (60, 40)).save(tmp_path / name)
+        m.write(str(tmp_path / name), 0, (ROVNY,), {})
+    old = next((tmp_path / 'pamet').iterdir())
+    os.utime(old, (1e9, 1e9))
+    m.tidy()
+    assert len(list((tmp_path / 'pamet').iterdir())) == 1 and not old.exists()
+
+
+def test_uhel_se_nescita():
+    """Natočení po desetinách stupně tam a zpět nic neposune."""
+    f = ROVNY
+    for _ in range(50):
+        f = f.tilted(.1)
+    for _ in range(50):
+        f = f.tilted(-.1)
+    assert max(math.dist(p, q) for p, q in zip(f.quad, ROVNY.quad)) < 1e-6

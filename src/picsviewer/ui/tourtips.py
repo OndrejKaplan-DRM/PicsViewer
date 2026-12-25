@@ -3,6 +3,7 @@
 Nový tip = funkce `def jmeno(s)` s `yield` a řádek v TOPICS. Funkce programu se volají doopravdy, jen nad cvičnou složkou.
 """
 from ..core import fileops, notes, ops, vfs
+from .tourtips_fotky import TIPY as STARE
 from .tourtips_vykres import TIPY as VYKRESY
 
 
@@ -361,44 +362,6 @@ def poznamka_drzi(s):
     yield 1.0
 
 
-# ---------- staré fotky ----------
-def sken(s):
-    yield s.open('Sken_alba.jpg')
-    yield s.say('Staré fotky stačí položit na sklo skeneru po několika. Mezi nimi stačí centimetr místa a nemusí ležet rovně.')
-    yield 1.4
-
-
-def najit_fotky(s):
-    from .dlg_oldphoto import OldPhotoDialog
-    yield s.select('Sken_alba.jpg') + s.point('old_photos')
-    yield s.say('Program najde na skenu každou fotku, narovná ji a ořízne. Červené rámečky ukazují, co našel.', 'Ctrl+Shift+G')
-    yield s.embed(OldPhotoDialog(s.win, [_entry(s, 'Sken_alba.jpg')]), .92, .78) + 2.6
-
-
-def ozivit(s):
-    from .dlg_oldphoto import OldPhotoDialog
-    yield s.embed(OldPhotoDialog(s.win, [_entry(s, 'Sken_alba.jpg')]), .92, .78)
-    d = s.box.dialog
-    yield s.say('U každé fotky je vidět stav před úpravou a po ní. Síla úpravy jde ubrat, aby barvy zůstaly věrné.')
-    for r in (1, 2):
-        d.list.setCurrentRow(r)
-        yield s.point(d.after) + 1.0
-
-
-def ulozit_fotky(s):
-    from .dlg_oldphoto import OldPhotoDialog
-    yield s.embed(OldPhotoDialog(s.win, [_entry(s, 'Sken_alba.jpg')]), .92, .78)
-    yield s.point(s.box.dialog.save_btn)
-    yield s.say('Uloží se jen zaškrtnuté fotky, každá do svého souboru. Původní sken zůstane, jak je.')
-    yield 1.4
-
-
-def popsat(s):
-    yield s.select('Sken_alba.jpg') + s.point('note')
-    yield s.say('Kdo je na fotce, je dobré zapsat hned, dokud to někdo ví. K fotce patří poznámka Ctrl+N a štítky Ctrl+T.', 'Ctrl+N')
-    yield 1.0
-
-
 # ---------- převod, tisk, arch ----------
 def ulozit_jako(s):
     from PIL import Image
@@ -566,9 +529,7 @@ TOPICS = [
     ('hodnoceni', 'Hvězdičky, štítky a poznámky', 'Jak si fotky označit a zase najít', 'star', [
         ('Hvězdičky', hvezdicky), ('Jen ty nejlepší', vyber_hvezd), ('Barevné značky', barvy), ('Štítky', stitky),
         ('Poznámka k fotce', poznamka), ('Poznámka se neztratí', poznamka_drzi)]),
-    ('stare', 'Staré fotky ze skeneru', 'Několik fotek na jednom skenu, narovnání, oživení barev', 'oldphoto', [
-        ('Jak skenovat', sken), ('Najít fotky na skenu', najit_fotky), ('Oživit barvy', ozivit),
-        ('Uložit zvlášť', ulozit_fotky), ('Popsat, kdo na nich je', popsat)]),
+    ('stare', 'Staré fotky ze skeneru', 'Několik fotek na jednom skenu, narovnání, oživení barev', 'oldphoto', STARE),
     ('prevod', 'Převod, tisk a arch', 'Jiný formát, menší fotky, tisk, PDF', 'convert', [
         ('Uložit jako', ulozit_jako), ('Celá složka najednou', davka), ('Kontaktní arch', arch), ('Tisk', tisk),
         ('Obrázek ze schránky', schranka), ('Jiný editor', editor), ('Předat programu řady Boy', rada_boy)]),

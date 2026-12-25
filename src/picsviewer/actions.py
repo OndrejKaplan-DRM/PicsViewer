@@ -192,7 +192,7 @@ ACTIONS = [
     A('vector', 'Převést výkres na čáry a upravit (SVG, DXF)…', 'Ctrl+Shift+V', 'Nástroje', 2, 'vektor',
       'Ze skenu schématu, plánu nebo mapy udělá čáry, kružnice a texty, které jdou upravovat, kótovat a uložit'),
     A('old_photos', 'Digitalizace starých fotek…', 'Ctrl+Shift+G', 'Nástroje', 2, 'oldphoto',
-      'Najde fotky na skenu, narovná je, ořízne a šetrně upraví (vybledlé barvy, nádech); originál skenu zůstane'),
+      'Najde fotky na skenech i na stránkách alba, rámečky nechá opravit a uloží je narovnané, i ze všech skenů naráz; sken zůstane'),
     A('compare', 'Porovnat vedle sebe…', 'Ctrl+K', 'Nástroje', 1, 'compare',
       'V seznamu vyberte 2–4 obrázky (Ctrl+klik); v prohlížeči se porovná s dalším'),
     A('dupes', 'Najít duplicity a podobné fotky…', '', 'Nástroje', 2, 'dupes'),

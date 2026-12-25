@@ -21,9 +21,9 @@ class ToolActions:
 
     def act_old_photos(self, run=True):
         """Digitalizace starých fotek: vybrané skeny (nebo otevřený obrázek)."""
-        ents = [e for e in self._real_targets('digitalizaci') if e.kind == 'file' and e.fmt and e.fmt.cat in ('image', 'raw')]
+        ents = [e for e in self._real_targets('digitalizaci') if e.kind == 'file' and e.fmt and e.fmt.cat in ('image', 'raw', 'pdf')]
         if not ents:
-            self.status_msg('Digitalizace: vyberte sken (nebo více skenů) se starými fotkami.')
+            self.status_msg('Digitalizace: vyberte sken nebo PDF se starými fotkami, klidně víc najednou.')
             return None
         from .dlg_oldphoto import OldPhotoDialog
         dlg = OldPhotoDialog(self, ents)

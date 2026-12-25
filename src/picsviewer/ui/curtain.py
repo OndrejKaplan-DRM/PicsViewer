@@ -64,10 +64,14 @@ class Curtain(QWidget):
         p.setPen(QColor(255, 255, 255))
         p.drawText(box, int(Qt.AlignmentFlag.AlignCenter), text)
 
+    def slide_to(self, cut):
+        """Čára na díl šířky obrázku: 0 = všechno PO, 1 = všechno PŘED."""
+        self.cut = max(0.0, min(1.0, cut))
+        self.update()
+
     def _slide(self, ev):
         r = self._place()[0]
-        self.cut = max(0.0, min(1.0, (ev.position().x() - r.left()) / max(1.0, r.width())))
-        self.update()
+        self.slide_to((ev.position().x() - r.left()) / max(1.0, r.width()))
 
     def mousePressEvent(self, ev):
         if self.b is not None and ev.button() == Qt.MouseButton.LeftButton:
