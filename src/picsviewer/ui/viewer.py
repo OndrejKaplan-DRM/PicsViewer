@@ -8,9 +8,9 @@ import os
 from PySide6.QtCore import QTimer, Signal
 from PySide6.QtWidgets import QLabel, QVBoxLayout, QWidget
 
-from ..core import activity, imageio, jpegexif, meta, multiframe, safeio, saveimg, versions, vfs
+from ..core import activity, imageio, jpegexif, meta, multiframe, photoinfo, safeio, saveimg, versions, vfs
 from .busy import busy
-from .decoder import DecodeService
+from .decoder import DecodeService, decode, stamp_of
 from .imageview import ImageView
 from .thumbloader import pil_to_qimage
 
@@ -49,6 +49,7 @@ class ViewerPane(QWidget):
         self.decoder = DecodeService(settings.get('perf.cache_mb'))
         self.decoder.done.connect(self._on_done)
         self.files = []
+        self.guest = None              # upravovaný soubor, který v seznamu složky není (jiná složka, filtr, smazaný)
         self.index = -1
         self.page = 0
         self.result = None
@@ -81,18 +82,32 @@ class ViewerPane(QWidget):
     def set_files(self, entries):
         cur = self.current_entry()
         self.files = [e for e in entries if e.kind in ('file', 'archive')]
+        self.guest = None
         if cur is not None:
-            self.index = next((i for i, e in enumerate(self.files) if e.vpath == cur.vpath), -1)
+            at, self.index = self.index, self._position(cur)
+            if self.index < 0 and self.modified:       # neuložené úpravy nesmí přijít o soubor, ke kterému patří
+                self.guest, self.index = cur, min(at, len(self.files))
+                self.files.insert(self.index, cur)
+
+    def _position(self, entry):
+        return next((i for i, e in enumerate(self.files) if e.vpath == entry.vpath), -1)
+
+    def renamed(self, old, entry):
+        """Otevřený soubor dostal jiné jméno: obrázek, úpravy i místo v seznamu zůstávají."""
+        if self.current_entry() is not None and self.current_entry().vpath == old.vpath:
+            self.files[self.index] = entry
+            if self.result is not None:
+                self.result.entry = entry
 
     def current_entry(self):
         return self.files[self.index] if 0 <= self.index < len(self.files) else None
 
     def show_entry(self, entry):
-        idx = next((i for i, e in enumerate(self.files) if e.vpath == entry.vpath), -1)
+        idx = self._position(entry)
         if idx < 0:
             self.files.append(entry)
             idx = len(self.files) - 1
-        return self.open_index(idx)
+        return self.open_index(idx, self.page if idx == self.index else 0)
 
     def open_index(self, i, page=0, force=False):
         if not self.files:
@@ -100,14 +115,21 @@ class ViewerPane(QWidget):
         i = max(0, min(i, len(self.files) - 1))
         if i == self.index and page == self.page and self.result is not None and not force:
             return True
+        e = self.files[i]
         if not self.confirm_leave():
             return False
+        if self.guest is not None and self.guest.vpath != e.vpath:
+            self.files.remove(self.guest)
+            self.guest = None
+        i = self._position(e)                          # uložení seznam změnilo (přibyla nová verze)
+        if i < 0:
+            self.files.append(e)
+            i = len(self.files) - 1
         self.stop_animation()
         self.index, self.page = i, page
         self.result = None
         self.view.ba_off()
         self._set_history([])
-        e = self.files[i]
         self.current_changed.emit(e)
         r = self.decoder.cached(e, page)
         if r is not None:
@@ -370,7 +392,7 @@ class ViewerPane(QWidget):
         e = self.current_entry()
         return (e is not None and not e.inner and e.fmt and e.fmt.id == 'jpeg' and self.geom_ops
                 and not self.pixel_edit and self.settings.get('files.jpeg_lossless_rotate')
-                and self.settings.get('view.exif_rotate'))
+                and self.settings.get('view.exif_rotate') and os.path.isfile(e.real))
 
     def save(self, overwrite=None):
         """Uloží úpravy. Výchozí (files.save_mode = version) jako novou verzi vedle originálu (Foto_v02.0.jpg),
@@ -389,6 +411,12 @@ class ViewerPane(QWidget):
             return None
         if overwrite is None:
             overwrite = self.settings.get('files.save_mode') == 'overwrite'
+        if overwrite and self._changed_outside(e):
+            from .dialogs import ask_changed_outside
+            how = ask_changed_outside(self, e.real, os.path.basename(versions.next_path(e.real)), bool(self.journal))
+            if not how:
+                return False
+            overwrite = how == 'over'
         asked, frames = overwrite, 1
         if self.pixel_edit:                        # snímek animace nesmí přepsat celou animaci
             frames, fmt = multiframe.count(e.real)
@@ -425,6 +453,18 @@ class ViewerPane(QWidget):
         else:
             self.action.emit(f'status:Uloženo jako {os.path.basename(target)} ({how}); originál {e.name} beze změny')
         return target
+
+    def _changed_outside(self, e):
+        """True = na disku je jiný obraz než ten, který se otevřel (mezitím ho uložil jiný program).
+
+        Stejný obraz znamená, že se změnily jen údaje (hodnocení, autor): ty se převezmou z disku a neptá se."""
+        if stamp_of(e) in (None, self.result.stamp):
+            return False
+        now, first = decode(e, self.page, None, self.decoder.opts).pil, self.hist[0].img
+        if now is None or (now.mode, now.size) != (first.mode, first.size) or now.tobytes() != first.tobytes():
+            return True
+        photoinfo.take_over(self.cur, now)
+        return False
 
     def _write(self, e, target, overwrite):
         """Zapíše úpravy do `target` a vrátí popis, jak se ukládalo."""

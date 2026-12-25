@@ -8,7 +8,7 @@ import struct
 
 from PIL import Image
 
-from . import safeio
+from . import photoinfo, safeio
 
 # matice zobrazení pro hodnoty Orientation 1–8 (y dolů)
 _M = {1: (1, 0, 0, 1), 2: (-1, 0, 0, 1), 3: (-1, 0, 0, -1), 4: (1, 0, 0, -1),
@@ -72,7 +72,7 @@ def _rewrite_app1(data: bytes, orient: int) -> bytes:
     im = Image.open(io.BytesIO(data))
     ex = im.getexif()
     ex[0x0112] = orient
-    exif = ex.tobytes()
+    exif = photoinfo.exif_bytes(ex)
     if not exif.startswith(b'Exif'):
         exif = b'Exif\x00\x00' + exif
     seg = b'\xff\xe1' + struct.pack('>H', len(exif) + 2) + exif

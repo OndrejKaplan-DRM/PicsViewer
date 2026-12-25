@@ -122,10 +122,12 @@ class FileActions:
         except (OSError, ValueError) as ex:
             QMessageBox.warning(self, 'Přejmenovat', str(ex))
             return
+        new = vfs.entry_for(dst)
+        self.viewer.renamed(e, new)
         self.navigate(self.cwd, select=dst, history=False, keep_scroll=True)
         if self.mode == 'viewer':
             self.viewer.set_files(self.browser.model.entries)
-            self.viewer.show_entry(vfs.entry_for(dst))
+            self.viewer.show_entry(new)
 
     def act_transfer(self, move):
         ents = self.targets()
@@ -135,7 +137,7 @@ class FileActions:
             self.status_msg('Z archivu lze jen kopírovat (rozbalit).')
             return
         dst = dialogs.ask_target(self, move, ents, self.s)
-        if not dst:
+        if not dst or move and self.mode == 'viewer' and not self.viewer.confirm_leave():
             return
         self.s.push_recent('targets', dst)
         conflict = dialogs.ConflictAsker(self)

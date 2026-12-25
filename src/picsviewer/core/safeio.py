@@ -122,6 +122,38 @@ def move_file(src, dst):
         raise OSError(f'zkopírováno, ale původní soubor nejde smazat ({ex.strerror or ex})') from ex
 
 
+def _copy_missing(src, dst):
+    if not os.path.lexists(dst):
+        shutil.copy2(src, dst)
+    return dst
+
+
+def move_dir(src, dst):
+    """Přesun složky (cíl nesmí existovat): celá, nebo vůbec. Mezi disky nejdřív celá kopie, zdroj se maže až potom.
+
+    Když některý soubor drží jiný program, smazané se z kopie vrátí a složka zůstane, jak byla. Samotné shutil.move by
+    po zamčeném souboru nechalo část souborů jen v kopii, o které volající po výjimce neví.
+    """
+    try:
+        os.rename(src, dst)
+        return
+    except OSError as ex:
+        if ex.errno != errno.EXDEV and getattr(ex, 'winerror', 0) != 17:      # 17 = jiný svazek
+            raise
+    try:
+        shutil.copytree(src, dst, symlinks=True)
+    except (OSError, shutil.Error):
+        shutil.rmtree(dst, ignore_errors=True)
+        raise
+    try:
+        shutil.rmtree(src)
+    except OSError as ex:
+        shutil.copytree(dst, src, symlinks=True, dirs_exist_ok=True, copy_function=_copy_missing)
+        shutil.rmtree(dst, ignore_errors=True)
+        name = os.path.basename(str(ex.filename or src))
+        raise OSError(ex.errno, f'„{name}“ drží jiný program, složka zůstala, jak byla', src) from ex
+
+
 def same_file(a, b):
     """Tentýž soubor i jinou cestou (namapovaný disk × \\\\server, odkaz, krátké jméno)."""
     try:

@@ -17,13 +17,15 @@ def plan(win, entries, recycle=True):
     """Rozdělí položky podle toho, kam půjdou: {'kos': [...], 'zaloha': [...], 'natrvalo': [...]}."""
     out = {'kos': [], 'zaloha': [], 'natrvalo': []}
     limit = win.s.get('files.journal_mb') * 2**20 // 2 if win.journal else 0
-    room = limit
+    room = None                                    # volné místo v záloze; dřív smazané v ní mají jedinou kopii
     for e in entries:
         if not recycle:
             out['natrvalo'].append(e)
         elif trash.available(e.real):
             out['kos'].append(e)
         else:
+            if room is None:
+                room = max(0, limit - win.journal.kept()[1]) if limit else 0
             size = trash.size(e.real, room)
             how = 'zaloha' if limit and size <= room else 'natrvalo'
             room -= size if how == 'zaloha' else 0
@@ -33,6 +35,15 @@ def plan(win, entries, recycle=True):
 
 def _names(entries):
     return f'„{entries[0].name}“' if len(entries) == 1 else f'{len(entries)} položek'
+
+
+def _why(win):
+    if not win.journal:
+        return ' Do Koše to tady nejde a záloha změn je vypnutá.'
+    n, held = win.journal.kept()
+    return (' Do Koše to tady nejde a do zálohy se to nevejde (pro smazané soubory je v ní '
+            f'{short_size(win.s.get("files.journal_mb") * 2**20 // 2)}'
+            + (f', dřív smazané zabírají {short_size(held)}; uvolní je Vymazat historii' if n else '') + ').')
 
 
 def confirm(parent, win, groups, recycle):
@@ -47,9 +58,7 @@ def confirm(parent, win, groups, recycle):
         lines.append(f'{_names(zaloha)}: do Koše to tady nejde (disk ho nemá, je vypnutý nebo malý). Program to přesune '
                      'do své zálohy (složka BackUp) a Ctrl+Z to vrátí.')
     if natrvalo:
-        why = '' if not recycle else (' Do Koše to tady nejde a záloha změn je vypnutá.' if not win.journal else
-                                      f' Do Koše to tady nejde a do zálohy se to nevejde (limit {short_size(win.s.get("files.journal_mb") * 2**20)}).')
-        lines.append(f'{_names(natrvalo)}: smazat NATRVALO, nepůjde vrátit.{why}')
+        lines.append(f'{_names(natrvalo)}: smazat NATRVALO, nepůjde vrátit.{_why(win) if recycle else ""}')
     return QMessageBox.question(parent, 'Smazat', '\n\n'.join(lines) + '\n\nPokračovat?', B.Yes | B.No,
                                 B.No if natrvalo else B.Yes) == B.Yes
 

@@ -89,6 +89,22 @@ def _facts(path):
     return text, st.st_size, st.st_mtime
 
 
+def ask_changed_outside(parent, path, new_name, undoable):
+    """Upravený soubor mezitím uložil jiný program: 'new' = úpravy vedle do nového, 'over' = přepsat, '' = zrušit."""
+    box = QMessageBox(parent)
+    box.setIcon(QMessageBox.Icon.Warning)
+    box.setWindowTitle('Soubor se mezitím změnil')
+    box.setText(f'„{os.path.basename(path)}“ od otevření uložil jiný program, na disku je teď {_facts(path)[0]}.\n\n'
+                + ('Přepsanou verzi vrátí Ctrl+Z.' if undoable else 'POZOR: záloha změn je vypnutá, přepsaná verze se ztratí.'))
+    b_new = box.addButton(f'Uložit jako {new_name}', QMessageBox.ButtonRole.AcceptRole)
+    b_over = box.addButton('Přepsat', QMessageBox.ButtonRole.DestructiveRole)
+    b_cancel = box.addButton('Zrušit', QMessageBox.ButtonRole.RejectRole)
+    box.setDefaultButton(b_new)
+    box.setEscapeButton(b_cancel)
+    box.exec()
+    return {b_new: 'new', b_over: 'over'}.get(box.clickedButton(), '')
+
+
 class ConflictAsker:
     """Soubor nebo složka v cíli už je: Přepsat (Sloučit) / Přeskočit / Přidat číslo / Zrušit.
 

@@ -403,8 +403,9 @@ class MainWindow(FileActions, ImageActions, UndoActions, ToolActions, TagActions
         if 0 <= idx + d < len(sibs):
             was_viewer = self.mode == 'viewer'
             self.navigate(sibs[idx + d].vpath)
-            if was_viewer and self.viewer.files:
-                self.viewer.open_index(0, force=True)
+            first = next((e for e in self.viewer.files if e is not self.viewer.guest), None)
+            if was_viewer and first is not None:
+                self.viewer.show_entry(first)
         else:
             self.status_msg('Žádná další složka')
 

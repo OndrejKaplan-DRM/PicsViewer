@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (QHBoxLayout, QLabel, QListWidget, QListWidgetItem
                                QToolButton, QVBoxLayout, QWidget)
 
 from ..core.filejournal import ConflictError, FileJournal
+from ..core.meta import short_size
 
 
 class NullRecorder:
@@ -263,6 +264,8 @@ class UndoActions:
         if self.mode == 'viewer':
             self.refresh(quiet=True)
             self.viewer.set_files(self.browser.model.entries)
+            if self.viewer.modified:             # rozdělaný je jiný obrázek, vrácené změny se ho netýkají
+                return
             idx = next((i for i, x in enumerate(self.viewer.files)
                         if os.path.normcase(x.real) == os.path.normcase(focus)), -1)
             if idx < 0:
@@ -282,7 +285,11 @@ class UndoActions:
         if self.journal is None or not self.journal.entries:
             self.status_msg('Historie změn souborů je prázdná')
             return
+        n, held = self.journal.kept()
+        last = (f'\n\nPOZOR: v záloze jsou i soubory smazané z disku bez Koše ({n}×, {short_size(held)}). '
+                'Jinde už nejsou, zmizí natrvalo.' if n else '')
+        yes, no = QMessageBox.StandardButton.Yes, QMessageBox.StandardButton.No
         if QMessageBox.question(self, 'Vymazat historii', 'Smazat historii změn souborů a její zálohy?\n'
-                                'Dosavadní změny pak už nepůjde vrátit.') == QMessageBox.StandardButton.Yes:
+                                f'Dosavadní změny pak už nepůjde vrátit.{last}', yes | no, no if n else yes) == yes:
             self.journal.clear()
             self.status_msg('Historie změn souborů vymazána')

@@ -8,20 +8,25 @@ Záznam = jedna akce uživatele (může zahrnovat víc souborů), skládá se z 
   meta  – hodnocení a štítky v XMP uvnitř souboru: pamatuje si jen pole před a po (bez kopie celého souboru)
 Vrácení prochází položky pozpátku, znovu provedení popředu. Před oběma se ověří, že dotčené cesty jsou
 ve stavu, v jakém je akce zanechala (velikost a čas změny); jinak ConflictError a volající se zeptá.
+U složky, kterou akce vytvořila, se porovnává i obsah: co do ní mezitím přidal někdo jiný, nesmí Zpět odnést bez dotazu.
+Vrácení proběhne celé, nebo vůbec. Co by přišlo o místo kvůli „pokračovat přesto“, se nemaže, končí v BackUp/odlozeno.
 Deník přežije restart (journal.json ve složce BackUp). Dvě okna programu sdílejí jednu složku: každé vrací jen své změny
 a zápis nechá v souboru i záznamy toho druhého.
 """
+import hashlib
 import json
 import os
 import shutil
 import threading
 import time
 import uuid
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, fields
 
 from . import activity, safeio, trash
 
 MAX_ENTRIES = 100
+ASIDE = 'odlozeno'                                   # cizí obsah, který ustoupil vrácení; program ho sám nemaže
+SYSTEM_FILES = {'thumbs.db', 'desktop.ini'}          # zakládá Průzkumník sám
 
 
 class ConflictError(Exception):
@@ -47,6 +52,7 @@ class Entry:
     after: dict = field(default_factory=dict)    # stav cest po provedení
     before: dict = field(default_factory=dict)   # stav cest po vrácení
     note: str = ''
+    forced: bool = False       # vráceno nebo znovu provedeno přes upozornění: v záloze leží i cizí práce
 
     @property
     def paths(self):
@@ -56,19 +62,53 @@ class Entry:
         return out
 
 
-def _state(path):
+ITEM_FIELDS = {f.name for f in fields(Item)}
+ENTRY_FIELDS = {f.name for f in fields(Entry)}
+
+
+def _states(e):
+    """Stav všech cest záznamu; u složek, které akce vytvořila, i s obsahem."""
+    made = {i.path for i in e.items if i.op == 'swap'}
+    return {p: _state(p, p in made) for p in e.paths}
+
+
+def _state(path, inside=False):
+    """Stav cesty: None = není, [velikost, čas] = soubor, 'dir' = složka (s `inside` i otisk toho, co v ní je)."""
     try:
         st = os.stat(path)
     except OSError:
         return None
-    return 'dir' if os.path.isdir(path) else [st.st_size, round(st.st_mtime, 3)]
+    if not os.path.isdir(path):
+        return [st.st_size, round(st.st_mtime, 3)]
+    return _content(path) if inside else 'dir'
+
+
+def _content(folder):
+    """['dir', počet souborů, otisk jmen a časů]: pozná se podle něj, že ve složce přibyla nebo se změnila cizí věc."""
+    h, n = hashlib.sha1(), 0
+    for root, dirs, files in os.walk(folder):
+        dirs.sort()
+        for f in sorted(files):
+            if f.lower() in SYSTEM_FILES:
+                continue
+            p = os.path.join(root, f)
+            try:
+                when = round(os.stat(p).st_mtime, 3)
+            except OSError:
+                when = None
+            h.update(f'{os.path.relpath(p, folder)}|{when}\n'.encode('utf-8', 'surrogatepass'))
+            n += 1
+    return ['dir', n, h.hexdigest()[:16]]
 
 
 def _move(a, b):
     if os.path.isdir(b) and not os.path.isdir(a):
         raise OSError(f'{b}: cíl je složka')
     os.makedirs(os.path.dirname(b) or '.', exist_ok=True)
-    shutil.move(a, b)
+    if os.path.isdir(a) and not os.path.islink(a):
+        safeio.move_dir(a, b)
+    else:
+        safeio.move_file(a, b)
 
 
 class Recorder:
@@ -122,7 +162,7 @@ class Recorder:
     def remove(self, path):
         """Smaže soubor nebo složku přesunem do zálohy (disky bez Koše). Vrácení ji přesune zpět."""
         it = Item('swap', path, backup=self._slot(path))
-        shutil.move(path, it.backup)
+        _move(path, it.backup)
         self.e.items.append(it)
 
     def commit(self):
@@ -168,10 +208,10 @@ class FileJournal:
         try:
             out = {}
             for e in json.loads(safeio.read_text(self._index)):
-                items = [Item(**i) for i in e['items']]
+                items = [Item(**{k: v for k, v in i.items() if k in ITEM_FIELDS}) for i in e['items']]
                 for i in items:
                     i.backup = i.backup and os.path.join(self.folder, e['id'], os.path.basename(i.backup))
-                out[e['id']] = Entry(**{**e, 'items': items})
+                out[e['id']] = Entry(**{**{k: v for k, v in e.items() if k in ENTRY_FIELDS}, 'items': items})
             return out
         except (OSError, ValueError, KeyError, TypeError, AttributeError):
             return None
@@ -230,13 +270,15 @@ class FileJournal:
         if not e.items:
             shutil.rmtree(os.path.join(self.folder, e.id), ignore_errors=True)
             return None
-        e.after = {p: _state(p) for p in e.paths}
+        e.after = _states(e)
         with self.lock:
             for old in [x for x in self.entries if x.undone]:   # nová akce zahodí vrácené (jako v editoru)
                 self._drop_files(old)
             self.entries = [x for x in self.entries if not x.undone] + [e]
-            while len(self.entries) > MAX_ENTRIES:
-                self._drop_files(self.entries.pop(0))
+            extra = len(self.entries) - MAX_ENTRIES
+            for old in [x for x in self.entries[:-1] if not self._last_copy(x)][:max(0, extra)]:
+                self._drop_files(old)
+                self.entries.remove(old)
             self._prune()
         self._changed()
         if not quiet:
@@ -285,10 +327,10 @@ class FileJournal:
             return None
         if not force:
             self._check(e, e.after)
-        for it in reversed(e.items):
-            self._apply(e, it, undo=True)
+        self._run(e, True, force)
         e.undone = True
-        e.before = {p: _state(p) for p in e.paths}
+        e.before = _states(e)
+        self._retouched(e)
         self._changed()
         self._log('vraceno', e)
         return e
@@ -299,25 +341,75 @@ class FileJournal:
             return None
         if not force:
             self._check(e, e.before)
-        for it in e.items:
-            self._apply(e, it, undo=False)
+        self._run(e, False, force)
         e.undone = False
-        e.after = {p: _state(p) for p in e.paths}
+        e.after = _states(e)
+        self._retouched(e)
         self._changed()
         self._log('znovu', e)
         return e
 
-    def _apply(self, e, it, undo):
+    def _run(self, e, undo, force):
+        """Všechno, nebo nic: když uprostřed selže jeden soubor (drží ho jiný program), hotové položky se vrátí."""
+        e.forced = e.forced or force
+        done, self._moved_aside = [], []
+        try:
+            for it in reversed(e.items) if undo else list(e.items):
+                self._apply(e, it, undo, force)
+                done.append(it)
+        except Exception as ex:
+            for it in reversed(done):
+                try:
+                    self._apply(e, it, not undo, force)
+                except Exception as ex2:   # noqa: BLE001 – vrátit co nejvíc; co nešlo, je v pracovním deníku
+                    activity.get().log('chyba', f'Návrat po nepovedeném vrácení selhal: {ex2}', it.path)
+            for path, dst in self._moved_aside:
+                if not os.path.lexists(path):
+                    _move(dst, path)
+            if isinstance(ex, OSError):
+                name = os.path.basename(str(ex.filename or it.path))
+                raise OSError(f'{ex.strerror or ex}: {name}. Nic se nezměnilo.') from ex
+            raise
+
+    def _retouched(self, e):
+        """Zápis štítků mění velikost souboru i při vrácení. Sousední záznamy ji převezmou, jinak se další Zpět ptá."""
+        meta = {i.path for i in e.items if i.op == 'meta'}
+        at = next((k for k, x in enumerate(self.entries) if x is e), None)
+        if not meta or at is None:
+            return
+        near = reversed(self.entries[:at]) if e.undone else self.entries[at + 1:]
+        for x in near:
+            seen = x.after if e.undone else x.before
+            for p in [p for p in meta if p in seen]:
+                seen[p] = _state(p)
+                meta.discard(p)
+
+    def _aside(self, path):
+        """Cizí soubor stojí vrácení v cestě a uživatel chce pokračovat: odloží se, nepřepíše."""
+        folder = os.path.join(self.folder, ASIDE, f'{time.strftime("%Y-%m-%d_%H%M%S")}_{uuid.uuid4().hex[:4]}')
+        dst = os.path.join(folder, os.path.basename(path.rstrip('/\\')) or 'x')
+        _move(path, dst)
+        self._moved_aside.append((path, dst))
+        activity.get().log('odlozeno', 'Soubor ustoupil vrácení změny, je v záloze', path, kam=dst)
+
+    def _apply(self, e, it, undo, force=False):
         if it.op == 'swap':
             tmp = it.backup + '.swap'
             if os.path.lexists(it.path):
                 _move(it.path, tmp)
-            if os.path.lexists(it.backup):
-                _move(it.backup, it.path)
+            try:
+                if os.path.lexists(it.backup):
+                    _move(it.backup, it.path)
+            except OSError:
+                if os.path.lexists(tmp):           # záloha nejde přečíst: soubor se vrátí na své místo
+                    _move(tmp, it.path)
+                raise
             if os.path.lexists(tmp):
-                os.replace(tmp, it.backup) if not os.path.isdir(tmp) else shutil.move(tmp, it.backup)
+                _move(tmp, it.backup)
         elif it.op == 'move':
             a, b = (it.path, it.src) if undo else (it.src, it.path)
+            if force and os.path.lexists(a) and os.path.lexists(b) and not safeio.same_file(a, b):
+                self._aside(b)
             _move(a, b)
         elif it.op == 'trash':
             if undo:
@@ -333,13 +425,15 @@ class FileJournal:
     def _check(self, e, expected):
         problems = []
         for p, want in expected.items():
-            have = _state(p)
-            same = have == want or (want == 'dir' and have == 'dir')
-            if not same:
+            have = _state(p, isinstance(want, (list, tuple)) and want[:1] == ['dir'])
+            if have != want:
                 if have is None:
                     problems.append(f'{p}: už neexistuje')
                 elif want is None:
                     problems.append(f'{p}: na místě je jiný soubor')
+                elif have[:1] == ['dir'] and want[:1] == ['dir']:
+                    problems.append(f'{p}: ve složce od té doby něco přibylo, zmizelo nebo se změnilo '
+                                    f'(souborů {have[1]}, předtím {want[1]})')
                 else:
                     problems.append(f'{p}: od té doby změněn')
         if problems:
@@ -347,7 +441,20 @@ class FileJournal:
 
     # ---------- úklid ----------
     def _drop_files(self, e):
-        shutil.rmtree(os.path.join(self.folder, e.id), ignore_errors=True)
+        folder = os.path.join(self.folder, e.id)
+        if e.forced and os.path.isdir(folder):       # v záloze je i cizí práce, kterou slib dialogu nedovolí smazat
+            try:
+                _move(folder, os.path.join(self.folder, ASIDE, f'{time.strftime("%Y-%m-%d_%H%M%S")}_{e.id}'))
+                return
+            except OSError as ex:
+                activity.get().log('chyba', f'Odložení zálohy selhalo, nechávám ji na místě: {ex}', folder)
+                return
+        shutil.rmtree(folder, ignore_errors=True)
+
+    def _last_copy(self, e):
+        """Drží záznam jedinou kopii smazaného souboru (disk bez Koše)? Nesmí vypadnout kvůli stovce dalších akcí."""
+        return not e.undone and any(i.op == 'swap' and i.backup and e.after.get(i.path) is None
+                                    and os.path.lexists(i.backup) for i in e.items)
 
     def _size(self, e):
         total = 0
@@ -355,13 +462,21 @@ class FileJournal:
             total += sum(os.path.getsize(os.path.join(root, f)) for f in files)
         return total
 
+    def kept(self):
+        """(počet, bajty) smazaných souborů, které jsou už jen tady: disk, ze kterého zmizely, nemá Koš."""
+        sizes = [self._size(e) for e in self.entries if self._last_copy(e)]
+        return len(sizes), sum(sizes)
+
     def _prune(self):
-        sizes = [self._size(e) for e in self.entries]
-        total = sum(sizes)
-        while total > self.max_bytes and len(self.entries) > 1:
-            old = self.entries.pop(0)
-            total -= sizes.pop(0)
+        """Místo se uvolňuje od nejstarší akce. Jediná kopie smazaného souboru zůstává, počítá s ní dotaz na mazání."""
+        sizes = {e.id: self._size(e) for e in self.entries}
+        total = sum(sizes.values())
+        for old in [x for x in self.entries[:-1] if not self._last_copy(x)]:
+            if total <= self.max_bytes:
+                break
+            total -= sizes[old.id]
             self._drop_files(old)
+            self.entries.remove(old)
 
     def clear(self):
         with self.lock:

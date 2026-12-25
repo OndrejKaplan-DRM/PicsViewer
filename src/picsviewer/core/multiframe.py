@@ -9,7 +9,7 @@ import io
 
 from PIL import Image, ImageOps
 
-from . import ops, safeio, saveimg
+from . import ops, photoinfo, safeio, saveimg
 
 ANIM = {'GIF', 'WEBP', 'PNG', 'AVIF'}
 TIFF_KEEP = {'tiff_lzw', 'tiff_adobe_deflate', 'tiff_deflate', 'packbits', 'group3', 'group4', 'zstd', 'lzma'}
@@ -134,21 +134,23 @@ def _rewrite(path, fn, out, keep_meta):
 
 
 def _tiff(im, fn, out, keep_meta):
-    buf = io.BytesIO()
+    buf, ifds = io.BytesIO(), []
     with saveimg.tiff_pages(buf) as tf:
         for i in range(im.n_frames):
             im.seek(i)
             comp, dpi = im.info.get('compression', 'raw'), im.info.get('dpi')
             frame = im.copy()
             frame.info = dict(im.info)
-            src = fn(i, ImageOps.exif_transpose(frame))
+            src = fn(i, ImageOps.exif_transpose(photoinfo.attach(frame, im)))
             if dpi:
                 src.info.setdefault('dpi', dpi)
             page, extra = saveimg.prepare(src, 'TIFF', keep_meta)
+            ifds.append(extra.pop('ifds', None))
             if comp not in TIFF_KEEP or (comp in ('group3', 'group4') and page.mode != '1'):
                 comp = 'tiff_lzw'
             page.save(tf, 'TIFF', compression=comp, **extra)
             tf.newFrame()
+    photoinfo.add_ifds(buf, ifds)
     return safeio.write_bytes(out, buf.getvalue())
 
 

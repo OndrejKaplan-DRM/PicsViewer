@@ -163,7 +163,7 @@ def _transfer_dir(e, dst, move, rec, ask, skipped):
         if e.inner:
             _merge_archive(e, dst, rec, ask, skipped)
         elif move:
-            shutil.move(e.real, dst)
+            safeio.move_dir(e.real, dst)
             if rec is not None:
                 rec.moved(e.real, dst)
         else:

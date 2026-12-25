@@ -3,6 +3,7 @@
 U velkých JPEG se nejdřív pošle rychlý náhled v rozlišení okna (dekódování DCT ve zmenšeném
 měřítku), plné rozlišení dorazí hned za ním. Výsledky jdou do hlavního vlákna signálem.
 """
+import os
 import threading
 import time
 from collections import OrderedDict
@@ -29,6 +30,7 @@ class Result:
     draft: bool = False
     ms: float = 0.0
     nbytes: int = 0
+    stamp: tuple | None = None       # čas a velikost souboru, ze kterého obrázek je
     extra: dict = field(default_factory=dict)
 
     @property
@@ -38,6 +40,15 @@ class Result:
 
 def key_of(entry, page):
     return (entry.vpath, entry.mtime, entry.size, page)
+
+
+def stamp_of(entry):
+    """Čas a velikost souboru teď na disku; None = není tam."""
+    try:
+        st = os.stat(entry.real)
+    except OSError:
+        return None
+    return st.st_mtime_ns, st.st_size
 
 
 class DecodeService(QObject):
@@ -115,7 +126,7 @@ def _close(r):
 
 def decode(entry, page, view, opts, max_side=None) -> Result:
     t0 = time.perf_counter()
-    r = Result(entry, page)
+    r = Result(entry, page, stamp=stamp_of(entry))
     try:
         doc = imageio.open_doc(entry, raw_full=opts.get('raw_full'))
         r.doc = doc

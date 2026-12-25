@@ -9,7 +9,7 @@ from contextlib import contextmanager
 
 from PIL import Image
 
-from . import activity, formatdb, ops, safeio
+from . import activity, formatdb, ops, photoinfo, safeio
 from .imageio import ensure_plugins
 
 MODES = {   # zapisovač -> povolené režimy (první = preferovaný cíl převodu)
@@ -102,11 +102,11 @@ def prepare(im: Image.Image, writer: str, keep_meta=True, pixels_oriented=True):
             extra['icc_profile'] = im.info['icc_profile']
         if writer in EXIF_OK:
             try:
-                ex = im.getexif()
+                ex = photoinfo.exif_of(im)
                 if ex:
                     if pixels_oriented and ex.get(0x0112, 1) != 1:
                         ex[0x0112] = 1
-                    extra['exif'] = ex.tobytes()
+                    extra |= photoinfo.tiff_params(ex) if writer == 'TIFF' else {'exif': photoinfo.exif_bytes(ex)}
             except Exception as err:   # noqa: BLE001 – vadný EXIF nesmí zabránit uložení, ale nesmí zmizet potichu
                 activity.get().log('varovani', f'Metadata EXIF se do nového souboru nepodařilo přenést: {err}')
         xmp = im.info.get('xmp') or im.info.get('XML:com.adobe.xmp')   # hodnocení a štítky (XMP) zůstanou
@@ -114,11 +114,12 @@ def prepare(im: Image.Image, writer: str, keep_meta=True, pixels_oriented=True):
             xb = xmp if isinstance(xmp, bytes) else str(xmp).encode('utf-8')
             if writer in ('JPEG', 'WEBP', 'AVIF'):
                 extra['xmp'] = xb
-            elif writer == 'PNG':
-                from PIL.PngImagePlugin import PngInfo
-                pi = PngInfo()
-                pi.add_itxt('XML:com.adobe.xmp', xb.decode('utf-8', 'replace'))
-                extra['pnginfo'] = pi
+        if writer == 'PNG':
+            from PIL.PngImagePlugin import PngInfo
+            extra['pnginfo'] = photoinfo.add_texts(PngInfo(), im)
+            if xmp:
+                extra['pnginfo'].add_itxt('XML:com.adobe.xmp', xb.decode('utf-8', 'replace'))
+        extra |= photoinfo.params(im, writer)
         if 'dpi' in im.info and writer in ('JPEG', 'PNG', 'TIFF', 'BMP', 'PCX'):
             extra['dpi'] = tuple(float(v) for v in (im.info['dpi'] if isinstance(im.info['dpi'], tuple)
                                                     else (im.info['dpi'], im.info['dpi'])))
@@ -130,10 +131,10 @@ def prepare(im: Image.Image, writer: str, keep_meta=True, pixels_oriented=True):
 def encode(im: Image.Image, writer: str, opts=None, keep_meta=True, pixels_oriented=True) -> bytes:
     ensure_plugins()
     out, extra = prepare(im, writer, keep_meta, pixels_oriented)
-    params = build_params(writer, opts)
-    params.update(extra)
+    ifds = extra.pop('ifds', None)
     buf = io.BytesIO()
-    out.save(buf, writer, **params)
+    out.save(buf, writer, **(build_params(writer, opts) | extra))
+    photoinfo.add_ifds(buf, [ifds])
     return buf.getvalue()
 
 
@@ -180,11 +181,15 @@ def save_pages(images, path, writer, opts=None, keep_meta=True) -> int:
     params = build_params(writer, opts)
     with safeio.writing(path) as tmp:
         if writer == 'TIFF':
+            ifds = []
             with tiff_pages(tmp) as tf:
                 for im in images:
                     page, extra = prepare(im, writer, keep_meta)
+                    ifds.append(extra.pop('ifds', None))
                     page.save(tf, writer, **params, **extra)
                     tf.newFrame()
+            with open(tmp, 'r+b') as fh:
+                photoinfo.add_ifds(fh, ifds)
         elif writer == 'PDF':
             for i, im in enumerate(images):
                 page, extra = prepare(im, writer, keep_meta)

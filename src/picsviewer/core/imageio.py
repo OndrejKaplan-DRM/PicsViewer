@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 
 from PIL import Image, ImageCms
 
-from . import formatdb, vfs
+from . import formatdb, photoinfo, vfs
 
 Image.MAX_IMAGE_PIXELS = 600_000_000   # panoramata ano, dekompresní bomby ne
 _plugins_lock = threading.Lock()
@@ -193,7 +193,7 @@ def _render(doc, page, max_side, exif_rotate):
             im.draft(im.mode if im.mode in ('RGB', 'L', 'CMYK') else 'RGB', (max_side, max_side))
         if im.format == 'WMF':
             im.load()
-        out = im.copy() if doc.pages > 1 or doc.animated else _loaded(im)
+        out = photoinfo.attach(im.copy() if doc.pages > 1 or doc.animated else _loaded(im), im)
         if exif_rotate and not doc.animated:
             out = _exif_transpose(out, im)
         return out

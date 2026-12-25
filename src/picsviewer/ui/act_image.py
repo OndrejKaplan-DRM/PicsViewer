@@ -231,7 +231,8 @@ class ImageActions:
         self.status_msg(f'Uloženo: {os.path.basename(path)} ({short_size(n)})')
         if self.mode == 'viewer' and e is not None and os.path.normcase(path) == os.path.normcase(e.real):
             self.viewer.discard_edits()
-        if os.path.normcase(os.path.dirname(path)) == os.path.normcase(self.cwd or ''):
+            self._after_save(path)
+        elif os.path.normcase(os.path.dirname(path)) == os.path.normcase(self.cwd or ''):
             self.refresh(quiet=True)
 
     def _page_count(self, e):

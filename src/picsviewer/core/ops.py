@@ -4,6 +4,8 @@ Každá funkce vrací nový obrázek a zachová info (DPI, profil ICC), kde to d
 """
 from PIL import Image, ImageEnhance, ImageFilter, ImageOps
 
+from . import photoinfo
+
 R = Image.Resampling
 FILTERS = {'lanczos': R.LANCZOS, 'bicubic': R.BICUBIC, 'bilinear': R.BILINEAR, 'box': R.BOX,
            'hamming': R.HAMMING, 'nearest': R.NEAREST}
@@ -16,7 +18,7 @@ DEPTHS = [('1', '1 bit – černobílý (2 barvy)'), ('4', '4 bity – 16 barev 
 
 
 def _keep(src, dst):
-    for k in ('dpi', 'icc_profile', 'exif'):
+    for k in ('dpi', 'icc_profile', 'exif', *photoinfo.KEEP):
         if k in src.info and k not in dst.info:
             dst.info[k] = src.info[k]
     return dst
