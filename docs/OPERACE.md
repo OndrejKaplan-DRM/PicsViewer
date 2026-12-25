@@ -178,7 +178,7 @@ Klávesa s předponou `v:` platí jen v prohlížeči obrázku, `b:` jen v sezna
 
 | Operace | Klávesy | Úroveň | Id |
 |---|---|---|---|
-| Najít funkci… | `Ctrl+Shift+F` | Ú2 menu | `palette` |
+| Najít funkci… | `Ctrl+Shift+F` | Ú1 na očích | `palette` |
 | Klávesové zkratky | `F1` | Ú2 menu | `keys_help` |
 | Mám problém… | `Shift+F1` | Ú1 na očích | `problem` |
 | Podporované formáty… | – | Ú2 menu | `formats_help` |

@@ -62,7 +62,7 @@ def build_params(writer: str, opts: dict) -> dict:
         p['progressive'] = bool(o.get('progressive', False))
         p['optimize'] = bool(o.get('optimize', True))
     elif writer == 'PNG':
-        p['compress_level'] = int(o.get('compress_level', 6))
+        p['compress_level'] = int(o.get('compress_level', 4))    # 6 trvá u fotky 3× déle a ušetří 3 %
         p['optimize'] = bool(o.get('optimize', False))
     elif writer == 'WEBP':
         p['lossless'] = bool(o.get('lossless', False))

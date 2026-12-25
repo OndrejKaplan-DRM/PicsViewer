@@ -15,16 +15,19 @@ from ..core import aidetect, imageio, vfs, xmpmeta
 
 
 def pil_to_qimage(im) -> QImage:
+    """Obrázek Pillow jako QImage. Pixely se píšou rovnou do paměti QImage, bez druhé kopie celého obrázku."""
     if im.mode == 'L':
-        fmt, bpp = QImage.Format.Format_Grayscale8, 1
+        fmt = QImage.Format.Format_Grayscale8
     elif im.mode == 'RGBA':
-        fmt, bpp = QImage.Format.Format_RGBA8888, 4
+        fmt = QImage.Format.Format_RGBA8888
     else:
         im = im.convert('RGB')
-        fmt, bpp = QImage.Format.Format_RGB888, 3
-    data = im.tobytes()
-    q = QImage(data, im.width, im.height, im.width * bpp, fmt)
-    return q.copy()
+        fmt = QImage.Format.Format_RGB888
+    q = QImage(im.width, im.height, fmt)
+    if q.isNull():
+        raise MemoryError(f'Na obrázek {im.width} × {im.height} nestačí paměť.')
+    q.bits()[:] = im.tobytes('raw', im.mode, q.bytesPerLine())
+    return q
 
 
 class ThumbLoader(QObject):

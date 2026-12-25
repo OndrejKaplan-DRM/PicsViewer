@@ -1,11 +1,11 @@
 """Akce nad obrázkem: otočení, ořez, změna velikosti a barev, uložení, převod, tisk, informace, nápověda."""
 import os
 
-from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QApplication, QMessageBox
+from PySide6.QtWidgets import QMessageBox
 
 from ..core import batch, imageio, jpegexif, multiframe, ops, saveimg, vfs
 from . import dialogs
+from .busy import busy
 
 GEOM = ops.GEOM
 GEOM_LABEL = {'rotate_left': 'Otočeno doleva', 'rotate_right': 'Otočeno doprava', 'rotate_180': 'Otočeno o 180°',
@@ -221,7 +221,7 @@ class ImageActions:
             self._save_all_pages(e, path, writer, opts, keep)
             return
         try:
-            with self.rec('Uložit jako') as rec:
+            with self.rec('Uložit jako') as rec, busy():
                 rec.will_write(path)
                 n = saveimg.save(im, path, writer, opts, keep, pixels_oriented=self.s.get('view.exif_rotate'))
         except Exception as ex:   # noqa: BLE001 – chyba kodéru se ukáže uživateli
@@ -252,12 +252,8 @@ class ImageActions:
         job = batch.BatchJob([e], os.path.dirname(path), writer, opts, os.path.splitext(os.path.basename(path))[0], None,
                              keep, self.s.get('view.exif_rotate'),
                              'overwrite' if writer in saveimg.MULTIPAGE else 'rename', edited=edited)
-        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
-        try:
-            with self.rec('Uložit jako') as rec:
-                out, errors = batch.run(job, None, rec)
-        finally:
-            QApplication.restoreOverrideCursor()
+        with self.rec('Uložit jako') as rec, busy():
+            out, errors = batch.run(job, None, rec)
         if errors:
             QMessageBox.warning(self, 'Uložit jako', '\n'.join(errors))
         elif out:

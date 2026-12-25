@@ -217,7 +217,7 @@ SAVE_OPTS = {
              ('subsampling', 'Podvzorkování barev', 'choice', 'auto', ['auto', '4:4:4', '4:2:2', '4:2:0']),
              ('progressive', 'Progresivní', 'bool', False, None),
              ('optimize', 'Optimalizovat Huffmanovy tabulky', 'bool', True, None)],
-    'PNG': [('compress_level', 'Úroveň komprese (0–9)', 'int', 6, (0, 9)),
+    'PNG': [('compress_level', 'Úroveň komprese (0–9)', 'int', 4, (0, 9)),
             ('optimize', 'Optimalizovat (pomalejší)', 'bool', False, None)],
     'WEBP': [('lossless', 'Bezztrátově', 'bool', False, None),
              ('quality', 'Kvalita', 'int', 85, (1, 100)),

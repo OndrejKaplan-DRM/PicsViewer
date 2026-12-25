@@ -9,6 +9,7 @@ from PySide6.QtCore import QTimer, Signal
 from PySide6.QtWidgets import QLabel, QVBoxLayout, QWidget
 
 from ..core import activity, imageio, jpegexif, meta, multiframe, safeio, saveimg, versions, vfs
+from .busy import busy
 from .decoder import DecodeService
 from .imageview import ImageView
 from .thumbloader import pil_to_qimage
@@ -399,7 +400,8 @@ class ViewerPane(QWidget):
             if rec:
                 rec.quiet = True
                 rec.will_write(target)
-            how = self._write(e, target, overwrite)
+            with busy():
+                how = self._write(e, target, overwrite)
         except Exception as ex:   # noqa: BLE001 – chyba kodéru i disku se ukáže uživateli
             if rec:
                 rec.commit()

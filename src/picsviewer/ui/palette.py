@@ -7,10 +7,12 @@ import unicodedata
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor
-from PySide6.QtWidgets import QDialog, QLabel, QLineEdit, QListWidget, QListWidgetItem, QVBoxLayout
+from PySide6.QtWidgets import (QCheckBox, QDialog, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem,
+                               QVBoxLayout)
 
 from ..actions import ACTIONS
 from ..settings import SCHEMA
+from . import toolbars
 
 # Slova, kterými lidé funkci hledají, když neznají její název v programu.
 SYNONYMA = {
@@ -104,13 +106,20 @@ class Palette(QDialog):
         self.list = QListWidget()
         self.hint = QLabel('Enter spustí, šipky vybírají, Esc zavře. Šedá položka teď nejde použít.')
         self.hint.setStyleSheet('color: #555')
+        self.pin = QCheckBox('Mít na panelu nástrojů')
+        self.pin.setToolTip('Vybraná funkce bude mít svou ikonu nahoře na panelu; stejně se odtud zase odebere.')
+        self.pin.clicked.connect(self._toggle_pin)
         lay.addWidget(self.edit)
         lay.addWidget(self.list, 1)
-        lay.addWidget(self.hint)
+        foot = QHBoxLayout()
+        foot.addWidget(self.hint, 1)
+        foot.addWidget(self.pin)
+        lay.addLayout(foot)
         self.items = entries()
         self.edit.textChanged.connect(self.refresh)
         self.edit.returnPressed.connect(self.run_current)
         self.list.itemActivated.connect(lambda _it: self.run_current())
+        self.list.currentItemChanged.connect(lambda *_: self._show_pin())
         self.edit.installEventFilter(self)
         self.refresh('')
 
@@ -137,6 +146,18 @@ class Palette(QDialog):
             self.list.addItem(it)
         if self.list.count():
             self.list.setCurrentRow(0)
+
+    def _show_pin(self):
+        cur = self.current()
+        ok = bool(cur) and cur[0] == 'akce' and toolbars.pinnable(self.win, cur[1])
+        self.pin.setEnabled(ok)
+        self.pin.setChecked(ok and cur[1] in toolbars.pins(self.win.s))
+
+    def _toggle_pin(self, on):
+        cur = self.current()
+        if cur:
+            toolbars.set_pin(self.win, cur[1], on)
+        self.edit.setFocus()
 
     def current(self):
         it = self.list.currentItem()

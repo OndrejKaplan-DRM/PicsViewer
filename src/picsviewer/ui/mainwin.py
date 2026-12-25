@@ -7,10 +7,10 @@ from PySide6.QtGui import QAction, QActionGroup, QKeySequence
 from PySide6.QtWidgets import QComboBox, QDockWidget, QLineEdit, QMainWindow, QMessageBox, QStackedWidget, QToolBar
 
 from .. import __version__
-from ..actions import ACTIONS, BY_ID, FAV_KEYS, FKEYS, MENU_ORDER, TOOLBAR, Keymap
+from ..actions import ACTIONS, BY_ID, FAV_KEYS, FKEYS, MENU_ORDER, Keymap
 from ..core import activity, vfs
 from ..core.thumbcache import ThumbCache
-from . import icons, theme
+from . import icons, theme, toolbars
 from .act_files import FileActions
 from .act_image import ImageActions
 from .act_notes import NoteActions
@@ -160,11 +160,8 @@ class MainWindow(FileActions, ImageActions, UndoActions, ToolActions, TagActions
         tb = QToolBar('Panel nástrojů', self)
         tb.setObjectName('tb_main')
         tb.setIconSize(QSize(icons.ICON_PX, icons.ICON_PX))
-        for aid in TOOLBAR:
-            if aid == '|':
-                tb.addSeparator()
-            else:
-                tb.addAction(self.qa[aid])
+        tb.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        tb.customContextMenuRequested.connect(lambda pos: toolbars.menu(self, pos).popup(tb.mapToGlobal(pos)))
         self.addToolBar(tb)
         self.tb_main = tb
         self.addToolBarBreak()
@@ -238,8 +235,8 @@ class MainWindow(FileActions, ImageActions, UndoActions, ToolActions, TagActions
             self.qa[aid].setChecked(key == s.get('browse.sort_key'))
         self.set_view_mode(s.get('browse.view_mode'), save=False)
         self.browser.set_thumb_size(s.get('browse.thumb_size'))
-        self.tb_main.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon if s.get('ui.toolbar_text')
-                                        else Qt.ToolButtonStyle.ToolButtonIconOnly)
+        toolbars.fill(self)
+        toolbars.style(self)
         self.tb_fkeys.setVisible(s.get('ui.fkey_bar'))
         self.qa['panel_fkeys'].setChecked(s.get('ui.fkey_bar'))
         self.qa['panel_toolbar'].setChecked(True)
@@ -443,6 +440,7 @@ class MainWindow(FileActions, ImageActions, UndoActions, ToolActions, TagActions
         if self.mode != 'viewer':
             self._states['browser'] = self.saveState()
             self.mode = 'viewer'
+            toolbars.fill(self)
             self.stack.setCurrentWidget(self.viewer)
             if 'viewer' in self._states:
                 self.restoreState(self._states['viewer'])
@@ -471,6 +469,7 @@ class MainWindow(FileActions, ImageActions, UndoActions, ToolActions, TagActions
             self.viewer.stop_animation()
             self._states['viewer'] = self.saveState()
             self.mode = 'browser'
+            toolbars.fill(self)
             self.stack.setCurrentWidget(self.browser)
             if 'browser' in self._states:
                 self.restoreState(self._states['browser'])

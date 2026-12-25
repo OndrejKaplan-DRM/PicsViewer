@@ -19,7 +19,8 @@ QToolButton { padding: 2px; }
 QPushButton#fkey { border: 1px solid %(dark)s; border-top-color: %(light)s; border-left-color: %(light)s;
                    background: %(button)s; padding: 2px 6px; text-align: left; min-height: 16px; }
 QPushButton#fkey:pressed { border-color: %(light)s; border-top-color: %(dark)s; border-left-color: %(dark)s; }
-QDockWidget::title { background: %(caption)s; color: white; padding: 2px 4px; text-align: left; }
+QDockWidget { color: white; font-weight: bold; }
+QDockWidget::title { background: %(caption)s; padding: 2px 4px; text-align: left; }
 QLabel#paneltitle { background: %(caption)s; color: white; padding: 2px 4px; font-weight: bold; }
 QToolTip { background: %(tip)s; color: black; border: 1px solid black; }
 '''

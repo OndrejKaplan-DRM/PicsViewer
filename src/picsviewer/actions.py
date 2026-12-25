@@ -181,7 +181,7 @@ ACTIONS = [
     A('ai_check', 'Původ obrázku – stopy AI…', 'Ctrl+Shift+I', 'Nástroje', 1, 'ai',
       'Značky AI v metadatech: IPTC Digital Source Type, C2PA, parametry generátorů (Stable Diffusion, Midjourney…)'),
     A('ai_scan', 'Najít obrázky se stopami AI ve složce…', '', 'Nástroje', 2),
-    A('ocr', 'Přečíst text (OCR)…', 'Ctrl+Shift+T', 'Nástroje', 2, '',
+    A('ocr', 'Přečíst text (OCR)…', 'Ctrl+Shift+T', 'Nástroje', 2, 'ocr',
       'Text z fotky nebo skenu přes OCR-boy: živý průběh, sporná slova barevně, schválení po jednom, uložení textu'),
     A('old_photos', 'Digitalizace starých fotek…', 'Ctrl+Shift+G', 'Nástroje', 2, 'oldphoto',
       'Najde fotky na skenu, narovná je, ořízne a šetrně upraví (vybledlé barvy, nádech); originál skenu zůstane'),
@@ -197,7 +197,7 @@ ACTIONS = [
     A('clear_cache', 'Vymazat cache miniatur', '', 'Nástroje/Pokročilé', 3),
     A('rebuild_thumbs', 'Znovu vytvořit miniatury složky', '', 'Nástroje/Pokročilé', 3),
     # --- Nápověda ---
-    A('palette', 'Najít funkci…', 'Ctrl+Shift+F', 'Nápověda', 2, '',
+    A('palette', 'Najít funkci…', 'Ctrl+Shift+F', 'Nápověda', 1, 'search',
       'Každá funkce i volba nastavení podle slova, i ty zanořené v Pokročilém'),
     A('keys_help', 'Klávesové zkratky', 'F1', 'Nápověda', 2, 'help'),
     A('problem', 'Mám problém…', 'Shift+F1', 'Nápověda', 1, 'problem',
