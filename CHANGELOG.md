@@ -7,6 +7,11 @@
   co předat. Formát, který druhý program nečte (HEIC, RAW, TGA…), se předá jako kopie v PNG ze složky `_PicsViewer\_output`.
 - **Ostatní programy řady umí předat soubor PicsVieweru** rovnou k převodu výkresu na čáry nebo k digitalizaci starých fotek
   (popis `nastroj.json` vedle programu, přepínače `--vykres` a `--stare-fotky`).
+- Opraveno: Zpět hned po uložení, smazání nebo přejmenování velkého obrázku ve Windows skončilo hláškou, že soubor je otevřený,
+  protože ho program sám ještě četl na pozadí. Teď na čtení počká; na cizí program (antivirus, indexer) počká nejvýš 1,6 s.
+- Opraveno: po uložení jedné strany vícestránkového TIFF nebo PDF a po Zpět zůstane otevřená tatáž strana, dřív program skočil
+  na první.
+- Opraveno: opožděné načtení téže strany už nemůže smazat právě provedenou úpravu.
 
 ## 1.9.0 (2026-12-25)
 

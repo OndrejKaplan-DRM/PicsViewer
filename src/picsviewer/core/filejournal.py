@@ -437,7 +437,7 @@ class FileJournal:
             if os.path.lexists(tmp):
                 _move(tmp, it.backup)
             if undo and it.was and os.path.lexists(it.path):
-                os.rename(it.path, os.path.join(os.path.dirname(it.path), it.was))
+                safeio.patiently(os.rename, it.path, os.path.join(os.path.dirname(it.path), it.was))
         elif it.op == 'move':
             a, b = (it.path, it.src) if undo else (it.src, it.path)
             if force and os.path.lexists(a) and os.path.lexists(b) and not safeio.same_file(a, b):

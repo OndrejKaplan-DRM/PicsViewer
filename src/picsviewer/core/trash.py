@@ -11,6 +11,8 @@ import sys
 import threading
 from urllib.parse import unquote
 
+from . import safeio
+
 
 def available(path):
     """Jde soubor nebo složka jistě do Koše? Síť, flashka, karta ani písmeno ze `subst` ho nemají a Windows by tam mazaly
@@ -85,6 +87,10 @@ def send(path):
     """
     if not available(path):
         raise OSError(f'{os.path.basename(path)}: do Koše to tady nejde (disk ho nemá, je vypnutý nebo malý). Nic se nesmazalo.')
+    safeio.patiently(_send, path)
+
+
+def _send(path):
     if sys.platform != 'win32':
         from send2trash import send2trash
         send2trash(path)
@@ -118,6 +124,8 @@ def _win_recycle(path):
         raise FileNotFoundError(full)
     op = SHFILEOPSTRUCTW(None, fo_delete, full + '\0', None, flags, False, None, None)   # dvě nuly na konci
     rc = ctypes.windll.shell32.SHFileOperationW(ctypes.byref(op))
+    if rc in (5, 32, 33):             # odepřeno, sdílení, zámek: soubor má někdo otevřený
+        raise PermissionError(13, 'Soubor má otevřený jiný program', full)
     if rc or op.fAnyOperationsAborted:
         raise OSError(rc or 1, f'Koš odmítl smazat soubor (kód {rc:#x})', full)
     if os.path.lexists(full):

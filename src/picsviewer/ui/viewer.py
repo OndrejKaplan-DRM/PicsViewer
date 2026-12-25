@@ -126,6 +126,13 @@ class ViewerPane(EditMixin, QWidget):
         self._emit_status()
         return True
 
+    def reload(self, i):
+        """Znovu načte soubor, který se změnil na disku; z otevřeného vícestránkového neodskočí na první stranu."""
+        cur = self.current_entry()
+        same = cur is not None and 0 <= i < len(self.files) and self.files[i].vpath == cur.vpath
+        self.result = None
+        return self.open_index(i, self.page if same else 0, force=True)
+
     def _prefetch(self):
         n = self.settings.get('perf.prefetch')
         vs = self.view.view_size_px()
@@ -141,6 +148,8 @@ class ViewerPane(EditMixin, QWidget):
         if e is None or r.entry.vpath != e.vpath or r.page != self.page:
             return
         if r.draft and self.result is not None and not self.result.draft:
+            return
+        if r is self.result or self.modified:        # opožděné čtení téže strany nesmí smazat rozdělanou úpravu
             return
         self._show(r)
 

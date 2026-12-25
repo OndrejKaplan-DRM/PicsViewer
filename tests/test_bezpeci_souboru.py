@@ -1,6 +1,7 @@
 """Bezpečná práce se soubory: dávka, soubory s více stranami, disk bez Koše, zrušení uprostřed, slučování složek."""
 import os
 import sys
+import time
 
 import pytest
 from PIL import Image
@@ -259,7 +260,57 @@ def test_uprava_jedne_strany_tiff_pres_original(win, qapp, tmp_path, ano):
     win.act_save_over()
     assert pages(p) == [((60, 40), 'red'), ((60, 40), 'green'), ((40, 60), 'blue')]
     win.act_undo()
-    assert pages(p)[2] == ((60, 40), 'blue')
+    assert pages(p)[2] == ((60, 40), 'blue'), (ano, win.viewer.history_labels(), win.journal.entries)
+
+
+def test_zpet_hned_po_ulozeni_pocka_na_vlastni_cteni(win, qapp, tmp_path, ano, monkeypatch):
+    """Po uložení se obrázek znovu načítá na pozadí a ve Windows ho drží otevřený: Zpět na to musí počkat, ne hlásit chybu."""
+    from picsviewer.ui import decoder
+    p = multi(tmp_path / 'a.tif')
+    _view(win, qapp, p)
+    win.act_geom('rotate_right')
+    real = decoder.decode
+
+    def slow(entry, *a, **k):
+        with open(entry.real, 'rb'):
+            time.sleep(2.5)                      # velký sken; déle, než kolik se čeká na cizí program
+            return real(entry, *a, **k)
+    monkeypatch.setattr(decoder, 'decode', slow)
+    win.viewer._changed_outside = lambda e: False
+    win.act_save_over()
+    assert pages(p)[0] == ((40, 60), 'red')
+    time.sleep(0.2)
+    win.act_undo()
+    assert pages(p)[0] == ((60, 40), 'red') and not [x for x in ano if x[1] == 'warning']
+
+
+def test_po_ulozeni_a_zpet_zustane_otevrena_strana(win, qapp, tmp_path, ano):
+    """Uložení třetí strany nesmí uživatele odhodit na první."""
+    p = multi(tmp_path / 'a.tif')
+    _view(win, qapp, p)
+    win.viewer.open_index(win.viewer.index, 2)
+    pump(qapp, 0.6)
+    win.act_geom('rotate_right')
+    win.act_save_over()
+    pump(qapp, 0.6)
+    assert win.viewer.page == 2 and win.viewer.cur.size == (40, 60)
+    win.act_undo()
+    pump(qapp, 0.6)
+    assert win.viewer.page == 2 and win.viewer.cur.size == (60, 40)
+    assert win.viewer.cur.convert('RGB').getpixel((3, 3))[2] > 200
+
+
+def test_opozdene_cteni_nesmaze_upravu(win, qapp, tmp_path, ano):
+    """Stejná strana se může načíst dvakrát (rychle tam a zpět); druhý výsledek přijde, až když je otočená."""
+    from picsviewer.ui.decoder import decode
+    _view(win, qapp, pic(tmp_path / 'a.png'))
+    v = win.viewer
+    late = decode(v.current_entry(), v.page, None, v.decoder.opts)
+    win.act_geom('rotate_right')
+    size = v.cur.size
+    v.decoder.done.emit(late)
+    pump(qapp, 0.2)
+    assert v.modified and v.cur.size == size
 
 
 def test_ulozit_jako_vsechny_strany_i_s_upravenou(win, qapp, tmp_path, ano):

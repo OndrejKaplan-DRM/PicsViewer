@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 
 from PySide6.QtCore import QObject, QSize, Qt, Signal
 
-from ..core import imageio
+from ..core import imageio, safeio
 from .thumbloader import pil_to_qimage
 
 DRAFT_MIN_BYTES = 2_500_000
@@ -93,11 +93,12 @@ class DecodeService(QObject):
 
     def _job(self, entry, page, view, draft):
         try:
-            if draft and view is not None:
-                r = decode(entry, page, view, self.opts, max_side=max(view.width(), view.height()))
-                r.draft = True
-                self.done.emit(r)
-            r = decode(entry, page, view, self.opts)
+            with safeio.reading(entry.real):
+                if draft and view is not None:
+                    r = decode(entry, page, view, self.opts, max_side=max(view.width(), view.height()))
+                    r.draft = True
+                    self.done.emit(r)
+                r = decode(entry, page, view, self.opts)
         except Exception as e:   # noqa: BLE001 – poslední záchrana, decode chyby už balí
             r = Result(entry, page, error=str(e))
         with self.lock:

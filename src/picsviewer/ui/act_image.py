@@ -271,8 +271,7 @@ class ImageActions:
             self.viewer.set_files(self.browser.model.entries)
             idx = next((i for i, x in enumerate(self.viewer.files) if os.path.normcase(x.real) == os.path.normcase(path)), -1)
             if idx >= 0:
-                self.viewer.result = None
-                self.viewer.open_index(idx, force=True)
+                self.viewer.reload(idx)
 
     def act_batch(self):
         ents = [e for e in (self.browser.selected_entries() if self.mode == 'browser' else self.targets())

@@ -80,6 +80,8 @@ Uživatel: Ondřej (česky, tyká, konzervativní vzhled TC/WinXP, chce rychlost
 - Výkres: tvar (`Shape`) je neměnný, mění se jen krokem `with d.step('Popis') as k:` (Zpět, seznam změn a „změněno proti
   originálu“ z toho vyplývají). Nový druh tvaru = `vekgeo`, `vekpaint`, `veksvg`, `vekdxf`. Rozpoznání po zásahu změřit na paklu
   proti `pravda/*.svg` i na skutečných fotkách, ne jen testy.
+- Přesun, přejmenování a smazání souboru jen přes `safeio.patiently` (nebo `move_file`, `replace`): počká na vlastní čtení na
+  pozadí i na antivirus. Kdo čte soubor na pozadí ve vlákně, obalí to `with safeio.reading(cesta)`.
 - Mazat jen přes `ui/deleting.py`, v jádru `trash.available` → `trash.send`, jinak `rec.remove` (záloha programu).
 - Ctrl+S nikdy tiše nepřepíše originál (výchozí `files.save_mode = version`); testy, které ověřují přepis, nastaví
   `overwrite` výslovně.

@@ -271,9 +271,7 @@ class UndoActions:
             if idx < 0:
                 idx = min(max(self.viewer.index, 0), len(self.viewer.files) - 1)
             if self.viewer.files:
-                self.viewer.result = None
-                self.viewer.index = -1
-                self.viewer.open_index(idx, force=True)
+                self.viewer.reload(idx)
             else:
                 self.back_to_list()
         elif self.cwd and os.path.normcase(folder) == os.path.normcase(self.cwd):

@@ -1,13 +1,16 @@
 """Zobrazený soubor nesmí zůstat otevřený: ve Windows by nešel uložit, přejmenovat ani smazat.
 
 V Linuxu se otevřené soubory čtou z /proc, ve Windows to ověří samo přejmenování a smazání na konci testu."""
+import contextlib
 import os
+import threading
+import time
 
 import pytest
 from conftest import pump
 from PIL import Image
 
-from picsviewer.core import fileops, vfs
+from picsviewer.core import fileops, safeio, trash, vfs
 
 
 def held(path):
@@ -162,3 +165,68 @@ def test_archiv_neni_otevreny(win, qapp, tmp_path, name):
     pump(qapp, 0.4)
     assert held(p) == []
     os.remove(p)
+
+
+# ---------- čekání místo chyby: přesun, přejmenování a smazání souboru, který někdo na chvilku drží ----------
+def _hold(path, sec, own):
+    """Vlákno, které má soubor `sec` sekund otevřený; `own` = čte ho program sám (načítání obrázku na pozadí)."""
+    ready = threading.Event()
+
+    def run():
+        with safeio.reading(str(path)) if own else contextlib.nullcontext(), open(path, 'rb'):
+            ready.set()
+            time.sleep(sec)
+    t = threading.Thread(target=run)
+    t.start()
+    ready.wait(5)
+    return t
+
+
+@pytest.mark.parametrize('own, sec', [(True, 2.4), (False, 0.5)], ids=['vlastni', 'cizi'])
+@pytest.mark.parametrize('how', ['presun', 'prejmenovani', 'smazani', 'kos'])
+def test_na_drzeny_soubor_se_pocka(tmp_path, monkeypatch, how, own, sec):
+    safeio._gave_up.clear()
+    p = tmp_path / 'sken.tif'
+    p.write_bytes(b'x' * 1000)
+    if how == 'kos':
+        monkeypatch.setattr(trash, 'available', lambda _p: True)
+        monkeypatch.setattr(trash, '_send', os.remove if os.name != 'nt' else trash._send)
+    t = _hold(p, sec, own)
+    e = vfs.entry_for(str(p))
+    if how == 'presun':
+        safeio.move_file(str(p), str(tmp_path / 'jinam.tif'))
+    elif how == 'prejmenovani':
+        fileops.rename(e, 'jinak.tif')
+    else:
+        done, errors = fileops.delete([e], 'natrvalo' if how == 'smazani' else 'kos')
+        assert done and not errors
+    assert not p.exists()
+    t.join()
+
+
+def test_ctena_slozka_i_soubor_ve_slozce(tmp_path):
+    """Náhled složky čte její obrázky: počká přejmenování složky i smazání obrázku v ní."""
+    d = tmp_path / 'dovolena'
+    d.mkdir()
+    for held, moved in ((d, d / 'a.jpg'), (d / 'a.jpg', d)):
+        with safeio.reading(str(held)):
+            assert not safeio._own_reading([str(moved)], timeout=0.05)          # čte se dál, čekání vypršelo
+        assert not safeio._own_reading([str(moved)])                            # nikdo nečte, není na co čekat
+    with safeio.reading(str(tmp_path / 'dovolena2')):
+        t0 = time.monotonic()
+        safeio._own_reading([str(d)], timeout=2)
+        assert time.monotonic() - t0 < 1                                        # jiná složka se stejným začátkem jména
+
+
+def test_slozka_bez_prav_neceka_u_kazdeho_souboru(tmp_path):
+    """Když čekání u prvního souboru nepomohlo, dalších 30 v téže akci už nečeká (jinak by okno stálo minutu)."""
+    safeio._gave_up.clear()
+
+    def denied(p):
+        raise PermissionError(13, 'Přístup odepřen', p)
+    t0 = time.monotonic()
+    for i in range(30):
+        with pytest.raises(PermissionError):
+            safeio.patiently(denied, str(tmp_path / f'{i}.jpg'))
+    assert 1.5 < time.monotonic() - t0 < 4
+    safeio._gave_up.clear()

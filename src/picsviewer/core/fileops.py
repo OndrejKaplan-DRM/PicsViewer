@@ -242,7 +242,7 @@ def rename(entry, new_name: str, rec=None) -> str:
     if os.path.exists(dst) and os.path.normcase(dst) != os.path.normcase(entry.real):
         raise FileExistsError(f'Soubor „{new_name}“ už existuje.')
     sides = xmpmeta.companions(entry.real) if entry.kind == 'file' else []
-    os.rename(entry.real, dst)
+    safeio.patiently(os.rename, entry.real, dst)
     if rec is not None:
         rec.moved(entry.real, dst)
     carry_sidecars([s for s in sides if not os.path.exists(xmpmeta.companion_name(s, entry.real, dst))],
@@ -284,7 +284,7 @@ def delete(entries, how='kos', rec=None):
                 elif os.path.isdir(path) and not os.path.islink(path):
                     shutil.rmtree(path)
                 else:
-                    os.remove(path)
+                    safeio.patiently(os.remove, path)
             done.append(e.real)
         except Exception as ex:   # noqa: BLE001 – send2trash hází vlastní výjimky
             errors.append(f'{e.name}: {ex}')

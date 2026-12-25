@@ -11,7 +11,7 @@ from PIL import Image, ImageDraw
 from PySide6.QtCore import QObject, Signal
 from PySide6.QtGui import QImage
 
-from ..core import aidetect, imageio, vfs, xmpmeta
+from ..core import aidetect, imageio, safeio, vfs, xmpmeta
 
 
 def pil_to_qimage(im) -> QImage:
@@ -105,13 +105,14 @@ class ThumbLoader(QObject):
                 gen, px, mark = self.gen, self.px, self._marks.get(e.vpath, 0)
             img, meta = None, {}
             try:
-                img, meta = self._make(e, px)
-                while mark != self.tags_mark(e.vpath):        # mezitím se štítky přepsaly: do cache patří nové
-                    mark = self.tags_mark(e.vpath)
-                    meta = {**meta, 'xmp': embedded_tags(e)}
-                    if self.cache:
-                        self.cache.set_xmp(e, px, meta['xmp'])
-                    meta = with_tags(e, meta)
+                with safeio.reading(e.real):
+                    img, meta = self._make(e, px)
+                    while mark != self.tags_mark(e.vpath):        # mezitím se štítky přepsaly: do cache patří nové
+                        mark = self.tags_mark(e.vpath)
+                        meta = {**meta, 'xmp': embedded_tags(e)}
+                        if self.cache:
+                            self.cache.set_xmp(e, px, meta['xmp'])
+                        meta = with_tags(e, meta)
             except Exception:   # noqa: BLE001 – vadný soubor = ikona typu místo miniatury
                 img = None
             with self._cv:

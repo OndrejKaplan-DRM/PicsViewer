@@ -6,6 +6,7 @@ Když cokoli selže (plný disk, vytažená flashka, chyba kodéru), původní s
 import errno
 import os
 import shutil
+import threading
 import time
 from contextlib import contextmanager
 
@@ -33,18 +34,64 @@ def sync(path):
         os.close(fd)
 
 
+_reading = {}         # cesta → kolik vlastních čtení na pozadí ji má otevřenou
+_read_end = threading.Condition()
+_gave_up = {}         # kdy naposledy čekání na cizí program nepomohlo
+
+
+@contextmanager
+def reading(path):
+    """Čtení na pozadí (obrázek, miniatura). Kdo chce soubor přesunout nebo smazat, počká na něj v `patiently`."""
+    k = os.path.normcase(path)
+    with _read_end:
+        _reading[k] = _reading.get(k, 0) + 1
+    try:
+        yield
+    finally:
+        with _read_end:
+            _reading[k] -= 1
+            if not _reading[k]:
+                del _reading[k]
+            _read_end.notify_all()
+
+
+def _own_reading(paths, timeout=20):
+    """True = soubor, složku s ním nebo něco v ní četl program sám na pozadí a už dočetl."""
+    want = [os.path.normcase(p) for p in paths]
+
+    def busy():
+        return any(r == w or r.startswith(w + os.sep) or w.startswith(r + os.sep) for r in _reading for w in want)
+    with _read_end:
+        return busy() and _read_end.wait_for(lambda: not busy(), timeout)
+
+
+def patiently(fn, *paths, always=False):
+    """Přesun, přejmenování nebo smazání. Ve Windows nejde s otevřeným souborem hnout, proto se chyba neohlásí hned.
+
+    Čte ho program sám na pozadí (Zpět hned po uložení, smazání při listování): počká, až dočte. Drží ho antivirus,
+    indexer nebo jiný program: zkouší to 1,6 s. Když to nepomohlo, další soubory téže akce už nečekají (tisíc souborů
+    ve složce bez práv by jinak trvalo půl hodiny); `always` = čekat pokaždé (zápis).
+    """
+    waits = [0.05, 0.15, 0.4, 1.0]
+    while True:
+        try:
+            return fn(*paths)
+        except PermissionError:
+            if len(paths) > 1 and os.path.isdir(paths[-1]):
+                raise
+            if _own_reading(paths):
+                continue
+            if not waits or not always and time.monotonic() - _gave_up.get('kdy', -60) < 5:
+                _gave_up['kdy'] = time.monotonic()
+                raise
+            time.sleep(waits.pop(0))
+
+
 def replace(tmp, path, durable=True):
-    """Nahradí cíl hotovým souborem. Ve Windows soubor na chvilku drží antivirus nebo indexer – zkusí se to znovu."""
+    """Nahradí cíl hotovým souborem."""
     if durable:
         sync(tmp)
-    for wait in (0.05, 0.15, 0.4, 1.0, None):
-        try:
-            os.replace(tmp, path)
-            return
-        except PermissionError:
-            if wait is None or os.path.isdir(path):
-                raise
-            time.sleep(wait)
+    patiently(os.replace, tmp, path, always=True)
 
 
 @contextmanager
@@ -110,14 +157,14 @@ def copy_file(src, dst, durable=False):
 def move_file(src, dst):
     """Přesun souboru. Mezi disky nejdřív celá kopie, pak výměna cíle a zdroj se smaže až úplně nakonec."""
     try:
-        os.replace(src, dst)
+        patiently(os.replace, src, dst)
         return
     except OSError as ex:
         if ex.errno != errno.EXDEV and getattr(ex, 'winerror', 0) != 17:      # 17 = jiný svazek
             raise
     copy_file(src, dst, durable=True)
     try:
-        os.remove(src)
+        patiently(os.remove, src)
     except OSError as ex:
         raise OSError(f'zkopírováno, ale původní soubor nejde smazat ({ex.strerror or ex})') from ex
 
@@ -135,7 +182,7 @@ def move_dir(src, dst):
     po zamčeném souboru nechalo část souborů jen v kopii, o které volající po výjimce neví.
     """
     try:
-        os.rename(src, dst)
+        patiently(os.rename, src, dst)
         return
     except OSError as ex:
         if ex.errno != errno.EXDEV and getattr(ex, 'winerror', 0) != 17:      # 17 = jiný svazek
