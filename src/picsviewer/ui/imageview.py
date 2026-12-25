@@ -8,28 +8,10 @@ from PySide6.QtGui import QBrush, QColor, QCursor, QFont, QImage, QPainter, QPen
 from PySide6.QtWidgets import QWidget
 
 from .beforeafter import BeforeAfterMixin
-from .keys import event_to_seq
+from .keys import event_to_seq, key_digit
 
 ZOOMS = [1 / 32, 1 / 24, 1 / 16, 1 / 12, 1 / 8, 1 / 6, 1 / 4, 1 / 3, 0.5, 2 / 3, 0.75, 1, 1.25, 1.5, 2, 3, 4,
          6, 8, 12, 16, 24, 32, 48, 64]
-
-
-CZ_DIGITS = {'+': 1, 'ě': 2, 'š': 3, 'č': 4, 'ř': 5, 'ž': 6, 'ý': 7, 'á': 8, 'í': 9, 'é': 0}
-
-
-def key_digit(ev):
-    """Číslice 0–9 z klávesy bez ohledu na rozložení: horní řada (i česká +ěščřžýáíé) a numerická klávesnice."""
-    mods = ev.modifiers() & ~Qt.KeyboardModifier.KeypadModifier & ~Qt.KeyboardModifier.ShiftModifier
-    if mods != Qt.KeyboardModifier.NoModifier:
-        return None
-    k = ev.key()
-    if Qt.Key.Key_0 <= k <= Qt.Key.Key_9:
-        return k - Qt.Key.Key_0
-    vk = ev.nativeVirtualKey()
-    if 0x30 <= vk <= 0x39 or 0x60 <= vk <= 0x69:     # Windows VK_0–VK_9, VK_NUMPAD0–9
-        return vk & 0x0F
-    t = ev.text().lower()
-    return CZ_DIGITS.get(t) if t else None
 
 
 class ImageView(BeforeAfterMixin, QWidget):

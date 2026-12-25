@@ -9,7 +9,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QComb
                                QProgressDialog, QPushButton, QSplitter, QTableWidget, QTableWidgetItem, QTextBrowser,
                                QVBoxLayout)
 
-from .. import __version__
+from .. import __version__, shortcuts
 from ..actions import ACTIONS, MENU_ORDER
 from ..core import formatdb, meta
 from ..core.meta import short_size
@@ -224,20 +224,23 @@ def _fav_move(t, d):
 
 
 class KeysHelp(QDialog):
-    """F1: všechny akce a klávesy (generuje se z registru, takže vždy odpovídá skutečnosti)."""
+    """F1: všechny akce a klávesy (generuje se z registru, takže vždy odpovídá skutečnosti). `window` = jen klávesy samostatného
+    okna (`shortcuts.WINDOWS`); po smazání filtru se ukáže všechno."""
 
-    def __init__(self, parent, keymap):
+    def __init__(self, parent, keymap, window=''):
         super().__init__(parent)
         self.setWindowTitle('Klávesové zkratky a funkce')
         fit(self, 760, 640)
         lay = QVBoxLayout(self)
-        flt = QLineEdit()
+        self.filter = flt = QLineEdit()
         flt.setPlaceholderText('Hledat funkci nebo klávesu…')
+        flt.setClearButtonEnabled(True)
         lay.addWidget(flt)
         rows = [(a.menu, a.label.replace('\t', ' '), keymap.display(a.id), 'běžná' if a.level == 1 else
                  'menu' if a.level == 2 else 'pokročilá') for a in ACTIONS if a.id != '-']
         rows.sort(key=lambda r: (MENU_ORDER.index(r[0].split('/')[0]), r[0]))
-        t = QTableWidget(len(rows), 4)
+        rows += [(f'Okno {title}', text, seq, 'v okně') for _w, title, text, seq in shortcuts.rows()]
+        self.table = t = QTableWidget(len(rows), 4)
         t.setHorizontalHeaderLabels(['Nabídka', 'Funkce', 'Klávesy', 'Úroveň'])
         t.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         t.verticalHeader().hide()
@@ -249,11 +252,14 @@ class KeysHelp(QDialog):
         t.resizeColumnToContents(2)
         lay.addWidget(t)
         lay.addWidget(QLabel('Kontext: klávesy bez předpony platí všude; ostatní jen v prohlížeči obrázku '
-                             '(písmena) nebo v seznamu souborů. V seznamu psaní písmen hledá jméno souboru.\n'
+                             '(písmena) nebo v seznamu souborů. V seznamu psaní písmen hledá jméno souboru. '
+                             'Klávesy „v okně“ platí jen v něm; F1 v tom okně ukáže rovnou jen je.\n'
                              'Myš v prohlížeči: kolečko = další/předchozí (Ctrl = lupa), tažení = posun, pravé tlačítko '
                              '= výběr, Alt+klik = kopírovat barvu, dvojklik = celá obrazovka, prostřední = zpět.', wordWrap=True))
         flt.textChanged.connect(lambda s: [t.setRowHidden(i, bool(s) and s.lower() not in ' '.join(rows[i]).lower())
                                            for i in range(len(rows))])
+        if window:
+            flt.setText(f'Okno {shortcuts.WINDOWS[window].title}')
         bb = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
         bb.rejected.connect(self.reject)
         lay.addWidget(bb)

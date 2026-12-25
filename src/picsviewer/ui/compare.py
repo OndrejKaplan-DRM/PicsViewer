@@ -3,11 +3,11 @@ import os
 
 from PIL import ImageChops, ImageOps
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (QApplication, QCheckBox, QDialog, QFrame, QHBoxLayout, QLabel, QMessageBox,
                                QPushButton, QVBoxLayout)
 
 from ..core import imageio, meta, ops
+from . import keys
 from .imageview import ImageView
 from .thumbloader import pil_to_qimage
 from .winsize import fit
@@ -80,14 +80,13 @@ class CompareDialog(QDialog):
         self.sync = QCheckBox('Společné zvětšení a posun')
         self.sync.setChecked(True)
         bar.addWidget(self.sync)
-        for text, fn in (('Přizpůsobit (0)', lambda: self._all(lambda v: v.apply_fit('fit'))),
-                         ('100 % (1)', lambda: self._all(lambda v: v.set_zoom(1.0))),
-                         ('Rozdíl (D)', self.toggle_diff)):
+        for text, fn in (('Přizpůsobit (0)', self.fit), ('100 % (1)', self.full), ('Rozdíl (D)', self.toggle_diff)):
             b = QPushButton(text)
             b.clicked.connect(fn)
             bar.addWidget(b)
         bar.addStretch()
         bar.addWidget(QLabel('Kolečko = zvětšení, tažení = posun; Esc zavře'))
+        bar.addWidget(keys.help_button(self, 'compare'))
         lay.addLayout(bar)
         row = QHBoxLayout()
         self.row = row
@@ -102,10 +101,8 @@ class CompareDialog(QDialog):
             row.addWidget(p, 1)
         self.diff_on = False
         self._busy = False
-        for key, fn in (('0', lambda: self._all(lambda v: v.apply_fit('fit'))), ('1', lambda: self._all(lambda v: v.set_zoom(1.0))),
-                        ('D', self.toggle_diff), ('+', lambda: self.panes[0].view.zoom_step(1)),
-                        ('-', lambda: self.panes[0].view.zoom_step(-1))):
-            QShortcut(QKeySequence(key), self, activated=fn)
+        keys.attach(self, 'compare', {'fit': self.fit, 'full': self.full, 'diff': self.toggle_diff,
+                                      'in': lambda: self.panes[0].view.zoom_step(1), 'out': lambda: self.panes[0].view.zoom_step(-1)})
 
     def showEvent(self, ev):
         super().showEvent(ev)
@@ -113,6 +110,12 @@ class CompareDialog(QDialog):
             p.view.set_image(p.qimg)
             if p.qimg is None:
                 p.view.set_message(p.error)
+
+    def fit(self):
+        self._all(lambda v: v.apply_fit('fit'))
+
+    def full(self):
+        self._all(lambda v: v.set_zoom(1.0))
 
     def _all(self, fn):
         self._busy = True

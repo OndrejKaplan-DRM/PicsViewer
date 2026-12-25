@@ -3,7 +3,7 @@ import fnmatch
 import os
 
 from PySide6.QtCore import QFileSystemWatcher, QSize, Qt, QTimer
-from PySide6.QtGui import QAction, QActionGroup, QKeySequence
+from PySide6.QtGui import QAction, QActionGroup
 from PySide6.QtWidgets import QComboBox, QDockWidget, QLineEdit, QMainWindow, QMessageBox, QStackedWidget, QToolBar
 
 from .. import __version__
@@ -22,6 +22,7 @@ from .sidepanels import SidePanels
 from .browser import BrowserPane
 from .draftkeeper import DraftKeeper
 from .panes import PaneLayout
+from .keys import Digits, give
 from .kindhint import KindHint
 from .panels import FavoritesPanel, FKeyBar, FolderTree, InfoPanel, PreviewPanel, StatusBarLabels
 from .thumbloader import ThumbLoader
@@ -110,7 +111,7 @@ class MainWindow(FileActions, ImageActions, UndoActions, ToolActions, TagActions
                 qa.setIcon(icons.icon(a.icon))
             gk = self.keymap.global_keys(a.id)
             if gk:
-                qa.setShortcuts([QKeySequence(k) for k in gk])
+                give(qa, gk)
                 qa.setShortcutContext(Qt.ShortcutContext.WindowShortcut)
             disp = self.keymap.display(a.id)
             tip = a.label + (f' ({disp})' if disp else '') + (f'\n{a.tip}' if a.tip else '')
@@ -131,9 +132,10 @@ class MainWindow(FileActions, ImageActions, UndoActions, ToolActions, TagActions
             grp2.addAction(self.qa[aid])
         for i, k in enumerate(FAV_KEYS, 1):
             qa = QAction(self)
-            qa.setShortcut(QKeySequence(k))
+            give(qa, [k])
             qa.triggered.connect(lambda _=False, n=i: self.go_favorite(n))
             self.addAction(qa)
+        Digits(self, {k: lambda n=i: self.go_favorite(n) for i, k in enumerate(FAV_KEYS, 1)})
 
     def _build_menus(self):
         mb = self.menuBar()

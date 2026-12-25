@@ -9,12 +9,14 @@ import time
 from dataclasses import replace
 
 from PySide6.QtCore import QSize, Qt, QTimer
-from PySide6.QtGui import QAction, QKeySequence, QShortcut
+from PySide6.QtGui import QAction
 from PySide6.QtWidgets import (QCheckBox, QDialog, QFileDialog, QFrame, QHBoxLayout, QLabel, QMenu, QMessageBox, QProgressBar,
                                QPushButton, QSlider, QSplitter, QTabWidget, QToolButton, QVBoxLayout)
 
 from ...core import activity, vekedit, veksvg, versions
 from ...core.vektor import PAPER, Drawing, fmt, many
+from ...shortcuts import WINDOWS
+from .. import keys
 from ..icons import icon
 from ..thumbloader import pil_to_qimage
 from ..winsize import fit
@@ -26,11 +28,9 @@ from .vekjob import VOLBY, LivePaint, TraceJob
 from .vekpanels import ChangesPanel, LayersPanel, NotesPanel, PropsPanel
 from .vektexty import TextsPanel
 
-# klíč, text, klávesa; None = oddělovač
-NASTROJE = (('vyber', 'Výběr', 'V'), None, ('cara', 'Čára', 'L'), ('lomena', 'Lomená čára', 'P'), ('obdelnik', 'Obdélník', 'R'),
-            ('kruznice', 'Kružnice', 'C'), ('oblouk', 'Oblouk', 'A'), ('text', 'Text', 'T'), None, ('kota', 'Kóta', 'K'),
-            ('poznamka', 'Komentář', 'N'), ('mereni', 'Měření', 'M'), None, ('orez', 'Oříznout', 'X'),
-            ('protahnout', 'Protáhnout', 'E'), ('rozdelit', 'Rozdělit', 'B'))
+# pořadí nástrojů, None = oddělovač; jména a klávesy jsou v shortcuts.WINDOWS
+NASTROJE = ('vyber', None, 'cara', 'lomena', 'obdelnik', 'kruznice', 'oblouk', 'text', None, 'kota', 'poznamka', 'mereni', None,
+            'orez', 'protahnout', 'rozdelit')
 VLNA = ((None, 'Podle papíru (samo)'), (0, 'Rovný papír'), (3, 'Mírně zvlněný (3 body)'), (8, 'Zvlněný (8 bodů)'),
         (16, 'Pomačkaný (16 bodů)'))
 
@@ -116,15 +116,15 @@ class VectorDialog(EditActions, QDialog):
                 b.clicked.connect(lambda _c=False: fn())
             row.addWidget(b)
             return b
-        self.btn_save = button('Uložit', 'Ctrl+S: výkres jako SVG vedle originálu. Originál zůstane beze změny.', self.save, 'save')
+        self.btn_save = button('Uložit', 'Výkres jako SVG vedle originálu. Originál zůstane beze změny.', self.save, 'save')
         self.btn_export = button('Export', 'DXF pro CAD, PDF k tisku, PNG nebo čisté SVG', None, 'convert')
         m = QMenu(self)
         for kind, text in vekfiles.EXPORTS.items():
             m.addAction(text.split(' (')[0] + '…', lambda kind=kind: self.export(kind))
         self.btn_export.setMenu(m)
         self.btn_export.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
-        self.btn_undo = button('Zpět', 'Ctrl+Z; celý seznam je na kartě Změny', c.undo, 'undo')
-        self.btn_redo = button('Znovu', 'Ctrl+Y', c.redo, 'redo')
+        self.btn_undo = button('Zpět', 'Vrátit poslední změnu; celý seznam je na kartě Změny', c.undo, 'undo')
+        self.btn_redo = button('Znovu', 'Zopakovat vrácenou změnu', c.redo, 'redo')
         self.btn_trace = button('Rozpoznat znovu', 'Jiné nastavení rozpoznávání, nebo nový pokus', None, 'refresh')
         self.btn_trace.setMenu(self._trace_menu())
         self.btn_trace.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
@@ -152,7 +152,8 @@ class VectorDialog(EditActions, QDialog):
         row.addWidget(self.fade)
         button('−', 'Zmenšit (kolečko)', lambda: c.zoom_by(1 / 1.3))
         button('+', 'Zvětšit (kolečko)', lambda: c.zoom_by(1.3))
-        button('Celý', 'Celý výkres do okna (Ctrl+0)', c.fit)
+        self.btn_fit = button('Celý', 'Celý výkres do okna', c.fit)
+        row.addWidget(keys.help_button(self, 'vector'))
         return row
 
     def _tools(self):
@@ -173,17 +174,16 @@ class VectorDialog(EditActions, QDialog):
             col.addWidget(b)
             self.buttons[key] = b
             return b
-        for q in NASTROJE:
-            if q is None:
+        for key in NASTROJE:
+            if key is None:
                 line = QFrame()
                 line.setFrameShape(QFrame.Shape.HLine)
                 line.setFrameShadow(QFrame.Shadow.Sunken)
                 col.addWidget(line)
                 continue
-            key, text, k = q
-            add(key, text, f'{vektools.hint(key)}  ({k})', lambda key=key: self.use(key)).setCheckable(True)
+            add(key, WINDOWS['vector'].keys[key][0], vektools.hint(key), lambda key=key: self.use(key)).setCheckable(True)
         add('meritko', 'Měřítko', 'Skutečná délka jedné čáry; od ní se pak počítají všechny míry a DXF', self.scale)
-        add('vzor', 'Najít podobné', 'Ukázat nebo nakreslit, co hledat: program najde ostatní výskyty, i otočené a zrcadlové  (F)', self.look).setCheckable(True)
+        add('vzor', 'Najít podobné', 'Ukázat nebo nakreslit, co hledat: program najde ostatní výskyty, i otočené a zrcadlové', self.look).setCheckable(True)
         col.addStretch(1)
         return col
 
@@ -212,24 +212,13 @@ class VectorDialog(EditActions, QDialog):
 
     def _keys(self):
         c = self.canvas
-
-        def key(seq, fn, parent=self, context=Qt.ShortcutContext.WindowShortcut):
-            QShortcut(QKeySequence(seq), parent, fn, context=context)
-        only = Qt.ShortcutContext.WidgetShortcut                 # písmena jen na plátně, v políčkách se jimi píše
-        key('Ctrl+S', self.save)
-        key('Ctrl+F', self.look)
-        key('F', self.look, c, only)
-        key('Ctrl+0', c.fit)
-        key('F3', lambda: self.texts.open(1))
-        key('Shift+F3', lambda: self.texts.open(-1))
-        for seq, fn in (('Ctrl+Z', c.undo), ('Ctrl+Y', c.redo), ('Ctrl+Shift+Z', c.redo), ('Ctrl+A', self.select_all),
-                        ('Ctrl+C', self.copy), ('Ctrl+X', self.cut), ('Ctrl+V', self.paste), ('Ctrl+D', self.duplicate),
-                        ('Ctrl+G', self.group), ('Ctrl+Shift+G', self.ungroup), ('Del', self.delete), ('Backspace', self.delete),
-                        ('F2', lambda: self._one(c.edit_shape))):
-            key(seq, fn, c, only)
-        for q in NASTROJE:
-            if q:
-                key(q[2], lambda k=q[0]: self.use(k), c, only)
+        calls = {key: (self.buttons[key], lambda key=key: self.use(key)) for key in NASTROJE if key}
+        keys.attach(self, 'vector', {
+            **calls, 'save': (self.btn_save, self.save), 'undo': (self.btn_undo, c.undo), 'redo': (self.btn_redo, c.redo),
+            'fit': (self.btn_fit, c.fit), 'look': (self.buttons['vzor'], self.look), 'text_next': lambda: self.texts.open(1),
+            'text_prev': lambda: self.texts.open(-1), 'edit': lambda: self._one(c.edit_shape), 'all': self.select_all, 'copy': self.copy,
+            'cut': self.cut, 'paste': self.paste, 'duplicate': self.duplicate, 'group': self.group, 'ungroup': self.ungroup,
+            'delete': self.delete}, c)
 
     # ---------- rozpoznání ----------
     def open_or_trace(self):

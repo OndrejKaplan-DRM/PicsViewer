@@ -7,7 +7,7 @@ import html
 import re
 
 from PySide6.QtCore import QEvent, Qt
-from PySide6.QtGui import (QColor, QKeySequence, QPixmap, QShortcut, QSyntaxHighlighter, QTextBlockFormat, QTextCharFormat,
+from PySide6.QtGui import (QColor, QPixmap, QSyntaxHighlighter, QTextBlockFormat, QTextCharFormat,
                            QTextCursor, QTextOption)
 from PySide6.QtWidgets import (QApplication, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMenu,
                                QMessageBox, QPushButton, QSplitter, QTextEdit, QVBoxLayout, QWidget)
@@ -129,8 +129,6 @@ class ReviewPanel(QWidget):
         sp.addWidget(self.text)
         sp.setSizes([200, 260])
         lay.addWidget(sp, 1)
-        for keys, fn in (('F3', lambda: self.step(1)), ('Shift+F3', lambda: self.step(-1)), ('Ctrl+Return', self.approve_same)):
-            QShortcut(QKeySequence(keys), dlg, fn)
 
     def eventFilter(self, obj, ev):
         if obj is self.edit and ev.type() == QEvent.Type.KeyPress and ev.key() in (Qt.Key.Key_Down, Qt.Key.Key_Up):

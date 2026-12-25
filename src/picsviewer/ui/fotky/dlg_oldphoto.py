@@ -16,6 +16,7 @@ from ...core import oldphoto
 from ...core.fotopamet import Memory
 from ...core.vektor import fmt, many
 from ...settings import SCHEMA
+from .. import keys
 from ..busy import busy
 from ..icons import icon
 from ..winsize import fit
@@ -90,47 +91,50 @@ class OldPhotoDialog(FrameEdits, Saving, QDialog):
         v.menu.connect(self._menu)
         for b in self.findChildren(QPushButton):
             b.setAutoDefault(False)
+        keys.attach(self, 'old_photos', {
+            'undo': self.btn_undo, 'redo': self.btn_redo, 'new': self.btn_new, 'snap': self.btn_snap, 'out': self.edges['out'],
+            'in': self.edges['in'], 'delete': self.btn_del, 'left': self.btn_left, 'right': self.btn_right, 'fit': self.btn_fit,
+            'doubt': self.btn_next, 'prev': self.prev, 'next': self.next, 'save': self.save_btn})
 
     def _top(self):
         row = QHBoxLayout()
 
-        def button(text, tip, fn, ic='', key=''):
+        def button(text, tip, fn, ic=''):
             b = QToolButton()
             b.setText(text)
-            b.setToolTip(tip + (f'  ({key.replace("Del", "Delete")})' if key else ''))
+            b.setToolTip(tip)
             if ic:
                 b.setIcon(icon(ic))
                 b.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
-            if key:
-                b.setShortcut(key)
             b.clicked.connect(lambda _c=False: fn())
             row.addWidget(b)
             return b
         v = self.view
-        self.btn_undo = button('Zpět', 'Vrátit poslední úpravu rámečků', lambda: self.travel(-1), 'undo', 'Ctrl+Z')
-        self.btn_redo = button('Znovu', 'Zopakovat vrácenou úpravu', lambda: self.travel(1), 'redo', 'Ctrl+Y')
+        self.btn_undo = button('Zpět', 'Vrátit poslední úpravu rámečků', lambda: self.travel(-1), 'undo')
+        self.btn_redo = button('Znovu', 'Zopakovat vrácenou úpravu', lambda: self.travel(1), 'redo')
         row.addSpacing(8)
         self.btn_new = button('Nový rámeček', 'Natáhnout rámeček kolem fotky, i přes jiný. Mimo rámečky stačí rovnou táhnout myší.',
-                              self.new_frame, 'v_obdelnik', 'N')
-        self.btn_snap = button('Přitáhnout k hranám', 'Vybraný rámeček se přiloží na nejbližší okraje fotky', self.snap, 'crop', 'H')
+                              self.new_frame, 'v_obdelnik')
+        self.btn_snap = button('Přitáhnout k hranám', 'Vybraný rámeček se přiloží na nejbližší okraje fotky', self.snap, 'crop')
         more = QMenu(self.btn_snap)
-        for text, key, out in (('O hranu dál ven', 'V', True), ('O hranu dál dovnitř', 'D', False)):
-            a = more.addAction(text, lambda out=out: self.step_edge(out))
-            a.setShortcut(key)
+        self.edges = {}
+        for key, text in (('out', 'O hranu dál ven'), ('in', 'O hranu dál dovnitř')):
+            a = self.edges[key] = more.addAction(text, lambda key=key: self.step_edge(key == 'out'))
             a.setToolTip('Třeba s bílým okrajem papíru, nebo bez něj')
             self.addAction(a)
         self.btn_snap.setMenu(more)
         self.btn_snap.setPopupMode(QToolButton.ToolButtonPopupMode.MenuButtonPopup)
-        self.btn_del = button('Smazat', 'Smazat vybraný rámeček (fotce ani skenu se nic nestane)', self.delete, 'delete', 'Del')
+        self.btn_del = button('Smazat', 'Smazat vybraný rámeček (fotce ani skenu se nic nestane)', self.delete, 'delete')
         row.addSpacing(8)
-        self.btn_left = button('Doleva', 'Výsledek otočit o 90° doleva; bez vybraného rámečku všechny na skenu', lambda: self.turn(3), 'rotl', 'L')
-        self.btn_right = button('Doprava', 'Výsledek otočit o 90° doprava; bez vybraného rámečku všechny na skenu', lambda: self.turn(1), 'rotr', 'R')
+        self.btn_left = button('Doleva', 'Výsledek otočit o 90° doleva; bez vybraného rámečku všechny na skenu', lambda: self.turn(3), 'rotl')
+        self.btn_right = button('Doprava', 'Výsledek otočit o 90° doprava; bez vybraného rámečku všechny na skenu', lambda: self.turn(1), 'rotr')
         row.addSpacing(8)
         self.btn_again = button('Najít znovu', 'Vrátit rámečky tak, jak je našel program (jde vzít zpět)', self.again, 'refresh')
         row.addStretch(1)
         button('−', 'Oddálit (kolečko myši)', lambda: v.zoom_by(1 / 1.3))
         button('+', 'Přiblížit (kolečko myši); dvojklik na fotku ji přiblíží celou', lambda: v.zoom_by(1.3))
-        button('Celý sken', 'Celý sken do okna (dvojklik vedle fotek)', v.fit, key='Ctrl+0')
+        self.btn_fit = button('Celý sken', 'Celý sken do okna (dvojklik vedle fotek)', v.fit)
+        row.addWidget(keys.help_button(self, 'old_photos'))
         return row
 
     def _side(self):
@@ -160,8 +164,7 @@ class OldPhotoDialog(FrameEdits, Saving, QDialog):
         self.btn_ok.setToolTip('Rámeček sedí: přestane být žlutý a vybere se další ke kontrole')
         self.btn_ok.clicked.connect(self.accept_frame)
         self.btn_next = QPushButton('Další')
-        self.btn_next.setToolTip('Další rámeček ke kontrole, i na jiném skenu  (F3)')
-        self.btn_next.setShortcut('F3')
+        self.btn_next.setToolTip('Další rámeček ke kontrole, i na jiném skenu')
         self.btn_next.clicked.connect(self.next_doubt)
         row.addWidget(self.check_text, 1)
         row.addWidget(self.btn_ok)
@@ -219,13 +222,12 @@ class OldPhotoDialog(FrameEdits, Saving, QDialog):
         col.addLayout(row)
         row = QHBoxLayout()
         self.prev, self.next = QPushButton('◀ Předchozí sken'), QPushButton('Další sken ▶')
-        for b, by, key in ((self.prev, -1, 'PgUp'), (self.next, 1, 'PgDown')):
+        for b, by, tip in ((self.prev, -1, 'Předchozí sken'), (self.next, 1, 'Další sken')):
             b.clicked.connect(lambda _c=False, by=by: self.go(self.i + by))
-            b.setShortcut(key)
-            b.setToolTip(f'({key.replace("Pg", "Page")})')
+            b.setToolTip(tip)
         self.save_btn, self.save_all = QPushButton('Uložit zaškrtnuté'), QPushButton('Uložit ze všech skenů')
         self.save_btn.clicked.connect(lambda: self.save())
-        self.save_btn.setShortcut('Ctrl+S')
+        self.save_btn.setToolTip('Zaškrtnuté fotky z tohoto skenu, každou do vlastního souboru; sken zůstane beze změny')
         self.save_all.clicked.connect(lambda: self.save(True))
         self.btn_close = QPushButton('Zavřít')
         self.btn_close.clicked.connect(self.close)

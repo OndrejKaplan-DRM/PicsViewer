@@ -1,6 +1,6 @@
 """Vygeneruje docs/OPERACE.md (akce a klávesy) a docs/FORMATY.md z registrů v kódu.
 
-python tools/gen_docs.py   – spouštět po změně actions.py nebo formatdb.py (test hlídá, že je to aktuální).
+python tools/gen_docs.py   – spouštět po změně actions.py, shortcuts.py nebo formatdb.py (test hlídá, že je to aktuální).
 """
 import os
 import sys
@@ -8,6 +8,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'src'))
 
+from picsviewer import shortcuts  # noqa: E402
 from picsviewer.actions import ACTIONS, FKEYS, MENU_ORDER, TOOLBAR, Keymap  # noqa: E402
 from picsviewer.core import formatdb  # noqa: E402
 
@@ -17,7 +18,7 @@ LEVEL = {1: 'Ú1 na očích', 2: 'Ú2 menu', 3: 'Ú3 zanořené'}
 def operations_md():
     km = Keymap()
     out = ['# Operace a klávesy', '',
-           '> Vygenerováno z `src/picsviewer/actions.py` (`python tools/gen_docs.py`). Neupravovat ručně.', '',
+           '> Vygenerováno z `src/picsviewer/actions.py` a `shortcuts.py` (`python tools/gen_docs.py`). Neupravovat ručně.', '',
            'Úroveň zanoření: **Ú1** = panel nástrojů / F-klávesy / běžná klávesa, **Ú2** = hlavní menu, '
            '**Ú3** = podmenu Pokročilé nebo jen klávesa.',
            'Klávesa s předponou `v:` platí jen v prohlížeči obrázku, `b:` jen v seznamu souborů.', '']
@@ -31,7 +32,14 @@ def operations_md():
                 keys = '; '.join(f'`{k}`' for k in km.keys[a.id]) or '–'
                 out.append(f'| {label} | {keys} | {LEVEL[a.level]} | `{a.id}` |')
         out.append('')
-    out += ['## Panel nástrojů', '', ' · '.join(a for a in TOOLBAR if a != '|'), '',
+    out += ['## Klávesy samostatných oken', '', 'Tabulka je v `src/picsviewer/shortcuts.py`; F1 v okně ukáže jen jeho klávesy.']
+    title = ''
+    for _wid, name, text, keys in shortcuts.rows():
+        if name != title:
+            title = name
+            out += ['', f'### {name}', '', '| Co udělá | Klávesy |', '|---|---|']
+        out.append(f'| {text} | {keys} |')
+    out += ['', '## Panel nástrojů', '', ' · '.join(a for a in TOOLBAR if a != '|'), '',
             '## Lišta funkčních kláves', '', ' · '.join(f'{k} {lab}' for k, _, lab in FKEYS), '',
             f'Celkem {len(acts)} operací.', '']
     return '\n'.join(out)

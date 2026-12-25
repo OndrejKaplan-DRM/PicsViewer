@@ -5,6 +5,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QMenu
 
 from ...core import oldphoto
+from .. import keys
 from ..icons import icon
 
 
@@ -150,27 +151,27 @@ class FrameEdits:
         if over:
             if f.on and f.doubt:
                 m.addAction('Rámeček je v pořádku', self.accept_frame)
-            m.addAction(icon('crop'), 'Přitáhnout k hranám\tH', self.snap)
-            m.addAction('O hranu dál ven\tV', lambda: self.step_edge(True))
-            m.addAction('O hranu dál dovnitř\tD', lambda: self.step_edge(False))
+            m.addAction(icon('crop'), keys.labelled('Přitáhnout k hranám', 'old_photos', 'snap'), self.snap)
+            m.addAction(keys.labelled('O hranu dál ven', 'old_photos', 'out'), lambda: self.step_edge(True))
+            m.addAction(keys.labelled('O hranu dál dovnitř', 'old_photos', 'in'), lambda: self.step_edge(False))
             m.addSeparator()
-            m.addAction(icon('rotl'), 'Výsledek otočit doleva\tL', lambda: self.turn(3))
-            m.addAction(icon('rotr'), 'Výsledek otočit doprava\tR', lambda: self.turn(1))
+            m.addAction(icon('rotl'), keys.labelled('Výsledek otočit doleva', 'old_photos', 'left'), lambda: self.turn(3))
+            m.addAction(icon('rotr'), keys.labelled('Výsledek otočit doprava', 'old_photos', 'right'), lambda: self.turn(1))
             m.addAction('Výsledek otočit vzhůru nohama', lambda: self.turn(2))
             m.addSeparator()
             m.addAction('Přiblížit fotku', lambda: v.show_frame(f))
-            m.addAction(icon('delete'), 'Smazat rámeček\tDelete', self.delete)
+            m.addAction(icon('delete'), keys.labelled('Smazat rámeček', 'old_photos', 'delete'), self.delete)
         else:
             m.addAction('Najít fotku v tomto místě', lambda: self._asked(x, y))
         m.addSeparator()
-        m.addAction(icon('v_obdelnik'), 'Nový rámeček\tN', self.new_frame)
+        m.addAction(icon('v_obdelnik'), keys.labelled('Nový rámeček', 'old_photos', 'new'), self.new_frame)
         every = m.addMenu('Všechny fotky na skenu')
         for text, by in (('Otočit doleva', 3), ('Otočit doprava', 1), ('Otočit vzhůru nohama', 2)):
             every.addAction(text, lambda by=by: self._stepped('Otočení všech fotek na skenu', tuple(g.turned(by) for g in v.frames), False))
         every.addSeparator()
         for text, on in (('Zaškrtnout k uložení', True), ('Odškrtnout', False)):
             every.addAction(text, lambda on=on: self.tick_all(on))
-        m.addAction('Celý sken\tCtrl+0', v.fit)
+        m.addAction(keys.labelled('Celý sken', 'old_photos', 'fit'), v.fit)
         m.exec(where)
 
     def tick_all(self, on):

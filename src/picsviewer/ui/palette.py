@@ -1,5 +1,6 @@
 """Hledání funkcí (Ctrl+Shift+F): každá akce, i zanořená v Pokročilém, a každá volba Nastavení podle slova.
 
+Najde i to, co je uvnitř samostatných oken (Kóta v okně Výkres), a otevře to okno.
 Bez ikon navíc: nabídka se otevře jen na požádání. Hledá se bez diakritiky a podle začátků slov v názvu,
 cestě v menu, tipu a v synonymech (co lidé hledají jinými slovy: „OCR“, „zmenšit“, „vodoznak“…).
 """
@@ -10,6 +11,7 @@ from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (QCheckBox, QDialog, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem,
                                QVBoxLayout)
 
+from .. import shortcuts
 from ..actions import ACTIONS
 from ..settings import SCHEMA
 from . import toolbars
@@ -68,6 +70,8 @@ def entries():
         out.append(('akce', a.id, a.label.rstrip('…'), a.menu.replace('/', ' › '), keys, a.tip))
     for key, opt in SCHEMA.items():
         out.append(('volba', key, opt.label, 'Nastavení › ' + opt.group, '', opt.tip))
+    for wid, title, text, keys in shortcuts.rows(every=False):
+        out.append(('okno', wid, text, f'v okně {title}', keys, f'Otevře okno {title}, funkce je v něm.'))
     return out
 
 
@@ -78,7 +82,7 @@ def score(query, entry):
         return 1
     kind, eid, label, path, _keys, tip = entry
     lw = _words(label)
-    other = _words(path) + _words(tip) + _words(SYNONYMA.get(eid, '')) + _words(eid.replace('_', ' '))
+    other = _words(path) + _words(tip) + _words(SYNONYMA.get(eid, '')) + _words(eid.replace('_', ' ')) if kind != 'okno' else []
     total = 0
     for w in q:
         if any(x.startswith(w) for x in lw):
@@ -89,7 +93,7 @@ def score(query, entry):
             total += 1
         else:
             return 0
-    return total + (2 if kind == 'akce' else 0)
+    return total / 4 if kind == 'okno' else total + (2 if kind == 'akce' else 0)       # části oken až za tím, co je v nabídce
 
 
 def search(query, items=None, limit=60):
@@ -147,7 +151,7 @@ class Palette(QDialog):
             it.setData(Qt.ItemDataRole.UserRole, (kind, eid))
             if tip:
                 it.setToolTip(tip)
-            if kind == 'akce' and eid in qa and not qa[eid].isEnabled():
+            if kind != 'volba' and eid in qa and not qa[eid].isEnabled():
                 it.setForeground(QColor('#999'))
             self.list.addItem(it)
         if self.list.count():

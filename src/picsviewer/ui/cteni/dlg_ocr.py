@@ -7,11 +7,12 @@ import os
 import time
 
 from PySide6.QtCore import Qt, QTimer
-from PySide6.QtGui import QColor, QImage, QKeySequence, QPixmap, QShortcut
+from PySide6.QtGui import QColor, QImage, QPixmap
 from PySide6.QtWidgets import (QComboBox, QDialog, QHBoxLayout, QLabel, QListWidget, QListWidgetItem, QMessageBox,
                                QProgressBar, QPushButton, QSplitter, QStackedWidget, QVBoxLayout, QWidget)
 
 from ...core import ocrboy
+from .. import keys
 from ..winsize import fit
 from .ocrcanvas import OcrCanvas, OcrScroll
 from .ocrjob import CTENO, OcrJob
@@ -165,18 +166,19 @@ class OcrDialog(QDialog):
         self.btn_copy.setToolTip('Zkopíruje nejpravděpodobnější text včetně oprav, bez označení sporných míst')
         self.btn_copy.clicked.connect(self.review.copy_text)
         self.btn_save = QPushButton('Uložit do Wordu, Excelu a TXT')
-        self.btn_save.setToolTip('Ctrl+S: nová složka _PicsViewer\\_output vedle souboru; originál zůstane beze změny')
+        self.btn_save.setToolTip('Nová složka _PicsViewer\\_output vedle souboru; originál zůstane beze změny')
         self.btn_save.clicked.connect(lambda: self.save())
         self.btn_folder = QPushButton('Ukázat ve složce')
         self.btn_folder.clicked.connect(self._show_folder)
         self.btn_close = QPushButton('Zavřít')
         self.btn_close.clicked.connect(self.close)
-        for b in (self.btn_copy, self.btn_save, self.btn_folder, self.btn_close):
+        for b in (self.btn_copy, self.btn_save, self.btn_folder, self.btn_close, keys.help_button(self, 'ocr')):
             bottom.addWidget(b)
         lay.addLayout(bottom)
         for b in self.findChildren(QPushButton):
             b.setAutoDefault(False)          # Enter patří schválení slova, ne tlačítku
-        QShortcut(QKeySequence('Ctrl+S'), self, lambda: self.save())
+        r = self.review
+        keys.attach(self, 'ocr', {'save': (self.btn_save, lambda: self.save()), 'same': r.approve_same, 'next': lambda: r.step(1), 'prev': lambda: r.step(-1)})
 
     # ---------- čtení ----------
     def open_or_start(self):

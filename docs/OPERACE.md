@@ -1,6 +1,6 @@
 # Operace a klávesy
 
-> Vygenerováno z `src/picsviewer/actions.py` (`python tools/gen_docs.py`). Neupravovat ručně.
+> Vygenerováno z `src/picsviewer/actions.py` a `shortcuts.py` (`python tools/gen_docs.py`). Neupravovat ručně.
 
 Úroveň zanoření: **Ú1** = panel nástrojů / F-klávesy / běžná klávesa, **Ú2** = hlavní menu, **Ú3** = podmenu Pokročilé nebo jen klávesa.
 Klávesa s předponou `v:` platí jen v prohlížeči obrázku, `b:` jen v seznamu souborů.
@@ -188,6 +188,102 @@ Klávesa s předponou `v:` platí jen v prohlížeči obrázku, `b:` jen v sezna
 | Mám problém… | `Shift+F1` | Ú1 na očích | `problem` |
 | Podporované formáty… | – | Ú2 menu | `formats_help` |
 | O programu PicsViewer | – | Ú2 menu | `about` |
+
+## Klávesy samostatných oken
+
+Tabulka je v `src/picsviewer/shortcuts.py`; F1 v okně ukáže jen jeho klávesy.
+
+### Výkres
+
+| Co udělá | Klávesy |
+|---|---|
+| Uložit výkres vedle originálu | Ctrl+S |
+| Zpět | Ctrl+Z |
+| Znovu | Ctrl+Y, Ctrl+Shift+Z |
+| Celý výkres do okna | Ctrl+0 |
+| Najít podobné tvary podle vzoru | Ctrl+F, F |
+| Další popisek ke kontrole | F3 |
+| Předchozí popisek ke kontrole | Shift+F3 |
+| Upravit vybraný text, kótu nebo komentář | F2 |
+| Vybrat všechno | Ctrl+A |
+| Kopírovat tvary | Ctrl+C |
+| Vyjmout tvary | Ctrl+X |
+| Vložit tvary | Ctrl+V |
+| Zdvojit tvary | Ctrl+D |
+| Seskupit tvary | Ctrl+G |
+| Zrušit skupinu | Ctrl+Shift+G |
+| Smazat tvary | Del, Backspace |
+| Výběr | V |
+| Čára | L |
+| Lomená čára | P |
+| Obdélník | R |
+| Kružnice | C |
+| Oblouk | A |
+| Text | T |
+| Kóta | K |
+| Komentář | N |
+| Měření | M |
+| Oříznout | X |
+| Protáhnout | E |
+| Rozdělit | B |
+| Klávesy tohoto okna | F1 |
+| Posunout vybrané tvary; se Shiftem desetkrát dál, s Altem bez připojených čar | Šipky |
+| Přesná délka právě kreslené čáry | Číslice |
+| Dokončit kreslený tvar, nebo upravit vybraný | Enter |
+| Zrušit kreslený tvar, potom nástroj, potom výběr | Esc |
+| Posunout pohled | Mezerník + tažení |
+
+### Staré fotky
+
+| Co udělá | Klávesy |
+|---|---|
+| Vrátit poslední úpravu rámečků | Ctrl+Z |
+| Zopakovat vrácenou úpravu | Ctrl+Y |
+| Nakreslit nový rámeček | N |
+| Přitáhnout rámeček k hranám fotky | H |
+| Rámeček o hranu dál ven | V |
+| Rámeček o hranu dál dovnitř | D |
+| Smazat vybraný rámeček | Del |
+| Výsledek otočit doleva | L |
+| Výsledek otočit doprava | R |
+| Celý sken do okna | Ctrl+0 |
+| Další rámeček ke kontrole | F3 |
+| Předchozí sken | PgUp |
+| Další sken | PgDown |
+| Uložit zaškrtnuté fotky | Ctrl+S |
+| Klávesy tohoto okna | F1 |
+| Posunout rámeček o bod, se Shiftem o deset | Šipky |
+| Natočit rámeček o desetinu stupně, se Shiftem o stupeň | Ctrl+šipky do stran |
+| Zrušit rozdělané tažení nebo kreslení rámečku | Esc |
+| Posunout pohled | Mezerník + tažení |
+
+### Čtení textu
+
+| Co udělá | Klávesy |
+|---|---|
+| Uložit do Wordu, Excelu a TXT | Ctrl+S |
+| Schválit všechna stejně sporná slova | Ctrl+Enter |
+| Další sporné slovo | F3 |
+| Předchozí sporné slovo | Shift+F3 |
+| Klávesy tohoto okna | F1 |
+| Schválit slovo a jít na další | Enter |
+| Předchozí a další slovo, i jisté | Šipky nahoru a dolů |
+| Zvětšit nebo zmenšit stranu | Ctrl + kolečko |
+| Zavřít okno; na neuloženou kontrolu se zeptá | Esc |
+
+### Porovnání
+
+| Co udělá | Klávesy |
+|---|---|
+| Celé obrázky do okna | 0 |
+| Skutečná velikost (100 %) | 1 |
+| Zvýraznit rozdíly | D |
+| Zvětšit | + |
+| Zmenšit | - |
+| Klávesy tohoto okna | F1 |
+| Zvětšit nebo zmenšit | Kolečko |
+| Posunout pohled | Tažení |
+| Zavřít okno | Esc |
 
 ## Panel nástrojů
 

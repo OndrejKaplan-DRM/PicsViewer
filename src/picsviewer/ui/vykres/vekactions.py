@@ -7,6 +7,7 @@ from PySide6.QtWidgets import QInputDialog, QMenu
 
 from ...core import vekedit, vekgeo as geo
 from ...core.vektor import UNITS, Drawing, fmt, many, number
+from .. import keys
 from . import vektools
 from .vekselect import name
 
@@ -130,10 +131,10 @@ class EditActions:
         if ids:
             kinds = {d.shapes[i].kind for i in ids}
             if len(ids) == 1 and kinds & {'text', 'kota', 'poznamka'}:
-                m.addAction('Přepsat…\tF2', lambda: self._one(c.edit_shape))
-            m.addAction('Kopírovat\tCtrl+C', self.copy)
-            m.addAction('Kopie vedle\tCtrl+D', self.duplicate)
-            m.addAction('Smazat\tDel', self.delete)
+                m.addAction(keys.labelled('Přepsat…', 'vector', 'edit'), lambda: self._one(c.edit_shape))
+            m.addAction(keys.labelled('Kopírovat', 'vector', 'copy'), self.copy)
+            m.addAction(keys.labelled('Kopie vedle', 'vector', 'duplicate'), self.duplicate)
+            m.addAction(keys.labelled('Smazat', 'vector', 'delete'), self.delete)
             m.addSeparator()
             t = m.addMenu('Otočit a převrátit')
             for text, fn in (('O 90° vlevo', lambda: vekedit.turn(d, ids, 90)), ('O 90° vpravo', lambda: vekedit.turn(d, ids, -90)),
@@ -148,9 +149,9 @@ class EditActions:
                         a.addAction(q[1], lambda q=q: self.apply(f'Zarovnáno: {q[1].lower()}', vekedit.align(d, ids, q[0])))
                     else:
                         a.addSeparator()
-                m.addAction('Seskupit\tCtrl+G', self.group)
+                m.addAction(keys.labelled('Seskupit', 'vector', 'group'), self.group)
             if any(d.shapes[i].group for i in ids):
-                m.addAction('Zrušit skupinu\tCtrl+Shift+G', self.ungroup)
+                m.addAction(keys.labelled('Zrušit skupinu', 'vector', 'ungroup'), self.ungroup)
             if kinds <= {'cara', 'lomena'}:
                 if len(ids) > 1:
                     m.addAction('Spojit čáry', lambda: self.apply('Spojené čáry', vekedit.join(d, ids)))
@@ -165,9 +166,9 @@ class EditActions:
                 lay.addAction(q.name, lambda q=q: c.do(f'Do vrstvy {q.name}', {i: replace(d.shapes[i], layer=q.name) for i in ids}))
             m.addSeparator()
         elif self.clip:
-            m.addAction('Vložit\tCtrl+V', self.paste)
-        m.addAction('Vybrat vše\tCtrl+A', self.select_all)
-        m.addAction('Celý výkres do okna\tCtrl+0', c.fit)
+            m.addAction(keys.labelled('Vložit', 'vector', 'paste'), self.paste)
+        m.addAction(keys.labelled('Vybrat vše', 'vector', 'all'), self.select_all)
+        m.addAction(keys.labelled('Celý výkres do okna', 'vector', 'fit'), c.fit)
         m.popup(c.mapToGlobal(pos.toPoint()))
         self._popup = m
 
