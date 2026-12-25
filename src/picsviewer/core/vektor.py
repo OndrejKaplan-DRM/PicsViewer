@@ -18,6 +18,7 @@ UNITS = {'mm': 1.0, 'cm': 10.0, 'm': 1000.0, 'km': 1e6}          # kolik milimet
 MAIN, THIN, THICK, ROUND, FULL, TEXT, DIMS, NOTES = ('Čáry', 'Tenké čáry', 'Silné čáry', 'Kružnice a oblouky', 'Plné tvary',
                                                      'Texty', 'Kóty', 'Komentáře')
 KEEP = 1000                                                      # tolik posledních změn se ukládá do souboru
+ASCENT = .95                                                     # účaří textu pod horním okrajem řádku (násobek výšky písma)
 
 
 @dataclass(frozen=True)
@@ -38,6 +39,7 @@ class Shape:
     size: float = 0.0               # výška písma
     rot: float = 0.0
     box_w: float = 0.0              # šířka textu na předloze
+    cut: int = 0                    # obrysy písmen z předlohy (`Drawing.cuts`), kreslí se, dokud text nikdo nepřepsal
     off: float = 0.0                # odsun kótovací čáry
     note: str = ''                  # komentář k tvaru
     group: int = 0
@@ -105,9 +107,10 @@ class Drawing:
         self.shapes, self.layers = {}, [Layer(MAIN)]
         self.changes, self.undone = [], []
         self.origin = {}                                         # tvary po rozpoznání, proti nim se ukazují změny
+        self.cuts = {}                                           # číslo → (výška, [[(x, y), …], …]) obrysy písma z předlohy
         self.unit, self.per_px = 'mm', 0.0                       # skutečná délka jednoho bodu; 0 = měřítko není nastavené
         self.dpi, self.source, self.skew = 0.0, '', 0.0
-        self.saved = 0                                           # kolik změn bylo při posledním uložení
+        self.saved = None                                        # poslední změna, která už je v souboru
         self._id = 0
 
     # ---------- tvary a vrstvy ----------
@@ -174,7 +177,7 @@ class Drawing:
             return
         last = self.changes[-1] if self.changes else None
         if merge and last and last.text == text and set(last.after) == set(k.after) and time.time() - last.t < 1.5 \
-                and len(self.changes) > self.saved:
+                and last is not self.saved:
             last.after, last.t = k.after, time.time()
         else:
             self.changes.append(Change(text, k.before, k.after))
@@ -232,7 +235,10 @@ class Drawing:
 
     @property
     def dirty(self):
-        return len(self.changes) != self.saved
+        return (self.changes[-1] if self.changes else None) is not self.saved
+
+    def set_saved(self):
+        self.saved = self.changes[-1] if self.changes else None
 
     def mark(self, s):
         """Stav tvaru proti rozpoznání: '' beze změny, 'nove', 'zmenene'."""
@@ -280,8 +286,9 @@ def fmt(v, digits=None):
     if digits is None:
         digits = 0 if abs(v) >= 1000 else 1 if abs(v) >= 100 else 2
     t = f'{v:.{digits}f}'
-    return (t.rstrip('0').rstrip('.') if '.' in t else t).replace('.', ',').replace('-0', '0') if float(t) == 0 \
-        else (t.rstrip('0').rstrip('.') if '.' in t else t).replace('.', ',')
+    if '.' in t:
+        t = t.rstrip('0').rstrip('.')
+    return '0' if t == '-0' else t.replace('.', ',')
 
 
 def number(text):
@@ -308,8 +315,9 @@ def from_trace(t, source='', dpi=0.0):
             shapes.append(Shape('kruh', ((f[1], f[2]),), layer=FULL, r=f[3], fill='#000000', w=0.0))
         else:
             shapes.append(Shape('lomena', tuple(f[1]), layer=FULL, closed=True, fill='#000000', w=0.0))
-    for x, y, w, h in t.texts:
-        shapes.append(Shape('text', ((x, y),), layer=TEXT, size=round(h / 1.25, 1), box_w=float(w)))
+    for n, (x, y, w, h) in enumerate(t.texts, 1):
+        d.cuts[n] = (float(h), t.glyphs[n - 1])
+        shapes.append(Shape('text', ((x, y),), layer=TEXT, size=round(h / 1.25, 2), box_w=float(w), cut=n))
     d.layers = [Layer(n) for n in (MAIN, THIN, THICK, ROUND, FULL, TEXT) if n == MAIN or any(s.layer == n for s in shapes)]
     for s in shapes:
         s = replace(s, id=d.new_id())

@@ -65,6 +65,27 @@ def dim_line(s):
     return (a[0] + nx * s.off, a[1] + ny * s.off), (b[0] + nx * s.off, b[1] + ny * s.off)
 
 
+def dim_parts(s, text):
+    """Kóta rozložená na čáry, šipky a text: (úsečky, trojúhelníky, (x, y, natočení)). Text je nad kótovací čárou
+    a čte se zdola nebo zprava; x, y = levý horní roh řádku."""
+    a, b = dim_line(s)
+    ln = dist(a, b) or 1.0
+    ux, uy = (b[0] - a[0]) / ln, (b[1] - a[1]) / ln
+    h = s.size or 12.0
+    over = math.copysign(.35 * h, s.off or 1.0)                   # vynášecí čáry kousek přesahují
+    nx, ny = uy, -ux
+    segs = [(a, b)] + [(p, (q[0] + nx * over, q[1] + ny * over)) for p, q in zip(s.pts, (a, b)) if abs(s.off) > .1]
+    k, w = min(.9 * h, .3 * ln), .16 * h
+    arrows = [[p, (p[0] + g * ux * k + nx * w, p[1] + g * uy * k + ny * w), (p[0] + g * ux * k - nx * w, p[1] + g * uy * k - ny * w)]
+              for p, g in ((a, 1), (b, -1))]
+    rot = math.degrees(math.atan2(uy, ux))
+    rot = rot - 180 if rot > 90 else rot + 180 if rot <= -90 else rot
+    c, q = math.cos(math.radians(rot)), math.sin(math.radians(rot))
+    half, up = .3 * h * len(text), 1.4 * h
+    mx, my = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
+    return segs, arrows, (mx - half * c + up * q, my - half * q - up * c, rot)
+
+
 def text_box(s):
     """Rohy textu (natočeného kolem levého horního rohu). Šířka je odhad podle počtu znaků, nebo změřená v `box_w`."""
     w = s.box_w or .6 * s.size * max(1, max((len(t) for t in s.text.split('\n')), default=1))

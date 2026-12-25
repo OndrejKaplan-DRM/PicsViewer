@@ -104,3 +104,25 @@ def texts(cv2, np, mask, stroke):
                 b[:] = [min(b[0], x[i]), min(b[1], y[i]), max(b[2], x[i] + w[i]), max(b[3], y[i] + h[i])]
                 break
     return [(int(b[0]), int(b[1]), int(b[2] - b[0]), int(b[3] - b[1])) for b in _merge(boxes, 1.6)], out[lab]
+
+
+def outlines(cv2, np, dark, letters, box, up=3):
+    """Obrysy písmen v oblasti: [[(x, y), …], …] od levého horního rohu. Vyplňují se lichým pravidlem (díry v „o“ zůstanou).
+    Písmo je tak ostré při každém zvětšení, i dokud ho nikdo nepřepsal."""
+    x, y, w, h = box
+    m = 2
+    x0, y0, x1, y1 = max(0, x - m), max(0, y - m), x + w + m, y + h + m
+    near = cv2.dilate(letters[y0:y1, x0:x1], np.ones((3, 3), np.uint8))
+    if not near.any():
+        return []
+    g = cv2.copyMakeBorder(dark[y0:y1, x0:x1] * near, 1, 1, 1, 1, cv2.BORDER_CONSTANT)
+    g = cv2.resize(g, None, fx=up, fy=up, interpolation=cv2.INTER_CUBIC)
+    found, _ = cv2.findContours((g > .45).astype(np.uint8), cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)
+    out = []
+    for c in found:
+        if len(c) < 3 * up:
+            continue
+        c = cv2.approxPolyDP(c, .3 * up, True)[:, 0]
+        if len(c) > 2:
+            out.append([((px + .5) / up - 1 + x0 - x, (py + .5) / up - 1 + y0 - y) for px, py in c.tolist()])
+    return out

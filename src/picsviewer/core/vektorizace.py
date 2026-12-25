@@ -13,7 +13,7 @@ Souřadnice jsou v bodech zdrojového obrázku, počátek vlevo nahoře (střed 
 import math
 from dataclasses import dataclass, field
 
-from .vekpismo import shapes, texts
+from .vekpismo import outlines, shapes, texts
 
 SIDE = 5000                       # delší strana při rozpoznávání; větší sken se zmenší
 
@@ -29,6 +29,7 @@ class Traced:
     arcs: list = field(default_factory=list)       # celá kružnice má od = 0, do = 360
     fills: list = field(default_factory=list)      # plné tvary: ('kruh', cx, cy, r) nebo ('tvar', [(x, y), …])
     texts: list = field(default_factory=list)      # oblasti písma (x, y, š, v)
+    glyphs: list = field(default_factory=list)     # ke každé oblasti obrysy písmen [[(x, y), …], …] od jejího rohu
 
 
 # ---------- 1. podklad ----------
@@ -533,7 +534,8 @@ def trace(pil, say=None, wave=None):
     _ends(cv2, np, dark, lines, stroke)
     _snap(lines, stroke, rings)
     lines = [q for q in lines if q.length >= max(3.0, 1.5 * stroke)]
-    out = Traced((pil.width, pil.height), skew, stroke / k, wave / k, lines, rings, fills, boxes)
+    out = Traced((pil.width, pil.height), skew, stroke / k, wave / k, lines, rings, fills, boxes,
+                 [outlines(cv2, np, dark, letters, b) for b in boxes])
     return _scale(out, 1 / k) if k < 1 else out
 
 
@@ -543,4 +545,5 @@ def _scale(t, k):
     t.arcs = [(cx * k, cy * k, r * k, a, b, w * k) for cx, cy, r, a, b, w in t.arcs]
     t.fills = [(f[0], *(v * k for v in f[1:])) if f[0] == 'kruh' else (f[0], [(x * k, y * k) for x, y in f[1]]) for f in t.fills]
     t.texts = [tuple(round(v * k) for v in b) for b in t.texts]
+    t.glyphs = [[[(x * k, y * k) for x, y in c] for c in g] for g in t.glyphs]
     return t
