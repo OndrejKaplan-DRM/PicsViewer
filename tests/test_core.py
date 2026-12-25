@@ -359,3 +359,31 @@ def test_rar_cbr_via_7zip(samples_dir):
     e = vfs.entry_for(os.path.join(cbr, 'bonus', 'obalka.jpg'))
     assert e.in_archive and len(vfs.read_bytes(e)) == e.size
     assert imageio.thumbnail(vfs.entry_for(cbr), 64)[0] is not None      # obálka komiksu = první obrázek
+
+
+def test_xlsx_z_jinych_programu(qapp, tmp_path):
+    """Sešit z openpyxl a podobných (absolutní cesty k listům, texty přímo v buňkách) se zobrazí a čísla jsou celá."""
+    import zipfile
+    from picsviewer.core import office
+    ns = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"'
+    rel = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
+    cells = [('A1', 't="inlineStr"', '<is><t>Celkem</t></is>'), ('B1', '', '<v>36542.52</v>'), ('C1', 's="1"', '<v>1234567.891</v>'),
+             ('D1', 's="2"', '<v>0.21</v>'), ('E1', 's="3"', '<v>1250</v>'), ('F1', 's="4"', '<v>46022</v>'), ('G1', '', '<v>412</v>'),
+             ('H1', 's="5"', '<v>-3480.5</v>')]
+    p = tmp_path / 'vydaje.xlsx'
+    with zipfile.ZipFile(p, 'w') as z:
+        z.writestr('xl/workbook.xml', f'<workbook {ns}><sheets><sheet name="List" sheetId="1" xmlns:r="{rel}" r:id="rId1"/></sheets></workbook>')
+        z.writestr('xl/_rels/workbook.xml.rels', '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+                   f'<Relationship Id="rId1" Type="{rel}/worksheet" Target="/xl/worksheets/sheet1.xml"/></Relationships>')
+        z.writestr('xl/styles.xml', f'<styleSheet {ns}><numFmts><numFmt numFmtId="164" formatCode="#,##0.00\\ &quot;Kč&quot;"/>'
+                   '<numFmt numFmtId="165" formatCode="#,##0.00\\ [$Kč-405];[Red]\\-#,##0.00\\ [$Kč-405]"/></numFmts><cellXfs>'
+                   + ''.join(f'<xf numFmtId="{i}"/>' for i in (0, 4, 9, 164, 14, 165)) + '</cellXfs></styleSheet>')
+        z.writestr('xl/worksheets/sheet1.xml', f'<worksheet {ns}><sheetData><row r="1">'
+                   + ''.join(f'<c r="{r}" {a}>{v}</c>' for r, a, v in cells) + '</row></sheetData></worksheet>')
+    with zipfile.ZipFile(p) as z:
+        (name, page), = office._xlsx_sheets(z)
+    text = page.replace('\xa0', ' ')
+    for want in ('Celkem', '>36542,52<', '>1 234 567,89<', '>21 %<', '>1 250,00 Kč<', '>31.12.2025<', '>412<', '>-3 480,50 Kč<'):
+        assert want in text, (want, text)
+    im, _ = imageio.thumbnail(vfs.entry_for(str(p)), 128)
+    assert name == 'List' and im is not None

@@ -151,6 +151,17 @@ qimgv – skok do další složky; macOS Quick Look – mezerník.
 - ☑ Digitalizace starých fotek (Ctrl+Shift+G): více fotek na skenu, narovnání, ořez, šetrná úprava, PNG/JPEG/TIFF.
 - ☐ Zadní strana fotky (spárovat druhý sken, nápis jako poznámka), 16bitový TIFF ze 16bitového skenu.
 
+## 5f. Čtení textu (1.5)
+
+- ☑ Přečíst text (Ctrl+Shift+T) přes OCR-boy: průběh řádek po řádku, dvě rychlosti, i jen výběr nebo víc souborů za sebou.
+- ☑ Kontrola sporných slov jako Najít a nahradit, výstup Word, Excel, TXT a zpráva o čtení do `_PicsViewer\_output`.
+
+## 5g. Orientace v programu (1.5, 1.6)
+
+- ☑ Najít funkci (Ctrl+Shift+F): funkce i volby nastavení vlastními slovy a bez háčků, připnutí na panel nástrojů.
+- ☑ Panel nástrojů se základní sadou (seznam 11, prohlížeč 14 ikon), úplný panel jako volba.
+- ☑ Ukázky (Nápověda): 10 témat, 61 tipů, náhodná směs 5 až 14 tipů, ve cvičné složce.
+
 ## 6. Ukládání, převody, tisk
 
 | Funkce | Úroveň | Stav |
@@ -178,8 +189,8 @@ qimgv – skok do další složky; macOS Quick Look – mezerník.
 
 ## 8. Návrhy do dalších verzí (☐)
 
-- ☐ Etapy E2–E7 podle `docs/ROZVAHA_1.3.md`: staré fotky a chytrá poznámka, pakl a deník use casů, tutoriály,
-  názorné OCR přes OCR-boy, rozpoznání druhu obsahu, vektorizace schémat a map.
+- ☐ Etapy E6 a E7 podle `docs/ROZVAHA_1.3.md`: rozpoznání druhu obsahu, vektorizace schémat a map.
+- ☐ Pořadí souborů stejné jako v okně Průzkumníku, dvojice RAW + JPEG jako jeden snímek, formát EXR.
 
 - ☐ Věrný náhled DOCX/XLSX přes nainstalovaný Office nebo LibreOffice (volitelné, pomalé).
 - ☐ Sada „Boy“: menu „Otevřít v…“ pro PDF-boy, OCR-boy a Paint-Boy podle `nastroj.json` v sourozeneckých složkách.

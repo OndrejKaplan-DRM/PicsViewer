@@ -92,6 +92,18 @@ OpenCV ano, pořadí E1→E7.
 - Balík: OpenCV přidal ~47 MB zipu (70,5 → 118 MB; cv2.pyd 90 MB, FFmpeg 41 MB se od 1.4.0 vyhazuje).
 - Zbývá z E2: zadní strana fotky, 16bitový TIFF ze 16bitového skenu, ověření na skutečných skenech Ondřejova táty.
 
+## Stav k 2026-12-25 (verze 1.5.0 a 1.6.0)
+
+Noční zadání Ondřeje 2026-12-24 22:32: „sakum prdum vymazlená rodina software“ blízko úrovni Acrobatu, start do 1 s, rychlé
+načítání a ukládání, nic omylem nepřepsat ani nesmazat, vše dohledatelné, ale úvodní obrazovka bez záplavy ikon.
+- 1.5.0: čtení textu přes OCR-boy (`core/ocrboy.py`, `core/ocrmodel.py`, `core/ocrexport.py`, okno `ui/dlg_ocr.py`,
+  `ocrjob.py`, `ocrrun.py`, `ocrcanvas.py`, `ocrreview.py`), Najít funkci (`ui/palette.py`).
+- 1.5.1 nevyšla: ve Windows CI neprošel test úpravy jedné strany TIFF. Příčina: prohlížeč držel soubor otevřený.
+- 1.6.0: opravy ztráty dat (15 nálezů prověrky, `core/safeio.py`, `core/multiframe.py`, `ui/deleting.py`), soubory bez zámku
+  (`Doc.detach`, archivy se otevírají jen na čtení), panel nástrojů se základní sadou a připínáním (`ui/toolbars.py`),
+  stálé rozložení panelů (`ui/panes.py`), ukázky (`ui/tour.py`, `tourstage.py`, `tourtips.py`, `demo.py`).
+- Pakl Boy-UseCases: všech 95 souborů se zobrazí. Průchod našel prázdný XLSX z openpyxl a zaokrouhlené částky v náhledu.
+
 ## Rozhodnutí (proč)
 
 | Rozhodnutí | Proč | Alternativy |
@@ -121,6 +133,10 @@ OpenCV ano, pořadí E1→E7.
 | Číslo verze = nejvyšší existující + 1 (napříč příponami) | smazaná verze se nikdy nepřepíše novou se stejným jménem; převod do TIFF nezačne znovu od v02 | první volné číslo |
 | Pracovní deník jako text po dnech (tabulátory + JSON podrobnosti) | čitelné v Poznámkovém bloku i strojově; den = jeden soubor, archivace po měsících do zipu | SQLite (nečitelné bez programu), jeden rostoucí soubor |
 | Balíček „Popsat problém“ jen jako zip ve složce Logy | nic se neposílá ven; obsahuje cesty souborů – uživatel rozhodne, komu ho dá | odeslání e-mailem/na server |
+| Testy v Linuxu napodobují zámky Windows (`tests/conftest.py`: otevřený soubor nejde nahradit, přejmenovat, smazat) | v Linuxu to projde vždy a chyba se ukázala až po 19 minutách ve Windows CI; napodobenina našla i ZIP, který nikdo nehlásil | jen běh ve Windows |
+| Zobrazený soubor se hned zavírá a v paměti zůstanou jen údaje | ve Windows otevřený soubor blokuje uložení, přejmenování i smazání | uvolňovat před každou operací (na některé místo se zapomene) |
+| Ukázky běží v samostatném okně nad složkou, kterou si program nakreslí v `Docasne` | nic se nestahuje, vlastních souborů a nastavení se nedotkne, ukazuje se skutečný program | video (velké, zastará), ukázka v otevřené složce (nebezpečná) |
+| Panel nástrojů ukazuje základní sadu, zbytek přes Najít funkci s připnutím | Ondřej 2026-12-24: UI ho nemá zahltit, ale k funkci se má doklikat sám | úplný panel (zůstal jako volba) |
 | Jedna instance jen pro start s cestou (QLocalServer, odpověď „ok“; bez potvrzení se otevře vlastní okno) | dvojklik v Průzkumníku otevře soubor ve stejném okně; obyčejné spuštění dál otevře nové okno | vždy jedna instance |
 
 ## Jak ověřit změnu ve Windows
@@ -153,15 +169,15 @@ OpenCV ano, pořadí E1→E7.
 - Vrácení trvalého smazání (Shift+Del) není možné; dialog to říká. Sloučení do existující složky se nevrací (poznámka v Historii).
 - Přiřazení přípon: poslední krok (výchozí program) udělá Ondřej v Nastavení Windows jedním kliknutím.
 
-## Kde začít příště (2026-12-24)
+## Kde začít příště (2026-12-25)
 
-Verze 1.4.0 je vydaná, etapy E1 a E2 hotové, E3 (pakl) má verzi 1. Kontrola 2026-12-24: audit S2 bez regresí, deník úplný; testy
-se ten den nepouštěly (poslední doklad je Windows CI verze 1.4.0: 103 testů, samotest 25/25).
+Etapy E1 až E5 jsou hotové, stav vydání je v `CHANGELOG.md` a na stránce Releases.
 
-1. Dodělat E2: zadní strana fotky, 16bitový TIFF, ověření digitalizace na skutečném skenu (čeká se na sken od Ondřeje).
-2. Pustit digitalizaci a narovnání proti paklu (`Boy-UseCases/USECASES_LOG.md` U1 a U7) a čísla tam zapsat; pakl zatím nikdo neměřil.
-3. Potom E4 (tutoriály), E5 (názorné OCR se schvalováním přes OCR-boy, smlouva 1), E6, E7 podle `docs/ROZVAHA_1.3.md`.
-4. Neověřeno člověkem na T460: tažení příčky Před / po myší, Ctrl+1…9 a Alt+0…9 na české klávesnici, RAW, rychlost.
+1. E6 rozpoznání druhu obsahu a E7 vektorizace schémat, výkresů a map (`docs/ROZVAHA_1.3.md`). E7 zatím nezačalo.
+2. Dodělat E2: zadní strana fotky, 16bitový TIFF, digitalizace na skutečném skenu (čeká se na sken od Ondřeje).
+3. Z rešerše stížností na prohlížeče chybí: pořadí souborů stejné jako v okně Průzkumníku, dvojice RAW + JPEG, EXR.
+4. Neověřeno člověkem na T460: start a rychlost, tažení příčky Před / po, Ctrl+1…9 a Alt+0…9 na české klávesnici, RAW,
+   čtení textu se skutečným OCR-boyem ve Windows (v CI hraje jeho roli napodobenina, v Linuxu běžel skutečný).
 
 ## Další kroky (návrhy)
 
@@ -169,6 +185,11 @@ Viz `docs/FUNKCE.md` §8: sada Boy („Otevřít v…“ podle `nastroj.json`), 
 štítky jako strom, detekce AI z pixelů, ověření podpisu C2PA.
 
 ## Deník sešn
+
+- **2026-12-24/25 (sešna 6, Kristína / Claude Opus 5.6):** 1.5.0 a 1.6.0 (viz Stav). Past: Pillow drží soubor s více stranami
+  otevřený a nekomprimovaný obrázek mapuje do paměti, ve Windows je pak soubor zamčený; stejně `zipfile` a `tarfile`.
+  Past: Qt `restoreState` při každém přepnutí režimu vyráběl nové lišty záložek, stará zůstala viset přes obrázek.
+  Past: XLSX z openpyxl má v odkazech absolutní cesty (`/xl/worksheets/…`).
 
 - **2026-12-13/14 (sešna 5, Kristína / Claude Opus 5.5):** 1.3.1 iterace verzí, pakl Boy-UseCases (AHISTO přes HTTP
   Range z 50 GB zipu, FS ČR tiskopisy s oficiální EN verzí), 1.4.0 poznámky a staré fotky. Past: OpenCV 5

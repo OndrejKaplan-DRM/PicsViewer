@@ -37,6 +37,11 @@ Uživatel: Ondřej (česky, tyká, konzervativní vzhled TC/WinXP, chce rychlost
 | Před / po (čára, vedle sebe) | `ui/beforeafter.py` (mixin ImageView), `viewer.before_after()` |
 | Chytrá poznámka (`_PicsViewer/PracovniPoznamky`, vazba jméno → SHA-256 → dHash) | `core/notes.py`, `ui/act_notes.py`, přenos `fileops.carry_note` |
 | Digitalizace starých fotek (OpenCV: najít, narovnat, oříznout, šetrně upravit) | `core/oldphoto.py`, `ui/dlg_oldphoto.py` |
+| Čtení textu přes OCR-boy | `core/ocrboy.py` (hledání a spuštění), `core/ocrmodel.py` (model, sporná slova), `core/ocrexport.py` (Word, Excel, TXT), okno `ui/dlg_ocr.py`, `ocrjob.py`, `ocrrun.py`, `ocrcanvas.py`, `ocrreview.py` |
+| Najít funkci, panel nástrojů a připínání | `ui/palette.py`, `ui/toolbars.py` (`BASE` = základní sada ikon) |
+| Rozložení panelů (doky) v seznamu a prohlížeči | `ui/panes.py` (panely se jen schovají, `restoreState` jen při startu) |
+| Ukázky (tutoriály) | `ui/tour.py` (okno, výběr), `ui/tourstage.py` (ukazatel, bublina, přehrávač), `ui/tourtips.py` (tipy), `ui/demo.py` (cvičné obrázky) |
+| Bezpečný zápis, soubory s více stranami, mazání | `core/safeio.py`, `core/multiframe.py`, `ui/deleting.py` |
 | Rozvaha a etapy zadání 2026-12-13 | `docs/ROZVAHA_1.3.md` |
 | Jedna instance (dvojklik v Průzkumníku) | `ui/instance.py`, zapojení v `app.py` |
 | Seznam, model, miniatury | `ui/browser.py`, `ui/filemodel.py`, `ui/thumbloader.py` |
@@ -55,6 +60,8 @@ Uživatel: Ondřej (česky, tyká, konzervativní vzhled TC/WinXP, chce rychlost
 - Po změně `actions.py` nebo `formatdb.py`: `python tools/gen_docs.py` (test hlídá aktuálnost docs).
 - Těžké knihovny (pillow_heif, pypdfium2, rawpy, pydicom, py7zr, cv2) importovat líně uvnitř funkcí (rychlý start).
 - PDFium jen pod `imageio.PDF_LOCK`, QTextDocument pod `office.DOC_LOCK`.
+- Zobrazený soubor nesmí zůstat otevřený (ve Windows by nešel uložit ani smazat): po `imageio.render` volat `doc.close()`
+  nebo `doc.detach()` (nechá údaje), archivy číst přes `vfs`. Hlídá `tests/test_zamky.py` a zámky v `tests/conftest.py`.
 - Chyby dekodérů balit do `imageio.LoadError` s českou zprávou (`friendly_error`), nikdy nepadat.
 - Složky programu: `config`, `cache` (miniatury), `BackUp` (deník Zpět), `PracovniDenik`, `Logy`, `Archiv`, `Docasne`
   (`paths.Paths`). Uživatelská akce, která něco mění, zapíše řádek do pracovního deníku (deník souborů to dělá sám;

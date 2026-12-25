@@ -261,6 +261,7 @@ class Stage(QWidget):
         self.mark, self.frames, self.ring = None, [], 0.0
         self.bubble.keys('')
         self.bubble.path.setText('')
+        self.bubble.text.setText('')            # nový nadpis se nesmí ukázat nad větou z minulého tipu
         w.viewer.view._loupe = False
         w.viewer.discard_edits()
         if w.mode == 'viewer':

@@ -82,7 +82,7 @@ class SettingsDialog(QDialog):
         if hasattr(sc, 'ensureWidgetVisible'):
             sc.ensureWidgetVisible(w)
         w.setFocus()
-        w.setStyleSheet('background: #ffffb0')
+        w.setStyleSheet('background: #ffffb0; color: black; selection-background-color: #ffffb0; selection-color: black')
 
     def _widget(self, key, opt, value=None):
         v = self.s.get(key) if value is None else value

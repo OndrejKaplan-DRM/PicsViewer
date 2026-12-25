@@ -1,6 +1,7 @@
-"""Zobrazený soubor nesmí zůstat otevřený: ve Windows by nešel uložit, přejmenovat ani smazat."""
+"""Zobrazený soubor nesmí zůstat otevřený: ve Windows by nešel uložit, přejmenovat ani smazat.
+
+V Linuxu se otevřené soubory čtou z /proc, ve Windows to ověří samo přejmenování a smazání na konci testu."""
 import os
-import sys
 
 import pytest
 from conftest import pump
@@ -8,11 +9,12 @@ from PIL import Image
 
 from picsviewer.core import fileops, vfs
 
-pytestmark = pytest.mark.skipif(sys.platform == 'win32', reason='otevřené soubory se tu čtou z /proc')
 
 
 def held(path):
     out = []
+    if not os.path.isdir('/proc/self/fd'):
+        return out
     for fd in os.listdir('/proc/self/fd'):
         try:
             if os.readlink(f'/proc/self/fd/{fd}') == os.path.realpath(path):
@@ -66,6 +68,7 @@ def test_miniatura_a_vlastnosti_soubor_pusti(tmp_path, name):
     before = meta.gather(e, doc, pil, shown)
     doc.detach()
     assert held(p) == [] and meta.gather(e, doc, pil, shown) == before
+    os.remove(p)
 
 
 @pytest.mark.parametrize('name', MAKE)

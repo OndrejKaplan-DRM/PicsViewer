@@ -1,6 +1,25 @@
 # Změny
 
+## 1.6.0 (2026-12-25)
+
+- **Ukázky** (Nápověda → Ukázky): deset témat po zhruba minutě, dohromady 61 tipů, a jedenáctá volba namíchá 5 až 14 tipů
+  náhodně. Ukazatel sám kliká na skutečná tlačítka programu a u každého tipu je vidět klávesa i cesta v nabídce. Hraje se
+  v cvičné složce, kterou si program nakreslí a po ukázce smaže, vlastních souborů se nedotkne. Jde zastavit i přeskočit.
+- **Úvodní panel nástrojů bez záplavy ikon:** v seznamu 11, v prohlížeči 14 místo 31. Vše ostatní najde Najít funkci
+  (Ctrl+Shift+F) a zaškrtnutím „Mít na panelu nástrojů“ se tam připne. Pravé tlačítko na panelu ikonu odebere, plný panel
+  jde vrátit v Nastavení → Vzhled.
+- **Soubor na obrazovce už není ve Windows zamčený.** Prohlížený TIFF nebo PDF s více stranami, animaci, ikonu
+  a nekomprimovaný obrázek dosud nešlo uložit přes sebe, přejmenovat ani smazat, dokud byl načtený v programu. Totéž
+  platilo pro ZIP a TAR, jejichž obálka byla v seznamu vidět.
+- **Ukládání PNG je u velké fotky třikrát rychlejší** (24 Mpx: 2,9 s místo 9 s, soubor větší o 3 %). Úroveň komprese jde
+  zvolit v Uložit jako. Delší ukládání ukazuje přesýpací hodiny.
+- Panely Informace a Historie drží velikost a při přepínání se jen schovají. Dřív po druhém otevření fotky zůstala jejich
+  lišta záložek viset přes obrázek.
+- Titulky panelů jsou bílé na modré, dřív byly černé a špatně čitelné.
+
 ## 1.5.1 (2026-12-25)
+
+Samostatně nevyšla, změny jsou součástí 1.6.0.
 
 Nic omylem nepřepsat ani nesmazat. Opravy k prověrce z 24. 12. (15 nálezů) a k jednomu dalšímu, na který se přišlo při opravě.
 

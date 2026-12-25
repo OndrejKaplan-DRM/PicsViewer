@@ -54,7 +54,7 @@ def _rels(z, part):
     if path in z.namelist():
         for r in ET.fromstring(z.read(path)).findall('rel:Relationship', NS):
             tgt = r.get('Target', '')
-            out[r.get('Id')] = tgt if r.get('TargetMode') == 'External' else posixpath.normpath(posixpath.join(d, tgt))
+            out[r.get('Id')] = tgt if r.get('TargetMode') == 'External' else posixpath.normpath(posixpath.join(d, tgt)).lstrip('/')
     return out
 
 
@@ -205,24 +205,41 @@ def _col_index(ref):
     return col, int(m.group(2))
 
 
-def _xlsx_date_styles(z):
+_FMT = {1: '0', 2: '0.00', 3: '#,##0', 4: '#,##0.00', 9: '0%', 10: '0.00%', 37: '#,##0', 38: '#,##0', 39: '#,##0.00',
+        40: '#,##0.00'}
+
+
+def _num_format(code):
+    """(počet desetinných míst, oddělovat tisíce, procenta, měna) z formátu čísla; None = obecný formát."""
+    part = code.split(';')[0]
+    unit = re.search(r'\[\$([^\]-]+)', part) or re.search(r'[0#?]\s*[^0#?"]*"\s*([^"]+?)\s*"', part)
+    m = re.search(r'([#0?,]*[#0?])(?:\.([0#?]+))?', re.sub(r'"[^"]*"|\[[^\]]*\]|\\.', '', part))
+    if m is None:
+        return None
+    return len(m.group(2) or ''), ',' in m.group(1), '%' in part, unit.group(1).strip() if unit else ''
+
+
+def _xlsx_styles(z):
+    """(styly buněk, které jsou datum, {styl: formát čísla})."""
     try:
         root = ET.fromstring(z.read('xl/styles.xml'))
     except KeyError:
-        return set()
+        return set(), {}
     custom = {}
     nf = root.find('s:numFmts', NS)
     if nf is not None:
         for f in nf:
             custom[int(f.get('numFmtId'))] = f.get('formatCode', '')
-    dates = set()
+    dates, nums = set(), {}
     xfs = root.find('s:cellXfs', NS)
     for i, xf in enumerate(xfs if xfs is not None else []):
         fid = int(xf.get('numFmtId', 0))
         code = custom.get(fid, '').lower()
         if 14 <= fid <= 22 or 45 <= fid <= 47 or (code and re.search(r'[dmy]', re.sub(r'"[^"]*"|\[[^]]*]', '', code))):
             dates.add(i)
-    return dates
+        elif fid and (code or fid in _FMT):
+            nums[i] = _num_format(custom.get(fid) or _FMT[fid])
+    return dates, nums
 
 
 def _xlsx_sheets(z, max_rows=300, max_cols=40):
@@ -232,7 +249,7 @@ def _xlsx_sheets(z, max_rows=300, max_cols=40):
     if 'xl/sharedStrings.xml' in z.namelist():
         for si in ET.fromstring(z.read('xl/sharedStrings.xml')).findall('s:si', NS):
             shared.append(''.join(t.text or '' for t in si.iter(q('s:t'))))
-    dates = _xlsx_date_styles(z)
+    dates, nums = _xlsx_styles(z)
     for sh in wb.find('s:sheets', NS):
         path = rels.get(sh.get(R_ID))
         if not path or path not in z.namelist():
@@ -252,14 +269,16 @@ def _xlsx_sheets(z, max_rows=300, max_cols=40):
             elif t == 'b':
                 val = 'PRAVDA' if val == '1' else 'NEPRAVDA'
             elif t == 'n' and val:
-                val = _fmt_number(val, int(c.get('s', 0)) in dates)
+                style = int(c.get('s', 0))
+                val = _fmt_number(val, style in dates, nums.get(style))
             if val != '':
                 grid[(row, col)] = val
                 maxc, maxr = max(maxc, col), max(maxr, row)
         yield sh.get('name', 'List'), _grid_html(grid, maxr, maxc)
 
 
-def _fmt_number(val, is_date):
+def _fmt_number(val, is_date, fmt=None):
+    """Číslo buňky tak, jak ho ukáže Excel: datum, tisíce, desetinná místa, procenta a měna."""
     try:
         f = float(val)
     except ValueError:
@@ -267,9 +286,14 @@ def _fmt_number(val, is_date):
     if is_date and 0 < f < 2958466:
         d = datetime.datetime(1899, 12, 30) + datetime.timedelta(days=f)
         return d.strftime('%d.%m.%Y %H:%M') if f % 1 else d.strftime('%d.%m.%Y')
+    if fmt is not None:
+        places, group, percent, unit = fmt
+        s = f'{f * 100 if percent else f:{"," if group else ""}.{places}f}'
+        s = s.replace(',', '\xa0').replace('.', ',')
+        return s + ('\xa0%' if percent else f'\xa0{unit}' if unit else '')
     if f.is_integer() and abs(f) < 1e15:
         return f'{int(f)}'
-    return f'{f:.6g}'.replace('.', ',')
+    return f'{f:.11g}'.replace('.', ',')
 
 
 def _grid_html(grid, maxr, maxc):
@@ -280,7 +304,7 @@ def _grid_html(grid, maxr, maxc):
         cells = []
         for c in range(1, maxc + 1):
             v = grid.get((r, c), '')
-            num = bool(re.fullmatch(r'-?[\d ]+(,\d+)?', v))
+            num = bool(re.fullmatch(r'-?[\d \xa0]+(,\d+)?(\xa0\D{1,4})?', v))
             cells.append(f'<td{" align=right" if num else ""}>{html.escape(v)}</td>')
         rows.append(f'<tr><td bgcolor="{hdr}" align="right">{r}</td>' + ''.join(cells) + '</tr>')
     return ('<table border="1" cellspacing="0" cellpadding="2" style="font-size:8.5pt;border-color:#bbb">'
