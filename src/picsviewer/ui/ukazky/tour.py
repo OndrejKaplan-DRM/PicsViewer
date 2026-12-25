@@ -5,11 +5,13 @@ ani nastavení. Po poslední ukázce si jde funkce v tomtéž okně hned vyzkou�
 """
 import os
 import random
+import shutil
 
 from PySide6.QtCore import QSize, Qt
 from PySide6.QtWidgets import QDialog, QHBoxLayout, QLabel, QListWidget, QListWidgetItem, QPushButton, QVBoxLayout
 
 from ...core import activity
+from ...core.fotopamet import FOLDER as MEMORY
 from ...paths import Paths
 from ...settings import SCHEMA, Settings
 from .. import icons
@@ -94,6 +96,7 @@ class DemoWindow(MainWindow):
         for d in (self.d_preview, self.d_info):
             d.show()
         self.d_info.raise_()
+        shutil.rmtree(self.paths.backup / MEMORY, ignore_errors=True)         # staré fotky začnou hledáním, ne rámečky z minulého tipu
         if self.practice.restore() or self.cwd != self.practice.folder:
             self.browser.model.meta.clear()
         self.sort_by('name', False)

@@ -14,7 +14,7 @@ from pathlib import Path
 from . import safeio
 from .oldphoto import FORMATY, Frame, free_name
 
-KEEP_DAYS = 365
+FOLDER, KEEP_DAYS = 'stare_fotky', 365                            # podsložka v BackUp a za kolik dní se záznam smaže
 
 
 @dataclass(frozen=True)

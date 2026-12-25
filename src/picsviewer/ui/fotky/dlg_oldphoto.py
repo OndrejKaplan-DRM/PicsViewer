@@ -12,8 +12,7 @@ from PySide6.QtGui import QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QFormLayout, QFrame, QHBoxLayout, QLabel, QListWidget, QListWidgetItem, QMenu,
                                QMessageBox, QProgressBar, QPushButton, QSplitter, QToolButton, QVBoxLayout, QWidget)
 
-from ...core import oldphoto
-from ...core.fotopamet import Memory
+from ...core import fotopamet, oldphoto
 from ...core.vektor import fmt, many
 from ...settings import SCHEMA
 from .. import keys
@@ -38,7 +37,7 @@ class OldPhotoDialog(FrameEdits, Saving, QDialog):
         self.setWindowTitle('Digitalizace starých fotek')
         self.setWindowFlag(Qt.WindowType.WindowMaximizeButtonHint, True)
         fit(self, *WORK)
-        self.memory = Memory(win.paths.backup / 'stare_fotky')
+        self.memory = fotopamet.Memory(win.paths.backup / fotopamet.FOLDER)
         self.sheets = [Sheet(e) for e in entries]
         self.pil = self.small = self.opening = self.saving = self.wish = None
         self.jobs, self._icons, self._sums = set(), {}, None

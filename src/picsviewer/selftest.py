@@ -1,7 +1,8 @@
 """Samotest hotového programu (PicsViewer.exe --selftest vysledek.json): vzorky všech formátů,
 miniatury, vykreslení, převody, bezztrátové otočení, tisk do PDF, okno a snímky obrazovky.
 
-Běží stejně ve Windows (CI na GitHubu) i v Linuxu; výsledek je JSON + PNG snímky vedle něj.
+Běží stejně ve Windows (CI na GitHubu) i v Linuxu; výsledek je JSON + PNG snímky vedle něj. PICSVIEWER_SAMOTEST=ui_klavesy
+pustí jen vyjmenované kontroly (čárkami), k vydání nestačí.
 """
 import json
 import os
@@ -35,7 +36,8 @@ def run(out_json, samples_dir=None, home=None):
     samples_dir = samples_dir or os.path.join(work, 'samples')
     home = home or os.path.join(work, 'home')
     rep = {'version': __version__, 'python': sys.version.split()[0], 'platform': plat,
-           'frozen': bool(getattr(sys, 'frozen', False)), 'checks': {}, 'formats': {}, 'timing_ms': {}}
+           'frozen': bool(getattr(sys, 'frozen', False)), 'checks': {}, 'formats': {}, 'timing_ms': {},
+           'jen': [x for x in os.environ.get('PICSVIEWER_SAMOTEST', '').split(',') if x]}
     os.makedirs(os.path.dirname(os.path.abspath(out_json)), exist_ok=True)
     t0 = time.perf_counter()
     try:
@@ -44,7 +46,8 @@ def run(out_json, samples_dir=None, home=None):
         missing = sorted(set(EXPECTED_SAMPLES) - set(made))
         rep['checks']['samples_complete'] = {'ok': not missing, 'detail': f'{len(made)} vzorků',
                                              'error': f'chybí: {missing}' if missing else ''}
-        _formats(rep, samples_dir)
+        if not rep['jen']:
+            _formats(rep, samples_dir)
         _conversions(rep, work)
         _lossless(rep, work)
         _printing(rep, work)
@@ -79,6 +82,8 @@ def need(cond, msg):
 
 
 def _check(rep, name, fn):
+    if rep.get('jen') and name not in (*rep['jen'], 'ui_browser'):
+        return
     t = time.perf_counter()
     try:
         detail = fn()

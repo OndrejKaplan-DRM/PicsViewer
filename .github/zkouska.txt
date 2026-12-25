@@ -1,1 +1,1 @@
-tests -n 3 --dist loadfile --durations=40
+tests/test_klavesy_oken.py tests/test_tour.py -n 3 --dist loadfile

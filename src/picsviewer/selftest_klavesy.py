@@ -6,10 +6,12 @@ s českým rozložením, tedy stejně jako z klávesnice: horní řada dává +�
 import ctypes
 import os
 import sys
+import time
 
 CZECH = '00000405'
-SHIFT, CTRL, ALT = 0x10, 0x11, 0x12
+SHIFT, CTRL, ALT, F22 = 0x10, 0x11, 0x12, 0x85
 KEYUP, KLF_ACTIVATE, KLF_SETFORPROCESS = 2, 1, 0x100
+WM_HOTKEY, TOPMOST, NOTOPMOST, NOMOVE_NOSIZE = 0x312, -1, -2, 3
 
 
 class Keyboard:
@@ -18,15 +20,20 @@ class Keyboard:
     def __init__(self, pump):
         from ctypes import wintypes
         u = self.user = ctypes.WinDLL('user32')
-        self.kernel, self.pump = ctypes.WinDLL('kernel32'), pump
+        self.pump, self.ways = pump, []
         for fn in (u.LoadKeyboardLayoutW, u.ActivateKeyboardLayout, u.GetKeyboardLayout, u.GetForegroundWindow):
             fn.restype = ctypes.c_void_p
         u.LoadKeyboardLayoutW.argtypes = [wintypes.LPCWSTR, wintypes.UINT]
         u.ActivateKeyboardLayout.argtypes = [ctypes.c_void_p, wintypes.UINT]
         u.MapVirtualKeyExW.argtypes = [wintypes.UINT, wintypes.UINT, ctypes.c_void_p]
         u.keybd_event.argtypes = [wintypes.BYTE, wintypes.BYTE, wintypes.DWORD, ctypes.c_void_p]
-        u.GetWindowThreadProcessId.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
-        u.BringWindowToTop.argtypes = u.SetForegroundWindow.argtypes = [ctypes.c_void_p]
+        u.SetForegroundWindow.argtypes = [ctypes.c_void_p]
+        u.SetWindowPos.argtypes = [ctypes.c_void_p, ctypes.c_void_p] + [ctypes.c_int] * 4 + [wintypes.UINT]
+        u.GetWindowRect.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
+        u.RegisterHotKey.argtypes = [ctypes.c_void_p, ctypes.c_int, wintypes.UINT, wintypes.UINT]
+        u.UnregisterHotKey.argtypes = [ctypes.c_void_p, ctypes.c_int]
+        u.PeekMessageW.argtypes = [ctypes.c_void_p, ctypes.c_void_p] + [wintypes.UINT] * 3
+        u.mouse_event.argtypes = [wintypes.DWORD] * 4 + [ctypes.c_void_p]
 
     def __enter__(self):
         self.old = self.user.GetKeyboardLayout(0)
@@ -42,21 +49,54 @@ class Keyboard:
     def front(self, widget):
         """Stisky dostává jen okno v popředí; bez něj by zkouška nic neříkala."""
         from .selftest import need
-        win, u = int(widget.window().winId()), self.user
-        for _ in range(20):
+        win, u, self.ways = int(widget.window().winId()), self.user, []
+        for way in (self._by_hotkey, self._by_click) * 3:
             if u.GetForegroundWindow() == win:
                 break
-            other, me = u.GetWindowThreadProcessId(u.GetForegroundWindow(), None), self.kernel.GetCurrentThreadId()
-            u.AttachThreadInput(me, other, True)
-            u.BringWindowToTop(win)
-            u.SetForegroundWindow(win)
-            u.AttachThreadInput(me, other, False)
-            widget.window().activateWindow()
-            self.pump(.2)
-        need(u.GetForegroundWindow() == win, 'okno se nepodařilo dostat do popředí')
+            self.ways.append(way(win))
+            self.pump(.3)
+        need(u.GetForegroundWindow() == win, f'okno se nepodařilo dostat do popředí ({", ".join(self.ways)}), je tam {self.in_front()}')
         widget.setFocus()
         self.pump(.2)
         need(widget.hasFocus(), f'klávesy nedostává {type(widget).__name__}')
+
+    def _by_hotkey(self, win):
+        """Program na pozadí si popředí sám vzít nesmí, dostane ho až po vlastní klávesové zkratce. F22 na klávesnicích není."""
+        from ctypes import wintypes
+        u, msg, came = self.user, wintypes.MSG(), False
+        if not u.RegisterHotKey(None, 1, 0, F22):
+            return 'zkratka F22 nejde zaregistrovat'
+        try:
+            for up in (0, KEYUP):
+                u.keybd_event(F22, 0, up, None)
+            end = time.time() + 1
+            while not came and time.time() < end:
+                came = bool(u.PeekMessageW(ctypes.byref(msg), None, WM_HOTKEY, WM_HOTKEY, 1))
+                time.sleep(.01)
+            u.SetForegroundWindow(win)
+        finally:
+            u.UnregisterHotKey(None, 1)
+        return 'zkratka přišla' if came else 'zkratka nepřišla'
+
+    def _by_click(self, win):
+        """Kliknutí myší na titulek, jako to udělá člověk."""
+        from ctypes import wintypes
+        u, r, at = self.user, wintypes.RECT(), wintypes.POINT()
+        u.SetWindowPos(win, TOPMOST, 0, 0, 0, 0, NOMOVE_NOSIZE)
+        u.GetWindowRect(win, ctypes.byref(r))
+        u.SetCursorPos((r.left + r.right) // 2, r.top + 12)
+        for what in (2, 4):                                      # levé tlačítko dolů a nahoru
+            u.mouse_event(what, 0, 0, 0, None)
+        self.pump(.2)
+        u.GetCursorPos(ctypes.byref(at))
+        u.SetWindowPos(win, NOTOPMOST, 0, 0, 0, 0, NOMOVE_NOSIZE)
+        return f'klik na {at.x},{at.y} do okna {r.left},{r.top}–{r.right},{r.bottom}'
+
+    def in_front(self):
+        """Které okno je v popředí (do hlášky, když to není naše)."""
+        from .selftest_rada import windows
+        now = self.user.GetForegroundWindow()
+        return next((f'„{title}“ ({os.path.basename(path)})' for h, _pid, path, title in windows() if h == now), f'okno {now} bez titulku')
 
     def press(self, *codes):
         for vk in codes:

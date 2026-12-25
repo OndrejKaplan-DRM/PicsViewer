@@ -35,9 +35,19 @@ jobs:
           set +e
           if [ -f .github/zkouska.env ]; then set -a; . <(tr -d '\r' < .github/zkouska.env); set +a; fi
           echo "RADA=$RADA" >> $GITHUB_ENV
+          echo "OKNO=$OKNO" >> $GITHUB_ENV
           tr -d '\r' < .github/zkouska.txt | xargs python -X faulthandler -m pytest -v -s --durations=25 > out/pytest.log 2>&1
           echo "PYTEST_RC=$?" >> $GITHUB_ENV
           tail -40 out/pytest.log
+      - name: Vybrané kontroly samotestu ze zdrojáků ve skutečném okně (jména v OKNO= v zkouska.env)
+        if: env.OKNO != ''
+        shell: bash
+        run: |
+          set +e
+          unset QT_QPA_PLATFORM
+          mkdir -p out/okno
+          PYTHONPATH=src PICSVIEWER_SAMOTEST="$OKNO" timeout 400 python -X faulthandler -m picsviewer --selftest 'out/okno/okno.json' 2>&1 | tail -40 | tee out/okno.txt
+          cp out/okno/okno.json out/ && rm -rf out/okno
       - name: Hotové exe vedle skutečného PDF-boye a Paint-Boye (jen s RADA=1 v zkouska.env)
         if: env.RADA == '1'
         shell: bash
