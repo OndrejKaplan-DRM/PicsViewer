@@ -197,15 +197,27 @@ Seznam pro Ondřeje (co chybí proti zadání): `docs/CO_CHYBI.md`. Tady jsou te
 
 Etapy E1 až E7 mají hotový základ, stav vydání je v `CHANGELOG.md` a na stránce Releases, mezery v `docs/CO_CHYBI.md`.
 
-**Stav 2026-12-25 v 20:00:** vydaná a ve Windows ověřená je 1.9.1 (613 testů, samotest 35 z 35). Na větvi `sada` vzniká **1.10.0,
-staré fotky na skutečných stránkách alba**:
+**Stav 2026-12-25 v 21:40:** vydaná a ve Windows ověřená je 1.9.1. Na větvi `sada` je **1.10.0, staré fotky na skutečných stránkách
+alba**: kód je hotový, chybí poslední zkoušky a vydání.
 
-- Hotové jádro: `core/fotonalez.py` (hledání fotek podle klidných ploch a hran, `Scene.find/at/snap`) a `core/oldphoto.py` (rámeček
-  `Frame`, výřez, bílý okraj, úprava, jména, uložení). Měření: 192 ze 192 fotek na skládaných skenech a 112 ze 112 na 33 dvoustranách
-  skutečného alba, 0 navíc, 0,6 s na sken. Měřidla a pravda jsou v `/mnt/project-files/picsviewer/stare-fotky/`.
-- Zbývá okno (`ui/dlg_oldphoto.py` a samotest zatím volají staré `oldphoto.find`): plátno s rámečky, které jde ručně opravit,
-  načítání a hledání na pozadí, uložení ze všech skenů, zkoušky, ukázka, dokumentace.
-- Rozbor deníku (`.std/lessons.md`): `test_vsechny_prikazy.py` teď zkouší i neuloženou úpravu a načítání.
+- Hotové: hledání (`core/fotonalez.py`, `core/oldphoto.py`, paměť rámečků `core/fotopamet.py`), okno s ručně opravitelnými rámečky
+  (`ui/fotky/`), ukázka „Staré fotky“, 16bitové skeny (`ops.eight`), jedna tabulka kláves samostatných oken (`shortcuts.py`,
+  připojuje je jen `ui/keys.attach`; ne `button.setShortcut`, to smaže každé `setText`), přehled kláves F1 v každém okně, složky
+  `ui/vykres`, `ui/fotky`, `ui/cteni`, `ui/ukazky`. Dotčené zkoušky prošly (234), celá sada od té doby ještě neběžela.
+- **Další krok, v tomhle pořadí:**
+  1. Ověřit `saveimg.encode` nad obrázkem, který už se jednou uložil do jiného formátu: Pillow si na něm nechá `encoderconfig`
+     z JPEG a další uložení do TIFF spadne („function takes exactly 6 arguments“). Okno Uložit jako počítá odhad velikosti nad
+     tímtéž obrázkem, takže se to může stát i uživateli. Zkouška všech dvojic: `pary.py` ve sdílené složce `stare-fotky`. Oprava:
+     ukládat vždy čerstvou kopii (v `prepare`), zkouška do `tests/`.
+  2. Dřívější podobu uložené fotky posoudit až těsně před zápisem (`oldphotojob._one`), ne na začátku ukládání (`_earlier`): při
+     dlouhém ukládání by ji mezitím mohl změnit jiný program. Rámečky najít i po přejmenování skenu (podle velikosti a času).
+     Potom staré fotky do `tests/test_nahodna_prace.py`.
+  3. `selftest_klavesy.py`: skutečné stisky (`keybd_event`, české rozložení `00000405`) v hotovém exe: Ctrl+2 = oblíbená složka 2,
+     Alt+4 = hvězdičky, Ctrl+0 ve Výkresu; i s vypnutým filtrem `Digits`, ať je vidět, že bez něj to nejde. Ctrl a klávesa „+ 1“ bez
+     nastavené oblíbené složky má zvětšovat.
+  4. `CHANGELOG` 1.10.0, verze, `CO_CHYBI`, mapa v `CLAUDE.md` (nové složky a moduly), `gen_docs`, celá sada, samotest v Linuxu, větev
+     `zkouska` s `RADA=1` (titulek okna starých fotek je pořád „Digitalizace…“), potom vydání.
+- Měřidla a pravda: `/mnt/project-files/picsviewer/stare-fotky/`.
 
 Co je v 1.9.1:
 
