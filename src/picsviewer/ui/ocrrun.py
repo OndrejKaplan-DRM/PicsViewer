@@ -8,8 +8,18 @@ import subprocess
 import sys
 
 from PySide6.QtCore import QObject, QProcess, QProcessEnvironment, Signal
+from PySide6.QtWidgets import QFileDialog
 
 from ..core import ocrboy
+
+
+def pick_program(parent, win):
+    """Uživatel ukáže, kde OCR-boy je; cesta se zapamatuje v Nastavení. Vrací, jestli něco vybral."""
+    path, _ = QFileDialog.getOpenFileName(parent, 'Kde je OCR-boy?', '', 'OCR-boy (OCRboy-cli.exe nastroj.json);;Vše (*)')
+    if path:
+        win.s.set('files.ocrboy', path)
+        ocrboy.reset()
+    return bool(path)
 
 
 class OcrRun(QObject):

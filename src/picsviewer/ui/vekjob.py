@@ -1,8 +1,11 @@
 """Rozpoznání výkresu na pozadí: srovnání vyfoceného listu, čáry, písmo, vyrovnání do vodorovna. Průběh jde rovnou na plátno."""
+from dataclasses import replace
+
 from PySide6.QtCore import QPointF, QRectF, Qt, QThread, Signal
 from PySide6.QtGui import QColor, QPen, QPolygonF
 
-from ..core import imageio
+from ..core import imageio, vekcteni
+from ..core.vektor import Drawing
 
 KROKY = ('Hledá se okraj listu', 'Srovnává se podklad', 'Odděluje se písmo', 'Hledají se plné tvary', 'Hledají se osy čar',
          'Zpřesňují se čáry', 'Spojují se úseky', 'Skládají se kružnice', 'Výkres se vyrovnává')
@@ -124,3 +127,40 @@ class LivePaint:
         p.setPen(QPen(QColor(40, 110, 220), 2.4 * px))
         for x1, y1, x2, y2 in self.axes:
             p.drawLine(QPointF(x1, y1), QPointF(x2, y2))
+
+
+class Work(QThread):
+    """Jedna funkce na pozadí. Dostane hlášení průběhu, které vrátí False, když má skončit."""
+    part = Signal(float)
+    done = Signal(object)
+
+    def __init__(self, parent, fn):
+        super().__init__(parent)
+        self.fn, self.stopped = fn, False
+
+    def _say(self, part):
+        self.part.emit(part)
+        return not self.stopped
+
+    def run(self):
+        try:
+            out = self.fn(self._say)
+        except Exception as e:   # noqa: BLE001 – chyba patří do okna, ne do konzole
+            out = e
+        if not self.stopped:
+            self.done.emit(out)
+
+
+def copy_of(d):
+    """Výkres pro vlákno; původní se smí mezitím měnit."""
+    q = Drawing(*d.size)
+    q.layers, q.shapes, q.origin, q.cuts = [replace(v) for v in d.layers], dict(d.shapes), dict(d.origin), dict(d.cuts)
+    return q
+
+
+def text_sheets(d, cuts, image, path, say):
+    """Popisky na listy a do souboru TIFF, který přečte OCR-boy. Vrací (strany, místa)."""
+    pages, places = vekcteni.compose(d, cuts, image, say)
+    if pages:
+        pages[0].save(path, save_all=True, append_images=pages[1:], dpi=(vekcteni.DPI,) * 2, compression='tiff_lzw')
+    return pages, places

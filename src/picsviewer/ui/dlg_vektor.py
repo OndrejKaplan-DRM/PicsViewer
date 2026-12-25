@@ -23,6 +23,7 @@ from .vekcanvas import VekCanvas
 from .vekfind import FindPanel
 from .vekjob import VOLBY, LivePaint, TraceJob
 from .vekpanels import ChangesPanel, LayersPanel, NotesPanel, PropsPanel
+from .vektexty import TextsPanel
 
 # klíč, text, klávesa; None = oddělovač
 NASTROJE = (('vyber', 'Výběr', 'V'), None, ('cara', 'Čára', 'L'), ('lomena', 'Lomená čára', 'P'), ('obdelnik', 'Obdélník', 'R'),
@@ -67,8 +68,9 @@ class VectorDialog(EditActions, QDialog):
         self.split.addWidget(frame)
         self.tabs = QTabWidget()
         self.props, self.layers, self.changes, self.notes = PropsPanel(c), LayersPanel(c), ChangesPanel(c), NotesPanel(c)
-        self.find = FindPanel(c)
-        for w, t in ((self.props, 'Vlastnosti'), (self.layers, 'Vrstvy'), (self.changes, 'Změny'), (self.notes, 'Komentáře'), (self.find, 'Hledat')):
+        self.find, self.texts = FindPanel(c), TextsPanel(self)
+        for w, t in ((self.props, 'Vlastnosti'), (self.layers, 'Vrstvy'), (self.changes, 'Změny'), (self.notes, 'Komentáře'),
+                     (self.find, 'Hledat'), (self.texts, 'Texty')):
             self.tabs.addTab(w, t)
         self.split.addWidget(self.tabs)
         self.split.setStretchFactor(0, 1)
@@ -90,7 +92,7 @@ class VectorDialog(EditActions, QDialog):
         c.said.connect(self.status.setText)
         c.moved.connect(self._moved)
         c.changed.connect(self._changed)
-        c.selected.connect(lambda: self.tabs.setCurrentWidget(self.props) if len(c.sel) else None)
+        c.selected.connect(self._picked)
         c.tool_changed.connect(self._tool_changed)
         c.menu.connect(self._menu)
         for b in self.findChildren(QPushButton):
@@ -125,7 +127,8 @@ class VectorDialog(EditActions, QDialog):
         self.btn_trace = button('Rozpoznat znovu', 'Jiné nastavení rozpoznávání, nebo nový pokus', None, 'refresh')
         self.btn_trace.setMenu(self._trace_menu())
         self.btn_trace.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
-        self.btn_texts = button('Přepsat texty', 'Projde jeden po druhém texty, které jsou zatím jen obrysem z předlohy', c.next_text, 'v_text')
+        self.btn_texts = button('Přepsat texty', 'Popisky, které jsou zatím jen obrysem z předlohy, přečte OCR-boy, nebo je jde psát ručně',
+                                lambda: self.texts.open(), 'v_text')
         row.addStretch(1)
         self.snap_box = QCheckBox('Přichytávat')
         self.snap_box.setToolTip('Na konce, středy, průsečíky a kolmice. Ctrl při tažení přichytávání na chvíli vypne.')
@@ -229,8 +232,10 @@ class VectorDialog(EditActions, QDialog):
     def open_or_trace(self):
         """Začne: vlastní nebo cizí SVG rovnou otevře, obrázek rozpozná. Zbylou zálohu po pádu nabídne."""
         self.show()
-        side = max(300, self.tabs.tabBar().sizeHint().width() + 12)      # ať je všech pět karet vidět bez šipek
+        self.tabs.setTabVisible(self.tabs.indexOf(self.texts), True)
+        side = max(300, self.tabs.tabBar().sizeHint().width() + 12)      # ať jsou všechny karty vidět bez šipek
         self.split.setSizes([self.split.width() - side, side])
+        self._changed()
         self.canvas.setFocus()
         saved = self.rescue.found()
         if saved:
@@ -269,6 +274,7 @@ class VectorDialog(EditActions, QDialog):
         if self.job is not None:
             return
         c = self.canvas
+        self.texts.stop()
         self.live = LivePaint()
         c.live, c.bg_alpha = self.live, 1.0
         self.job = TraceJob(self, self.load, self.name, self.options)
@@ -336,7 +342,7 @@ class VectorDialog(EditActions, QDialog):
             f'Hotovo za {fmt(time.monotonic() - self._t0, 1)} s: {", ".join(parts)}.',
             *([f'Linky papíru ({paper}) jsou ve skryté vrstvě.'] if paper else ()),
             *(['Okolí listu se nepřevádělo.'] if self.live.beyond else ()),
-            'Texty jsou zatím obrysy z předlohy, přepíše je dvojklik nebo tlačítko Přepsat texty.' if texts
+            'Texty jsou zatím obrysy z předlohy, přepíše je tlačítko Přepsat texty (i samo přes OCR-boy) nebo dvojklik.' if texts
             else 'Tvary jde rovnou vybírat a táhnout.']))
         if n:
             self._hide_all()
@@ -402,10 +408,16 @@ class VectorDialog(EditActions, QDialog):
         self.btn_save.setEnabled(have or bool(d.changes))
         self.btn_trace.setVisible(self.load is not None)
         self.btn_texts.setEnabled(any(s.kind == 'text' and not s.text for s in d.shapes.values()))
+        self.tabs.setTabVisible(self.tabs.indexOf(self.texts), bool(self.texts.labels))
         self.scale_info.setText(f'100 b = {d.label(100)}' if d.per_px else 'bez měřítka')
         self.setWindowTitle(f'Výkres – {os.path.basename(self.path) or self.name}' + (' *' if d.dirty else ''))
         if d.dirty and not self._auto.isActive():
             self._auto.start()
+
+    def _picked(self):
+        """Vybraný tvar ukáže své vlastnosti; popisek při přepisování zůstane na kartě Texty."""
+        if self.canvas.sel and not (self.tabs.currentWidget() is self.texts and self.texts.take()):
+            self.tabs.setCurrentWidget(self.props)
 
     def _tool_changed(self, key):
         for k, b in self.buttons.items():
@@ -507,6 +519,7 @@ class VectorDialog(EditActions, QDialog):
         self._auto.stop()
         self._grow.stop()
         self.find.stop()
+        self.texts.stop()
         self.rescue.drop()
         if self.job is not None:
             self.job.stop()

@@ -8,13 +8,14 @@ import time
 
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QColor, QImage, QKeySequence, QPixmap, QShortcut
-from PySide6.QtWidgets import (QComboBox, QDialog, QFileDialog, QHBoxLayout, QLabel, QListWidget, QListWidgetItem, QMessageBox,
+from PySide6.QtWidgets import (QComboBox, QDialog, QHBoxLayout, QLabel, QListWidget, QListWidgetItem, QMessageBox,
                                QProgressBar, QPushButton, QSplitter, QStackedWidget, QVBoxLayout, QWidget)
 
 from ..core import ocrboy
 from .ocrcanvas import OcrCanvas, OcrScroll
 from .ocrjob import CTENO, OcrJob
 from .ocrreview import ReviewPanel
+from .ocrrun import pick_program
 
 STAV = {'ceka': 'čeká', 'cte': 'čte se…', 'hotovo': 'přečteno', 'chyba': 'nepovedlo se', 'zruseno': 'zrušeno'}
 LOGCOL = {'ok': '#1d7a32', 'sporne': '#a86a00', 'znovu': '#c25a00', 'chyba': '#b00000', 'nadpis': '#000080'}
@@ -241,10 +242,7 @@ class OcrDialog(QDialog):
             self.show_job(self.job)
 
     def _pick_program(self):
-        path, _ = QFileDialog.getOpenFileName(self, 'Kde je OCR-boy?', '', 'OCR-boy (OCRboy-cli.exe nastroj.json);;Vše (*)')
-        if path:
-            self.win.s.set('files.ocrboy', path)
-            ocrboy.reset()
+        if pick_program(self, self.win):
             self.start()
 
     # ---------- pohled ----------

@@ -27,14 +27,21 @@ class Place:
     source: str                              # 'predloha', 'ostre' nebo 'obrys'
 
 
-def waiting(d):
-    """Čísla obrysů, které ještě nikdo nepřepsal, v pořadí čtení (kopie téhož popisku jen jednou)."""
-    out = {}
+def labels(d):
+    """Popisky z předlohy v pořadí čtení: {číslo obrysu: [jeho tvary]}. Kopie patří k sobě, zamčené a skryté vrstvy chybí."""
+    out, home = {}, d.origin_cuts()
     for s in d.visible():
-        if s.kind == 'text' and not s.text and s.cut in d.cuts and d.cuts[s.cut][1] and d.editable(s):
-            b = vekgeo.bbox(s)
-            out.setdefault(s.cut, (round(b[1] / (3 * s.size or 1)), b[0]))
-    return sorted(out, key=out.get)
+        if s.kind == 'text' and s.cut in d.cuts and d.cuts[s.cut][1] and d.editable(s):
+            out.setdefault(s.cut, []).append(s)
+    where = {cut: vekgeo.bbox(home.get(cut) or shapes[0]) for cut, shapes in out.items()}
+    high = sorted(b[3] - b[1] for b in where.values())
+    row = 2.4 * high[len(high) // 2] if high else 1
+    return {cut: out[cut] for cut in sorted(out, key=lambda cut: (round(where[cut][1] / row), where[cut][0]))}
+
+
+def waiting(d):
+    """Čísla obrysů, které ještě nikdo nepřepsal, v pořadí čtení."""
+    return [cut for cut, shapes in labels(d).items() if any(not s.text for s in shapes)]
 
 
 def _base(np, boxes):
@@ -131,17 +138,7 @@ class Strips:
                 if zoom > 1.4:
                     part = cv2.GaussianBlur(part, (0, 0), .45 * zoom)
                 strip = cv2.remap(part, x - box[0], y - box[1], cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT, borderValue=(255, 255, 255))
-        cols, cuts, at = np.flatnonzero((ink > 60).any(axis=0)), [], 0
-        gaps = [(b - a, (a + b) // 2) for a, b in zip(cols, cols[1:]) if b - a > .3 * cap]
-        while w - at > wide:                                     # zlom v mezeře mezi slovy (ne před tečkou), bez mezery natvrdo
-            near = [g for g in gaps if at + .3 * wide < g[1] <= at + wide]
-            at = max((g[1] for g in near if g[0] > .7 * max(near)[0]), default=at + wide)
-            cuts.append(at)
-        rows = [strip[:, a:b] for a, b in zip([0, *cuts], [*cuts, w])]
-        out = np.full((len(rows) * (h + 4) - 4, max(r.shape[1] for r in rows), 3), 255, np.uint8)
-        for i, r in enumerate(rows):
-            out[i * (h + 4):i * (h + 4) + h, :r.shape[1]] = r
-        return Image.fromarray(out)
+        return Image.fromarray(_wrap(np, strip, (ink > 60).any(axis=0), wide, cap))
 
     def crop(self, cut):
         """Výřez z předlohy srovnaný stejně jako obrysy, na bílém papíru a bez čar výkresu, které do něj zasahují."""
@@ -199,6 +196,31 @@ class Strips:
                 cv2.fillPoly(m, [p], 255, cv2.LINE_8, 4)
             cv2.polylines(m, [p], bool(s.closed), 255, max(1, round((s.w + 3) * k)), cv2.LINE_8, 4)
         return m
+
+
+def _wrap(np, strip, dark, wide, cap):
+    """Dlouhý řádek zalomí do řádků po `wide` bodech; `dark` = sloupce, ve kterých je písmo vysoké `cap`."""
+    cols, cuts, at, (h, w) = np.flatnonzero(dark), [], 0, strip.shape[:2]
+    gaps = [(b - a, (a + b) // 2) for a, b in zip(cols, cols[1:]) if b - a > .3 * cap]
+    while w - at > wide:                                         # zlom v mezeře mezi slovy (ne před tečkou), bez mezery natvrdo
+        near = [g for g in gaps if at + .3 * wide < g[1] <= at + wide]
+        at = max((g[1] for g in near if g[0] > .7 * max(near)[0]), default=at + wide)
+        cuts.append(at)
+    rows = [strip[:, a:b] for a, b in zip([0, *cuts], [*cuts, w])]
+    out = np.full((len(rows) * (h + 4) - 4, max(r.shape[1] for r in rows), *strip.shape[2:]), 255, np.uint8)
+    for i, r in enumerate(rows):
+        out[i * (h + 4):i * (h + 4) + h, :r.shape[1]] = r
+    return out
+
+
+def row(page, place, wide, cap=22):
+    """Řádek listu, který se právě čte, zmenšený a zalomený do šířky `wide`."""
+    import numpy as np
+    from PIL import Image
+    k = cap / CAP
+    strip = page.crop((LEFT - 10, int(place.y0) - 6, min(page.width, int(place.x1) + 10), int(place.y1) + 6))
+    strip = np.asarray(strip.resize((max(1, round(strip.width * k)), max(1, round(strip.height * k))), Image.Resampling.BOX))
+    return Image.fromarray(_wrap(np, strip, (strip < 140).any(axis=0), wide, cap))
 
 
 def _path(s):

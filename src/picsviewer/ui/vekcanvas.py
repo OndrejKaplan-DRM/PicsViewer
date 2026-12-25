@@ -380,6 +380,12 @@ class VekCanvas(QWidget):
             self.said.emit('Všechny texty jsou přepsané.')
             return False
         s = self.d.shapes[next((i for i in todo if _reading(self.d.shapes[i]) > self._text_at), todo[0])]
+        self.look_at(s)
+        self.select([s.id])
+        return self.edit_shape(s.id)
+
+    def look_at(self, s):
+        """Text zblízka: když není celý vidět nebo je moc malý ke čtení, přiblíží se."""
         b = geo.bbox(s)
         seen = self.rect().adjusted(8, 8, -8, -40)
         if s.size * self.zoom < 14 or not all(seen.contains(self.to_view(x, b[3]).toPoint()) for x in (b[0], b[2])):
@@ -387,8 +393,6 @@ class VekCanvas(QWidget):
             cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
             w, h = self.width() / z / 2, self.height() / z / 2
             self.fit((cx - w, cy - h, cx + w, cy + h), 0)
-        self.select([s.id])
-        return self.edit_shape(s.id)
 
     # ---------- myš a klávesy ----------
     def mousePressEvent(self, ev):

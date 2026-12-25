@@ -24,8 +24,10 @@ class OcrJob(QObject):
     changed = Signal()              # živý stav se posunul
     ended = Signal()                # hotovo, chyba nebo zrušeno
 
-    def __init__(self, parent, entry, workdir, image=None, label=''):
+    def __init__(self, parent, entry, workdir, image=None, label='', quiet=False):
+        """`quiet` = do pracovního deníku píše volající (popisky výkresu)."""
         super().__init__(parent)
+        self.quiet = quiet
         self.entry, self.workdir, self.image = entry, workdir, image
         self.src = entry.real if not entry.inner else entry.vpath
         self.label = label or entry.name
@@ -54,6 +56,7 @@ class OcrJob(QObject):
 
     def _reset_page(self):
         self.img_path, self.img_k = '', 1.0          # obraz strany a převod rámečků na jeho body
+        self.img_w = 0                               # šířka strany, ve které jsou rámečky řádků
         self.sheet = None                            # rohy listu nalezené na fotce
         self.lines, self.lstate, self.ltext = [], [], []
         self.lwords = {}                             # řádek → [(box, sporné?)] po hlasování
@@ -109,7 +112,8 @@ class OcrJob(QObject):
         self.run = OcrRun(self, cmd, src, self.workdir, profile)
         self.run.event.connect(self._push)
         self.run.finished.connect(self._run_done)
-        activity.get().log('ocr', f'Čtení textu: {self.label}', self.src, profil=profile)
+        if not self.quiet:
+            activity.get().log('ocr', f'Čtení textu: {self.label}', self.src, profil=profile)
 
     def cancel(self):
         if self.state != 'cte':
@@ -172,7 +176,8 @@ class OcrJob(QObject):
             self.dirty = True
             n, d = sum(len(p.words()) for p in self.pages), len(ocrmodel.disputed(self.pages))
             self.say(f'Hotovo: slov {n}, ke kontrole {d}', 'ok')
-            activity.get().log('ocr', f'Text přečten: slov {n}, sporných {d}', self.src, s=round(self.seconds, 1))
+            if not self.quiet:
+                activity.get().log('ocr', f'Text přečten: slov {n}, sporných {d}', self.src, s=round(self.seconds, 1))
         elif state == 'chyba':
             activity.get().log('chyba', f'Čtení textu selhalo: {msg}', self.src)
         self.changed.emit()
@@ -209,6 +214,7 @@ class OcrJob(QObject):
                      + ('; na fotce nalezen okraj listu' if self.sheet else ''))
 
     def _ev_upraveno(self, ev):
+        self.img_w = int(ev.get('w', 0) or 0)
         if ev.get('obraz'):
             self.img_path, self.img_k, self.sheet = ev['obraz'], 1.0, None
         steps = ev.get('kroky') or []
