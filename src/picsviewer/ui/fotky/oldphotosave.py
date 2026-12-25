@@ -3,7 +3,7 @@ import os
 
 from PySide6.QtWidgets import QMessageBox
 
-from ...core import activity, oldphoto
+from ...core import activity
 from ...core.vektor import many
 from .oldphotojob import SaveJob
 
@@ -21,7 +21,7 @@ class Saving:
             return
         opt, plan = self.options(), []
         for s in sheets:
-            plan.append((s, [(i, f, self._earlier(s, f, opt)) for i, f in enumerate(s.frames, 1) if f.on]))
+            plan.append((s, [(i, f) for i, f in enumerate(s.frames, 1) if f.on]))
         n = sum(len(todo) for _, todo in plan)
         self.rec = self.win.rec(f'Digitalizace: {many(n, *FOTKA)} z ' + (sheets[0].name if len(sheets) == 1 else f'{len(sheets)} skenů'))
         self.rec.quiet = True
@@ -54,14 +54,6 @@ class Saving:
         if box.clickedButton() is look:
             self.next_doubt()
         return box.clickedButton() is go
-
-    @staticmethod
-    def _earlier(s, f, opt):
-        """Soubor, ve kterém je dřívější podoba téže fotky a nikdo ho od té doby nezměnil: opravený výřez ho nahradí."""
-        q = s.saved.get(f.id)
-        if q is None or not q.path.lower().endswith('.' + oldphoto.FORMATY[opt.fmt][1]) or not q.mine():
-            return ''
-        return q.path if (os.path.basename(os.path.dirname(q.path)) == '_output') == opt.sub else ''
 
     def _saving(self, n, part, what):
         self.bar.setValue(round(1000 * (n + part) / max(1, self.saving.total)))

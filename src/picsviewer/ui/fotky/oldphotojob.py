@@ -13,7 +13,7 @@ from PIL import Image
 from PySide6.QtCore import QThread, Signal
 
 from ...core import imageio, oldphoto, ops, safeio
-from ...core.fotopamet import Saved
+from ...core.fotopamet import Saved, target
 from ..thumbloader import pil_to_qimage
 
 VIEW_SIDE, FIND_SIDE, THUMB, LOOK = 2800, 2000, 132, 900     # obraz na plátně, ke hledání, v pásu skenů a v náhledu PŘED a PO
@@ -252,7 +252,7 @@ class SaveJob(Job):
     saved = Signal(object, object, str, bool)                    # list, rámeček, soubor, nahradil dřívější podobu téže fotky
 
     def __init__(self, parent, plan, opt, rec, ready=None):
-        """`plan` = [(list, [(číslo, rámeček, dřívější soubor nebo '')])], `ready` = (list, obraz), který už je v paměti."""
+        """`plan` = [(list, [(číslo, rámeček)])], `ready` = (list, obraz), který už je v paměti."""
         super().__init__(parent)
         self.plan, self.opt, self.rec, self.ready, self.n = plan, opt, rec, ready, 0
         self.at = None, 0                                        # (list, rámeček), na kterém se zrovna pracuje
@@ -264,15 +264,15 @@ class SaveJob(Job):
                 return
             self.step.emit(self.n, 0.0, f'{s.name}: načítá se')
             pil = self.ready[1] if self.ready and self.ready[0] is s else self.guard(s, lambda s=s: load(s.entry, s.page)[0])
-            for i, f, old in todo:
+            for i, f in todo:
                 if self.stopped:
                     return
                 if pil is not None:
-                    self.guard(s, lambda s=s, i=i, f=f, old=old, pil=pil: self._one(s, i, f, old, pil))
+                    self.guard(s, lambda s=s, i=i, f=f, pil=pil: self._one(s, i, f, pil))
                 self.n += 1
             self.ready = pil = None                              # další sken potřebuje paměť
 
-    def _one(self, s, i, f, old, pil):
+    def _one(self, s, i, f, pil):
         say, self.at = f'{s.name}: fotka {i}', (s, f.id)
         self.step.emit(self.n, 0.0, say)
         out = finish(pil, f, self.opt, lambda part: self._tell(part, say))
@@ -281,10 +281,10 @@ class SaveJob(Job):
         folder = os.path.join(os.path.dirname(s.entry.real), '_PicsViewer', '_output') if self.opt.sub else None
         if folder and not os.path.isdir(folder):
             os.makedirs(folder)
-        path = old or oldphoto.free_name(s.entry.real, i, self.opt.fmt, folder, s.page + 1 if s.pages > 1 else 0)[0]
+        path, again = target(s.entry.real, i, self.opt.fmt, folder, s.page + 1 if s.pages > 1 else 0, s.saved.get(f.id))
         self.rec.will_write(path)
         oldphoto.save(out, path, self.opt.fmt, pil)
-        self.saved.emit(s, f, path, bool(old))
+        self.saved.emit(s, f, path, again)
 
     def _tell(self, part, say):
         self.step.emit(self.n, part, say + ', odstraňuje se šum')

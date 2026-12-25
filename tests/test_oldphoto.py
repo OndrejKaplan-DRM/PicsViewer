@@ -1,6 +1,7 @@
 """Digitalizace starých fotek, jádro: rámeček a jeho úpravy, narovnaný výřez, bílý okraj, šetrná úprava, jména a paměť rámečků."""
 import math
 import os
+import shutil
 
 import numpy as np
 import pytest
@@ -8,8 +9,9 @@ from PIL import Image
 
 import alba
 from picsviewer.core import oldphoto as O
+from picsviewer.core import safeio
 from picsviewer.core.fotonalez import Scene
-from picsviewer.core.fotopamet import Memory, Saved
+from picsviewer.core.fotopamet import Memory, Saved, target
 
 ROVNY = O.Frame(((100, 100), (500, 100), (500, 400), (100, 400)))
 
@@ -175,7 +177,6 @@ def test_pamet_ramecku(tmp_path):
     m = Memory(tmp_path / 'home' / 'stare_fotky')
     assert m.read(str(scan)) is None
     a, b = ROVNY.tilted(3).turned(1), O.Frame(((1.5, 2), (9, 2), (9, 9), (1, 9)), (.3, 1, 1, 1), on=False)
-    from picsviewer.core import safeio
     saved = {a.id: Saved(str(out), safeio.stamp(str(out)), a.moved(1, 1))}
     m.write(str(scan), 0, (a, b), saved)
     m.write(str(scan), 1, (b,), {})
@@ -191,6 +192,54 @@ def test_pamet_ramecku(tmp_path):
     Image.new('L', (61, 40)).save(scan)
     os.utime(scan, (2, 2))
     assert m.read(str(scan)) is None                              # jiný sken pod stejným jménem
+
+
+def test_pamet_najde_prejmenovany_i_presunuty_sken(tmp_path):
+    """Přejmenování a přesun nesmí zahodit ruční opravy; kopie skenu vedle originálu začíná od začátku."""
+    d, there = tmp_path / 'album', tmp_path / 'jinde' / 'album'
+    d.mkdir()
+    scan, out = d / 'Scan0001.png', d / 'Scan0001_foto01.png'
+    Image.new('L', (60, 40)).save(scan)
+    Image.new('L', (20, 10)).save(out)
+    Memory(tmp_path / 'pamet').write(str(scan), 0, (ROVNY,), {ROVNY.id: Saved(str(out), safeio.stamp(str(out)), ROVNY)})
+
+    def read(path, page=0):
+        return Memory(tmp_path / 'pamet').read(str(path), page)
+    copy = d / 'kopie.png'
+    shutil.copy2(scan, copy)
+    assert read(scan) and read(copy) is None
+    copy.unlink()
+    new = scan.rename(d / 'Album 1965, strana 1.png')
+    (f,), saved = read(new)
+    assert f.quad == ROVNY.quad and saved[f.id].path == str(out) and saved[f.id].mine() and read(new, 1) is None
+    there.parent.mkdir()
+    d.rename(there)
+    (f,), saved = read(there / new.name)
+    assert saved[f.id].path == str(there / out.name) and saved[f.id].mine()                      # přesunuly se i uložené fotky
+
+
+def test_zmeneny_sken_nenecha_v_pameti_stare_ramecky(tmp_path):
+    scan, m = tmp_path / 'sken.png', Memory(tmp_path / 'pamet')
+    for w in (60, 61, 62):
+        Image.new('L', (w, 40)).save(scan)
+        m.write(str(scan), 0, (ROVNY,), {})
+        m.write(str(scan), 1, (ROVNY,), {})
+    assert len(list((tmp_path / 'pamet').iterdir())) == 2 and m.read(str(scan)) and m.read(str(scan), 1)
+
+
+def test_kam_se_ulozi_opravena_fotka(tmp_path):
+    """Přes dřívější podobu jen tehdy, když ji nikdo nezměnil, a do stejné složky a formátu; jinak vedle ní."""
+    scan, folder = str(tmp_path / 'sken.png'), str(tmp_path / '_PicsViewer' / '_output')
+    os.makedirs(folder)
+    first = target(scan, 1, 'png', folder, 0)
+    assert first == (os.path.join(folder, 'sken_foto01.png'), False)
+    Image.new('L', (20, 10)).save(first[0])
+    old = Saved(first[0], safeio.stamp(first[0]), ROVNY)
+    assert target(scan, 1, 'png', folder, 0, old) == (first[0], True)
+    assert target(scan, 1, 'jpeg', folder, 0, old) == (os.path.join(folder, 'sken_foto02.jpg'), False)
+    assert target(scan, 1, 'png', None, 0, old) == (str(tmp_path / 'sken_foto01.png'), False)
+    os.utime(first[0], (1, 1))                                    # jiný program ji mezitím přepsal
+    assert target(scan, 1, 'png', folder, 0, old) == (os.path.join(folder, 'sken_foto02.png'), False)
 
 
 @pytest.mark.parametrize('text', ['', '{', '[]', '{"stav": 1}', 'nic'])

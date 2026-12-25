@@ -206,11 +206,10 @@ alba**: kód je hotový, chybí poslední zkoušky a vydání.
   `ui/vykres`, `ui/fotky`, `ui/cteni`, `ui/ukazky`. Dotčené zkoušky prošly (234), celá sada od té doby ještě neběžela.
 - **Další krok, v tomhle pořadí:**
   1. Hotovo, chyba se nepotvrdila: `Image.save` si nastavení po předchozím uložení sám vynuluje, takže Uložit jako je v pořádku
-     (vyzkoušené všechny dvojice formátů). Past platí jen pro `save_all=True, append_images=[…]` s obrázkem, který se předtím
+     (vyzkoušené dvojice formátů, bez cílů AVIF, HEIF a JXL). Past platí jen pro `save_all=True, append_images=[…]` s obrázkem, který se předtím
      uložil do JPEG; program takové stránky vždycky vyrábí čerstvé.
-  2. Dřívější podobu uložené fotky posoudit až těsně před zápisem (`oldphotojob._one`), ne na začátku ukládání (`_earlier`): při
-     dlouhém ukládání by ji mezitím mohl změnit jiný program. Rámečky najít i po přejmenování skenu (podle velikosti a času).
-     Potom staré fotky do `tests/test_nahodna_prace.py`.
+  2. Hotovo: dřívější podobu uložené fotky posuzuje `fotopamet.target` až těsně před zápisem a rámečky se najdou i po přejmenování
+     nebo přesunu skenu. Zbývá přidat ukládání starých fotek do `tests/test_nahodna_prace.py` (přes `fotopamet.target`).
   3. `selftest_klavesy.py`: skutečné stisky (`keybd_event`, české rozložení `00000405`) v hotovém exe: Ctrl+2 = oblíbená složka 2,
      Alt+4 = hvězdičky, Ctrl+0 ve Výkresu; i s vypnutým filtrem `Digits`, ať je vidět, že bez něj to nejde. Ctrl a klávesa „+ 1“ bez
      nastavené oblíbené složky má zvětšovat.
