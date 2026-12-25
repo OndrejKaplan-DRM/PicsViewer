@@ -107,6 +107,8 @@ def prepare(im: Image.Image, writer: str, keep_meta=True, pixels_oriented=True):
                     if pixels_oriented and ex.get(0x0112, 1) != 1:
                         ex[0x0112] = 1
                     extra |= photoinfo.tiff_params(ex) if writer == 'TIFF' else {'exif': photoinfo.exif_bytes(ex)}
+                    if writer == 'JXL':                  # norma chce před EXIF ještě jeho posun, zásuvný modul ho nepíše
+                        extra['exif'] = bytes(4) + extra['exif'].removeprefix(b'Exif\0\0')
             except Exception as err:   # noqa: BLE001 – vadný EXIF nesmí zabránit uložení, ale nesmí zmizet potichu
                 activity.get().log('varovani', f'Metadata EXIF se do nového souboru nepodařilo přenést: {err}')
         xmp = im.info.get('xmp') or im.info.get('XML:com.adobe.xmp')   # hodnocení a štítky (XMP) zůstanou

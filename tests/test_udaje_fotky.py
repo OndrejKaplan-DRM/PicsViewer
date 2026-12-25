@@ -7,7 +7,7 @@ from PIL import Image, PngImagePlugin
 from PySide6.QtWidgets import QMessageBox
 
 from conftest import pump
-from picsviewer.core import aidetect, batch, vfs, xmpmeta
+from picsviewer.core import aidetect, batch, imageio, oldphoto, popis, vfs, xmpmeta
 
 AUTHOR, TITLE = 'Jiří Žák', 'Výlet na Šumavu, příště líp'
 HOW = ['nova_verze', 'pres_original', 'otoceni', 'otoceni_v_seznamu', 'davka']
@@ -165,3 +165,34 @@ def test_xmp_od_jinych_programu(tmp_path, change, how, ext):
     assert found, 'XMP v souboru chybí'
     assert TITLE in found[0].decode() and 'DateCreated="1974"' in found[0].decode()
     assert xmpmeta.to_meta(xmpmeta.parse(found[0])) == (4, '', ('rodina',))
+
+
+def old_photo(folder, fmt):
+    """Fotka uložená z okna Staré fotky, s popisem a rokem."""
+    os.makedirs(folder, exist_ok=True)
+    path = os.path.join(folder, 'stara.' + oldphoto.FORMATY[fmt][1])
+    return oldphoto.save(picture(), path, fmt, picture(), popis.facts(TITLE, 'léto 1974', '2026:12:25 10:00:00', fmt))
+
+
+def said(path):
+    with Image.open(path) as im:
+        return popis.read(im), imageio.exif_taken(im)
+
+
+@pytest.mark.parametrize('how', HOW)
+@pytest.mark.parametrize('fmt', oldphoto.FORMATY)
+def test_popis_stare_fotky_prezije_upravu(tmp_path, change, how, fmt):
+    p = old_photo(str(tmp_path / 'd'), fmt)
+    before = said(p)
+    assert before == (popis.Found(TITLE + ', léto 1974', '1974'), '1974:07:01 12:00:00|1974')
+    assert said(change(p, how)) == before
+
+
+@pytest.mark.parametrize('fmt', oldphoto.FORMATY)
+def test_popis_stare_fotky_prezije_prevod(tmp_path, fmt):
+    p = old_photo(str(tmp_path / 'd'), fmt)
+    for writer in ('JPEG', 'PNG', 'TIFF', 'WEBP', 'AVIF', 'JXL', 'HEIF'):
+        done, errors = batch.run(batch.BatchJob([vfs.entry_for(p)], out_dir=str(tmp_path / writer), writer=writer, template='{jmeno}'))
+        assert not errors, errors
+        imageio.ensure_plugins()
+        assert said(os.path.join(tmp_path, writer, os.listdir(tmp_path / writer)[0])) == said(p), writer

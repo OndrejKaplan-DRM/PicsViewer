@@ -237,6 +237,9 @@ def _generic(f, b):
             ex = im.getexif()
             if ex:
                 b.exif.append(ex)
+            packet = im.info.get('xmp')
+            if packet:                            # sbalený TIFF má údaje až za obrazem, hledání v hlavičce je mine
+                b.xmp[:] = [packet if isinstance(packet, bytes) else str(packet).encode('utf-8')]
             for k, v in im.info.items():
                 if isinstance(v, str) and k not in ('icc_profile',):
                     b.text[k] = v

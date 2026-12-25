@@ -9,7 +9,7 @@ import random
 
 import pytest
 
-from picsviewer.core import batch, filejournal, fileops, fotopamet, jpegexif, notes, oldphoto, safeio, saveimg, versions, vfs, xmpmeta
+from picsviewer.core import batch, filejournal, fileops, fotopamet, jpegexif, notes, oldphoto, popis, safeio, saveimg, versions, vfs, xmpmeta
 
 FROM, TO = (int(x) for x in os.environ.get('NAHODA', '0:12').split(':'))
 STEPS = 40
@@ -180,7 +180,8 @@ def old_photos(w):
             fmt = w.rnd.choice(('png', 'jpeg'))
             path, _ = fotopamet.target(scan, i, fmt, folder, 0, w.photos.get((scan, i)))
             rec.will_write(path)
-            oldphoto.save(pil.crop((0, 0, 9 + w.rnd.randint(1, 9), 12)), path, fmt, pil)
+            about = popis.facts(w.rnd.choice(('', 'děda', 'chata')), w.rnd.choice(('', 'léto 1974', 'kdysi')), '', fmt)
+            oldphoto.save(pil.crop((0, 0, 9 + w.rnd.randint(1, 9), 12)), path, fmt, pil, about)
             w.photos[scan, i] = fotopamet.Saved(path, safeio.stamp(path), None)
     w.act(f'staré fotky z {w.rel(scan)} do {folder and "_output"}', run)
 

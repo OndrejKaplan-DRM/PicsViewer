@@ -71,6 +71,39 @@ def iptc(im):
 
 
 # ---------- čtení ----------
+def jxl(data):
+    """EXIF a XMP ze souboru JPEG XL jako {'exif': …, 'xmp': …}, i sbalené přes brotli (tak je píše cjxl).
+
+    Zásuvný modul pro Pillow z nich přečte jen nesbalený EXIF.
+    """
+    out, at = {}, 12
+    while data[4:8] == b'JXL ' and at + 8 <= len(data):    # soubor bez hlavičky JXL je jen obraz, žádné údaje nemá
+        size, kind, start = int.from_bytes(data[at:at + 4], 'big'), data[at + 4:at + 8], at + 8
+        if size == 1:                                      # délka velkého bloku je až v dalších osmi bajtech
+            size, start = int.from_bytes(data[at + 8:at + 16], 'big'), at + 16
+        end = at + size if size else len(data)             # nula = až do konce souboru
+        if end < start:
+            break
+        body = data[start:end] if kind in (b'Exif', b'xml ', b'brob') else b''
+        if kind == b'brob':
+            kind, body = body[:4], _unpacked(body[4:]) if body[:4] in (b'Exif', b'xml ') else b''
+        if kind == b'xml ' and body:
+            out.setdefault('xmp', body)
+        elif kind == b'Exif' and body:                     # před EXIF má být jeho posun, některé programy ho vynechají
+            skip = 0 if body[:2] in (b'II', b'MM') else 4 + int.from_bytes(body[:4], 'big')
+            out.setdefault('exif', body[skip:])
+        at = end
+    return out
+
+
+def _unpacked(data):
+    try:
+        import brotli
+        return brotli.decompress(data)
+    except Exception:   # noqa: BLE001 – poškozený blok, nebo sestavení bez brotli: obrázek se otevře bez těch údajů
+        return b''
+
+
 def _of_tiff(im):
     """Popisné značky právě vybrané strany TIFF i s vnořeným EXIF a GPS (stavbu souboru si Pillow píše sám)."""
     src, ex = im.getexif(), Image.Exif()

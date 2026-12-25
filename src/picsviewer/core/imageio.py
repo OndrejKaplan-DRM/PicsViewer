@@ -33,11 +33,25 @@ def ensure_plugins():
         except Exception:   # noqa: BLE001 – chybějící zásuvný modul = formát se jen nečte
             pass
         try:
-            import pillow_jxl  # noqa: F401  (registruje JXL)
+            _register_jxl()
         except Exception:   # noqa: BLE001
             pass
         Image.init()
         _plugins_done = True
+
+
+def _register_jxl():
+    from pillow_jxl import JpegXLImagePlugin as plugin
+
+    class JxlFile(plugin.JXLImageFile):
+        """Zásuvný modul popis a štítky (XMP) při otevření zahodí a úprava by je pak ze souboru smazala."""
+
+        def _open(self):
+            super()._open()
+            for key, value in photoinfo.jxl(self.fc).items():
+                self.info.setdefault(key, value)
+
+    Image.register_open('JXL', JxlFile, plugin._accept)
 
 
 class LoadError(Exception):
