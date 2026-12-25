@@ -34,7 +34,8 @@ def fit_text(s, text):
         return replace(s, text=text, box_w=0.0)
     h = s.size * 1.25
     tall, wide = h / r.height(), s.box_w / max(r.width(), 1)
-    k = min(1.1 * tall, wide) if wide > tall else min(tall, 1.1 * wide)    # široké písmo ať nepřeteče přes sousední čáry
+    over = 1 + min(.1, .5 * s.size / s.box_w)                              # kolik smí text přečnívat; dlouhý řádek skoro nic
+    k = min(1.1 * tall, wide) if wide > tall else min(tall, over * wide)   # široké písmo ať nepřeteče přes sousední čáry
     a = math.radians(s.rot)
     dx, dy = -r.left() * k, h / 2 - (100 * ASCENT + r.center().y()) * k
     x, y = s.pts[0]
@@ -111,7 +112,7 @@ class Painter:
                 p.drawPolygon(QPolygonF([QPointF(*q) for q in t]))
             text = self.d.dim_text(s)
             size = s.size or 12.0
-            over = (.6 * size * len(text) - text_width(text, size)) / 2     # odhad šířky × skutečná: vystředit
+            over = (size * vekgeo.text_len(text) - text_width(text, size)) / 2     # šířka z tabulky × skutečná: vystředit
             self._rows(p, x, y, rot, size, text, c, over)
         elif s.kind == 'poznamka':
             r = .6 * (s.size or 14.0)

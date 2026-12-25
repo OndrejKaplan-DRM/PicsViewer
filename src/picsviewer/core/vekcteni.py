@@ -220,7 +220,7 @@ def row(page, place, wide, cap=22):
     k = cap / CAP
     strip = page.crop((LEFT - 10, int(place.y0) - 6, min(page.width, int(place.x1) + 10), int(place.y1) + 6))
     strip = np.asarray(strip.resize((max(1, round(strip.width * k)), max(1, round(strip.height * k))), Image.Resampling.BOX))
-    return Image.fromarray(_wrap(np, strip, (strip < 140).any(axis=0), wide, cap))
+    return Image.fromarray(_wrap(np, strip, (strip < 210).any(axis=0), wide, cap))
 
 
 def _path(s):

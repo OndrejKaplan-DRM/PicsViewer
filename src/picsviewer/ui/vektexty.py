@@ -98,7 +98,8 @@ class TextsPanel(QWidget):
         self.cut, self.busy, self._own = 0, False, False
         self.work = self.job = None
         self.folder, self.pages, self.places, self.base = '', [], [], {}
-        self.seen, self.now, self._rows, self._strips = {}, 0, [], (None, None)
+        self.seen, self.heard_of, self.now = {}, {}, 0            # při čtení: kolikrát přečtený, poslední text, právě čtený
+        self._rows, self._strips = [], (None, None)
         self._build()
         self.c.changed.connect(self.sync)
 
@@ -161,6 +162,8 @@ class TextsPanel(QWidget):
         box.addWidget(self.why)
         lay.addWidget(self.box)
         self.list = QListWidget()
+        self.list.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.list.setTextElideMode(Qt.TextElideMode.ElideRight)
         self.list.itemClicked.connect(lambda it: self.select(it.data(Qt.ItemDataRole.UserRole)))
         lay.addWidget(self.list, 1)
         for keys, d in (('F3', 1), ('Shift+F3', -1)):
@@ -222,6 +225,8 @@ class TextsPanel(QWidget):
         return 'nechany' if cut in self.left else 'sporny' if r is not None else 'ceka'
 
     def text(self, cut):
+        if self.busy and cut in self.heard_of:
+            return self.heard_of[cut]
         r = self.reading(cut)
         return next((s.text for s in self.labels[cut] if s.text), r.text if r is not None else '')
 
@@ -251,7 +256,9 @@ class TextsPanel(QWidget):
                 self.info.setText(f'{why} Popisky jde i bez něj psát ručně do políčka.')
                 self.btn_pick.setVisible(True)
                 return False
-        self.cmd, self.base, self.seen, self.now = cmd, dict(d.cuts), dict.fromkeys(cuts, 0), 0
+        self.cmd, self.base, self.seen, self.heard_of, self.now = cmd, dict(d.cuts), dict.fromkeys(cuts, 0), {}, 0
+        self.c.select([])                                         # úchopy by překrývaly rámečky
+        self.c.fit()                                              # celý výkres, ať je vidět, kde se čte
         self.folder = self.win.paths.temp_dir('popisky')
         path, q, image = os.path.join(self.folder, 'popisky.tif'), copy_of(d), self.dlg.pil
         self.title.setText(f'Čte se {many(len(cuts), "popisek", "popisky", "popisků")}…')
@@ -289,9 +296,12 @@ class TextsPanel(QWidget):
         rows = [self._place(page, b) for b in j.lines]
         if not rows:
             return
-        for p, st in zip(rows, j.lstate):
+        for p, st, texts in zip(rows, j.lstate, j.ltext):
             if p is not None and st >= (HOTOVO if j.animate else CTENO):
                 self.seen[p.cut] = max(self.seen.get(p.cut, 0), page + 1)
+            if p is not None and any(texts):
+                self.heard_of[p.cut] = texts[1] or texts[0]
+        self.sync()
         self.bar.setRange(0, 100)
         self.bar.setValue(int(100 * (page + sum(s >= CTENO for s in j.lstate) / len(rows)) / n))
         p = rows[j.now] if 0 <= j.now < len(rows) else None
@@ -329,11 +339,13 @@ class TextsPanel(QWidget):
         self.sync()
         left = self.todo()
         activity.get().log('ocr', f'Výkres: OCR-boy přepsal popisků {len(sure)}, ke kontrole {len(left)}', self.dlg.source or self.dlg.name)
-        self.info.setText(f'Zapsáno {many(len(sure), "popisek", "popisky", "popisků")}, na kterých se čtení shodla (vrátí je jedno Zpět). '
-                          + ('Zbylé jsou ke schválení.' if left else 'Nic nezbylo ke kontrole.') if n or not left
+        self.info.setText(f'Samo zapsáno: {len(sure)}, tam se čtení shodla (vrátí je jedno Zpět). Ke schválení: {len(left)}.' if n
                           else 'Na žádném popisku se čtení dost neshodla, všechny jsou ke schválení.')
+        self.c.said.emit(f'OCR-boy přepsal {len(sure)} z {len(found)} popisků, ke kontrole zbývá {len(left)}.')
         if left:
             self.select(left[0])
+        else:
+            self._refresh()
 
     def _end(self, text):
         """Konec čtení, ať dopadlo jakkoli: dočasné soubory pryč, zase schvalování."""

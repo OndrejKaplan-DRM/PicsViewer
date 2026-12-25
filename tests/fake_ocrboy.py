@@ -1,6 +1,7 @@
 """Napodobenina OCRboy-cli pro testy (smlouva 1): průběh na stdout a model s nadpisem, tabulkou a třemi spornými slovy.
 
 Prostředí FAKE_OCR: „chyba“ = skončí chybou, „pomalu“ = zůstane viset po prvním řádku, „znovu“ = stranu čte dvakrát.
+FAKE_OCR_LISTY = soubor JSON s řádky každé strany [[x0, y0, x1, y1, první motor, druhý motor], …] (listy s popisky výkresu).
 Vícestránkový TIFF dá víc stran. `rozmer` je schválně o 4 % vedle (jako u skutečného OCR-boy), správné měřítko je v `prep.body.dpi`.
 """
 import json
@@ -44,6 +45,39 @@ def page_model(im, no):
     return page, {'index': no - 1, 'lines': full, 'blocks': blocks, 'prep': {'body': {'dpi': DPI}}}
 
 
+def listy(im, n, out, rows, slow):
+    """Listy s popisky výkresu: každý řádek je jedno slovo, na kterém motory vidí totéž, nebo každý něco jiného."""
+    k, pages, full = 72 / DPI, [], []
+    for no in range(1, n + 1):
+        im.seek(no - 1)
+        say('strana', no, stran=n)
+        say('upraveno', no, w=im.width, h=im.height, kroky=[])
+        say('radky', no, boxy=[r[:4] for r in rows[no - 1]])
+        lines, words = [], []
+        for i, (*box, a, b) in enumerate(rows[no - 1]):
+            say('cte_a', no, i=i, text=a)
+            if slow and i == 1:
+                time.sleep(30)
+            box = [v * k for v in box]
+            lines.append({'box': box, 'slova': [{'text': a, 'box': box, 'stav': 'ok' if a == b else 'nejiste'}]})
+            words.append({'words': [{'text': a, 'box': box, 'chars': [{'c': a, **({} if a == b else {'ab': f'{a}|{b}'})}]}]})
+        say('cte_b', no, radky=list(range(len(lines))), texty=[r[5] for r in rows[no - 1]])
+        for i, r in enumerate(rows[no - 1]):
+            say('hlas', no, i=i, slova=[[r[4], r[:4], r[4] != r[5]]])
+        say('strana_hotova', no)
+        pages.append({'strana': no, 'rozmer': [im.width * k, im.height * k], 'radky': lines})
+        full.append({'index': no - 1, 'lines': words, 'blocks': [], 'prep': {'body': {'dpi': DPI}}})
+    return save(out, pages, full, n)
+
+
+def save(out, pages, full, n):
+    with open(out + '.part', 'w', encoding='utf-8') as fh:
+        json.dump({'smlouva': 1, 'pdf': {'smlouva': 1, 'strany': pages}, 'pages': full}, fh, ensure_ascii=False)
+    os.replace(out + '.part', out)
+    say('hotovo', stran=n)
+    return 0
+
+
 def main(argv):
     mode = os.environ.get('FAKE_OCR', '')
     if mode == 'chyba':
@@ -56,6 +90,9 @@ def main(argv):
     n = getattr(im, 'n_frames', 1)
     say('motory')
     say('nacteno', stran=n, soubor=os.path.basename(src))
+    if os.environ.get('FAKE_OCR_LISTY'):
+        with open(os.environ['FAKE_OCR_LISTY'], encoding='utf-8') as fh:
+            return listy(im, n, out, json.load(fh), mode == 'pomalu')
     pages, full = [], []
     for no in range(1, n + 1):
         im.seek(no - 1)
@@ -83,11 +120,7 @@ def main(argv):
         p, f = page_model(im, no)
         pages.append(p)
         full.append(f)
-    with open(out + '.part', 'w', encoding='utf-8') as fh:
-        json.dump({'smlouva': 1, 'pdf': {'smlouva': 1, 'strany': pages}, 'pages': full}, fh, ensure_ascii=False)
-    os.replace(out + '.part', out)
-    say('hotovo', stran=n)
-    return 0
+    return save(out, pages, full, n)
 
 
 if __name__ == '__main__':

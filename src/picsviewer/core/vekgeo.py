@@ -4,7 +4,15 @@ Tvar je `vektor.Shape`; souřadnice v bodech obrázku, osa y míří dolů. Úhl
 rostou po směru hodin na obrazovce). Úhel pro uživatele (`angle`) je jako v CADu: 0 vpravo, 90 nahoru.
 """
 import math
+import unicodedata
 from dataclasses import replace
+
+# šířky znaků písma Arial v tisícinách velikosti; co tu není, má 556 (číslice a většina malých písmen)
+WIDTHS = {c: w for w, chars in {
+    222: "ijlı", 191: "'", 260: '|', 278: ' !,./\\:;[]fItľ', 333: '-()`r²³', 334: '{}', 355: '"„“', 389: '*', 400: '°', 469: '^',
+    500: 'ckszvxyJ', 584: '+<=>~×±÷', 611: 'FTZ', 667: '&ABEKPSVXY', 722: 'CDHNRUw', 768: 'Ω', 778: 'GOQØ', 833: 'Mm', 889: '%',
+    944: 'W', 1000: '—…', 1015: '@'}.items() for c in chars}
+
 
 
 def dist(a, b):
@@ -86,9 +94,15 @@ def dim_parts(s, text):
     return segs, arrows, (mx - half * c + up * q, my - half * q - up * c, rot)
 
 
+def text_len(text):
+    """Šířka nejdelšího řádku písmem Arial velikosti 1 (tabulka v tisícinách, háčky a čárky šířku nemění)."""
+    base = unicodedata.normalize('NFD', text)
+    return max(.5, *(sum(WIDTHS.get(c, 556) for c in t if not unicodedata.combining(c)) / 1000 for t in base.split('\n')))
+
+
 def text_box(s):
-    """Rohy textu (natočeného kolem levého horního rohu). Šířka je odhad podle počtu znaků, nebo změřená v `box_w`."""
-    w = s.box_w or .6 * s.size * max(1, max((len(t) for t in s.text.split('\n')), default=1))
+    """Rohy textu (natočeného kolem levého horního rohu). Šířka je podle písma, u obrysů z předlohy změřená v `box_w`."""
+    w = s.box_w or s.size * text_len(s.text)
     h = s.size * 1.25 * max(1, s.text.count('\n') + 1)
     x, y = s.pts[0]
     r = math.radians(s.rot)
