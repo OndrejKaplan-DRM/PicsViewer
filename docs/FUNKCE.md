@@ -219,7 +219,7 @@ qimgv – skok do další složky; macOS Quick Look – mezerník.
 | České dialogy Qt (Ano/Ne, Uložit…) | — | ◐ |
 | Samotest exe (`--selftest`), záznam chyb do `cache\PicsViewer.log` | — | ✓ CI |
 
-## 7b. Řada Boy (1.10)
+## 7b. Řada Boy (1.9)
 
 - ☑ Otevřít v jiném programu řady (Ctrl+J, menu Soubor, místní nabídka): PDF-boy, OCR-boy a Paint-Boy ze společné složky, podle
   `nastroj.json` nebo podle jména programu. Neuložené úpravy: dotaz, co předat; formát, který druhý program nečte, jako kopie v PNG.

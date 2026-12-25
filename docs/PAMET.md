@@ -197,9 +197,8 @@ Seznam pro Ondřeje (co chybí proti zadání): `docs/CO_CHYBI.md`. Tady jsou te
 
 Etapy E1 až E7 mají hotový základ, stav vydání je v `CHANGELOG.md` a na stránce Releases, mezery v `docs/CO_CHYBI.md`.
 
-**Stav 2026-12-25 v 15:10:** 1.8.2 vyšla a ve Windows prošla (454 testů, samotest 31 z 31). Na větvi `vektory` je hotová, ale nevydaná
-1.9.0. Celá sada ve Windows prošla (větev `zkouska`, stav 3199d7c: 727 testů); po ní přibyla jen mez velikosti písmene u malého
-schématu popsaného rukou (2de4fc3) a číslo verze:
+**Stav 2026-12-25 v 15:45:** 1.8.2 vyšla a ve Windows prošla (454 testů, samotest 31 z 31). 1.9.0 je hotová na větvi `sada` (obsahuje
+i větev `vektory`), čeká na vydání:
 
 - Kolmé přívody při posunu, tažení, změně velikosti i šipkách (`core/vekkolmo.py`, zatržítko vedle Přichytávat).
 - Řádky písma na nakloněném a zvlněném listu, svislé kóty, závorky a lomítka v řádku (`core/vekpismo.py`).
@@ -207,20 +206,15 @@ schématu popsaného rukou (2de4fc3) a číslo verze:
   `core/vekshoda.py` ze šesti čtení vybere jedno a karta Texty (`ui/vektexty.py`) ukazuje průběh a dává schvalovat sporné. Změřeno
   se skutečným OCR-boyem 0.8 v Linuxu: na šesti výkresech paklu 71 ze 78 správně, 65 zapsaných samo a z nich žádný špatně, 7 až
   10 s na výkres; zátěž 144 popisků v šesti písmech 141 správně, 130 jistých, žádný špatně (před poslední úpravou řádků).
+- Řada Boy podle dohody v PDF-boy `docs/SADA_BOY.md`: `core/suite.py` (popis `nastroj.json`, hledání, spuštění; používá ho
+  i `core/ocrboy.py`), `ui/act_open.py` (nabídka Ctrl+J, dotaz na neuložené úpravy, kopie v PNG), přepínače `--vykres`
+  a `--stare-fotky` i do běžícího okna (`ui/instance.py`). Skutečný kód PDF-boye 0.16.2 popis přečte a nabídne všechna tři slovesa
+  (zkoušeno v Linuxu); s hotovými programy ve Windows to nikdo nezkoušel.
+- Čekání na otevřený soubor (`safeio.patiently`, `safeio.reading`): dosud ve Windows selhalo Zpět hned po uložení.
 
-Ukázka „Přepsat popisky“ i samotest (`selftest_v19.py`, snímek `shot_texty.png`) procházejí kartou Texty; samotest v sandboxu 29 z 29.
-
-**Jak 1.9.0 vydat:** verze je na větvi `vektory` už zvednutá a celá sada ve Windows prošla (3199d7c: 727 testů). Zbývá
-`git push origin origin/vektory:main`, po asi 12 minutách zkontrolovat `ci-results` (`status.txt`, `selftest.json`, snímky včetně
-`shot_texty.png`) a vydání, potom krátká zpráva Ondřejovi.
-
-**Rozdělané pro 1.10 (větev `sada`, vychází z `vektory`):** nabídka „Otevřít v…“ (Ctrl+J) a popis `nastroj.json` podle dohody řady
-(PDF-boy `docs/SADA_BOY.md`). Hotové: `core/suite.py` (popis, hledání, spuštění; používá ho i `core/ocrboy.py`), `ui/act_open.py`
-(nabídka, dotaz na neuložené úpravy, kopie v PNG pro formát, který program nečte), přepínače `--vykres` a `--stare-fotky` (i do
-běžícího okna přes `ui/instance.py`), zápis popisu při sestavení, `selftest_v110.py`, testy `test_suite.py` a `test_open_in.py`,
-seznam změn. Zbývá: celá sada testů a zkouška ve Windows (větev `zkouska`), prohlédnout `shot_otevrit_v.png`, tip v ukázkách,
-řádek v `docs/FUNKCE.md`, zkouška se skutečným PDF-boyem a Paint-Boyem v CI (jejich vydání jsou veřejná), říct vláknům
-PDF-boye a Paint-Boye, že PicsViewer popis od 1.10 má.
+**Jak 1.9.0 vydat:** `git push origin origin/sada:main`, po asi 12 minutách zkontrolovat `ci-results` (`status.txt`, `selftest.json`,
+snímky včetně `shot_texty.png` a `shot_otevrit_v.png`) a vydání, krátká zpráva Ondřejovi, říct vláknům PDF-boye a Paint-Boye, že
+PicsViewer popis od 1.9 má.
 
 1. Výkres: čisté kružnice z ruční kresby, otevření DXF. Z E6 chybí rozlišení schéma × plán × mapa; tabulky bez linek se čtou jako
    text. Chybí skutečné katastrální mapy a výkresy na zkoušku (čeká se na ně od Ondřeje).
@@ -231,10 +225,14 @@ PDF-boye a Paint-Boye, že PicsViewer popis od 1.10 má.
 
 ## Další kroky (návrhy)
 
-Viz `docs/FUNKCE.md` §8: sada Boy („Otevřít v…“ podle `nastroj.json`), věrný náhled přes Office/LibreOffice,
+Viz `docs/FUNKCE.md` §8: věrný náhled přes Office/LibreOffice,
 štítky jako strom, detekce AI z pixelů, ověření podpisu C2PA.
 
 ## Deník sešn
+
+- **2026-12-25 v 15:45 (sešna 6):** vzácný pád testu (1 z asi 60 běhů) byl skutečná chyba: Zpět narazilo na soubor, který program
+  sám četl na pozadí. Čtení kódu nic nenašlo, kopie testů s výpisem stavu ve smyčkách na pozadí ho chytila za dvě minuty. Past:
+  parametr testu dlouhý 100 000 znaků jde do jména testu a Windows nesnese proměnnou prostředí nad 32 767 znaků (`ids=`).
 
 - **2026-12-25 pozdní odpoledne (sešna 6):** připravená 1.9.0. Past: šířka textu odhadnutá podle počtu písmen dělala u dlouhých popisků
   rámeček asi o třetinu širší než text; teď je v `vekgeo.WIDTHS` tabulka šířek Arialu a hlídá ji test proti Qt. Past: obrázek řádku se

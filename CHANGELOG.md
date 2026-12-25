@@ -1,18 +1,5 @@
 # Změny
 
-## 1.10.0 (připravuje se)
-
-- **Otevřít v jiném programu řady Boy** (Ctrl+J, menu Soubor a místní nabídka): PDF-boy, OCR-boy a Paint-Boy se najdou samy, když
-  leží ve společné složce vedle PicsVieweru. Vybrané soubory se jim předají. Když má obrázek neuložené úpravy, program se zeptá,
-  co předat. Formát, který druhý program nečte (HEIC, RAW, TGA…), se předá jako kopie v PNG ze složky `_PicsViewer\_output`.
-- **Ostatní programy řady umí předat soubor PicsVieweru** rovnou k převodu výkresu na čáry nebo k digitalizaci starých fotek
-  (popis `nastroj.json` vedle programu, přepínače `--vykres` a `--stare-fotky`).
-- Opraveno: Zpět hned po uložení, smazání nebo přejmenování velkého obrázku ve Windows skončilo hláškou, že soubor je otevřený,
-  protože ho program sám ještě četl na pozadí. Teď na čtení počká; na cizí program (antivirus, indexer) počká nejvýš 1,6 s.
-- Opraveno: po uložení jedné strany vícestránkového TIFF nebo PDF a po Zpět zůstane otevřená tatáž strana, dřív program skočil
-  na první.
-- Opraveno: opožděné načtení téže strany už nemůže smazat právě provedenou úpravu.
-
 ## 1.9.0 (2026-12-25)
 
 - **Výkres: popisky přečte OCR-boy.** Karta Texty (tlačítko Přepsat texty) pošle OCR-boyi všechny popisky, které jsou po převodu
@@ -27,6 +14,16 @@
   tabulek se v náhledu textu nezalamují a sloupce stojí pod sebou.
 - **Výkres:** rámeček textu je široký jako text (dosud se šířka odhadovala podle počtu písmen) a dlouhý přepsaný popisek
   nepřečnívá předlohu.
+- **Otevřít v jiném programu řady Boy** (Ctrl+J, menu Soubor a místní nabídka): PDF-boy, OCR-boy a Paint-Boy se najdou samy, když
+  leží ve společné složce vedle PicsVieweru. Vybrané soubory se jim předají. Když má obrázek neuložené úpravy, program se zeptá,
+  co předat. Formát, který druhý program nečte (HEIC, RAW, TGA…), se předá jako kopie v PNG ze složky `_PicsViewer\_output`.
+- **Ostatní programy řady umí předat soubor PicsVieweru** rovnou k převodu výkresu na čáry nebo k digitalizaci starých fotek
+  (popis `nastroj.json` vedle programu, přepínače `--vykres` a `--stare-fotky`).
+- Opraveno: Zpět hned po uložení, smazání nebo přejmenování velkého obrázku ve Windows skončilo hláškou, že soubor je otevřený,
+  protože ho program sám ještě četl na pozadí. Teď na čtení počká; na cizí program (antivirus, indexer) počká nejvýš 1,6 s.
+- Opraveno: po uložení jedné strany vícestránkového TIFF nebo PDF a po Zpět zůstane otevřená tatáž strana, dřív program skočil
+  na první.
+- Opraveno: opožděné načtení téže strany už nemůže smazat právě provedenou úpravu.
 
 ## 1.8.2 (2026-12-25)
 
