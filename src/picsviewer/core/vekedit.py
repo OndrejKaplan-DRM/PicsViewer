@@ -19,7 +19,7 @@ def _ends(s):
     return list(s.pts) if s.kind in ('cara', 'lomena', 'kota') else []
 
 
-def _touch(s, p, eps=EPS):
+def touch(s, p, eps=EPS):
     """Leží bod p na tvaru? Vrací 'konec', (úsek, poloha na něm 0–1), 'obvod' kružnice, nebo None."""
     if any(geo.dist(p, q) <= eps for q in _ends(s)):
         return 'konec'
@@ -54,26 +54,27 @@ def attached(d, ids):
                 if i == 'stred' and s.kind not in ('cara', 'lomena', 'oblouk'):
                     continue
                 if b[0] - 1 - eps <= x <= b[2] + 1 + eps and b[1] - 1 - eps <= y <= b[3] + 1 + eps:
-                    how = _touch(s, (x, y), eps)
+                    how = touch(s, (x, y), eps)
                     if how is not None:
                         out.append((z.id, i, s.id, how))
                         break
     return out
 
 
-def _apply(d, ids, fn, detach=False):
-    """Stejná proměna (posun, otočení, zvětšení) pro vybrané tvary i pro konce čar, které na ně navazují."""
+def _apply(d, ids, fn, detach=False, links=None):
+    """Stejná proměna (posun, otočení, zvětšení) pro vybrané tvary i pro konce čar, které na ně navazují.
+    `links` = výsledek `attached`, když ho volající už má."""
     ids = {i for i in ids if i in d.shapes and d.editable(d.shapes[i])}
     out = {i: fn(d.shapes[i]) for i in ids}
-    for i, n, _, _how in [] if detach else attached(d, ids):
+    for i, n, _, _how in [] if detach else attached(d, ids) if links is None else links:
         s = out.get(i, d.shapes[i])
         p = s.pts[0 if n == 'stred' else n]
         out[i] = geo.set_point(s, n, *fn(Shape('cara', (p, p))).pts[0])
     return out
 
 
-def move(d, ids, dx, dy, detach=False):
-    return _apply(d, ids, lambda s: geo.move(s, dx, dy), detach)
+def move(d, ids, dx, dy, detach=False, links=None):
+    return _apply(d, ids, lambda s: geo.move(s, dx, dy), detach, links)
 
 
 def grip(d, i, what, x, y, detach=False):
@@ -183,7 +184,7 @@ def _cuts(d, s):
         q = geo.bbox(z)
         if q[0] <= box[2] + 1 and q[2] >= box[0] - 1 and q[1] <= box[3] + 1 and q[3] >= box[1] - 1:
             out += [geo.dist(a, p) / ln for p in geo.crossings(s, z)]
-            out += [t for t in (_touch(s, p) for p in _ends(z)) if isinstance(t, float)]
+            out += [t for t in (touch(s, p) for p in _ends(z)) if isinstance(t, float)]
     return sorted(out)
 
 
