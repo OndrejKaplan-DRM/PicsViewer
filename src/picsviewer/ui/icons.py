@@ -214,7 +214,7 @@ MDI = {   # název ikony -> (Material Design Icons 6, barva)
     'fit': ('fit-to-screen-outline', GRAY), 'actual': ('numeric-1-box-outline', GRAY), 'thumbs': ('view-grid-outline', GRAY),
     'details': ('view-list-outline', GRAY), 'listview': ('format-list-bulleted', GRAY), 'refresh': ('refresh', NAV),
     'next': ('chevron-right', NAV), 'prev': ('chevron-left', NAV), 'first': ('page-first', NAV), 'last': ('page-last', NAV),
-    'up': ('folder-arrow-up-outline', NAV), 'back': ('arrow-left', NAV), 'forward': ('arrow-right', NAV),
+    'down': ('chevron-down', GRAY), 'up': ('folder-arrow-up-outline', NAV), 'back': ('arrow-left', NAV), 'forward': ('arrow-right', NAV),
     'star': ('star', GOLD), 'info': ('information-outline', NAV), 'settings': ('cog-outline', GRAY),
     'help': ('help-circle-outline', NAV), 'compare': ('compare', VIEW), 'dupes': ('content-duplicate', VIEW),
     'sort': ('tag-arrow-right-outline', OK), 'ai': ('robot-outline', AI), 'assoc': ('open-in-app', GRAY),

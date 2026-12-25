@@ -477,10 +477,10 @@ def _thumb_from(im, px):
 
 
 def exif_taken(im) -> str:
+    """Datum pořízení „1974:07:01 12:00:00“; když není celé známé, je za svislou čarou, co z něj platí (viz `popis.taken`)."""
+    from . import popis
     try:
-        ex = im.getexif()
-        v = ex.get_ifd(0x8769).get(0x9003) or ex.get(0x0132)
-        return str(v).strip('\x00 ') if v else ''
+        return popis.taken(im)
     except Exception:   # noqa: BLE001
         return ''
 

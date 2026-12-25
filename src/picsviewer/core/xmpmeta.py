@@ -23,6 +23,7 @@ LABELS = {'Red': ('Červená', '#d32f2f'), 'Yellow': ('Žlutá', '#f9a825'), 'Gr
 EMBED_EXTS = {'.jpg', '.jpeg', '.jpe', '.jfif', '.png', '.webp'}
 MS_PERCENT = {0: 0, 1: 1, 2: 25, 3: 50, 4: 75, 5: 99}
 LANG, DATE = '{http://www.w3.org/XML/1998/namespace}lang', '{http://ns.adobe.com/photoshop/1.0/}DateCreated'
+ACDSEE = '{http://ns.acdsee.com/iptc/1.0/}caption'
 XMP_JPEG_HDR = b'http://ns.adobe.com/xap/1.0/\0'
 PNG_KEY = b'XML:com.adobe.xmp'
 
@@ -91,17 +92,18 @@ def parse(xml):
 
 
 def about(xml):
-    """(popis, datum vzniku) z paketu XMP; datum může být i jen rok nebo rok a měsíc."""
+    """(popis, datum vzniku) z paketu XMP; datum může být i jen rok nebo rok a měsíc. Popis z ACDSee má svoje vlastní pole."""
     try:
         root = ET.fromstring(_strip(xml.decode('utf-8', 'replace') if isinstance(xml, bytes) else xml or ''))
     except ET.ParseError:
         return '', ''
-    text, created = '', ''
+    text, own, created = '', '', ''
     for d in root.iter(q('rdf', 'Description')):
         lines = {li.get(LANG, ''): (li.text or '').strip() for li in d.iterfind(f"{q('dc', 'description')}/*/{q('rdf', 'li')}")}
         text = text or lines.get('x-default') or next(iter(lines.values()), '')
+        own = own or d.get(ACDSEE) or d.findtext(ACDSEE) or ''
         created = created or d.get(DATE) or d.findtext(DATE) or ''
-    return text, created.strip()
+    return text or own.strip(), created.strip()
 
 
 def _canon_label(lab):

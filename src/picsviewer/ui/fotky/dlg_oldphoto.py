@@ -1,18 +1,16 @@
 """Okno Digitalizace starých fotek: na skenech najde fotky, rámečky nechá opravit a uloží narovnané výřezy.
 
 Sken se nikdy nemění. Výsledky jdou vedle něj (Sken_foto01.png…) nebo do _PicsViewer\\_output a jde je vrátit Zpět. Plátno
-s rámečky je `oldphotoview`, jejich úpravy `oldphotoedit`, ukládání `oldphotosave`, práce na pozadí `oldphotojob`, rámečky
-z minula drží `core.fotopamet`.
+s rámečky je `oldphotoview`, jejich úpravy `oldphotoedit`, popis a datum `oldphototext`, seznamy po stranách `oldphotolist`,
+ukládání `oldphotosave`, práce na pozadí `oldphotojob`, rámečky z minula drží `core.fotopamet`.
 """
 import os
-from dataclasses import replace
 
-from PySide6.QtCore import QRect, QSize, Qt, QTimer
-from PySide6.QtGui import QIcon, QPainter, QPixmap
-from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QFormLayout, QFrame, QHBoxLayout, QLabel, QListWidget, QListWidgetItem, QMenu,
-                               QMessageBox, QProgressBar, QPushButton, QSplitter, QToolButton, QVBoxLayout, QWidget)
+from PySide6.QtCore import QSize, Qt, QTimer
+from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QFormLayout, QFrame, QHBoxLayout, QLabel, QListWidget, QMenu, QMessageBox,
+                               QProgressBar, QPushButton, QSplitter, QToolButton, QVBoxLayout, QWidget)
 
-from ...core import fotopamet, oldphoto
+from ...core import fotopamet
 from ...core.vektor import fmt, many
 from ...settings import SCHEMA
 from .. import keys
@@ -22,15 +20,17 @@ from ..winsize import WORK, fit
 from ..zoomview import STEP
 from .curtain import Curtain
 from .oldphotoedit import FrameEdits
-from .oldphotojob import AheadJob, OpenJob, Options, Preview, Sheet, dpi_of, screen
+from .oldphotojob import AheadJob, OpenJob, Options, Preview, Sheet, dpi_of
+from .oldphotolist import Lists
 from .oldphotosave import FOTKA, Saving
+from .oldphototext import Describing
 from .oldphotoview import FrameView
 
 KE_KONTROLE = ('fotku ke kontrole', 'fotky ke kontrole', 'fotek ke kontrole')
 LEVELS = 7                                                       # kolikrát hledání ukáže návrhy (ukazatel průběhu)
 
 
-class OldPhotoDialog(FrameEdits, Saving, QDialog):
+class OldPhotoDialog(FrameEdits, Describing, Lists, Saving, QDialog):
     def __init__(self, win, entries, note=''):
         super().__init__(win)
         self.win, self.s, self.i, self.note = win, win.s, 0, note
@@ -39,7 +39,7 @@ class OldPhotoDialog(FrameEdits, Saving, QDialog):
         fit(self, *WORK)
         self.memory = fotopamet.Memory(win.paths.backup / fotopamet.FOLDER)
         self.sheets = [Sheet(e) for e in entries]
-        self.pil = self.small = self.opening = self.saving = self.wish = None
+        self.pil = self.small = self.opening = self.saving = self.wish = self.seen = None
         self.jobs, self._icons, self._sums = set(), {}, None
         self._build()
         self._later = QTimer(self, singleShot=True, interval=1200, timeout=self.remember)
@@ -94,7 +94,7 @@ class OldPhotoDialog(FrameEdits, Saving, QDialog):
         keys.attach(self, 'old_photos', {
             'undo': self.btn_undo, 'redo': self.btn_redo, 'new': self.btn_new, 'snap': self.btn_snap, 'out': self.edges['out'],
             'in': self.edges['in'], 'delete': self.btn_del, 'left': self.btn_left, 'right': self.btn_right, 'fit': self.btn_fit,
-            'doubt': self.btn_next, 'prev': self.prev, 'next': self.next, 'save': self.save_btn})
+            'doubt': self.btn_next, 'describe': self.describe, 'prev': self.prev, 'next': self.next, 'save': self.save_btn})
 
     def _top(self):
         row = QHBoxLayout()
@@ -172,6 +172,7 @@ class OldPhotoDialog(FrameEdits, Saving, QDialog):
         lay.addWidget(self.check)
         self.pair = Curtain()
         lay.addWidget(self.pair, 4)
+        lay.addWidget(self._texts())
         form = QFormLayout()
         form.setContentsMargins(0, 0, 0, 0)
         self.sila, self.fmt = self._combo('oldphoto.sila'), self._combo('oldphoto.format')
@@ -421,32 +422,6 @@ class OldPhotoDialog(FrameEdits, Saving, QDialog):
             return text + ' Všechny okraje jsou zřetelné.'
         return text + f' Žlutě {many(len(bad), *KE_KONTROLE)}: {bad[0].doubt}{" (a další)" if len(bad) > 1 else ""}.'
 
-    def _strip(self):
-        """Pás skenů vlevo; u jediného skenu není potřeba."""
-        self.strip.blockSignals(True)
-        self.strip.clear()
-        for s in self.sheets:
-            it = QListWidgetItem()
-            it.setSizeHint(QSize(140, 72))
-            self.strip.addItem(it)
-            self._mark(s)
-        self.strip.setCurrentRow(self.i)
-        self.strip.blockSignals(False)
-        self.strip.setVisible(len(self.sheets) > 1)
-
-    def _mark(self, s):
-        """Řádek skenu v pásu: miniatura, jméno a jak je na tom."""
-        it = self.strip.item(self.sheets.index(s)) if s in self.sheets else None
-        if it is None:
-            return
-        n, done, bad = len(s.frames), sum(f.id in s.saved and not f.on for f in s.frames), len(s.doubts)
-        state = {'ceka': 'hledá se…', 'chyba': 'nejde otevřít'}.get(s.state) or '\n'.join(t for t in (
-            many(n, *FOTKA) + (' ✓' if done == n > 0 else ''), f'{bad} ke kontrole' if bad else '', f'uloženo {done} z {n}' if 0 < done < n else '') if t)
-        it.setText(f'{s.name}\n{state}')
-        it.setToolTip(s.error or s.entry.real)
-        it.setForeground(Qt.GlobalColor.red if s.state == 'chyba' else self.palette().text().color())
-        it.setIcon(_tile(s.thumb, self.strip.iconSize(), self.devicePixelRatioF()))
-
     def _refresh(self):
         """Seznam fotek, tlačítka a texty podle otevřeného skenu."""
         s, v = self.sheet, self.view
@@ -458,7 +433,7 @@ class OldPhotoDialog(FrameEdits, Saving, QDialog):
         self.btn_redo.setEnabled(s.pos < len(s.steps) - 1)
         for b, on in ((self.btn_new, loaded), (self.btn_snap, f is not None and v.scene is not None), (self.btn_del, f is not None),
                       (self.btn_left, bool(s.frames)), (self.btn_right, bool(s.frames)),
-                      (self.btn_again, bool(s.auto) and s.auto != s.frames)):
+                      (self.btn_again, s.moved)):
             b.setEnabled(on)
         n, every = len(s.chosen), sum(len(q.chosen) for q in self.sheets)
         waits = [q for q in self.sheets if q.state == 'ceka']
@@ -479,53 +454,13 @@ class OldPhotoDialog(FrameEdits, Saving, QDialog):
             text = f'{f.doubt[0].upper()}{f.doubt[1:]}.'
         self.check_text.setText(text)
         self.btn_ok.setEnabled(f is not None and f.on and bool(f.doubt))
+        self._show_texts(f)
         many_ = f' ({self.i + 1}/{len(self.sheets)})' if len(self.sheets) > 1 else ''
         self.setWindowTitle(f'Digitalizace starých fotek – {s.name}{many_}')
         self.strip.blockSignals(True)
         self.strip.setCurrentRow(self.i)
         self.strip.blockSignals(False)
         self._look()
-
-    def _rows(self):
-        s, box = self.sheet, self.list
-        box.blockSignals(True)
-        box.clear()
-        for n, f in enumerate(s.frames, 1):
-            w, h = f.size
-            text = f'{n}.  {w} × {h} bodů' + (f' ({fmt(w / s.dpi * 2.54, 1)} × {fmt(h / s.dpi * 2.54, 1)} cm)' if s.dpi else '')
-            q = s.saved.get(f.id)
-            if q is not None and f.id in self.view.saved:
-                more = ('upraveno od uložení: ' if (f.quad, f.turn) != (q.frame.quad, q.frame.turn) else 'uloženo: ') + os.path.basename(q.path)
-            else:
-                more = f.doubt or ('upraveno ručně' if f.hand else f'natočeno {fmt(f.angle, 1)}°' if abs(f.angle) >= .1 else 'rovně')
-            it = QListWidgetItem(self._icon(f), f'{text}\n{more}')
-            it.setFlags(it.flags() | Qt.ItemFlag.ItemIsUserCheckable)
-            it.setCheckState(Qt.CheckState.Checked if f.on else Qt.CheckState.Unchecked)
-            it.setData(Qt.ItemDataRole.UserRole, f.id)
-            box.addItem(it)
-            if f.id == self.view.sel:
-                box.setCurrentItem(it)
-        box.blockSignals(False)
-        n, on = len(s.frames), len(s.chosen)
-        self.title.setText(f'Uložit {on} z {n}' if n else 'Fotky na skenu')
-        self.title.setEnabled(n > 0)
-        self.title.setCheckState(Qt.CheckState.Checked if n and on == n else Qt.CheckState.PartiallyChecked if on else Qt.CheckState.Unchecked)
-        have = dict.fromkeys((self.view.color(f).name(), self.view.meaning(f)) for f in s.frames)
-        self.legend.setText(' &nbsp; '.join(f'<span style="color:{c}">■</span>&nbsp;{t.replace(" ", "&nbsp;")}' for c, t in have))
-        self.legend.setVisible(bool(have))
-
-    def _icon(self, f):
-        """Miniatura výřezu s barvou rámečku; počítá se ze zmenšeného skenu."""
-        if self.small is None:
-            return QIcon()
-        color = self.view.color(f)
-        key = f.quad, f.turn, color.name()
-        if key not in self._icons:
-            from PIL import ImageOps
-            k = self.small.width / self.sheet.size[0]
-            im = oldphoto.extract(self.small, replace(f, quad=tuple((x * k, y * k) for x, y in f.quad)), 52).convert('RGB')
-            self._icons[key] = _tile(screen(ImageOps.expand(im, 3, color.getRgb()[:3])), self.list.iconSize(), self.devicePixelRatioF())
-        return self._icons[key]
 
     # ---------- konec ----------
     def remember(self):
@@ -569,21 +504,3 @@ class OldPhotoDialog(FrameEdits, Saving, QDialog):
         """Křížek dělá totéž co Zavřít."""
         ev.ignore()
         self.done(0)
-
-
-def _tile(img, size, dpr):
-    """Miniatura uprostřed stejně velkého políčka: texty v seznamu jsou pod sebou a výběr obrázek nepřebarví."""
-    pm = QPixmap(size * dpr)
-    pm.fill(Qt.GlobalColor.transparent)
-    if img is not None:
-        k = min(1.0, pm.width() / img.width(), pm.height() / img.height())
-        box = QRect(0, 0, max(1, round(img.width() * k)), max(1, round(img.height() * k)))
-        box.moveCenter(pm.rect().center())
-        p = QPainter(pm)
-        p.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
-        p.drawImage(box, img)
-        p.end()
-    pm.setDevicePixelRatio(dpr)
-    out = QIcon(pm)
-    out.addPixmap(pm, QIcon.Mode.Selected)
-    return out

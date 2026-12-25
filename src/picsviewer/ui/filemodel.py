@@ -137,8 +137,7 @@ class FileModel(QAbstractTableModel):
         if col == 'mtime':
             return meta.fmt_time(e.mtime)[:16] if e.kind != 'parent' else ''
         if col == 'taken':
-            t = m.get('taken') or ''
-            return f'{t[8:10]}.{t[5:7]}.{t[0:4]} {t[11:16]}' if len(t) >= 16 else t
+            return meta.fmt_taken(m.get('taken') or '')
         if col == 'attrs':
             return ''.join(ch for bit, ch in ((1, 'r'), (2, 'h'), (4, 's'), (0x20, 'a')) if e.attrs & bit)
         if col == 'rating':

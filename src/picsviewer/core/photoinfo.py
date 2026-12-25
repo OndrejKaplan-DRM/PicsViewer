@@ -9,7 +9,7 @@ import struct
 from PIL import Image
 from PIL.TiffImagePlugin import ImageFileDirectory_v2
 
-EXIF_IFD, GPS_IFD, INTEROP, XMP, IPTC = 0x8769, 0x8825, 0xA005, 0x02BC, 0x83BB
+EXIF_IFD, GPS_IFD, INTEROP, XMP, IPTC, USER_COMMENT = 0x8769, 0x8825, 0xA005, 0x02BC, 0x83BB, 0x9286
 # popisné značky TIFF: název, popis, výrobce, přístroj, natočení, strana, program, datum, autor, počítač, práva,
 # hvězdičky a texty z Průzkumníku (0x4746, 0x4749, 0x9C9B až 0x9C9F), IPTC
 TIFF_TAGS = (0x010D, 0x010E, 0x010F, 0x0110, 0x0112, 0x011D, 0x0131, 0x0132, 0x013B, 0x013C, 0x8298,
@@ -49,20 +49,25 @@ def text(value, tag=0):
         return '' if value is None else str(value)
     if 0x9C9B <= tag <= 0x9C9F:
         return value.decode('utf-16-le', 'replace').split('\0')[0].strip()
+    if tag == USER_COMMENT and value[:8] in (b'UNICODE\0', b'ASCII\0\0\0', bytes(8)):
+        kind, value = value[:7], value[8:]
+        if kind == b'UNICODE':                             # pořadí bajtů si každý program volí sám
+            high_first = value[::2].count(0) > value[1::2].count(0)
+            return value.decode('utf-16-be' if high_first else 'utf-16-le', 'replace').strip('\0 ')
     try:
         return value.decode('utf-8').strip('\0 ')
     except UnicodeDecodeError:
         return value.decode('cp1250', 'replace').strip('\0 ')
 
 
-def iptc_caption(im):
-    """Popisek IPTC (ukládal ho třeba starší ACDSee) otevřeného souboru JPEG nebo TIFF, jinak prázdný."""
+def iptc(im):
+    """Údaje IPTC otevřeného souboru JPEG nebo TIFF: {číslo pole: [texty]}."""
     from PIL import IptcImagePlugin
     try:
-        found = (IptcImagePlugin.getiptcinfo(im) or {}).get((2, 120))
+        found = IptcImagePlugin.getiptcinfo(im) or {}
     except Exception:   # noqa: BLE001 – poškozený blok IPTC nesmí shodit kartu Informace
-        return ''
-    return text(found[0] if isinstance(found, list) else found)
+        return {}
+    return {field: [text(v) for v in (value if isinstance(value, list) else [value])] for (part, field), value in found.items() if part == 2}
 
 
 # ---------- čtení ----------

@@ -6,7 +6,8 @@
 3. `extract(pil, frame)` narovná výřez na obdélník a otočí ho tak, jak má fotka stát.
 4. `restore(pil, sila)` je konzervativní: úrovně po kanálech s ořezem 0,3–1 % (vybledlé barvy, barevný nádech), mírná gama,
    volitelně jemné odšumění. Nic se nevymýšlí (žádné doostřování ani kolorování).
-5. `save` píše PNG a TIFF bezztrátově, JPEG 95 % bez podvzorkování barev; hustotu bodů a barevný profil vezme ze skenu.
+5. `save` píše PNG a TIFF bezztrátově, JPEG 95 % bez podvzorkování barev; hustotu bodů a barevný profil vezme ze skenu. Popis
+   a datum, které uživatel k fotce napsal, jdou přímo do souboru (`popis`).
 """
 import itertools
 import math
@@ -55,6 +56,8 @@ class Frame:
     on: bool = True                           # uložit
     whole: bool = False                       # celý sken: žádnou fotku menší než sken program nenašel
     hand: bool = False                        # rámeček upravil nebo nakreslil uživatel
+    who: str = ''                             # kdo a co na fotce je
+    when: str = ''                            # kdy vznikla, tak jak to uživatel napsal („léto 1974“)
     id: int = field(default_factory=lambda: next(_ids))
 
     # ----- co o něm říct
@@ -64,6 +67,16 @@ class Frame:
         q = self.quad
         w, h = (math.dist(q[0], q[1]) + math.dist(q[3], q[2])) / 2, (math.dist(q[1], q[2]) + math.dist(q[0], q[3])) / 2
         return (round(h), round(w)) if self.turn % 2 else (round(w), round(h))
+
+    @property
+    def place(self):
+        """Co je z rámečku vidět na obrázku; popis a datum na to nemají vliv."""
+        return self.quad, self.turn
+
+    @property
+    def result(self):
+        """Všechno, na čem závisí uložený soubor. Když se to od uložení změní, je co uložit znovu."""
+        return *self.place, self.who, self.when
 
     @property
     def center(self):
@@ -146,6 +159,15 @@ def box(x0, y0, x1, y1):
     """Nový rovný rámeček z tažení myší."""
     x0, x1, y0, y1 = min(x0, x1), max(x0, x1), min(y0, y1), max(y0, y1)
     return Frame(((x0, y0), (x1, y0), (x1, y1), (x0, y1)), hand=True)
+
+
+def described(found, now):
+    """Nově nalezené rámečky převezmou popis a datum od těch, které ležely na stejném místě."""
+    out = []
+    for f in found:
+        old = next((g for g in now if (g.who or g.when) and (g.id == f.id or (f.inside(*g.center) and g.inside(*f.center)))), None)
+        out.append(f if old is None else replace(f, who=old.who, when=old.when))
+    return tuple(out)
 
 
 def in_order(found, size):
@@ -331,10 +353,11 @@ def free_name(scan_path, i, fmt='png', folder=None, page=0):
     return out_name(scan_path, i, fmt, folder, page), i
 
 
-def save(pil, path, fmt='png', src=None):
-    """PNG a TIFF bezztrátově, JPEG 95 % 4:4:4. Hustotu bodů a barevný profil bere z `src` (sken)."""
+def save(pil, path, fmt='png', src=None, about=None):
+    """PNG a TIFF bezztrátově, JPEG 95 % 4:4:4. Hustotu bodů a barevný profil bere z `src` (sken), popis a datum z `about`
+    (viz `popis.facts`)."""
     info = {k: src.info[k] for k in ('dpi', 'icc_profile') if src is not None and src.info.get(k)}
-    pil.info = {**{k: v for k, v in pil.info.items() if k in photoinfo.FACTS}, **info}
+    pil.info = {**{k: v for k, v in pil.info.items() if k in photoinfo.FACTS}, **info, **(about or {})}
     opts = {'jpeg': {'quality': 95, 'subsampling': '4:4:4'}, 'tiff': {'compression': 'tiff_lzw'}}.get(fmt, {})
     saveimg.save(pil, path, FORMATY[fmt][0], opts)
     return path

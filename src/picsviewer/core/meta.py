@@ -55,6 +55,12 @@ def fmt_time(ts) -> str:
     return datetime.datetime.fromtimestamp(ts).strftime('%d.%m.%Y %H:%M:%S')
 
 
+def fmt_taken(taken) -> str:
+    """Datum z `imageio.exif_taken` pro člověka: „24.12.2024 18:05“, u staré fotky jen to, co je známé („červenec 1974“)."""
+    day, _, sure = taken.partition('|')
+    return sure or (f'{day[8:10]}.{day[5:7]}.{day[0:4]} {day[11:16]}' if len(day) >= 16 else day)
+
+
 def _ratio(w, h):
     import math
     g = math.gcd(w, h) or 1
@@ -189,8 +195,10 @@ EXIF_MAIN = [  # (ifd, tag, popisek)
     (0x8769, 0x8827, 'ISO'), (0x8769, 0x920A, 'Ohnisková vzdálenost'), (0x8769, 0xA405, 'Ekvivalent 35 mm'),
     (0x8769, 0x9204, 'Korekce expozice'), (0x8769, 0x9209, 'Blesk'), (0x8769, 0xA403, 'Vyvážení bílé'),
     (0x8769, 0x9207, 'Měření'), (0x8769, 0x8822, 'Program expozice'), (0, 0x0112, 'Orientace'),
-    (0, 0x0131, 'Software'), (0, 0x013B, 'Autor'), (0, 0x8298, 'Copyright'), (0, 0x010E, 'Popis'),
+    (0, 0x0131, 'Software'), (0, 0x013B, 'Autor'), (0, 0x8298, 'Copyright'),
 ]
+IPTC_MAIN = {5: 'Název', 105: 'Nadpis', 120: 'Popis', 25: 'Klíčová slova', 80: 'Autor', 55: 'Datum vzniku', 92: 'Místo', 90: 'Město',
+             101: 'Země', 116: 'Copyright'}
 ORIENT = {1: 'normální', 2: 'zrcadleno', 3: 'otočeno 180°', 4: 'překlopeno svisle', 5: 'transpozice',
           6: 'otočit o 90° doprava', 7: 'transverze', 8: 'otočit o 90° doleva'}
 
@@ -219,9 +227,18 @@ def _exif_val(tag, v):
             return d.strftime('%d.%m.%Y %H:%M:%S')
     except (TypeError, ValueError, ZeroDivisionError):
         pass
-    if isinstance(v, bytes):
-        return v[:60].decode('latin-1', 'replace').strip('\x00 ')
-    return str(v).strip('\x00 ')
+    return readable(v, tag)
+
+
+def readable(v, tag=0):
+    """Text s háčky, i když ho zapsal jiný program; krátká čísla jako čísla a o dlouhých datech jen to, jak jsou velká."""
+    if not isinstance(v, (str, bytes, bytearray)):
+        return str(v)
+    from . import photoinfo
+    text = photoinfo.text(bytes(v) if isinstance(v, bytearray) else v, tag)
+    if all(c.isprintable() or c in '\r\n\t' for c in text):
+        return text
+    return ' '.join(map(str, v)) if isinstance(v, (bytes, bytearray)) and len(v) <= 16 else f'({len(v)} B dat)'
 
 
 def exif_sections(im: Image.Image):
@@ -248,8 +265,9 @@ def exif_sections(im: Image.Image):
         for tag, v in ifds.get(ifd, {}).items():
             if tag in (0x8769, 0x8825, 0x927C, 0x02BC):   # ukazatele, MakerNote, XMP
                 continue
-            name = ExifTags.TAGS.get(tag, f'0x{tag:04X}')
-            every.append((name, _exif_val(tag, v)[:200]))
+            shown = _exif_val(tag, v)[:200] if tag != 0x83BB else ''                                    # IPTC má vlastní řádky
+            if shown:
+                every.append((ExifTags.TAGS.get(tag, f'0x{tag:04X}'), shown))
     return main, gps, every
 
 
@@ -277,22 +295,41 @@ def gps_rows(g):
     return rows
 
 
+def about_rows(im):
+    """Popis fotky a její datum, když je známý jen den, měsíc nebo rok: (řádky, jestli datum v EXIF nahrazují)."""
+    from . import popis
+    text, sure = popis.read(im)
+    day = photo_day(im)
+    if sure and day and sure != day:
+        sure += f' (den není známý, fotka se řadí jako {day})'
+    return [(k, v) for k, v in (('Text', text), ('Datum', sure)) if v], bool(sure)
+
+
+def photo_day(im):
+    """Den pořízení z EXIF bez nul navíc: „1. 7. 1974“."""
+    from . import imageio
+    t = imageio.exif_taken(im)[:10]
+    return f'{int(t[8:10])}. {int(t[5:7])}. {t[:4]}' if t.replace(':', '').isdigit() and len(t) == 10 else ''
+
+
 def other_metadata(im: Image.Image):
-    rows = []
+    from . import photoinfo
+    rows = [('IPTC – ' + IPTC_MAIN[k], ', '.join(v)) for k, v in photoinfo.iptc(im).items() if k in IPTC_MAIN and any(v)]
     for k, v in (im.info or {}).items():
         if k in ('icc_profile', 'exif', 'dpi', 'transparency', 'duration', 'loop', 'progressive', 'progression',
                  'jfif', 'jfif_version', 'jfif_unit', 'jfif_density', 'adobe', 'adobe_transform', 'compression',
-                 'gamma', 'interlace', 'background', 'version', 'extension', 'bits', 'srgb', 'chromaticity'):
+                 'gamma', 'interlace', 'background', 'version', 'extension', 'bits', 'srgb', 'chromaticity',
+                 'photoshop', 'resolution', 'Raw profile type iptc', 'Raw profile type 8bim', *photoinfo.KEEP):
             continue
-        if k == 'xmp':
+        if k == photoinfo.XMP_TEXT and 'xmp' in im.info:
+            continue
+        if k in ('xmp', photoinfo.XMP_TEXT):
             s = v.decode('utf-8', 'replace') if isinstance(v, bytes) else str(v)
             rows.append(('XMP', f'{len(s)} znaků'))
             continue
-        if isinstance(v, (bytes, bytearray)):
-            v = v[:300].decode('utf-8', 'replace')
-        s = str(v)
+        s = readable(v)
         if s:
-            rows.append((str(k), s[:2000]))
+            rows.append(({'comment': 'Komentář'}.get(k, str(k)), s[:2000]))
     return rows
 
 
@@ -347,7 +384,11 @@ def gather(entry: vfs.Entry, doc=None, pil=None, shown=None):
         sections.append(('Obrázek', image_section(pil, doc, shown)))
         if entry.fmt is not None and entry.fmt.cat == 'image':
             sections.append(('Původ (AI)', ai_rows(entry)))
+        about, dated = about_rows(pil)
+        if about:
+            sections.insert(1, ('Popis', about))
         main, gps, every = exif_sections(pil)
+        main = [row for row in main if not (dated and row[0] == 'Pořízeno')]
         if main:
             sections.append(('Fotoaparát (EXIF)', main))
         if gps:

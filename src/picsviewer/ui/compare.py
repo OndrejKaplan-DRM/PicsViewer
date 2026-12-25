@@ -58,7 +58,7 @@ class Pane(QFrame):
         w, h = self.pil.size
         px = f'{w} × {h} px' + (' <span style="color:#2e7d32">▲ nejvíc</span>' if w * h == best_px else '')
         sz = meta.short_size(e.size) + (' <span style="color:#2e7d32">▲</span>' if e.size == best_size else '')
-        when = self.taken or meta.fmt_time(e.mtime)
+        when = meta.fmt_taken(self.taken) or meta.fmt_time(e.mtime)
         self.head.setText(f'<b>{e.name}</b><br>{px} · {sz} · {e.fmt.name if e.fmt else ""}<br>'
                           f'<span style="color:#666">{when} · {os.path.dirname(e.real)}</span>')
 

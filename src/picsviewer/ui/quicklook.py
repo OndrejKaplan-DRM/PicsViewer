@@ -141,7 +141,7 @@ class QuickLook(QObject):
         m = self.win.browser.model.meta.get(e.vpath, {})
         w, h = dims or (m.get('w'), m.get('h'))
         parts = [f'{w} × {h} px' if w else '', meta.short_size(e.size), e.fmt.name if e.fmt else '',
-                 m.get('taken') or meta.fmt_time(e.mtime)]
+                 meta.fmt_taken(m.get('taken') or '') or meta.fmt_time(e.mtime)]
         ai = m.get('ai', 0)
         text = '   ·   '.join(x for x in parts if x)
         if ai >= 3:

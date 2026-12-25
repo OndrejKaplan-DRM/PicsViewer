@@ -1,7 +1,6 @@
 """Úpravy rámečků v okně Staré fotky: kroky Zpět, nástroje, schvalování žlutých, nabídka pravého tlačítka a náhled PŘED a PO."""
 from dataclasses import replace
 
-from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QMenu
 
 from ...core import oldphoto
@@ -37,17 +36,6 @@ class FrameEdits:
 
     def _picked(self, fid):
         self._refresh()
-
-    def _row(self, r):
-        it = self.list.item(r)
-        if it is not None:
-            self.view.select(it.data(Qt.ItemDataRole.UserRole))
-
-    def _ticked(self, it):
-        fid = it.data(Qt.ItemDataRole.UserRole)
-        self.sheet.tick(fid, it.checkState() == Qt.CheckState.Checked)
-        self.view.set_frames(self.sheet.frames, fid)
-        self._changed()
 
     def new_frame(self):
         self.view.cancel()
@@ -98,7 +86,7 @@ class FrameEdits:
     def again(self):
         s = self.sheet
         self.view.sel = 0
-        self._stepped('Nové hledání', s.auto, False)
+        self._stepped('Nové hledání', oldphoto.described(s.auto, s.frames), False)
         self._first()
 
     def _asked(self, x, y):
@@ -174,30 +162,26 @@ class FrameEdits:
         m.addAction(keys.labelled('Celý sken', 'old_photos', 'fit'), v.fit)
         m.exec(where)
 
-    def tick_all(self, on):
-        """Zaškrtne, nebo odškrtne všechny fotky na skenu."""
-        for f in self.sheet.frames:
-            self.sheet.tick(f.id, on)
-        self.view.set_frames(self.sheet.frames)
-        self._changed()
-
     # ---------- náhled ----------
     def _look(self):
         f = self.view.frame()
         if f is None or self.pil is None:
+            self.seen = None
             self.pair.show_pair(None, note='Vyberte rámeček: tady bude fotka PŘED a PO.' if self.pil is not None else '')
             return
-        self.preview.ask((self.sheet, f, self.options()), self.pil, f, self.options())
+        key = self.sheet, f.place, self.options()
+        if key != self.seen:                                     # psaní popisu ani zaškrtnutí náhled nemění
+            self.seen = key
+            self.preview.ask(key, self.pil, f, self.options())
 
     def _dragged(self, ghost):
+        self.seen = None
         if ghost is None:
             self._look()
         elif min(ghost.size) > oldphoto.SMALL:
-            self.preview.ask((self.sheet, ghost, None), self.pil, ghost, self.options(), quick=True)
+            self.preview.ask((self.sheet, ghost.place, None), self.pil, ghost, self.options(), quick=True)
 
     def _previewed(self, key, a, b, rim):
-        s, f, opt = key
-        if a is None:
-            self.pair.show_pair(None, note=rim)
-        elif s is self.sheet and (opt is None and self.view.ghost is not None or f == self.view.frame() and opt == self.options()):
-            self.pair.show_pair(a, b, rim)
+        """Náhled z vlákna. `self.seen` = na co se okno ptalo naposled; během tažení platí každý, i o kousek starší."""
+        if key == self.seen or (key[0] is self.sheet and key[2] is None and self.view.ghost is not None):
+            self.pair.show_pair(a, b, rim) if a is not None else self.pair.show_pair(None, note=rim)

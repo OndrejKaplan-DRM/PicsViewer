@@ -80,8 +80,7 @@ class SheetSource:
         return hit
 
     def lines(self, e, m, mode):
-        t = m.get('taken') or ''
-        date = f'{t[8:10]}.{t[5:7]}.{t[0:4]} {t[11:16]}' if len(t) >= 16 else meta.fmt_time(e.mtime)[:16]
+        date = meta.fmt_taken(m.get('taken') or '') or meta.fmt_time(e.mtime)[:16]
         if mode == 'name':
             return [e.name]
         if mode == 'name_date':

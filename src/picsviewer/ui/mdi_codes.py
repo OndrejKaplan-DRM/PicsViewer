@@ -5,6 +5,7 @@ CODES = {
     'arrow-left': 0xF004D,
     'arrow-right': 0xF0054,
     'brightness-6': 0xF00DF,
+    'chevron-down': 0xF0140,
     'chevron-left': 0xF0141,
     'chevron-right': 0xF0142,
     'cog-outline': 0xF08BB,

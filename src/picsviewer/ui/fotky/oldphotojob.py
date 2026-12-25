@@ -12,7 +12,7 @@ from dataclasses import replace
 from PIL import Image
 from PySide6.QtCore import QThread, Signal
 
-from ...core import imageio, oldphoto, ops, safeio
+from ...core import imageio, oldphoto, ops, popis, safeio
 from ...core.fotopamet import Saved, target
 from ..thumbloader import pil_to_qimage
 
@@ -28,7 +28,7 @@ class Sheet:
         self.state, self.error = 'ceka', ''                      # ceka | hotovo | chyba
         self.size, self.dpi, self.thumb = (0, 0), 0.0, None
         self.steps, self.pos, self.auto = [('', ())], 0, ()      # auto = co našel program
-        self.touched, self.saved, self._when, self._kept = False, {}, 0.0, None
+        self.touched, self.saved, self._when, self._typing, self._kept = False, {}, 0.0, None, None
 
     @property
     def name(self):
@@ -46,6 +46,11 @@ class Sheet:
     def chosen(self):
         return [f for f in self.frames if f.on]
 
+    @property
+    def moved(self):
+        """Rámečky leží jinak, než jak je našel program."""
+        return bool(self.auto) and [f.place for f in self.auto] != [f.place for f in self.frames]
+
     # ---------- změny rámečků ----------
     def found(self, frames):
         """Výsledek hledání. Co už uživatel upravil nebo co si program pamatuje, zůstane."""
@@ -59,24 +64,28 @@ class Sheet:
         return True
 
     def set(self, what, frames, merge=False):
-        """Nový krok. Uložená fotka, jejíž rámeček se změnil, se sama znovu zaškrtne."""
+        """Nový krok. `merge` ho spojí s předchozím: True, když přišel hned po něm (šipky), jiná hodnota, dokud se píše do téhož políčka.
+        Uložená fotka, u které se něco změnilo, se sama znovu zaškrtne."""
         now = []
         for f in frames:
             s = self.saved.get(f.id)
             old = next((g for g in self.frames if g.id == f.id), None)
-            if s is not None and old is not None and not f.on and (f.quad, f.turn) != (old.quad, old.turn):
-                f = replace(f, on=(f.quad, f.turn) != (s.frame.quad, s.frame.turn))
+            if s is not None and old is not None and not f.on and f.result != old.result:
+                f = replace(f, on=f.result != s.frame.result)
             now.append(f)
         now = tuple(now)
         if now == self.frames:
             return
-        same = merge and self.pos and self.steps[self.pos][0] == what and time.monotonic() - self._when < 1.5
-        if same:
-            self.steps[self.pos] = what, now
+        same = self.pos and (time.monotonic() - self._when < 1.5 and self.steps[self.pos][0] == what if merge is True else merge and merge == self._typing)
+        if same and now == self.steps[self.pos - 1][1]:          # dopsané a zase smazané: není co vracet
+            del self.steps[self.pos:]
+            self.pos -= 1
+        elif same:
+            self.steps[self.pos:] = [(what, now)]
         else:
             self.steps[self.pos + 1:] = [(what, now)]
             self.pos += 1
-        self.touched, self._when = True, time.monotonic()
+        self.touched, self._when, self._typing = True, time.monotonic(), merge
 
     def tick(self, fid, on):
         """Zaškrtnutí není krok Zpět: platí ve všech krocích."""
@@ -88,8 +97,13 @@ class Sheet:
         if not 0 <= self.pos + by < len(self.steps):
             return ''
         what = self.steps[max(self.pos, self.pos + by)][0]
-        self.pos, self._when = self.pos + by, 0.0
+        self.pos += by
+        self.settle()
         return what
+
+    def settle(self):
+        """Další úprava už bude samostatný krok."""
+        self._when, self._typing = 0.0, None
 
     # ---------- paměť na disku ----------
     def recall(self, memory):
@@ -112,7 +126,7 @@ class Sheet:
         """Fotka uložená: odškrtnout a zapamatovat si, kam šla."""
         self.saved[frame.id] = Saved(path, safeio.stamp(path), frame)
         now = next((f for f in self.frames if f.id == frame.id), None)
-        if now is not None and (now.quad, now.turn) == (frame.quad, frame.turn):
+        if now is not None and now.result == frame.result:
             self.tick(frame.id, False)
         self.touched = True
 
@@ -155,6 +169,11 @@ def dpi_of(pil):
     except (TypeError, ValueError, IndexError, KeyError, SyntaxError, OSError):
         return 0.0
     return d if d > 0 and not shot and 7 <= max(pil.size) / d * 2.54 <= 130 else 0.0
+
+
+def scanned(pil, path):
+    """Kdy sken vznikl: podle EXIF, jinak podle souboru."""
+    return imageio.exif_taken(pil)[:19] or time.strftime('%Y:%m:%d %H:%M:%S', time.localtime(os.path.getmtime(path)))
 
 
 class Job(QThread):
@@ -282,8 +301,9 @@ class SaveJob(Job):
         if folder and not os.path.isdir(folder):
             os.makedirs(folder)
         path, again = target(s.entry.real, i, self.opt.fmt, folder, s.page + 1 if s.pages > 1 else 0, s.saved.get(f.id))
+        about = popis.facts(f.who, f.when, scanned(pil, s.entry.real))
         self.rec.will_write(path)
-        oldphoto.save(out, path, self.opt.fmt, pil)
+        oldphoto.save(out, path, self.opt.fmt, pil, about)
         self.saved.emit(s, f, path, again)
 
     def _tell(self, part, say):

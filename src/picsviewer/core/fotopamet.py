@@ -104,12 +104,13 @@ def _unpack(raw, path):
 
 
 def _row(f):
+    texts = {k: v for k, v in (('popis', f.who), ('kdy', f.when)) if v}
     return {'rohy': [[round(v, 2) for v in p] for p in f.quad], 'jistota': [round(s, 3) for s in f.sides], 'otoceni': f.turn,
-            'ulozit': f.on, 'cely': f.whole, 'rucne': f.hand}
+            'ulozit': f.on, 'cely': f.whole, 'rucne': f.hand, **texts}
 
 
 def _frame(r, fid=None):
-    more = {} if fid is None else {'id': fid}
+    more = {'who': str(r.get('popis', '')), 'when': str(r.get('kdy', '')), **({} if fid is None else {'id': fid})}
     quad, sides = tuple((float(x), float(y)) for x, y in r['rohy']), tuple(float(s) for s in r['jistota'])
     if len(quad) != 4 or len(sides) != 4:
         raise ValueError('rámeček nemá čtyři rohy')

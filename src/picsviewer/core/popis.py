@@ -14,6 +14,7 @@ from PIL import Image
 
 from . import photoinfo, xmpmeta
 
+NOON = '12:00:00'                                                 # hodina, kterou program doplní ke dni
 OLDEST, LONGEST = 1826, 500                                       # rok nejstarší fotografie; nejdelší text jednoho políčka
 MONTHS = ('led(?:en|na|nu)', 'unora?u?', 'brez(?:en|na|nu)', 'dub(?:en|na|nu)', 'kvet(?:en|na|nu)', 'cerv(?:en|na|nu)', 'cerven(?:ec|ce|ci)',
           'srp(?:en|na|nu)', 'zari', 'rij(?:en|na|nu)', 'listopadu?', 'prosin(?:ec|ce|ci)')
@@ -27,7 +28,9 @@ TENS = {'dvacat': 20, 'tricat': 30, 'ctyricat': 40, 'padesat': 50, 'sedesat': 60
 PARTS = (('zacat|pocat', 0), ('polovin|pulk', 5), ('konec|konce|koncem', 8))
 SEP, YEAR = r'\s*[./-]\s*', r'(?<!\d)(1[89]\d\d|20\d\d)(?!\d)'
 FROM_TO = r'(?<!\d)(\d{1,2})\s*\.?(?:\s*(\d{1,2})\s*\.(?:\s*(\d{4}))?)?\s*-\s*\d{1,2}\s*\.\s*(\d{1,2})\s*\.\s*(\d{4})(?!\d)'
-JUNK = re.compile(r'digital camera|^sony dsc|^dcim|exif_jpeg|jpeg_picture|^default$|^untitled$|^image description$', re.I)
+# co si do popisu píšou foťáky a programy samy
+JUNK = re.compile(r'digital camera|^sony dsc|^dcim|exif_jpeg|jpeg_picture|^default$|^untitled$|^image description$|jpeg|quality ?=|created with|'
+                  r'written by|photoshop|applemark|acd systems|lead tech|^lavc|ulead|software|https?://', re.I)
 
 
 @dataclass(frozen=True)
@@ -42,7 +45,7 @@ class When:
     @property
     def exif(self):
         """Poledne: posun časového pásma v jiném programu pak nezmění den ani rok."""
-        return f'{self.year:04d}:{self.place[0]:02d}:{self.place[1]:02d} 12:00:00'
+        return f'{self.year:04d}:{self.place[0]:02d}:{self.place[1]:02d} {NOON}'
 
     @property
     def iso(self):
@@ -158,7 +161,7 @@ def _decade(t):
 def caption(who, text):
     """Popis do souboru. Datum v něm je, jen když ho strojový údaj neumí vyjádřit přesně („léto 1974“) nebo text říká něco navíc."""
     who, text = tidy(who), tidy(text)
-    w, _why = when(text)
+    w = when(text)[0]
     if not text or (w is not None and w.day and w.plain) or _plain(text) in _plain(who):
         return who
     return f'{who}, {text}' if who else text
@@ -173,7 +176,7 @@ XMP_TEXT = '<dc:description><rdf:Alt><rdf:li xml:lang="x-default">{}</rdf:li></r
 
 def facts(who, text, scanned=''):
     """Údaje do `Image.info` nového souboru: EXIF (čte ho Průzkumník i foťákové programy) a XMP. Prázdné, když není co zapsat."""
-    about, (w, _why) = caption(who, text), when(text)
+    about, w = caption(who, text), when(text)[0]
     if not about and w is None:
         return {}
     ex = Image.Exif()
@@ -184,26 +187,40 @@ def facts(who, text, scanned=''):
         ex[0x9C9B] = about.encode('utf-16-le', 'ignore') + b'\0\0'                 # název v Průzkumníku, háčky v něm čte spolehlivě
     if w is not None:
         part[0x9003] = w.exif
-    if scanned:
-        part[0x9004] = scanned
+        if scanned:                                               # samotné datum skenu by Průzkumník ukázal jako datum fotky
+            part[0x9004] = scanned
     packet = XMP.format(date=f' photoshop:DateCreated={quoteattr(w.iso)}' if w else '', text=XMP_TEXT.format(escape(about)) if about else '')
     return {'exif': photoinfo.exif_bytes(ex), 'xmp': packet.encode('utf-8', 'ignore')}
 
 
 # ---------- čtení ----------
 def read(im):
-    """(popis, datum tak přesně, jak je známé) z otevřeného obrázku: XMP, EXIF, IPTC. Datum jen tehdy, když den známý není."""
-    packet = im.info.get('xmp') or im.info.get(photoinfo.XMP_TEXT) or ''
-    text, created = xmpmeta.about(packet)
+    """(popis, datum tak přesně, jak je známé) z otevřeného obrázku, ať ho popsal jakýkoli program: XMP, EXIF, IPTC."""
+    text, created = xmpmeta.about(_packet(im))
     ex = photoinfo.exif_of(im)
+    part = ex.get_ifd(photoinfo.EXIF_IFD)
     if not text:
-        text = next((t for t in (photoinfo.text(ex.get(tag), tag) for tag in (0x010E, 0x9C9B, 0x9C9C)) if t and not JUNK.search(t)), '')
-    return text or photoinfo.iptc_caption(im), partly(created)
+        tags = [(ex.get(tag), tag) for tag in (0x010E, 0x9C9B, 0x9C9C)] + [(part.get(photoinfo.USER_COMMENT), photoinfo.USER_COMMENT)]
+        found = [photoinfo.text(*pair) for pair in tags] + photoinfo.iptc(im).get(120, []) + [photoinfo.text(im.info.get('comment'))]
+        text = next((t for t in found if t and '\ufffd' not in t and not re.search(r'[\x00-\x08\x0e-\x1f]', t) and not JUNK.search(t)), '')
+    return text, known(created, photoinfo.text(part.get(0x9003)))
 
 
-def partly(created):
-    """„1974“ → „1974“, „1974-07“ → „červenec 1974“; úplné datum → ''."""
-    m = re.fullmatch(r'(\d{4})(?:-(\d\d))?', created or '')
-    if not m or (m[2] and not 1 <= int(m[2]) <= 12):
+def _packet(im):
+    return im.info.get('xmp') or im.info.get(photoinfo.XMP_TEXT) or ''
+
+
+def known(created, taken):
+    """Co je z data opravdu známé: „1974“, „červenec 1974“ nebo „24. 12. 1968“. Prázdné, když EXIF říká i hodinu nebo jiný den."""
+    m = re.fullmatch(r'(\d{4})(?:-(\d\d))?(?:-(\d\d))?', created)
+    if not m or not 1 <= int(m[2] or 1) <= 12 or (taken and taken[:19] != taken[:11] + NOON) or not taken.startswith(created.replace('-', ':')[:len(taken)]):
         return ''
-    return f'{MONTH_NAMES[int(m[2]) - 1]} {m[1]}' if m[2] else m[1]
+    return f'{int(m[3])}. {int(m[2])}. {m[1]}' if m[3] else f'{MONTH_NAMES[int(m[2]) - 1]} {m[1]}' if m[2] else m[1]
+
+
+def taken(im):
+    """Datum pořízení pro seznam: hodnota z EXIF, za svislou čarou to, co je z ní opravdu známé."""
+    ex = im.getexif()
+    day = photoinfo.text(ex.get_ifd(photoinfo.EXIF_IFD).get(0x9003) or ex.get(0x0132))
+    sure = known(xmpmeta.about(_packet(im))[1], day) if day.endswith(NOON) else ''
+    return f'{day}|{sure}' if sure else day
