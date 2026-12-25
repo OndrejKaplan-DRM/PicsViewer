@@ -3,7 +3,7 @@ import io
 import os
 
 import pytest
-from PIL import Image, ImageChops
+from PIL import Image, ImageChops, ImageFile, ImageStat
 
 from picsviewer import samples
 from picsviewer.actions import ACTIONS, Keymap, norm
@@ -193,6 +193,21 @@ def test_save_matrix_and_meta(tmp_path):
     assert ex.get(0x0110) == 'Model X' and ex.get(0x0112, 1) == 1
     saveimg.save(im, out, 'JPEG', keep_meta=False)
     assert not Image.open(out).getexif().get(0x0110)
+
+
+@pytest.mark.parametrize('mode', ['RGB', 'L', 'CMYK'])
+@pytest.mark.parametrize('opts', [{'quality': 100, 'subsampling': '4:4:4'}, {'quality': 94, 'subsampling': '4:4:4', 'progressive': True}],
+                         ids=['nejvyssi', 'progresivni'])
+def test_zrnita_fotka_jde_ulozit_v_nejvyssi_kvalite(tmp_path, mode, opts):
+    """Optimalizovaný JPEG se zrnité fotce nevešel do paměti, kterou pro něj Pillow odhadl, a uložení skončilo chybou."""
+    bands = [Image.effect_noise((420, 400), 120) for _ in mode] if mode != 'L' else [Image.effect_noise((420, 400), 120)]
+    im = Image.merge(mode, bands) if len(bands) > 1 else bands[0]
+    p, usual = str(tmp_path / 'zrno.jpg'), ImageFile.MAXBLOCK
+    saveimg.save(im, p, 'JPEG', opts)
+    assert ImageFile.MAXBLOCK == usual
+    with Image.open(p) as back:
+        assert ImageStat.Stat(ImageChops.difference(back.convert(mode), im)).mean[0] < 12
+        assert bool(back.info.get('progressive')) == bool(opts.get('progressive'))
 
 
 def test_jpeg_quality_estimate(tmp_path):

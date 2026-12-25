@@ -5,9 +5,10 @@ nebo odstranění metadat a vynulování EXIF Orientation, když už jsou pixely
 """
 import io
 import os
+import threading
 from contextlib import contextmanager
 
-from PIL import Image
+from PIL import Image, ImageFile
 
 from . import activity, formatdb, ops, photoinfo, safeio
 from .imageio import ensure_plugins
@@ -132,12 +133,38 @@ def prepare(im: Image.Image, writer: str, keep_meta=True, pixels_oriented=True):
     return out, extra
 
 
+_one_buffer = threading.Lock()
+
+
+def _save_to(buf, im, writer, params):
+    """Zapíše obrázek do paměti, i zrnitou fotku v nejvyšší kvalitě JPEG.
+
+    Optimalizovaný a progresivní JPEG vyrobí libjpeg jen vcelku. Pillow mu místo odhaduje podle počtu bodů, zrnitá fotka
+    se do něj nevejde a uložení skončí chybou. Druhý pokus dostane místa tolik, že stačí vždycky.
+    """
+    try:
+        im.save(buf, writer, **params)
+        return
+    except OSError:
+        if writer != 'JPEG':
+            raise
+    buf.seek(0)
+    buf.truncate()
+    with _one_buffer:
+        usual = ImageFile.MAXBLOCK
+        ImageFile.MAXBLOCK = max(usual, im.width * im.height * len(im.getbands()) * 2 + 1024 * 1024)
+        try:
+            im.save(buf, writer, **params)
+        finally:
+            ImageFile.MAXBLOCK = usual
+
+
 def encode(im: Image.Image, writer: str, opts=None, keep_meta=True, pixels_oriented=True) -> bytes:
     ensure_plugins()
     out, extra = prepare(im, writer, keep_meta, pixels_oriented)
     ifds = extra.pop('ifds', None)
     buf = io.BytesIO()
-    out.save(buf, writer, **(build_params(writer, opts) | extra))
+    _save_to(buf, out, writer, build_params(writer, opts) | extra)
     photoinfo.add_ifds(buf, [ifds])
     return buf.getvalue()
 

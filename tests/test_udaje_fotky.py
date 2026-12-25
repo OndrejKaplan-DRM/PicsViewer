@@ -7,7 +7,7 @@ from PIL import Image, PngImagePlugin
 from PySide6.QtWidgets import QMessageBox
 
 from conftest import pump
-from picsviewer.core import aidetect, batch, imageio, oldphoto, popis, vfs, xmpmeta
+from picsviewer.core import aidetect, batch, formatdb, imageio, oldphoto, photoinfo, popis, saveimg, vfs, xmpmeta
 
 AUTHOR, TITLE = 'Jiří Žák', 'Výlet na Šumavu, příště líp'
 HOW = ['nova_verze', 'pres_original', 'otoceni', 'otoceni_v_seznamu', 'davka']
@@ -58,7 +58,7 @@ def change(win, qapp, tmp_path, monkeypatch):
     def run(path, how):
         if how == 'davka':
             job = batch.BatchJob([vfs.entry_for(path)], out_dir=str(tmp_path / 'vystup'), template='{jmeno}',
-                                 writer={'.jpg': 'JPEG', '.png': 'PNG', '.tif': 'TIFF', '.webp': 'WEBP'}[os.path.splitext(path)[1]])
+                                 writer=formatdb.for_name(path).write)
             os.makedirs(job.out_dir)
             batch.run(job)
             return os.path.join(job.out_dir, os.listdir(job.out_dir)[0])
@@ -148,12 +148,13 @@ XMP = f"""<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="{xmpmeta.RDF}"
 
 
 @pytest.mark.parametrize('how', HOW)
-@pytest.mark.parametrize('ext', ['jpg', 'png', 'webp', 'tif'])
+@pytest.mark.parametrize('ext', ['jpg', 'png', 'webp', 'tif', 'jxl', 'avif', 'heic'])
 def test_xmp_od_jinych_programu(tmp_path, change, how, ext):
-    """Popis, hodnocení, štítky a datum z Lightroomu. Z TIFF je do verze 1.10.0 smazala každá úprava."""
+    """Popis, hodnocení, štítky a datum z Lightroomu. Z TIFF a JPEG XL je do verze 1.10.0 smazala každá úprava."""
+    imageio.ensure_plugins()
     p = str(tmp_path / 'd' / f'a.{ext}')
     os.makedirs(os.path.dirname(p))
-    more = {'jpg': {'xmp': XMP, 'quality': 95}, 'webp': {'xmp': XMP, 'quality': 95}}.get(ext, {})
+    more = {'xmp': XMP, 'quality': 95} if ext not in ('png', 'tif') else {}
     if ext == 'png':
         more['pnginfo'] = PngImagePlugin.PngInfo()
         more['pnginfo'].add_itxt('XML:com.adobe.xmp', XMP.decode())
@@ -196,3 +197,56 @@ def test_popis_stare_fotky_prezije_prevod(tmp_path, fmt):
         assert not errors, errors
         imageio.ensure_plugins()
         assert said(os.path.join(tmp_path, writer, os.listdir(tmp_path / writer)[0])) == said(p), writer
+
+
+# ---------- kde v souboru údaje leží ----------
+def test_hodnoceni_na_konci_velkeho_tiff(tmp_path):
+    """Sbalený TIFF má údaje až za obrazem. Seznam pak hvězdičky ani štítky neukázal a nové hodnocení je zakrylo."""
+    p = str(tmp_path / 'velky.tif')
+    noise = Image.effect_noise((1700, 1500), 90)
+    noise.info['xmp'] = XMP
+    saveimg.save(noise, p, 'TIFF', {'compression': 'tiff_lzw'})
+    with open(p, 'rb') as fh:
+        assert fh.read().find(b'<x:xmpmeta') > aidetect.HEAD_BYTES, 'zkouška potřebuje údaje až za hlavičkou'
+    assert xmpmeta.to_meta(xmpmeta.read(p)) == (4, '', ('rodina',))
+    xmpmeta.write(p, rating=2)
+    assert xmpmeta.to_meta(xmpmeta.read(p)) == (2, '', ('rodina',))
+
+
+def jxl_box(kind, body):
+    return struct.pack('>I', len(body) + 8) + kind + body
+
+
+@pytest.mark.parametrize('packed', [False, True], ids=['volne', 'sbalene'])
+def test_jxl_popis_datum_i_exif(tmp_path, packed):
+    """Program cjxl údaje do JPEG XL balí přes brotli; zásuvný modul pro Pillow z nich přečte jen nesbalený EXIF."""
+    imageio.ensure_plugins()
+    facts = popis.facts(TITLE, 'léto 1974')
+    p = str(tmp_path / 'a.jxl')
+    picture().save(p, 'JXL', xmp=facts['xmp'], exif=bytes(4) + facts['exif'].removeprefix(b'Exif\0\0'), compress_metadata=packed)
+    with open(p, 'rb') as fh:
+        assert (b'brob' in fh.read()) == packed
+    assert said(p) == (popis.Found(TITLE + ', léto 1974', '1974'), '1974:07:01 12:00:00|1974')
+
+
+def test_jxl_exif_podle_normy(tmp_path):
+    """Před EXIF patří čtyři bajty posunu, bez nich ho jiné programy nepřečtou."""
+    imageio.ensure_plugins()
+    p = str(tmp_path / 'a.jxl')
+    im = picture()
+    im.info.update(popis.facts(TITLE, '24. 12. 1974'))
+    saveimg.save(im, p, 'JXL', {})
+    with open(p, 'rb') as fh:
+        data = fh.read()
+    assert data[data.index(b'Exif') + 4:][:8] in (b'\0\0\0\0MM\0*', b'\0\0\0\0II*\0')
+
+
+@pytest.mark.parametrize('data', [b'', b'\xff\x0a' + bytes(40), jxl_box(b'JXL ', b'\r\n\x87\n'),
+                                  jxl_box(b'JXL ', b'\r\n\x87\n') + struct.pack('>I', 3) + b'xml ',
+                                  jxl_box(b'JXL ', b'\r\n\x87\n') + struct.pack('>I', 1) + b'xml ' + bytes(3),
+                                  jxl_box(b'JXL ', b'\r\n\x87\n') + jxl_box(b'brob', b'xml nesmysl'),
+                                  jxl_box(b'JXL ', b'\r\n\x87\n') + jxl_box(b'Exif', b'\0')],
+                         ids=['nic', 'obraz', 'hlavicka', 'maly', 'useknuty', 'brotli', 'exif'])
+def test_jxl_poskozene_bloky(data):
+    """Useknutý nebo vadný soubor nesmí čtení shodit ani zacyklit."""
+    assert not any(photoinfo.jxl(data).values())
