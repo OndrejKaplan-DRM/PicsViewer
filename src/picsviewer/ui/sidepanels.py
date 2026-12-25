@@ -16,7 +16,9 @@ class SidePanels:
 
     def _thumb_ready(self, vpath, qimg, m, gen):
         if gen == self.loader.gen:
-            self.browser.set_thumb(vpath, qimg, m)
+            if m.get('mark', 0) != self.loader.tags_mark(vpath):      # čteno před zápisem štítků: v seznamu jsou novější
+                m = {k: v for k, v in m.items() if k not in ('tags', 'xmp')}
+            self.browser.set_thumb(vpath, qimg, {k: v for k, v in m.items() if k != 'mark'})
 
     def _update_side_panels(self):
         e = self.browser.current_entry()

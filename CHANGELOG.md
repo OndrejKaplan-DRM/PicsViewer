@@ -12,6 +12,10 @@
 - **Koš:** program do něj nepošle nic, co by tam Windows smazaly natrvalo: síť i odkaz na ni, flashka, písmeno ze `subst`,
   Koš vypnutý správcem, složka větší než Koš. Takové soubory jdou do zálohy programu. Na vnějších discích s exFAT
   Ctrl+Z soubor v Koši najde.
+- **Čerstvý štítek nebo hvězdičky už nepřebije pozdě načtená miniatura.** V nově otevřené složce mohl seznam po označení
+  fotky ukázat staré údaje a další úprava štítků by z nich vyšla a nový štítek smazala. Štítky se teď vždy počítají
+  z toho, co je v souboru.
+- Nový vedlejší soubor `.xmp` převezme hodnocení, barvu a štítky uložené uvnitř obrázku. Dosud je zakryl.
 - Nečitelný soubor nastavení nebo historie se před přepsáním odloží vedle (`….poskozeny`). Nastavení uložené
   v Poznámkovém bloku se značkou BOM se už nepovažuje za poškozené.
 

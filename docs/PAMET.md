@@ -108,7 +108,8 @@ načítání a ukládání, nic omylem nepřepsat ani nesmazat, vše dohledateln
   listin 54 rozhodnutých s 1 jasnou chybou (opravená), 4 tabulky bez linek čte jako text, 6 „nejasné“. Mapy: jen jedna
   umělá, schéma, plán a mapu od sebe nerozliší. Dočasné složky mají zámek (`paths.temp_dir`).
 - 1.7.1: dvě okna programu nad jednou složkou (deník Zpět a INI se slučují, `safeio.exclusive`), zálohy po přesunu programu,
-  poznámka a Koš na disku bez Koše.
+  poznámka a Koš na disku bez Koše. Pozdní miniatura nepřebije čerstvé
+  štítky (`loader.tags_written`, značka `mark` ve výsledku); odhalil to jeden pád testu ve Windows CI, který vypadal náhodně.
 - Pakl Boy-UseCases: všech 95 souborů se zobrazí. Průchod našel prázdný XLSX z openpyxl a zaokrouhlené částky v náhledu.
 
 ## Rozhodnutí (proč)
@@ -158,6 +159,8 @@ načítání a ukládání, nic omylem nepřepsat ani nesmazat, vše dohledateln
 4. Při úspěchu se zip a `.sha256` nahrají do Release `v<verze>` (stejná verze = přepíše asset).
 
 ## Známé meze a otevřené body
+
+Seznam pro Ondřeje (co chybí proti zadání): `docs/CO_CHYBI.md`. Tady jsou technické meze.
 
 - RAW bez reálného vzorku (generátor RAW neexistuje) – ověřit na fotce z fotoaparátu (i vedlejší .xmp k RAW).
 - Ctrl+1…9 na české klávesnici: řešeno čtením VK kódu ve `ui/keys.py` jen pro widgety; globální QAction spoléhá na Qt.

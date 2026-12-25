@@ -75,6 +75,8 @@ Uživatel: Ondřej (česky, tyká, konzervativní vzhled TC/WinXP, chce rychlost
   `overwrite` výslovně.
 - Hodnocení a štítky jen přes `xmpmeta.write(..., rec=rec)`: v souboru = položka `meta` (bez kopie), vedlejší .xmp = `swap`.
   Zkratky Ctrl+1…9 patří oblíbeným složkám (`actions.FAV_KEYS`, hlídá `Keymap.collisions()`).
+- Výsledek z vlákna na pozadí smí být starší než poslední zápis: po zápisu štítků volat `loader.tags_written(vpath)`, novou
+  hodnotu počítat z dat v souboru (`keywords=funkce(dosavadní)`), nikdy z údajů v seznamu.
 - Každá operace, která mění soubory, zapisuje do deníku: `with self.rec('Popis') as rec:` a `rec.will_write(cesta)` PŘED
   zápisem, `rec.moved(src, dst)` / `rec.trashed(cesta)` / `rec.created(cesta)` PO operaci (fileops/batch berou `rec`).
 - Ikony: `ui/icons.py` (MDI z podmnožiny písma, záložně kreslené); nová ikona = řádek v `MDI`, pak

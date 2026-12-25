@@ -158,9 +158,8 @@ class TagActions:
         with self.rec(label + (f' ({len(ents)} souborů)' if len(ents) > 1 else f': {ents[0].name}')) as rec:
             for e in ents:
                 try:
-                    kws = keywords_fn(list(self.tags_of(e)[2])) if keywords_fn else None
-                    dest = xmpmeta.write(e.real, rating=rating, label=color, keywords=kws, mode=mode, keep_mtime=keep,
-                                         rec=rec)
+                    dest = xmpmeta.write(e.real, rating=rating, label=color, keywords=keywords_fn, mode=mode,
+                                         keep_mtime=keep, rec=rec)
                     side_n += dest != e.real
                 except (OSError, ValueError) as ex:
                     errors.append(f'{e.name}: {ex}')
@@ -189,6 +188,7 @@ class TagActions:
             except OSError:
                 continue
             self.cache.file_rewritten(e.vpath, st.st_mtime, st.st_size, xmpmeta.to_meta(xmpmeta.read_embedded(e.real)))
+            self.loader.tags_written(e.vpath)
             m.set_tags(e.vpath, xmpmeta.to_meta(xmpmeta.read(e.real)))
 
     def _viewer_tags_status(self):

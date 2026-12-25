@@ -44,6 +44,7 @@ class ThumbLoader(QObject):
         self._q = deque()
         self._queued = set()
         self._done = set()
+        self._marks = {}                          # vpath → kolikrát se u něj zapsaly štítky (viz tags_written)
         self._cv = threading.Condition()
         self._stop = False
         n = threads or max(2, min(8, (os.cpu_count() or 4) - 1))
@@ -75,6 +76,15 @@ class ThumbLoader(QObject):
                 self._q.extend(new)
             self._cv.notify_all()
 
+    def tags_written(self, vpath):
+        """Volá okno po zápisu hodnocení nebo štítků: miniatura, která se právě čte, nese údaje z doby před zápisem."""
+        with self._cv:
+            self._marks[vpath] = self._marks.get(vpath, 0) + 1
+
+    def tags_mark(self, vpath):
+        with self._cv:
+            return self._marks.get(vpath, 0)
+
     def pending(self):
         with self._cv:
             return len(self._q)
@@ -92,10 +102,16 @@ class ThumbLoader(QObject):
                 if self._stop:
                     return
                 e = self._q.popleft()
-                gen, px = self.gen, self.px
+                gen, px, mark = self.gen, self.px, self._marks.get(e.vpath, 0)
             img, meta = None, {}
             try:
                 img, meta = self._make(e, px)
+                while mark != self.tags_mark(e.vpath):        # mezitím se štítky přepsaly: do cache patří nové
+                    mark = self.tags_mark(e.vpath)
+                    meta = {**meta, 'xmp': embedded_tags(e)}
+                    if self.cache:
+                        self.cache.set_xmp(e, px, meta['xmp'])
+                    meta = with_tags(e, meta)
             except Exception:   # noqa: BLE001 – vadný soubor = ikona typu místo miniatury
                 img = None
             with self._cv:
@@ -104,7 +120,7 @@ class ThumbLoader(QObject):
                 self._done.add(e.vpath)
                 self._queued.discard(e.vpath)
             try:
-                self.ready.emit(e.vpath, pil_to_qimage(img) if img is not None else None, meta, gen)
+                self.ready.emit(e.vpath, pil_to_qimage(img) if img is not None else None, {**meta, 'mark': mark}, gen)
             except RuntimeError:     # okno se zavřelo, než miniatura doběhla
                 return
 

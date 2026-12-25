@@ -1,6 +1,7 @@
 """Hodnocení ★, barvy a štítky v XMP: zápis do JPEG/PNG/WebP beze ztráty, vedlejší .xmp, deník Zpět, UI, filtr."""
 import os
 import shutil
+import time
 
 from PIL import Image
 
@@ -143,3 +144,68 @@ def test_ui_rate_label_tags_filter_undo(qapp, win, samples_dir, tmp_path):
     key(win.viewer.view, Qt.Key.Key_5, Qt.KeyboardModifier.AltModifier)           # v:Alt+5
     assert xmpmeta.read(a).rating == 5
     assert '★★★★★' in win.status.labels['sel'].text()
+
+
+def test_pozdni_miniatura_neprepise_nove_stitky(qapp, win, samples_dir, tmp_path, monkeypatch):
+    """Miniatura se začne číst před zápisem štítku a dokončí se po něm: v seznamu i v cache musí zůstat nový štítek.
+    (Windows 2026-12-25: filtr #praha nenašel právě označenou fotku.)"""
+    import threading
+    from picsviewer.ui import thumbloader
+    d = tmp_path / 'zavod'
+    d.mkdir()
+    a = str(d / 'a.jpg')
+    shutil.copy(os.path.join(samples_dir, 'foto_exif.jpg'), a)
+    reading, go, orig = threading.Event(), threading.Event(), thumbloader.embedded_tags
+
+    def slow(e):
+        t = orig(e)                                      # přečteno ze souboru bez štítku
+        if not go.is_set():
+            reading.set()
+            go.wait(10)
+        return t
+    monkeypatch.setattr(thumbloader, 'embedded_tags', slow)
+    win.navigate(str(d))
+    end = time.time() + 10
+    while not reading.is_set() and time.time() < end:
+        pump(qapp, 0.05)
+    assert reading.is_set()
+    e = vfs.entry_for(a)
+    win._apply_tags([e], 'Štítky', keywords_fn=lambda old: old + ['Praha'])
+    go.set()
+    end = time.time() + 10
+    while a not in win.browser.model.thumbs and time.time() < end:
+        pump(qapp, 0.05)
+    assert a in win.browser.model.thumbs                 # pozdní miniatura dorazila
+    assert win.browser.model.meta[a]['tags'][2] == ('Praha',)
+    win.loader.reset()
+    hit = win.cache.get(vfs.entry_for(a), win.browser.model.thumb_px)
+    assert hit is None or tuple((hit[1].get('xmp') or (0, '', ('Praha',)))[2]) == ('Praha',)
+    win._thumb_ready(a, None, {'tags': (0, '', ()), 'mark': 0}, win.loader.gen)            # signál z doby před zápisem
+    assert win.browser.model.meta[a]['tags'][2] == ('Praha',)
+
+
+def test_stitek_se_pridava_k_souboru_ne_k_seznamu(qapp, win, samples_dir, tmp_path):
+    """Seznam může být pozadu (soubor mezitím označil jiný program): přidání štítku nesmí smazat ty v souboru."""
+    a = str(tmp_path / 'a.jpg')
+    shutil.copy(os.path.join(samples_dir, 'foto_exif.jpg'), a)
+    win.navigate(str(tmp_path))
+    pump(qapp, 0.3)
+    xmpmeta.write(a, rating=4, keywords=['Praha'])       # jiný program
+    win.browser.model.set_tags(a, (0, '', ()))           # seznam o tom neví
+    win._apply_tags([vfs.entry_for(a)], 'Štítky', keywords_fn=lambda old: old + ['Brno'])
+    t = xmpmeta.read(a)
+    assert (t.rating, t.keywords) == (4, ['Praha', 'Brno'])
+
+
+def test_novy_vedlejsi_soubor_prevezme_udaje_z_obrazku(tmp_path, samples_dir):
+    """Vedlejší .xmp má přednost před údaji v obrázku. Nový proto musí převzít, co se právě nemění."""
+    a = str(tmp_path / 'a.jpg')
+    shutil.copy(os.path.join(samples_dir, 'foto_exif.jpg'), a)
+    xmpmeta.write(a, rating=4, keywords=['Praha'])
+    side = xmpmeta.write(a, label='Red', mode='sidecar')
+    assert side.endswith('.xmp')
+    t = xmpmeta.read(a)
+    assert (t.rating, t.label, t.keywords, t.source) == (4, 'Red', ['Praha'], 'xmp')
+    os.remove(side)
+    xmpmeta.write(a, keywords=lambda old: old + ['Brno'], mode='sidecar')
+    assert xmpmeta.read(a).keywords == ['Praha', 'Brno']

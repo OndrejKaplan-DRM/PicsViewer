@@ -221,7 +221,8 @@ def read_embedded_packet(data, ext):
 
 # ---------- sestavení paketu ----------
 def build_packet(old, rating=None, label=None, keywords=None):
-    """Upraví paket XMP: None = pole nechat, 0 / '' / [] = odebrat. Vrací bajty UTF-8 s obalem xpacket a rezervou."""
+    """Upraví paket XMP: None = pole nechat, 0 / '' / [] = odebrat. Vrací bajty UTF-8 s obalem xpacket a rezervou.
+    keywords smí být funkce(dosavadní štítky) → nové štítky: počítá z právě čteného souboru, ne z údajů v seznamu."""
     old_txt = old.decode('utf-8', 'replace') if isinstance(old, bytes) else (old or '')
     for pre, uri in re.findall(r'xmlns:([\w.-]+)="([^"]+)"', old_txt):
         try:
@@ -248,7 +249,8 @@ def build_packet(old, rating=None, label=None, keywords=None):
     cur = parse(ET.tostring(root, encoding='unicode'))
     rating = cur.rating if rating is None else int(rating)
     label = cur.label if label is None else label
-    keywords = cur.keywords if keywords is None else list(dict.fromkeys(k.strip() for k in keywords if k.strip()))
+    keywords = keywords(list(cur.keywords)) if callable(keywords) else cur.keywords if keywords is None else keywords
+    keywords = list(dict.fromkeys(k.strip() for k in keywords if k.strip()))
     drop_attr = [q('xmp', 'Rating'), q('xmp', 'Label'), q('MicrosoftPhoto', 'Rating')]
     for d in descs:
         for a in drop_attr:
@@ -368,7 +370,8 @@ def target(path, mode='embed'):
 
 def write(path, rating=None, label=None, keywords=None, mode='embed', keep_mtime=True, rec=None):
     """Zapíše hodnocení / značku / štítky. Vrací cestu, kam se zapsalo. rec = zapisovač deníku (Zpět):
-    u zápisu do souboru si pamatuje jen pole před a po, vedlejší .xmp zálohuje celý (je malý)."""
+    u zápisu do souboru si pamatuje jen pole před a po, vedlejší .xmp zálohuje celý (je malý).
+    keywords = seznam, nebo funkce(dosavadní štítky) → nové."""
     dest, kind = target(path, mode)
     if kind == 'soubor':
         try:
@@ -383,6 +386,11 @@ def write(path, rating=None, label=None, keywords=None, mode='embed', keep_mtime
     if os.path.isfile(dest):
         with open(dest, 'rb') as fh:
             old = fh.read()
+    else:                                          # nový .xmp má přednost před údaji uvnitř souboru, proto je převezme
+        with open(path, 'rb'):                     # nečitelný (zamčený) soubor = chyba, ne prázdné štítky
+            t = read_embedded(path)
+        rating, label = (t.rating if rating is None else rating), (t.label if label is None else label)
+        keywords = keywords(list(t.keywords)) if callable(keywords) else t.keywords if keywords is None else keywords
     packet = build_packet(old, rating, label, keywords)
     if rec is not None:
         rec.will_write(dest)
