@@ -10,7 +10,8 @@ průběh po řádcích JSON – `OCR/docs/SMLOUVA.md`). PicsViewer ten průběh 
 ## Etapy
 
 Stav k 2026-12-25: E1 až E5 hotové (E4 vyšla v 1.6.0, E5 v 1.5.0), z E2 zbývá zadní strana fotky a 16bitový TIFF.
-E6 a E7 čekají.
+E6 zpola (1.7.0): pozná fotku, text, tabulku a výkres a nabídne úpravy; chybí „nakresli, co mám hledat“ a rozlišení
+schéma × plán × mapa. E7 čeká celá.
 
 | # | Verze | Obsah | Odhad |
 |---|---|---|---|

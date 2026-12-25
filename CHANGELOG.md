@@ -1,5 +1,20 @@
 # Změny
 
+## 1.7.1 (2026-12-25)
+
+- **Dvě okna programu naráz se nepřepisují.** Obě sdílejí historii změn i nastavení a zápis jednoho dosud smazal, co
+  uložilo druhé: po restartu pak chyběly jeho kroky Zpět, oblíbené složky nebo změněné nastavení. Teď se změny slučují.
+  Totéž platí pro soubor nastavení upravený ručně, zatímco program běží.
+- **Zpět po přesunu programu.** Program v jiné složce nebo na flashce s jiným písmenem hledal zálohy na starém místě
+  a vrácení změny by soubor odsunulo pryč místo obnovení. Zálohy se teď hledají vždy u programu, a když chybí, Zpět
+  neudělá nic a řekne proč.
+- **Smazaná poznámka na flashce a síti** jde do zálohy programu a Ctrl+Z ji vrátí. Dosud tam mohla zmizet natrvalo.
+- **Koš:** program do něj nepošle nic, co by tam Windows smazaly natrvalo: síť i odkaz na ni, flashka, písmeno ze `subst`,
+  Koš vypnutý správcem, složka větší než Koš. Takové soubory jdou do zálohy programu. Na vnějších discích s exFAT
+  Ctrl+Z soubor v Koši najde.
+- Nečitelný soubor nastavení nebo historie se před přepsáním odloží vedle (`….poskozeny`). Nastavení uložené
+  v Poznámkovém bloku se značkou BOM se už nepovažuje za poškozené.
+
 ## 1.7.0 (2026-12-25)
 
 - **Co je na obrázku** (Nástroje, nebo odkaz ve stavovém řádku): program pozná fotku, text, tabulku nebo formulář a výkres

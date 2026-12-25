@@ -13,22 +13,6 @@ from ..core.meta import short_size
 B = QMessageBox.StandardButton
 
 
-def _size(path, stop):
-    """Velikost souboru nebo složky; počítá jen do hranice `stop`, aby velká složka nezdržela otázku."""
-    if not os.path.isdir(path):
-        return os.path.getsize(path) if os.path.exists(path) else 0
-    total = 0
-    for root, _dirs, files in os.walk(path):
-        for f in files:
-            try:
-                total += os.path.getsize(os.path.join(root, f))
-            except OSError:
-                pass
-        if total > stop:
-            break
-    return total
-
-
 def plan(win, entries, recycle=True):
     """Rozdělí položky podle toho, kam půjdou: {'kos': [...], 'zaloha': [...], 'natrvalo': [...]}."""
     out = {'kos': [], 'zaloha': [], 'natrvalo': []}
@@ -40,7 +24,7 @@ def plan(win, entries, recycle=True):
         elif trash.available(e.real):
             out['kos'].append(e)
         else:
-            size = _size(e.real, room)
+            size = trash.size(e.real, room)
             how = 'zaloha' if limit and size <= room else 'natrvalo'
             room -= size if how == 'zaloha' else 0
             out[how].append(e)
@@ -60,11 +44,11 @@ def confirm(parent, win, groups, recycle):
         return QMessageBox.question(parent, 'Smazat', f'Přesunout {_names(kos)} do Koše?', B.Yes | B.No, B.Yes) == B.Yes
     lines = [f'Do Koše: {_names(kos)}.'] if kos else []
     if zaloha:
-        lines.append(f'{_names(zaloha)}: tento disk nemá Koš. Program soubory přesune do své zálohy (složka BackUp) '
-                     'a Ctrl+Z je vrátí.')
+        lines.append(f'{_names(zaloha)}: do Koše to tady nejde (disk ho nemá, je vypnutý nebo malý). Program to přesune '
+                     'do své zálohy (složka BackUp) a Ctrl+Z to vrátí.')
     if natrvalo:
-        why = '' if not recycle else (' Disk nemá Koš a záloha změn je vypnutá.' if not win.journal else
-                                      f' Disk nemá Koš a do zálohy se to nevejde (limit {short_size(win.s.get("files.journal_mb") * 2**20)}).')
+        why = '' if not recycle else (' Do Koše to tady nejde a záloha změn je vypnutá.' if not win.journal else
+                                      f' Do Koše to tady nejde a do zálohy se to nevejde (limit {short_size(win.s.get("files.journal_mb") * 2**20)}).')
         lines.append(f'{_names(natrvalo)}: smazat NATRVALO, nepůjde vrátit.{why}')
     return QMessageBox.question(parent, 'Smazat', '\n\n'.join(lines) + '\n\nPokračovat?', B.Yes | B.No,
                                 B.No if natrvalo else B.Yes) == B.Yes

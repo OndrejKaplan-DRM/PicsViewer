@@ -286,7 +286,7 @@ def test_disk_bez_kose_zalohuje_a_ctrl_z_vrati(win, qapp, tmp_path, ano, monkeyp
     win.browser.list.selectAll()
     win.s.set('files.confirm_delete', False)            # bez Koše se ptá i tak
     win.act_delete(True)
-    assert len(ano) == 1 and 'nemá Koš' in ano[0][0] and 'Ctrl+Z' in ano[0][0]
+    assert len(ano) == 1 and 'do Koše to tady nejde' in ano[0][0] and 'Ctrl+Z' in ano[0][0]
     assert state(d) == {}
     win.act_undo()
     assert state(d) == {'a.png': 'red', 'b.png': 'blue'}
@@ -310,6 +310,73 @@ def test_natrvalo_ma_vychozi_ne_a_nezapise_se_jako_vratne(win, qapp, tmp_path, a
 def test_kos_je_jen_na_pevnem_disku(tmp_path):
     assert trash.available(str(tmp_path))
     assert not trash.available('\\\\localhost\\C$\\Windows\\x.png')
+
+
+@pytest.mark.skipif(sys.platform != 'win32', reason='Koš Windows')
+@pytest.mark.parametrize('jak', ['sit', 'pismeno_site', 'subst'])
+def test_na_disku_bez_kose_se_nic_nesmaze(tmp_path, jak):
+    """Skutečná síťová složka a písmeno ze `subst`: Windows by tam místo do Koše mazaly natrvalo a hlásily úspěch."""
+    import subprocess
+    real = pic(tmp_path / 'a.png')
+    drive, rest = os.path.splitdrive(os.path.realpath(tmp_path))
+    share = f'\\\\localhost\\{drive[0]}$'
+    if not os.path.isdir(share):
+        pytest.skip('správcovská síťová složka není dostupná')
+    path, cancel = share + rest + '\\a.png', None
+    if jak == 'pismeno_site':
+        if subprocess.run(['net', 'use', 'Q:', share], capture_output=True).returncode:
+            pytest.skip('net use nejde')
+        path, cancel = 'Q:' + rest + '\\a.png', ['net', 'use', 'Q:', '/delete', '/y']
+    elif jak == 'subst':
+        subprocess.run(['subst', 'Q:', os.path.realpath(tmp_path)], check=True)
+        path, cancel = 'Q:\\a.png', ['subst', 'Q:', '/d']
+    try:
+        assert os.path.exists(path) and not trash.available(path)
+        with pytest.raises(OSError, match='Nic se nesmazalo'):
+            trash.send(path)
+        assert os.path.exists(real)
+    finally:
+        if cancel:
+            subprocess.run(cancel, capture_output=True)
+
+
+@pytest.mark.skipif(not os.environ.get('PICSVIEWER_TEST_EXFAT'), reason='disk exFAT jen ve Windows CI')
+def test_kos_na_exfat_jde_vratit():
+    """Vnější disky bývají exFAT: Koš tam nemá složky podle uživatele a Zpět v nich soubor musí najít."""
+    import time
+    d = os.path.join(os.environ['PICSVIEWER_TEST_EXFAT'] + os.sep, 'pv_test')
+    os.makedirs(d, exist_ok=True)
+    p = pic(os.path.join(d, 'a.png'), 'blue')
+    assert trash.available(p)
+    trash.send(p)
+    assert not os.path.exists(p)
+    trash.restore(p, since=time.time() - 10)
+    assert color(p) == 'blue'
+    big = os.path.join(d, 'velka')
+    os.makedirs(big)
+    with open(os.path.join(big, 'x.bin'), 'wb') as fh:
+        fh.truncate(120 * 2**20)
+    assert not trash.available(big), 'složka větší než Koš by zmizela natrvalo'
+    with pytest.raises(OSError, match='Nic se nesmazalo'):
+        trash.send(big)
+    assert os.path.exists(os.path.join(big, 'x.bin'))
+
+
+def test_bez_kose_se_poznamka_da_vratit(win, tmp_path, monkeypatch):
+    """Flashka a síť nemají Koš: smazaná poznámka jde do zálohy programu a Ctrl+Z ji vrátí."""
+    monkeypatch.setattr(trash, 'available', lambda p: False)
+    f = str(pic(tmp_path / 'a.png'))
+    n = notes.save([f], 'děda na chatě')
+    with pytest.raises(OSError):
+        trash.send(n.path)
+    with pytest.raises(OSError):
+        notes.remove(n)
+    assert os.path.exists(n.path)
+    with win.rec('Smazat poznámku') as rec:
+        notes.remove(n, rec)
+    assert not os.path.exists(n.path)
+    win.journal.undo()
+    assert [x.text.strip() for x in notes.find(f)] == ['děda na chatě']
 
 
 # ---------- kopie a přesun ----------

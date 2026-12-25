@@ -128,7 +128,8 @@ def main(argv=None):
         except OSError:
             pass
     if settings.load_error:
-        win.status_msg('Soubor nastavení byl poškozený – použity výchozí hodnoty.', 8000)
+        win.status_msg('Soubor nastavení byl poškozený: platí výchozí hodnoty, původní soubor je v config\\PicsViewer.ini.poskozeny.',
+                       15000)
     return app.exec()
 
 

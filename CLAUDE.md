@@ -39,6 +39,7 @@ Uživatel: Ondřej (česky, tyká, konzervativní vzhled TC/WinXP, chce rychlost
 | Digitalizace starých fotek (OpenCV: najít, narovnat, oříznout, šetrně upravit) | `core/oldphoto.py`, `ui/dlg_oldphoto.py` |
 | Čtení textu přes OCR-boy | `core/ocrboy.py` (hledání a spuštění), `core/ocrmodel.py` (model, sporná slova), `core/ocrexport.py` (Word, Excel, TXT), okno `ui/dlg_ocr.py`, `ocrjob.py`, `ocrrun.py`, `ocrcanvas.py`, `ocrreview.py` |
 | Najít funkci, panel nástrojů a připínání | `ui/palette.py`, `ui/toolbars.py` (`BASE` = základní sada ikon) |
+| Druh obsahu (fotka, text, tabulka, výkres) a nabídka úprav | `core/kind.py` (měření a pravidla), `ui/kindhint.py` (`OFFER`, odkaz ve stavovém řádku, okno) |
 | Rozložení panelů (doky) v seznamu a prohlížeči | `ui/panes.py` (panely se jen schovají, `restoreState` jen při startu) |
 | Ukázky (tutoriály) | `ui/tour.py` (okno, výběr), `ui/tourstage.py` (ukazatel, bublina, přehrávač), `ui/tourtips.py` (tipy), `ui/demo.py` (cvičné obrázky) |
 | Bezpečný zápis, soubory s více stranami, mazání | `core/safeio.py`, `core/multiframe.py`, `ui/deleting.py` |
@@ -66,6 +67,10 @@ Uživatel: Ondřej (česky, tyká, konzervativní vzhled TC/WinXP, chce rychlost
 - Složky programu: `config`, `cache` (miniatury), `BackUp` (deník Zpět), `PracovniDenik`, `Logy`, `Archiv`, `Docasne`
   (`paths.Paths`). Uživatelská akce, která něco mění, zapíše řádek do pracovního deníku (deník souborů to dělá sám;
   `rec.quiet = True`, když volající píše vlastní podrobnější řádek).
+- Dočasná složka jen přes `paths.temp_dir(předpona)` a `paths.free_temp(d)`: má zámek, takže ji nesmaže druhé spuštění.
+- Program může běžet dvakrát nad jednou složkou: společný soubor číst přes `safeio.read_text`, měnit pod `safeio.exclusive`
+  a sloučit s tím, co je na disku (vzor `Settings._merge`, `FileJournal._merge`). Nikdy ho nepřepsat jen svou pamětí.
+- Mazat jen přes `ui/deleting.py`, v jádru `trash.available` → `trash.send`, jinak `rec.remove` (záloha programu).
 - Ctrl+S nikdy tiše nepřepíše originál (výchozí `files.save_mode = version`); testy, které ověřují přepis, nastaví
   `overwrite` výslovně.
 - Hodnocení a štítky jen přes `xmpmeta.write(..., rec=rec)`: v souboru = položka `meta` (bez kopie), vedlejší .xmp = `swap`.

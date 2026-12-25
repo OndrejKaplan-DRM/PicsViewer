@@ -70,7 +70,7 @@ class NoteActions:
                 elif dlg.text().strip():
                     notes.save([e.real for e in ents], dlg.text(), note, rec)
         except OSError as ex:
-            QMessageBox.warning(self, 'Poznámka', f'Poznámku se nepodařilo uložit: {ex}')
+            QMessageBox.warning(self, 'Poznámka', f'Poznámku se nepodařilo {"smazat" if dlg.removed else "uložit"}: {ex}')
             return
         self.status_msg('Poznámka smazána – Ctrl+Z vrátí' if dlg.removed else 'Poznámka uložena – Ctrl+Z vrátí')
         if self.mode == 'viewer':

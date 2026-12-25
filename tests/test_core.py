@@ -107,7 +107,10 @@ def test_settings_roundtrip_and_bad_values(tmp_path):
     assert s3.get('view.fit') == SCHEMA['view.fit'].default
     assert s3.get('ui.font_size') == SCHEMA['ui.font_size'].default
     p.write_text('toto není INI [[[', encoding='utf-8')
-    assert Settings(p).get('view.jump') == SCHEMA['view.jump'].default
+    bad = Settings(p)
+    assert bad.load_error and bad.get('view.jump') == SCHEMA['view.jump'].default
+    bad.save()
+    assert Settings(p).load_error == '' and (tmp_path / 'x.ini.poskozeny').read_text(encoding='utf-8') == 'toto není INI [[['
 
 
 def test_keymap():
@@ -387,3 +390,26 @@ def test_xlsx_z_jinych_programu(qapp, tmp_path):
         assert want in text, (want, text)
     im, _ = imageio.thumbnail(vfs.entry_for(str(p)), 128)
     assert name == 'List' and im is not None
+
+
+def test_nastaveni_dvou_oken_se_neprepise(tmp_path):
+    """Dvě okna nebo ruční úprava INI: zavření jednoho okna nesmí zahodit, co mezitím uložil někdo jiný."""
+    from picsviewer.settings import Settings
+    ini = str(tmp_path / 'config' / 'PicsViewer.ini')
+    prvni = Settings(ini)
+    prvni.set('view.loupe', 4)
+    prvni.save()
+    druhe = Settings(ini)
+    druhe.set_favorites([('Fotky', 'D:/Fotky')])
+    druhe.save()
+    prvni.set('view.slideshow_s', 7.0)
+    prvni.save()
+    ted = Settings(ini)
+    assert ted.favorites() == [('Fotky', 'D:/Fotky')] and ted.get('view.slideshow_s') == 7.0 and ted.get('view.loupe') == 4
+    raw = open(ini, encoding='utf-8').read()
+    with open(ini, 'w', encoding='utf-8-sig') as fh:      # ruční úprava v Poznámkovém bloku, který přidal BOM
+        fh.write(raw.replace('loupe = 4', 'loupe = 3'))
+    druhe.set_favorites([])
+    druhe.save()
+    assert Settings(ini).get('view.loupe') == 3 and Settings(ini).load_error == ''
+    assert Settings(ini).favorites() == [] and Settings(ini).get('view.slideshow_s') == 7.0

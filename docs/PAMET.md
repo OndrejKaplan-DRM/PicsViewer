@@ -92,7 +92,7 @@ OpenCV ano, pořadí E1→E7.
 - Balík: OpenCV přidal ~47 MB zipu (70,5 → 118 MB; cv2.pyd 90 MB, FFmpeg 41 MB se od 1.4.0 vyhazuje).
 - Zbývá z E2: zadní strana fotky, 16bitový TIFF ze 16bitového skenu, ověření na skutečných skenech Ondřejova táty.
 
-## Stav k 2026-12-25 (verze 1.5.0 a 1.6.0)
+## Stav k 2026-12-25 (verze 1.5.0 až 1.7.1)
 
 Noční zadání Ondřeje 2026-12-24 22:32: „sakum prdum vymazlená rodina software“ blízko úrovni Acrobatu, start do 1 s, rychlé
 načítání a ukládání, nic omylem nepřepsat ani nesmazat, vše dohledatelné, ale úvodní obrazovka bez záplavy ikon.
@@ -102,6 +102,13 @@ načítání a ukládání, nic omylem nepřepsat ani nesmazat, vše dohledateln
 - 1.6.0: opravy ztráty dat (15 nálezů prověrky, `core/safeio.py`, `core/multiframe.py`, `ui/deleting.py`), soubory bez zámku
   (`Doc.detach`, archivy se otevírají jen na čtení), panel nástrojů se základní sadou a připínáním (`ui/toolbars.py`),
   stálé rozložení panelů (`ui/panes.py`), ukázky (`ui/tour.py`, `tourstage.py`, `tourtips.py`, `demo.py`).
+- 1.6.0 sama nevyšla (ve Windows CI padal chybně napsaný test animace), její obsah je v 1.7.0.
+- 1.7.0: druh obsahu (`core/kind.py` měří čáry, průsečíky, text a barvy; `ui/kindhint.py` odkaz ve stavovém řádku a okno
+  s nabídkou). Přesnost: ladicí sada 50/51 souborů paklu a 21/21 fotek, nové 25/25 fotek; z 60 náhodných stran zásoby
+  listin 54 rozhodnutých s 1 jasnou chybou (opravená), 4 tabulky bez linek čte jako text, 6 „nejasné“. Mapy: jen jedna
+  umělá, schéma, plán a mapu od sebe nerozliší. Dočasné složky mají zámek (`paths.temp_dir`).
+- 1.7.1: dvě okna programu nad jednou složkou (deník Zpět a INI se slučují, `safeio.exclusive`), zálohy po přesunu programu,
+  poznámka a Koš na disku bez Koše.
 - Pakl Boy-UseCases: všech 95 souborů se zobrazí. Průchod našel prázdný XLSX z openpyxl a zaokrouhlené částky v náhledu.
 
 ## Rozhodnutí (proč)
@@ -137,6 +144,9 @@ načítání a ukládání, nic omylem nepřepsat ani nesmazat, vše dohledateln
 | Zobrazený soubor se hned zavírá a v paměti zůstanou jen údaje | ve Windows otevřený soubor blokuje uložení, přejmenování i smazání | uvolňovat před každou operací (na některé místo se zapomene) |
 | Ukázky běží v samostatném okně nad složkou, kterou si program nakreslí v `Docasne` | nic se nestahuje, vlastních souborů a nastavení se nedotkne, ukazuje se skutečný program | video (velké, zastará), ukázka v otevřené složce (nebezpečná) |
 | Panel nástrojů ukazuje základní sadu, zbytek přes Najít funkci s připnutím | Ondřej 2026-12-24: UI ho nemá zahltit, ale k funkci se má doklikat sám | úplný panel (zůstal jako volba) |
+| Druh obsahu se měří pravidly nad čarami a textem (OpenCV), ne naučeným modelem | 0 MB navíc, důvod jde uživateli ukázat, omyl jde opravit pravidlem; nejisté řekne „nejasné“ | CLIP a podobné (stovky MB, start), dotaz na server (nic se neposílá ven) |
+| Dvě okna sdílejí jednu složku a svoje změny slučují (deník podle id, INI podle klíče) | program jde spustit vícekrát a nic z druhého okna se nesmí ztratit | zakázat druhé okno (Ondřej ho může chtít), každé okno vlastní soubor (po restartu dvě historie) |
+| `trash.send` sám odmítne disk bez Koše | Windows tam mažou natrvalo a hlásí úspěch; kontrola jen u volajícího se u poznámek zapomněla | kontrola na každém místě zvlášť |
 | Jedna instance jen pro start s cestou (QLocalServer, odpověď „ok“; bez potvrzení se otevře vlastní okno) | dvojklik v Průzkumníku otevře soubor ve stejném okně; obyčejné spuštění dál otevře nové okno | vždy jedna instance |
 
 ## Jak ověřit změnu ve Windows
@@ -171,9 +181,10 @@ načítání a ukládání, nic omylem nepřepsat ani nesmazat, vše dohledateln
 
 ## Kde začít příště (2026-12-25)
 
-Etapy E1 až E5 jsou hotové, stav vydání je v `CHANGELOG.md` a na stránce Releases.
+Etapy E1 až E5 jsou hotové, E6 zpola, stav vydání je v `CHANGELOG.md` a na stránce Releases.
 
-1. E6 rozpoznání druhu obsahu a E7 vektorizace schémat, výkresů a map (`docs/ROZVAHA_1.3.md`). E7 zatím nezačalo.
+1. E7 vektorizace schémat, výkresů a map (`docs/ROZVAHA_1.3.md`), nezačalo. Z E6 chybí „nakresli, co mám hledat“ a rozlišení
+   schéma × plán × mapa; tabulky bez linek se čtou jako text. Chybí skutečné katastrální mapy na zkoušku.
 2. Dodělat E2: zadní strana fotky, 16bitový TIFF, digitalizace na skutečném skenu (čeká se na sken od Ondřeje).
 3. Z rešerše stížností na prohlížeče chybí: pořadí souborů stejné jako v okně Průzkumníku, dvojice RAW + JPEG, EXR.
 4. Neověřeno člověkem na T460: start a rychlost, tažení příčky Před / po, Ctrl+1…9 a Alt+0…9 na české klávesnici, RAW,
@@ -186,7 +197,9 @@ Viz `docs/FUNKCE.md` §8: sada Boy („Otevřít v…“ podle `nastroj.json`), 
 
 ## Deník sešn
 
-- **2026-12-24/25 (sešna 6, Kristína / Claude Opus 5.6):** 1.5.0 a 1.6.0 (viz Stav). Past: Pillow drží soubor s více stranami
+- **2026-12-24/25 (sešna 6, Kristína / Claude Opus 5.6):** 1.5.0 až 1.7.1 (viz Stav). Past: `configparser.read()` mlčky přeskočí
+  soubor, který nejde otevřít, a zápis by pak nastavení smazal; proto `safeio.read_text`. Past: `import cv2` i numpy
+  při otevření okna stály 50 ms a víc, hlídá to test. Past: Pillow drží soubor s více stranami
   otevřený a nekomprimovaný obrázek mapuje do paměti, ve Windows je pak soubor zamčený; stejně `zipfile` a `tarfile`.
   Past: Qt `restoreState` při každém přepnutí režimu vyráběl nové lišty záložek, stará zůstala viset přes obrázek.
   Past: XLSX z openpyxl má v odkazech absolutní cesty (`/xl/worksheets/…`).

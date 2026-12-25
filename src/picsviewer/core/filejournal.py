@@ -8,7 +8,8 @@ Záznam = jedna akce uživatele (může zahrnovat víc souborů), skládá se z 
   meta  – hodnocení a štítky v XMP uvnitř souboru: pamatuje si jen pole před a po (bez kopie celého souboru)
 Vrácení prochází položky pozpátku, znovu provedení popředu. Před oběma se ověří, že dotčené cesty jsou
 ve stavu, v jakém je akce zanechala (velikost a čas změny); jinak ConflictError a volající se zeptá.
-Deník přežije restart (journal.json ve složce cache/undo).
+Deník přežije restart (journal.json ve složce BackUp). Dvě okna programu sdílejí jednu složku: každé vrací jen své změny
+a zápis nechá v souboru i záznamy toho druhého.
 """
 import json
 import os
@@ -149,6 +150,8 @@ class FileJournal:
         self.entries = []
         self.lock = threading.Lock()
         self.listeners = []
+        self._base = {}           # id → záznam, jak byl v souboru při posledním čtení nebo zápisu
+        self._foreign = {}        # záznamy druhého okna: v souboru zůstanou, tady se nenabízejí
         os.makedirs(self.folder, exist_ok=True)
         self._load()
 
@@ -157,22 +160,65 @@ class FileJournal:
     def _index(self):
         return os.path.join(self.folder, 'journal.json')
 
-    def _load(self):
+    def _read(self):
+        """Záznamy ze souboru podle id. None = soubor není nebo nejde přečíst, takže o cizích změnách nic nevíme.
+
+        Zálohy leží vždy v `složka/id/`: cesta se skládá znovu, aby Zpět fungovalo i po přesunu programu jinam.
+        """
         try:
-            with open(self._index, encoding='utf-8') as fh:
-                raw = json.load(fh)
-            self.entries = [Entry(**{**e, 'items': [Item(**i) for i in e['items']]}) for e in raw]
-        except (OSError, ValueError, KeyError, TypeError):
-            self.entries = []
+            out = {}
+            for e in json.loads(safeio.read_text(self._index)):
+                items = [Item(**i) for i in e['items']]
+                for i in items:
+                    i.backup = i.backup and os.path.join(self.folder, e['id'], os.path.basename(i.backup))
+                out[e['id']] = Entry(**{**e, 'items': items})
+            return out
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            return None
+
+    def _load(self):
+        disk = self._read()
+        if disk is None and os.path.exists(self._index):
+            safeio.keep_broken(self._index)
+        self.entries = list((disk or {}).values())
+        self._base = {e.id: asdict(e) for e in self.entries}
+
+    def _merge(self):
+        """Promítne sem, co mezitím udělalo druhé okno programu, a vrátí všechny záznamy pro zápis (i ty cizí).
+
+        Co druhé okno vrátilo nebo vymazalo, platí i tady, pokud to tohle okno samo nezměnilo.
+        """
+        disk = self._read()
+        if disk is not None:
+            keep = []
+            for e in self.entries:
+                known = self._base.get(e.id)
+                if known is not None and asdict(e) == known:      # tady beze změny: platí, co je v souboru
+                    if e.id not in disk:
+                        continue
+                    e.__dict__.update(disk[e.id].__dict__)
+                    self._base[e.id] = asdict(e)
+                keep.append(e)
+            self.entries = keep
+            mine = {e.id for e in keep}
+            self._foreign = {i: e for i, e in disk.items()
+                             if i not in mine and (i in self._foreign or i not in self._base)}
+        return sorted(self.entries + list(self._foreign.values()), key=lambda e: e.time)
 
     def _save(self):
         try:
-            safeio.write_bytes(self._index, json.dumps([asdict(e) for e in self.entries], ensure_ascii=False).encode())
+            with safeio.exclusive(self._index):
+                out = [asdict(e) for e in self._merge()]
+                safeio.write_bytes(self._index, json.dumps(out, ensure_ascii=False).encode())
+            self._base = {e['id']: e for e in out}
         except OSError as ex:      # chyba deníku nesmí zastavit práci se soubory, ale uživatel o ní má vědět
             activity.get().log('chyba', f'Deník změn se nepodařilo zapsat, po restartu nepůjde vrátit: {ex}', self._index)
 
     def _changed(self):
         self._save()
+        self._notify()
+
+    def _notify(self):
         for fn in list(self.listeners):
             fn()
 
@@ -218,9 +264,24 @@ class FileJournal:
         return [e for e in self.entries if e.undone]
 
     # ---------- vrácení a znovu ----------
+    def _ready(self, entry, pick, undone):
+        """Záznam k vrácení (undone=False) nebo znovu provedení; None = není co. Nejdřív se podívá, co udělalo druhé okno."""
+        if entry is not None and entry.undone != undone:
+            return None
+        self._merge()
+        e = entry or pick()
+        if e is None:
+            return None
+        if e.undone != undone or all(x is not e for x in self.entries):
+            self._notify()
+            raise OSError('Druhé okno programu tuhle změnu mezitím vrátilo nebo vymazalo z historie. Nic se nezměnilo.')
+        if any(i.op == 'swap' for i in e.items) and not os.path.isdir(os.path.join(self.folder, e.id)):
+            raise OSError('Záloha této změny už na disku není. Nic se nezměnilo.')
+        return e
+
     def undo(self, entry=None, force=False):
-        e = entry or self.last_done()
-        if e is None or e.undone:
+        e = self._ready(entry, self.last_done, False)
+        if e is None:
             return None
         if not force:
             self._check(e, e.after)
@@ -233,8 +294,8 @@ class FileJournal:
         return e
 
     def redo(self, entry=None, force=False):
-        e = entry or self.first_undone()
-        if e is None or not e.undone:
+        e = self._ready(entry, self.first_undone, True)
+        if e is None:
             return None
         if not force:
             self._check(e, e.before)

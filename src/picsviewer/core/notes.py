@@ -198,10 +198,16 @@ def unbind(note, name, rec=None):
 
 
 def remove(note, rec=None):
+    """Smaže poznámku tak, aby šla vrátit: do Koše, na disku bez Koše (flashka, síť) do zálohy programu."""
     from . import trash
-    trash.send(note.path)
-    if rec is not None:
-        rec.trashed(note.path)
+    if trash.available(note.path):
+        trash.send(note.path)
+        if rec is not None:
+            rec.trashed(note.path)
+    elif rec is not None:
+        rec.remove(note.path)
+    else:
+        raise OSError('Do Koše to tady nejde a záloha změn je vypnutá. Poznámka zůstala.')
     _cache.pop(os.path.dirname(note.path), None)
 
 

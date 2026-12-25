@@ -1,6 +1,6 @@
 """Koš: smazání (send2trash) a obnova konkrétního souboru zpět na původní místo.
 
-Windows: X:\\$Recycle.Bin\\<SID>\\$Ixxxxxx nese původní cestu a čas smazání, $Rxxxxxx je obsah.
+Windows: X:\\$Recycle.Bin\\<SID>\\$Ixxxxxx nese původní cestu a čas smazání, $Rxxxxxx je obsah (FAT a exFAT bez <SID>).
 Linux (freedesktop): Trash/info/*.trashinfo + Trash/files/* (domovský koš i .Trash-<uid> na svazku).
 Obnovuje se nejnovější smazání dané cesty od času `since`.
 """
@@ -13,37 +13,64 @@ from urllib.parse import unquote
 
 
 def available(path):
-    """Má disk s touto cestou Koš? Síť, flashka a paměťová karta ho nemají a Windows by tam mazaly natrvalo."""
+    """Jde soubor nebo složka jistě do Koše? Síť, flashka, karta ani písmeno ze `subst` ho nemají a Windows by tam mazaly
+    natrvalo. Totéž, když je Koš vypnutý nebo menší než to, co se maže."""
     if sys.platform != 'win32':
         return True
-    import ctypes
-    k32 = ctypes.windll.kernel32
     full = os.path.abspath(path)
-    vol = ctypes.create_unicode_buffer(300)
-    if full.startswith('\\\\') or not k32.GetVolumePathNameW(full, vol, 300):
-        return False
-    if k32.GetDriveTypeW(vol.value) != 3:                  # 3 = pevný disk
-        return False
-    return not _bin_disabled(k32, vol.value, full)
+    real = os.path.join(os.path.realpath(os.path.dirname(full)), os.path.basename(full))    # složka může být odkaz na síť
+    cap = min(_bin_capacity(p) for p in {full, real})
+    return cap > 0 and size(full, cap) <= cap
 
 
-def _bin_disabled(k32, volume, full):
-    """Nastavení Koše svazku: „Soubory nepřesouvat do Koše“ nebo soubor větší než jeho kapacita."""
+def _bin_capacity(full):
+    """Kapacita Koše na disku s touto cestou v bajtech; 0 = Koš tam není, je vypnutý, nebo není jisté, že funguje."""
     import ctypes
     import winreg
-    guid = ctypes.create_unicode_buffer(100)
-    if not k32.GetVolumeNameForVolumeMountPointW(volume, guid, 100):
-        return False
-    name = guid.value.strip('\\').rsplit('\\', 1)[-1].replace('Volume', '')
+    k32 = ctypes.windll.kernel32
+    vol, guid = ctypes.create_unicode_buffer(300), ctypes.create_unicode_buffer(100)
+    if full.startswith('\\\\') or not k32.GetVolumePathNameW(full, vol, 300):
+        return 0
+    if k32.GetDriveTypeW(vol.value) != 3:                                    # 3 = pevný disk
+        return 0
+    if not k32.GetVolumeNameForVolumeMountPointW(vol.value, guid, 100):      # písmeno ze `subst`
+        return 0
+    explorer = 'Software\\Microsoft\\Windows\\CurrentVersion\\'
+    for root in (winreg.HKEY_CURRENT_USER, winreg.HKEY_LOCAL_MACHINE):
+        if _reg(winreg, root, explorer + 'Policies\\Explorer', 'NoRecycleFiles'):    # zakázal správce
+            return 0
+    key = explorer + 'Explorer\\BitBucket\\Volume\\' + guid.value.strip('\\').rsplit('\\', 1)[-1].replace('Volume', '')
+    if _reg(winreg, winreg.HKEY_CURRENT_USER, key, 'NukeOnDelete'):                  # „Soubory nepřesouvat do Koše“
+        return 0
+    cap = _reg(winreg, winreg.HKEY_CURRENT_USER, key, 'MaxCapacity')
+    if cap is not None:
+        return cap * 2**20
+    total, first = shutil.disk_usage(vol.value).total, 40 * 2**30                    # Koš se tu ještě nepoužil: výchozí
+    return int(min(total, first) * 0.10 + max(total - first, 0) * 0.05)
+
+
+def _reg(winreg, root, key, name):
     try:
-        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, 'Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\'
-                            'BitBucket\\Volume\\' + name) as key:
-            if winreg.QueryValueEx(key, 'NukeOnDelete')[0]:
-                return True
-            cap = winreg.QueryValueEx(key, 'MaxCapacity')[0] * 2**20
+        with winreg.OpenKey(root, key) as k:
+            return winreg.QueryValueEx(k, name)[0]
     except OSError:
-        return False                                       # výchozí nastavení Windows: Koš zapnutý
-    return bool(cap) and os.path.isfile(full) and os.path.getsize(full) > cap
+        return None
+
+
+def size(path, stop):
+    """Velikost souboru nebo složky; počítá jen do hranice `stop`, aby velká složka nezdržela otázku."""
+    if not os.path.isdir(path):
+        return os.path.getsize(path) if os.path.exists(path) else 0
+    total = 0
+    for root, _dirs, files in os.walk(path):
+        for f in files:
+            try:
+                total += os.path.getsize(os.path.join(root, f))
+            except OSError:
+                pass
+        if total > stop:
+            break
+    return total
 
 
 def send(path):
@@ -53,7 +80,11 @@ def send(path):
     založí a zruší COM; Windows pak uvolní Windows.Globalization.dll, na kterou má Qt uložený ukazatel
     (QLocale::uiLanguages přes WinRT), a příští práce QFileSystemModel spadne. Vedlejší vlákno COM hlavního vlákna
     nechá být.
+    Na disku bez Koše nesmaže nic: Windows by tam soubor smazaly natrvalo a hlásily úspěch. Volající má mít `available`
+    ověřené a nabídnout zálohu; tohle je poslední pojistka.
     """
+    if not available(path):
+        raise OSError(f'{os.path.basename(path)}: do Koše to tady nejde (disk ho nemá, je vypnutý nebo malý). Nic se nesmazalo.')
     if sys.platform != 'win32':
         from send2trash import send2trash
         send2trash(path)
@@ -131,21 +162,21 @@ def _find_windows(path, since):
         sids = list(os.scandir(root))
     except OSError:
         return None
-    for sid in sids:
+    for folder in [root] + [d.path for d in sids if d.is_dir()]:      # FAT a exFAT nemají složky podle uživatele
         try:
-            names = os.listdir(sid.path)
+            names = os.listdir(folder)
         except OSError:
             continue           # koše jiných uživatelů nejsou přístupné
         for n in names:
             if not n.startswith('$I'):
                 continue
-            info = os.path.join(sid.path, n)
+            info = os.path.join(folder, n)
             try:
                 with open(info, 'rb') as fh:
                     orig, when = parse_info_windows(fh.read())
             except OSError:
                 continue
-            data = os.path.join(sid.path, '$R' + n[2:])
+            data = os.path.join(folder, '$R' + n[2:])
             if (os.path.normcase(orig) == os.path.normcase(path) and when >= since and os.path.lexists(data)
                     and (best is None or when > best[2])):
                 best = (info, data, when)

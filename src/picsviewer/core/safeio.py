@@ -62,6 +62,39 @@ def writing(path, durable=True):
                 pass
 
 
+def read_text(path, encoding='utf-8'):
+    """Přečte text. Když soubor na chvilku drží antivirus nebo druhé okno programu, zkusí to znovu."""
+    for wait in (0.05, 0.15, 0.4, None):
+        try:
+            with open(path, encoding=encoding) as fh:
+                return fh.read()
+        except PermissionError:
+            if wait is None or os.path.isdir(path):
+                raise
+            time.sleep(wait)
+
+
+@contextmanager
+def exclusive(path):
+    """Přečíst, doplnit a zapsat smí naráz jen jedno okno programu (zámek `cesta.lock`, po pádu propadne za 10 s)."""
+    from PySide6.QtCore import QLockFile
+    lock = QLockFile(f'{path}.lock')
+    lock.setStaleLockTime(10_000)
+    lock.tryLock(3000)            # když to nevyjde (disk jen pro čtení), zápis se zkusí i tak
+    try:
+        yield
+    finally:
+        lock.unlock()
+
+
+def keep_broken(path):
+    """Nečitelný soubor odloží vedle (`….poskozeny`), než ho přepíše nový: dá se z něj ještě něco zachránit."""
+    try:
+        shutil.copy2(path, f'{path}.poskozeny')
+    except OSError:
+        pass
+
+
 def write_bytes(path, data, durable=True):
     with writing(path, durable) as tmp, open(tmp, 'wb') as fh:
         fh.write(data)

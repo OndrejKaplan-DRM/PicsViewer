@@ -168,15 +168,31 @@ class Settings:
 
     def __init__(self, path):
         self.path = str(path)
-        self.cp = configparser.ConfigParser(interpolation=None)
-        self.cp.optionxform = str
         self.load_error = ''
         try:
-            self.cp.read(self.path, encoding='utf-8')
+            self.cp = self._read()
+        except OSError:                       # ještě není, nebo ho drží jiný program: výchozí hodnoty, zápis ho nesmaže
+            self.cp = self._parser()
         except (configparser.Error, UnicodeDecodeError) as e:
             self.load_error = str(e)
-            self.cp = configparser.ConfigParser(interpolation=None)
-            self.cp.optionxform = str
+            self.cp = self._parser()
+            safeio.keep_broken(self.path)
+        self._base = self._flat(self.cp)      # co bylo v souboru při posledním čtení nebo zápisu
+
+    @staticmethod
+    def _parser():
+        cp = configparser.ConfigParser(interpolation=None)
+        cp.optionxform = str
+        return cp
+
+    def _read(self):
+        cp = self._parser()
+        cp.read_string(safeio.read_text(self.path, 'utf-8-sig'))      # Poznámkový blok umí na začátek přidat BOM
+        return cp
+
+    @staticmethod
+    def _flat(cp):
+        return {(sec, k): v for sec in cp.sections() for k, v in cp.items(sec)}
 
     # --- hodnoty podle schématu ---
     @staticmethod
@@ -281,8 +297,28 @@ class Settings:
         self.set_list('Recent', name, items[:limit])
 
     # --- uložení ---
+    def _merge(self):
+        """Změny tohoto okna přenese na to, co je teď v souboru: druhé okno programu ani ruční úprava se neztratí."""
+        try:
+            disk = self._read()
+        except (FileNotFoundError, configparser.Error, UnicodeDecodeError):
+            return                            # není s čím slučovat: zapíše se celé nastavení tohoto okna
+        mine = self._flat(self.cp)
+        for key in {k for k in mine.keys() | self._base.keys() if mine.get(k) != self._base.get(k)}:
+            sec, name = key
+            if key in mine:
+                if not disk.has_section(sec):
+                    disk.add_section(sec)
+                disk.set(sec, name, mine[key])
+            elif disk.has_section(sec):
+                disk.remove_option(sec, name)
+        self.cp = disk
+
     def save(self):
         os.makedirs(os.path.dirname(self.path) or '.', exist_ok=True)
-        with safeio.writing(self.path) as tmp, open(tmp, 'w', encoding='utf-8') as fh:
-            fh.write('; PicsViewer – nastavení. Lze upravovat ručně; neplatná hodnota = výchozí.\n')
-            self.cp.write(fh)
+        with safeio.exclusive(self.path):
+            self._merge()
+            with safeio.writing(self.path) as tmp, open(tmp, 'w', encoding='utf-8') as fh:
+                fh.write('; PicsViewer – nastavení. Lze upravovat ručně; neplatná hodnota = výchozí.\n')
+                self.cp.write(fh)
+        self._base = self._flat(self.cp)

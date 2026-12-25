@@ -33,6 +33,16 @@ jobs:
           pip install -r requirements.txt -r requirements-dev.txt >> out/pip.log 2>&1 || (tail -50 out/pip.log; exit 1)
           python -c "import picsviewer" 2>/dev/null || true
           echo "VERSION=$(python -c "import sys; sys.path.insert(0,'src'); import picsviewer; print(picsviewer.__version__)")" >> $GITHUB_ENV
+      - name: Disk exFAT pro zkoušku Koše (když nejde vytvořit, test se přeskočí)
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          $vhd = "$env:RUNNER_TEMP\pv_exfat.vhdx"
+          "create vdisk file=`"$vhd`" maximum=600 type=expandable", "select vdisk file=`"$vhd`"", "attach vdisk",
+            "create partition primary", "format fs=exfat quick label=PVTEST", "assign letter=V" |
+            Out-File -Encoding ascii "$env:RUNNER_TEMP\pv_disk.txt"
+          diskpart /s "$env:RUNNER_TEMP\pv_disk.txt" | Out-File -Encoding utf8 out\disk.log
+          if (Test-Path "V:\") { "PICSVIEWER_TEST_EXFAT=V:" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8 }
       - name: Testy ze zdrojáků (pytest)
         shell: bash
         env:

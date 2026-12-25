@@ -53,7 +53,7 @@ qimgv – skok do další složky; macOS Quick Look – mezerník.
 | Archivy ZIP, CBZ, 7z, TAR(.gz/.bz2/.xz) jako složky, české názvy z Windows (CP852) | Ú1 | ✓ test_archives |
 | RAR a CBR (i RAR5) jako složky přes nainstalovaný 7-Zip (nebo 7z.exe + 7z.dll vedle programu / v `Boy\7-Zip`); bez 7-Zipu srozumitelná hláška; cesta v Nastavení → Soubory | Ú1 | ✓ test_rar_cbr_via_7zip, CI rar_7zip |
 | F2 přejmenovat, F5 kopírovat, F6 přesunout (oblíbené a poslední cíle), F7 nová složka | Ú1 | ✓ test_fileops |
-| Del do Koše, Shift+Del trvale, potvrzení; konflikty jmen (přepsat/přeskočit/přejmenovat, pro všechny) | Ú1 | ✓ |
+| Del do Koše (na disku bez Koše do zálohy programu), Shift+Del trvale, potvrzení; konflikty jmen (přepsat/přeskočit/přejmenovat, pro všechny) | Ú1 | ✓ |
 | Rozbalení z archivu (F5 z archivu) | Ú2 | ✓ test_extract_from_archive |
 | Schránka: soubory Ctrl+C/X/V (Průzkumník), obrázek Ctrl+C, vložit obrázek jako PNG | Ú2 | ◐ |
 | Kopírovat cestu, ukázat v Průzkumníku, otevřít výchozím programem, tapeta | Ú2/Ú3 | ◐ (Windows) |
@@ -102,7 +102,7 @@ qimgv – skok do další složky; macOS Quick Look – mezerník.
 | Doostřit, rozmazat, sépie, odstranit průhlednost, libovolný úhel | Ú3 | ✓ |
 | Zpět / Znovu s pojmenovanými kroky (30 kroků, limit paměti): tlačítka s rozbalovacím seznamem, text „Zpět: Otočeno doprava“ v menu i tipu, skok na libovolný krok, vrátit vše | Ú1 | ✓ test_undo_redo_history_in_viewer |
 | Panel Historie (Ctrl+H): kroky úprav obrázku a změny souborů, dvojklik vrátí / zopakuje až po zvolený záznam | Ú2 | ✓ |
-| Vracení změn souborů (Ctrl+Z, když v obrázku není co vracet): uložení, otočení v seznamu, Uložit jako přes soubor, přejmenování, přesun, kopie, vložení, nová složka, dávka, třídění, mazání do Koše (obnova z Koše); přežije restart; hlídá, jestli soubor mezitím nezměnil někdo jiný | Ú1 | ✓ test_journal.py, test_undo_after_save_restores_file, CI Koš |
+| Vracení změn souborů (Ctrl+Z, když v obrázku není co vracet): uložení, otočení v seznamu, Uložit jako přes soubor, přejmenování, přesun, kopie, vložení, nová složka, dávka, třídění, mazání do Koše (obnova z Koše); přežije restart i přesun programu do jiné složky; dvě okna programu sdílejí jednu historii; hlídá, jestli soubor mezitím nezměnil někdo jiný | Ú1 | ✓ test_journal.py, test_undo_after_save_restores_file, CI Koš |
 | 16bitové obrázky zůstávají 16bitové (úpravy nad původními daty) | — | ✓ |
 
 ## 5a. Původ obrázku (stopy AI)

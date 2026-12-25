@@ -113,6 +113,89 @@ def test_persistence_and_clear(tmp_path):
     assert j2.entries == [] and os.listdir(folder) == ['journal.json']
 
 
+def _uprava(j, p, text, label):
+    with j.record(label) as r:
+        r.will_write(p)
+        write(p, text)
+
+
+def test_dve_okna_sdileji_denik(tmp_path):
+    """Program spuštěný dvakrát: žádné okno nesmí z deníku vymazat změny druhého, po restartu jde vrátit vše."""
+    folder, a, b = str(tmp_path / 'undo'), str(tmp_path / 'a.txt'), str(tmp_path / 'b.txt')
+    write(a, 'a1')
+    write(b, 'b1')
+    j1, j2 = FileJournal(folder), FileJournal(folder)
+    _uprava(j1, a, 'a2', 'první okno')
+    _uprava(j2, b, 'b2', 'druhé okno')
+    _uprava(j1, a, 'a3 delší', 'první okno znovu')
+    assert [e.label for e in j1.entries] == ['první okno', 'první okno znovu'], 'Zpět nesmí nabízet cizí změnu'
+    po = FileJournal(folder)
+    assert [e.label for e in po.entries] == ['první okno', 'druhé okno', 'první okno znovu']
+    for _ in range(3):
+        po.undo()
+    assert (read(a), read(b)) == ('a1', 'b1')
+
+
+def test_dve_okna_vraceni_a_vymazani(tmp_path):
+    """Co jedno okno vrátí nebo vymaže, to druhé svým zápisem nesmí oživit."""
+    folder, a, b = str(tmp_path / 'undo'), str(tmp_path / 'a.txt'), str(tmp_path / 'b.txt')
+    write(a, 'a1')
+    write(b, 'b1')
+    _uprava(FileJournal(folder), a, 'a2', 'stará')
+    j1, j2 = FileJournal(folder), FileJournal(folder)
+    j1.undo()
+    _uprava(j2, b, 'b2', 'nová')
+    stav = {e.label: e.undone for e in FileJournal(folder).entries}
+    assert read(a) == 'a1' and stav == {'stará': True, 'nová': False}
+    j1.clear()
+    _uprava(j2, b, 'b3 delší', 'další')
+    assert [e.label for e in FileJournal(folder).entries] == ['nová', 'další']
+
+
+def test_vymazani_historie_v_jednom_okne_nesmaze_soubor_ve_druhem(tmp_path):
+    """Zálohy už nejsou: Zpět ve druhém okně nesmí soubor odsunout pryč, jako by předtím nebyl."""
+    folder, a = str(tmp_path / 'undo'), str(tmp_path / 'a.txt')
+    write(a, 'a1')
+    _uprava(FileJournal(folder), a, 'a2', 'úprava')
+    j1, j2 = FileJournal(folder), FileJournal(folder)
+    e = j2.last_done()
+    j1.clear()
+    with pytest.raises(OSError, match='Druhé okno'):
+        j2.undo(e)
+    assert j2.undo() is None and read(a) == 'a2'
+    _uprava(j2, a, 'a3 delší', 'další')
+    shutil.rmtree(os.path.join(folder, j2.last_done().id))
+    with pytest.raises(OSError, match='Záloha'):
+        j2.undo()
+    assert read(a) == 'a3 delší'
+
+
+def test_presunuta_slozka_programu(tmp_path):
+    """Přenosný program v jiné složce nebo pod jiným písmenem disku: zálohy se hledají u něj, ne na starém místě."""
+    a = str(tmp_path / 'a.txt')
+    write(a, 'a1')
+    _uprava(FileJournal(str(tmp_path / 'stary' / 'BackUp')), a, 'a2', 'úprava')
+    os.rename(tmp_path / 'stary', tmp_path / 'novy')
+    j = FileJournal(str(tmp_path / 'novy' / 'BackUp'))
+    j.undo()
+    assert read(a) == 'a1' and not (tmp_path / 'stary').exists()
+    j.redo()
+    assert read(a) == 'a2'
+
+
+def test_necitelny_denik_nic_nezahodi(tmp_path, monkeypatch):
+    folder, a = str(tmp_path / 'undo'), str(tmp_path / 'a.txt')
+    write(a, 'a1')
+    j = FileJournal(folder)
+    _uprava(j, a, 'a2', 'první')
+    monkeypatch.setattr(FileJournal, '_read', lambda self: None)      # soubor na chvíli drží jiný program
+    _uprava(j, a, 'a3 delší', 'druhá')
+    monkeypatch.undo()
+    assert [e.label for e in FileJournal(folder).entries] == ['první', 'druhá']
+    write(os.path.join(folder, 'journal.json'), '[{"useknuto')
+    assert FileJournal(folder).entries == [] and read(os.path.join(folder, 'journal.json.poskozeny')) == '[{"useknuto'
+
+
 def test_prune_by_size(tmp_path):
     j = FileJournal(str(tmp_path / 'undo'), max_mb=1)
     for i in range(4):
