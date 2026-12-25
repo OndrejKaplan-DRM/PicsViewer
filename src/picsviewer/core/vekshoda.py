@@ -8,6 +8,7 @@ import re
 import unicodedata
 from collections import Counter
 from dataclasses import dataclass, field
+from difflib import SequenceMatcher
 from functools import lru_cache
 
 from .vekcteni import GAP
@@ -207,3 +208,27 @@ def gather(d, places, pages, sizes):
                 reads.append((source, *(' '.join(t for t in col if t) for col in zip(*words))))
         out[cut] = settle(cut, d.cuts[cut][1], reads)
     return out
+
+
+def spots(text, others):
+    """Slova, na kterých jiná čtení vidí něco jiného: [(začátek, konec, (náhrady, …))] v pořadí textu."""
+    words, out = [m.span() for m in re.finditer(r'\S+', text)], {}
+    mine = [text[a:b] for a, b in words]
+    for his in (t.split() for t in others):
+        for what, i, j, k, n in SequenceMatcher(None, mine, his, autojunk=False).get_opcodes():
+            if what in ('insert', 'delete'):                     # slovo navíc nebo míň: ukázat ho i se sousedem
+                i, k, j, n = (i - 1, k - 1, j, n) if i else (i, k, j + 1, n + 1)
+            if what != 'equal' and i < j <= len(mine):
+                out.setdefault((i, j), {})[' '.join(his[k:n])] = None
+    return [(words[i][0], words[j - 1][1], tuple(new)) for (i, j), new in sorted(out.items())]
+
+
+def offers(text, others, short=24):
+    """Co nabídnout místo `text`: [(popisek tlačítka, celý nový text)]. U dlouhého popisku jen slova, ve kterých se čtení liší."""
+    if len(text) <= short:
+        return [(t, t) for t in dict.fromkeys(others) if t != text]
+    out = {}
+    for a, b, new in spots(text, others):
+        for t in new:
+            out.setdefault(f'{text[a:b]} → {t}', text[:a] + t + text[b:])
+    return list(out.items())

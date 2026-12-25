@@ -54,6 +54,19 @@ def test_znamenka_mezi_slovy_radek_spoji():
     assert sorted(round(w, -2) for _x, _y, w, _h in a) == [100, 100, 300], a
 
 
+@pytest.mark.parametrize('text', ['(1:500), sekce 11/2026', 'proud I = 5 A (max.)', 'dvere 800/1970 [mm]'])
+def test_zavorky_a_lomitka_zustanou_v_radku(text):
+    """Závorka je ohnutá a lomítko vyšší než písmena; dřív se braly jako čáry výkresu a z řádku vypadly."""
+    from PIL import ImageFont
+    p = Papir(1100, 300)
+    p.text(120, 90, text, 40).cara((100, 230), (1000, 230), w=6)
+    t = preved(p.hotovo())
+    (x, _y, w, _h), = t.texts
+    a, _, b, _ = ImageFont.load_default(40).getbbox(text)
+    assert abs(x - 120 - a) < 5 and abs(x + w - 120 - b) < 5, (t.texts, a, b)
+    assert len(t.lines) == 1, t.lines
+
+
 def test_zrno_tmave_fotky_radek_neroztahne():
     rnd = random.Random(5)
     p = Papir(1000, 700)

@@ -197,17 +197,23 @@ Seznam pro Ondřeje (co chybí proti zadání): `docs/CO_CHYBI.md`. Tady jsou te
 
 Etapy E1 až E7 mají hotový základ, stav vydání je v `CHANGELOG.md` a na stránce Releases, mezery v `docs/CO_CHYBI.md`.
 
-**Stav 2026-12-25 v 13:35:** 1.8.1 nevyšla (6 zkoušek ve Windows), všechno z ní je v 1.8.2. Jestli 1.8.2 vyšla, ukáže stránka
-Releases a větev `ci-results`.
+**Stav 2026-12-25 v 14:40:** 1.8.2 vyšla a ve Windows prošla (454 testů, samotest 31 z 31). Na větvi `vektory` je hotové, ale nevydané
+(bude z toho 1.9.0):
 
-- Kolmé přívody: `core/vekkolmo.py` je napsaný, ale nezkoušený a okno ho nevolá. Zbývá: testy (obvod s rohem, tečkou
-  a odbočkou, zeď posunutá podél sebe, přívod ke kružnici, návrat zpět na rovnou čáru), volání `Wires` z `ui/vekselect.py`
-  (režim posun, úchop obdélníku, velikost) a ze šipek ve `vekcanvas.py`, zatržítko „Kolmé přívody“ vedle Přichytávat.
-- Potom přepis textů přes OCR-boy: obrysy textů narovnat a poskládat pod sebe na jednu stránku, přečíst, sporná slova
-  nabídnout ke schválení v Přepsat texty.
+- Kolmé přívody při posunu, tažení, změně velikosti i šipkách (`core/vekkolmo.py`, zatržítko vedle Přichytávat).
+- Řádky písma na nakloněném a zvlněném listu, svislé kóty, závorky a lomítka v řádku (`core/vekpismo.py`).
+- Přepis popisků, jádro: `core/vekcteni.py` poskládá popisky na listy (výřez, doostřený výřez, obrysy písmen), OCR-boy je přečte
+  a `core/vekshoda.py` ze šesti čtení vybere jedno. Změřeno se skutečným OCR-boyem 0.8 v Linuxu: na šesti výkresech paklu
+  71 ze 78 správně, jako jisté označených 63 a z nich žádný špatně; zátěž 144 popisků v šesti písmech 141 správně, 130 jistých,
+  žádný špatně. Nejslabší je rozmazaná fotka schématu.
 
-1. Výkres: přepis textů přes OCR-boy (obrysy textů má `Drawing.cuts`, sporné čtení nabídnout ke schválení),
-   čisté kružnice z ruční kresby. Z E6 chybí rozlišení schéma × plán × mapa; tabulky bez linek se čtou jako
+**Rozdělané:** okno k přepisu, karta „Texty“ (`ui/vektexty.py`). Návrh: tlačítko Přepsat texty kartu otevře; „Přečíst přes OCR-boy“ poskládá
+listy ve vlákně, uloží je jako TIFF do dočasné složky (`paths.temp_dir`) a čte přes `OcrJob`; na plátně (`canvas.live`) je vidět, který popisek
+se čte. Jistá čtení se zapíšou jedním krokem Zpět (`vekpaint.fit_text`), sporná se schvalují po jednom: obrázek předlohy
+(`Strips.view`), políčko, jiná čtení (`vekshoda.offers`), Enter schválí a jde dál, F3 další, „Nechat obrys“. Bez OCR-boye jde totéž psát
+ručně. Potom testy (napodobenina OCR-boye musí umět vrátit zadané texty), ukázka, samotest, vydání 1.9.0.
+
+1. Výkres: čisté kružnice z ruční kresby, otevření DXF. Z E6 chybí rozlišení schéma × plán × mapa; tabulky bez linek se čtou jako
    text. Chybí skutečné katastrální mapy a výkresy na zkoušku (čeká se na ně od Ondřeje).
 2. Dodělat E2: zadní strana fotky, 16bitový TIFF, digitalizace na skutečném skenu (čeká se na sken od Ondřeje).
 3. Z rešerše stížností na prohlížeče chybí: pořadí souborů stejné jako v okně Průzkumníku, dvojice RAW + JPEG, EXR.

@@ -30,8 +30,8 @@ class Place:
 def waiting(d):
     """Čísla obrysů, které ještě nikdo nepřepsal, v pořadí čtení (kopie téhož popisku jen jednou)."""
     out = {}
-    for s in d.shapes.values():
-        if s.kind == 'text' and not s.text and s.cut in d.cuts and d.cuts[s.cut][1]:
+    for s in d.visible():
+        if s.kind == 'text' and not s.text and s.cut in d.cuts and d.cuts[s.cut][1] and d.editable(s):
             b = vekgeo.bbox(s)
             out.setdefault(s.cut, (round(b[1] / (3 * s.size or 1)), b[0]))
     return sorted(out, key=out.get)
@@ -75,7 +75,7 @@ class Strips:
     def __init__(self, d, image=None):
         import cv2
         import numpy as np
-        self.cv2, self.np, self.d = cv2, np, d
+        self.cv2, self.np, self.d, self.image = cv2, np, d, image
         self.grey = None if image is None else np.asarray(image.convert('L'))
         self.k = 1.0 if image is None else image.width / d.size[0]
         self.home = d.origin_cuts()                              # kde popisek ležel, než s ním kdo hnul
@@ -104,26 +104,58 @@ class Strips:
         ink = self._ink(polys, w, h)
         return _squeeze(self.np, 255 - ink, ink > 60, .9 * cap)
 
-    def crop(self, cut):
-        """Výřez z předlohy srovnaný stejně jako obrysy, na bílém papíru a bez čar výkresu, které do něj zasahují."""
-        cv2, np = self.cv2, self.np
-        s = self.home.get(cut)
-        if s is None or self.grey is None:
-            return None
-        polys, base, lo, k, w, h = self._frame(cut, CAP)
-        u, v = np.meshgrid((np.arange(w) - EDGE) / k + lo[0], (np.arange(h) - EDGE) / k + lo[1])     # body řádku → obrys
+    def _where(self, cut, base, lo, k, w, h, edge=EDGE):
+        """Pro každý bod řádku jeho místo v předloze (dvě matice pro remap) a kolik bodů předlohy na něj připadá."""
+        np, s = self.np, self.home[cut]
+        u, v = np.meshgrid((np.arange(w) - edge) / k + lo[0], (np.arange(h) - edge) / k + lo[1])     # body řádku → obrys
         v = v + np.interp(u[0], *base)
         turn, z = math.radians(s.rot), s.size * 1.25 / (self.d.cuts[cut][0] or 1)
         c, q = math.cos(turn) * z, math.sin(turn) * z
         x = ((c * u - q * v + s.pts[0][0] + .5) * self.k - .5).astype(np.float32)                    # obrys → předloha
         y = ((q * u + c * v + s.pts[0][1] + .5) * self.k - .5).astype(np.float32)
+        return x, y, z * self.k / k
+
+    def view(self, cut, wide, cap=22):
+        """Obrázek popisku pro člověka: předloha, jak je (barvy, okolí), jen narovnaná. Dlouhý se zalomí do řádků po `wide` bodech."""
+        from PIL import Image
+        cv2, np = self.cv2, self.np
+        polys, base, lo, k, w, h = self._frame(cut, cap)
+        edge = round(.6 * cap)
+        ink = self._ink([p + edge - EDGE for p in polys], w := w + 2 * (edge - EDGE), h := h + 2 * (edge - EDGE))
+        strip = np.repeat(255 - ink[:, :, None], 3, axis=2)
+        if self.image is not None and cut in self.home:
+            x, y, zoom = self._where(cut, base, lo, k, w, h, edge)
+            box = (max(0, int(x.min()) - 4), max(0, int(y.min()) - 4), min(self.image.width, int(x.max()) + 5), min(self.image.height, int(y.max()) + 5))
+            if box[2] - box[0] > 3 and box[3] - box[1] > 3:
+                part = np.asarray(self.image.crop(box).convert('RGB'))
+                if zoom > 1.4:
+                    part = cv2.GaussianBlur(part, (0, 0), .45 * zoom)
+                strip = cv2.remap(part, x - box[0], y - box[1], cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT, borderValue=(255, 255, 255))
+        cols, cuts, at = np.flatnonzero((ink > 60).any(axis=0)), [], 0
+        gaps = [(b - a, (a + b) // 2) for a, b in zip(cols, cols[1:]) if b - a > .3 * cap]
+        while w - at > wide:                                     # zlom v mezeře mezi slovy (ne před tečkou), bez mezery natvrdo
+            near = [g for g in gaps if at + .3 * wide < g[1] <= at + wide]
+            at = max((g[1] for g in near if g[0] > .7 * max(near)[0]), default=at + wide)
+            cuts.append(at)
+        rows = [strip[:, a:b] for a, b in zip([0, *cuts], [*cuts, w])]
+        out = np.full((len(rows) * (h + 4) - 4, max(r.shape[1] for r in rows), 3), 255, np.uint8)
+        for i, r in enumerate(rows):
+            out[i * (h + 4):i * (h + 4) + h, :r.shape[1]] = r
+        return Image.fromarray(out)
+
+    def crop(self, cut):
+        """Výřez z předlohy srovnaný stejně jako obrysy, na bílém papíru a bez čar výkresu, které do něj zasahují."""
+        cv2, np = self.cv2, self.np
+        if cut not in self.home or self.grey is None:
+            return None
+        polys, base, lo, k, w, h = self._frame(cut, CAP)
+        x, y, zoom = self._where(cut, base, lo, k, w, h)
         gh, gw = self.grey.shape
         x0, y0 = max(0, int(x.min()) - 4), max(0, int(y.min()) - 4)
         x1, y1 = min(gw, int(x.max()) + 5), min(gh, int(y.max()) + 5)
         if x1 - x0 < 4 or y1 - y0 < 4:
             return None
         part, strange = self.grey[y0:y1, x0:x1], self._strange(cut, x0, y0, x1, y1)
-        zoom = z * self.k / k                                    # kolik bodů předlohy padne na bod řádku
         if zoom > 1.4:
             part = cv2.GaussianBlur(part, (0, 0), .45 * zoom)
         strip = cv2.remap(part, x - x0, y - y0, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE).astype(np.float32)
