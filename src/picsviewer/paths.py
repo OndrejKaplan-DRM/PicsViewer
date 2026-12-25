@@ -22,7 +22,7 @@ from pathlib import Path
 APP_NAME = 'PicsViewer'
 
 
-def _lock(d: Path):
+def process_lock(d):
     """Zámek vedle složky (`jmeno.lock`); po pádu programu ho Qt pozná jako opuštěný podle čísla procesu."""
     from PySide6.QtCore import QLockFile
     lock = QLockFile(f'{d}.lock')
@@ -102,7 +102,7 @@ class Paths:
         """Nová složka v Docasne se zámkem: dokud tenhle program běží, nesmaže ji ani jiné spuštěné okno."""
         d = self.temp / f'{prefix}_{time.time_ns()}'
         d.mkdir(parents=True)
-        lock = _lock(d)
+        lock = process_lock(d)
         lock.tryLock(0)
         self._temp_locks[d.name] = lock
         return str(d)
@@ -119,7 +119,7 @@ class Paths:
         self.temp.mkdir(parents=True, exist_ok=True)
         items = {p.name for p in self.temp.iterdir()}
         for name in {n.removesuffix('.lock') for n in items} - set(self._temp_locks):
-            p, lock = self.temp / name, _lock(self.temp / name)
+            p, lock = self.temp / name, process_lock(self.temp / name)
             if not lock.tryLock(0):
                 continue
             if p.is_dir():
