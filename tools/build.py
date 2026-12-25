@@ -1,6 +1,6 @@
 """Sestavení přenosné verze pro Windows: python tools/build.py
 
-Výstup: dist/PicsViewer/ (PicsViewer.exe, _internal/, config/, cache/, CTI-MNE.txt, LICENSES.txt)
+Výstup: dist/PicsViewer/ (PicsViewer.exe, _internal/, config/, cache/, nastroj.json, CTI-MNE.txt, LICENSES.txt)
 a dist/PicsViewer-<verze>-win64.zip. Bez instalace: složku stačí rozbalit kamkoli (i na flashku).
 """
 import os
@@ -129,6 +129,8 @@ def post(app_dir, v):
         fh.write('Sem si PicsViewer ukládá nastavení (PicsViewer.ini).\n')
     with open(os.path.join(app_dir, 'cache', 'README.txt'), 'w', encoding='utf-8') as fh:
         fh.write('Cache miniatur (thumbs.db) a záznam chyb (PicsViewer.log). Lze kdykoli smazat.\n')
+    from picsviewer.core import suite
+    suite.write_manifest(app_dir)                                # podle něj PicsViewer najdou PDF-boy, OCR-boy a Paint-Boy
     with open(os.path.join(app_dir, 'CTI-MNE.txt'), 'w', encoding='utf-8-sig') as fh:
         fh.write(README.format(v=v))
     with open(os.path.join(ROOT, 'CREDITS.md'), encoding='utf-8') as src, \

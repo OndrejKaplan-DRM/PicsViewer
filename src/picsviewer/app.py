@@ -1,6 +1,6 @@
 """Start programu: přenosné cesty, nastavení, vzhled, hlavní okno; přepínače pro samotest a diagnostiku.
 
-PicsViewer.exe [soubor | složka] [--home SLOŽKA] [--selftest VÝSTUP.json] [--version]
+PicsViewer.exe [--vykres | --stare-fotky] [soubor | složka] [--home SLOŽKA] [--selftest VÝSTUP.json] [--version]
 """
 import argparse
 import faulthandler
@@ -17,6 +17,8 @@ from . import __version__
 def _parse(argv):
     p = argparse.ArgumentParser(prog='PicsViewer', add_help=True)
     p.add_argument('path', nargs='?', help='soubor nebo složka k otevření')
+    p.add_argument('--vykres', dest='then', action='store_const', const='vector', help='soubor rovnou převést na čáry')
+    p.add_argument('--stare-fotky', dest='then', action='store_const', const='old_photos', help='na skenu najít staré fotky')
     p.add_argument('--home', help='složka pro config/ a cache/ (výchozí: vedle programu)')
     p.add_argument('--selftest', metavar='JSON', help='otestuje formáty a okno, výsledek zapíše do JSON a skončí')
     p.add_argument('--samples', metavar='SLOŽKA', help='složka se vzorky pro --selftest')
@@ -112,12 +114,14 @@ def main(argv=None):
     from .ui import instance
     chan = instance.channel_name(paths.home)
     start = os.path.abspath(args.path) if args.path else None
-    if start and not args.bench_start and settings.get('ui.single_instance') and instance.send_to_running(chan, start):
+    if start and not args.bench_start and settings.get('ui.single_instance') and instance.send_to_running(chan, start, args.then):
         return 0      # běžící okno soubor otevřelo (dvojklik v Průzkumníku)
     paths.clean_temp()
     from .ui.mainwin import MainWindow
     win = MainWindow(paths, settings, start=start)
     win.show()
+    if start and args.then:
+        instance.then_do(win, args.then)
     _log_start(paths, act, win, quit_after=args.bench_start)
     if not args.bench_start:
         from PySide6.QtCore import QTimer

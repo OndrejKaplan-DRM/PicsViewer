@@ -7,6 +7,7 @@ from PySide6.QtWidgets import QMessageBox
 
 from conftest import pump
 from picsviewer.core import suite
+from picsviewer.ui import instance
 
 
 @pytest.fixture
@@ -85,3 +86,22 @@ def test_neulozene_upravy(win, qapp, tmp_path, boy, monkeypatch, how):
         (_, _, (f,)), = boy
         assert f == str(d / 'a_v02.0.png') and Image.open(f).size == (30, 40) and not win.viewer.modified
     assert Image.open(d / 'a.png').size == (40, 30)
+
+
+def test_soubor_od_sourozence_rovnou_na_cary(win, qapp, tmp_path, monkeypatch):
+    """PicsViewer.exe --vykres soubor: běžící okno soubor otevře a spustí akci; cizí akci odmítne."""
+    d = _folder(tmp_path)
+    done = []
+    monkeypatch.setattr(win, 'do', lambda aid: done.append((aid, [e.name for e in win.targets()])))
+    for then in ('vector', 'delete', ''):
+        win.open_path(str(d / 'b.png'))
+        instance.then_do(win, then)
+        pump(qapp, .2)
+    assert done == [('vector', ['b.png'])]
+
+
+def test_prepinace_odpovidaji_popisu():
+    from picsviewer.app import _parse
+    for verb in suite.own_manifest()['slovesa']:
+        a = _parse([x.replace('{soubor}', 'sken.png') for x in verb['argumenty']])
+        assert a.path == 'sken.png' and a.then == {'vykres': 'vector', 'fotky': 'old_photos'}.get(verb['id'])

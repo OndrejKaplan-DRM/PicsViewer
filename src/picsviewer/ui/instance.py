@@ -17,8 +17,16 @@ def channel_name(home):
     return f'PicsViewer-{h}'
 
 
-def send_to_running(name, path, timeout_ms=400, ack_ms=3000):
+def then_do(win, action):
+    """Po otevření souboru rovnou spustí akci (`--vykres`, `--stare-fotky`); jiné akce zvenčí spustit nejde."""
+    if action in ('vector', 'old_photos'):
+        from PySide6.QtCore import QTimer
+        QTimer.singleShot(0, lambda: win.do(action))
+
+
+def send_to_running(name, path, then=None, timeout_ms=400, ack_ms=3000):
     """True = běžící okno cestu potvrdilo a tento proces může skončit (bez potvrzení se otevře vlastní okno).
+    `then` = akce hned po otevření (`then_do`), posílá se před cestou oddělená tabulátorem.
 
     Blokující (waitFor…): volat před smyčkou událostí nebo z vedlejšího vlákna.
     """
@@ -33,7 +41,7 @@ def send_to_running(name, path, timeout_ms=400, ack_ms=3000):
             ctypes.windll.user32.AllowSetForegroundWindow(-1)   # ASFW_ANY: okno smí vyskočit do popředí
         except (AttributeError, OSError):
             pass
-    s.write(path.encode('utf-8') + b'\n')
+    s.write((f'{then}\t{path}' if then else path).encode('utf-8') + b'\n')
     if not (s.waitForBytesWritten(1000) or s.bytesToWrite() == 0):
         s.abort()
         return False
@@ -63,7 +71,7 @@ def serve(name, win):
         def read():
             buf.extend(bytes(c.readAll()))
             if b'\n' in buf:
-                path = bytes(buf).split(b'\n', 1)[0].decode('utf-8', 'replace').strip()
+                then, _, path = bytes(buf).split(b'\n', 1)[0].decode('utf-8', 'replace').strip().rpartition('\t')
                 c.write(b'ok\n')
                 c.flush()
                 c.disconnectFromServer()      # počká na odeslání potvrzení
@@ -73,6 +81,7 @@ def serve(name, win):
                     win.raise_()
                     win.activateWindow()
                     win.open_path(path)
+                    then_do(win, then)
         c.readyRead.connect(read)
     srv.newConnection.connect(on_conn)
     return srv
