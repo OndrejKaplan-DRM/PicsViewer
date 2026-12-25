@@ -4,13 +4,12 @@ from dataclasses import replace
 from PySide6.QtCore import QPointF, QRectF, Qt, QThread, Signal
 from PySide6.QtGui import QColor, QPen, QPolygonF
 
-from ..core import imageio, ops, vekcteni
-from ..core.vektor import Drawing
+from ...core import imageio, ops, vekcteni
+from ...core.vektor import Drawing
 
 KROKY = ('Hledá se okraj listu', 'Srovnává se podklad', 'Odděluje se písmo', 'Hledají se plné tvary', 'Hledají se osy čar',
          'Zpřesňují se čáry', 'Spojují se úseky', 'Skládají se kružnice', 'Výkres se vyrovnává')
 VOLBY = {'sheet': True, 'level': True, 'texts': True, 'wave': None}
-PAGE_SIDE = 4200                             # strana PDF se pro rozpoznání vykreslí podrobněji než pro prohlížení
 
 
 def reader(entry, page=0):
@@ -18,7 +17,7 @@ def reader(entry, page=0):
     def load():
         doc = imageio.open_doc(entry)
         try:
-            return imageio.render(doc, page, PAGE_SIDE if doc.kind in ('pdf', 'svg') else None)
+            return imageio.render(doc, page, imageio.FINE_SIDE if doc.kind in ('pdf', 'svg') else None)
         finally:
             doc.detach()
     return load
@@ -53,7 +52,7 @@ class TraceJob(QThread):
             self.failed.emit(f'Rozpoznání se nepovedlo ({type(e).__name__}: {e}).')
 
     def _run(self):
-        from ..core import sheet, vektor, vektorizace
+        from ...core import sheet, vektor, vektorizace
         pil = self.load()
         img = pil if pil.mode in ('RGB', 'L') else _flat(pil)
         self.found.emit('obraz', img)

@@ -9,10 +9,10 @@ from PySide6.QtCore import QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import QColor, QFont, QPainter, QPen, QPixmap, QPolygonF
 from PySide6.QtWidgets import QLineEdit, QPlainTextEdit
 
-from ..core import vekedit, vekgeo as geo, vekkolmo
-from ..core.vektor import MAIN, Drawing, Shape
+from ...core import vekedit, vekgeo as geo, vekkolmo
+from ...core.vektor import MAIN, Drawing, Shape
+from ..zoomview import ZoomView
 from .vekpaint import Painter
-from .zoomview import ZoomView
 
 SEL, HOT, SNAP = QColor(0, 90, 220), QColor(255, 140, 0), QColor(200, 0, 160)
 NEW, CHANGED, GONE = QColor(0, 150, 60), QColor(225, 110, 0), QColor(215, 30, 30)

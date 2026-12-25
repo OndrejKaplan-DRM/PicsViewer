@@ -7,8 +7,8 @@ from dataclasses import replace
 from PySide6.QtCore import Qt, QThread, Signal
 from PySide6.QtWidgets import QCheckBox, QHBoxLayout, QInputDialog, QLabel, QListWidget, QListWidgetItem, QProgressBar, QSlider, QVBoxLayout, QWidget
 
-from ..core import vekhledani as hledani
-from ..core.vektor import NOTES, Drawing, Shape, many
+from ...core import vekhledani as hledani
+from ...core.vektor import NOTES, Drawing, Shape, many
 from .vekpanels import buttons
 from .vekselect import SelectTool
 from .vektools import SampleTool

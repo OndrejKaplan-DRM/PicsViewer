@@ -8,8 +8,8 @@ from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QColorDialog, QComb
                                QLabel, QLineEdit, QListWidget, QListWidgetItem, QMessageBox, QPushButton, QTreeWidget, QTreeWidgetItem,
                                QVBoxLayout, QWidget)
 
-from ..core import vekedit, vekgeo as geo
-from ..core.vektor import KINDS, MAIN, Layer, fmt, number
+from ...core import vekedit, vekgeo as geo
+from ...core.vektor import KINDS, MAIN, Layer, fmt, number
 
 DASHES = (('Plná', ()), ('Čárkovaná', (4, 2.5)), ('Tečkovaná', (.1, 2.2)), ('Dlouhá čárka', (9, 3)))      # násobky tloušťky
 

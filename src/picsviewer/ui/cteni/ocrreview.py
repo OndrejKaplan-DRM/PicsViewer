@@ -12,8 +12,9 @@ from PySide6.QtGui import (QColor, QKeySequence, QPixmap, QShortcut, QSyntaxHigh
 from PySide6.QtWidgets import (QApplication, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMenu,
                                QMessageBox, QPushButton, QSplitter, QTextEdit, QVBoxLayout, QWidget)
 
-from ..core import imageio, ocrexport, ocrmodel
-from . import ocrcanvas
+from ...core import imageio, ocrexport, ocrmodel
+from .. import theme
+from ..thumbloader import pil_to_qimage
 
 
 def align_tables(edit):
@@ -164,7 +165,7 @@ class ReviewPanel(QWidget):
             self.dlg.status.setText(f'Stranu se nepodařilo zobrazit: {e}')
             return
         c = self.dlg.canvas
-        q = ocrcanvas.qimage(im)
+        q = pil_to_qimage(im)
         small = 3000 / max(q.width(), q.height())           # velká fotka: na plátno stačí 3000 bodů, výřezy jsou z plné
         if small < 1:
             q = q.scaledToWidth(round(q.width() * small), Qt.TransformationMode.SmoothTransformation)
@@ -185,11 +186,11 @@ class ReviewPanel(QWidget):
         out = []
         for w in page.words() if page else ():
             if w.key in self.job.fixes:
-                out.append((w.key, self.job.seen(w), ocrcanvas.FIALA, True))
+                out.append((w.key, self.job.seen(w), theme.FIALA, True))
             elif w.state == 'rukou':
-                out.append((w.key, self.job.seen(w), ocrcanvas.SEDA, True))
+                out.append((w.key, self.job.seen(w), theme.SEDA, True))
             else:
-                out.append((w.key, self.job.seen(w), ocrcanvas.ZLUTA if w.disputed else ocrcanvas.ZELENA, w.disputed))
+                out.append((w.key, self.job.seen(w), theme.ZLUTA if w.disputed else theme.ZELENA, w.disputed))
         self.dlg.canvas.words = out
         self.dlg.canvas.current = self.job.seen(self.word) if self.word is not None and self.word.page == self.page_no else None
         self.dlg.canvas.update()
@@ -261,7 +262,7 @@ class ReviewPanel(QWidget):
         if box[2] <= box[0] or box[3] <= box[1]:
             self.crop.clear()
             return
-        pm = QPixmap.fromImage(ocrcanvas.qimage(im.crop(box)))
+        pm = QPixmap.fromImage(pil_to_qimage(im.crop(box)))
         self.crop.setPixmap(pm.scaled(max(50, self.crop.width() - 6), 78, Qt.AspectRatioMode.KeepAspectRatio,
                                       Qt.TransformationMode.SmoothTransformation))
 

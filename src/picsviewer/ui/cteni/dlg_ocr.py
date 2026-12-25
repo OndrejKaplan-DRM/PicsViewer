@@ -1,7 +1,7 @@
 """Okno Přečíst text (OCR): názorný průběh čtení, kontrola sporných slov jako Najít/Nahradit, uložení do Wordu a Excelu.
 
-Čte sourozenec OCR-boy; úlohu a její stav drží `ui/ocrjob.py`, kreslení `ui/ocrcanvas.py`, kontrolu slov
-`ui/ocrreview.py`. Víc vybraných souborů se čte za sebou a hotové jdou kontrolovat hned, i když se další ještě čtou.
+Čte sourozenec OCR-boy; úlohu a její stav drží `ocrjob.py`, kreslení `ocrcanvas.py`, kontrolu slov
+`ocrreview.py`. Víc vybraných souborů se čte za sebou a hotové jdou kontrolovat hned, i když se další ještě čtou.
 """
 import os
 import time
@@ -11,12 +11,12 @@ from PySide6.QtGui import QColor, QImage, QKeySequence, QPixmap, QShortcut
 from PySide6.QtWidgets import (QComboBox, QDialog, QHBoxLayout, QLabel, QListWidget, QListWidgetItem, QMessageBox,
                                QProgressBar, QPushButton, QSplitter, QStackedWidget, QVBoxLayout, QWidget)
 
-from ..core import ocrboy
+from ...core import ocrboy
+from ..winsize import fit
 from .ocrcanvas import OcrCanvas, OcrScroll
 from .ocrjob import CTENO, OcrJob
 from .ocrreview import ReviewPanel
 from .ocrrun import pick_program
-from .winsize import fit
 
 STAV = {'ceka': 'čeká', 'cte': 'čte se…', 'hotovo': 'přečteno', 'chyba': 'nepovedlo se', 'zruseno': 'zrušeno'}
 LOGCOL = {'ok': '#1d7a32', 'sporne': '#a86a00', 'znovu': '#c25a00', 'chyba': '#b00000', 'nadpis': '#000080'}
@@ -338,7 +338,7 @@ class OcrDialog(QDialog):
         return d
 
     def _show_folder(self):
-        from ..core import winshell
+        from ...core import winshell
         if self.job.saved_to:
             stem = os.path.splitext(self.job.entry.name)[0]
             winshell.show_in_explorer(os.path.join(self.job.saved_to, stem + '.docx'))

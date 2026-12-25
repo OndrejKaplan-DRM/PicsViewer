@@ -9,14 +9,15 @@ import random
 from PySide6.QtCore import QSize, Qt
 from PySide6.QtWidgets import QDialog, QHBoxLayout, QLabel, QListWidget, QListWidgetItem, QPushButton, QVBoxLayout
 
-from ..core import activity
-from ..paths import Paths
-from ..settings import SCHEMA, Settings
-from . import icons, tourtips
+from ...core import activity
+from ...paths import Paths
+from ...settings import SCHEMA, Settings
+from .. import icons
+from ..mainwin import MainWindow
+from ..winsize import fit
+from . import tourtips
 from .demo import Practice
-from .mainwin import MainWindow
 from .tourstage import Player, Stage
-from .winsize import fit
 
 KEEP = ('ui.theme', 'ui.font', 'ui.font_size', 'ui.fkey_bar', 'files.sevenzip', 'files.ocrboy')
 
@@ -97,7 +98,7 @@ class DemoWindow(MainWindow):
             self.browser.model.meta.clear()
         self.sort_by('name', False)
         self.navigate(self.practice.folder, history=False)
-        from . import toolbars
+        from .. import toolbars
         toolbars.fill(self)
 
     def play(self, topic, rng=random):

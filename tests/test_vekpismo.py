@@ -113,7 +113,7 @@ def svisly():
 def test_svisla_kota_lezi_presne_na_predloze(qapp, svisly):
     import numpy as np
     from PySide6.QtGui import QImage
-    from picsviewer.ui.vekpaint import to_image
+    from picsviewer.ui.vykres.vekpaint import to_image
     im, d, texty = svisly
     assert [s.rot for s in texty] == [-90, -90]
     q = to_image(d).convertToFormat(QImage.Format.Format_Grayscale8)
@@ -127,7 +127,7 @@ def test_svisla_kota_lezi_presne_na_predloze(qapp, svisly):
 
 def test_prepsana_svisla_kota_a_soubory(qapp, svisly):
     from picsviewer.core import vekdxf, veksvg
-    from picsviewer.ui.vekpaint import fit_text, text_width
+    from picsviewer.ui.vykres.vekpaint import fit_text, text_width
     _im, d, texty = svisly
     s = texty[0]
     new = fit_text(s, '3 150')

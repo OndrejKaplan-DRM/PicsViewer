@@ -14,8 +14,8 @@ from PySide6.QtWidgets import QApplication, QMessageBox
 import alba
 from conftest import pump
 from picsviewer.core import fotonalez, oldphoto, vfs
-from picsviewer.ui import dlg_oldphoto, oldphotosave
-from picsviewer.ui.dlg_oldphoto import OldPhotoDialog
+from picsviewer.ui.fotky import dlg_oldphoto, oldphotosave
+from picsviewer.ui.fotky.dlg_oldphoto import OldPhotoDialog
 
 M, L, NONE = QEvent.Type, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier
 

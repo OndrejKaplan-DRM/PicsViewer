@@ -1,4 +1,4 @@
-"""Výkres z vektorů: tvary, vrstvy, měřítko, komentáře a seznam změn. Bez Qt; kreslí ho `ui/vekcanvas`, ukládá `veksvg`.
+"""Výkres z vektorů: tvary, vrstvy, měřítko, komentáře a seznam změn. Bez Qt; kreslí ho `ui/vykres/vekcanvas`, ukládá `veksvg`.
 
 Tvar (`Shape`) je neměnná hodnota: úprava vždy vytvoří nový a starý zůstane v seznamu změn. Měnit výkres smí jen krok:
     with drawing.step('Posun čáry') as k:

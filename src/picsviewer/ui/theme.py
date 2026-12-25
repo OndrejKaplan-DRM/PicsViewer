@@ -11,6 +11,11 @@ PALETTES = {
                mid='#aca899', dark='#9d9d92', shadow='#716f64', tip='#ffffe1', link='#0000ff'),
 }
 
+# význam barev ve všech oknech, která ukazují práci programu (čtení textu, výkres, staré fotky)
+ZELENA, ZLUTA, SEDA = QColor(40, 160, 60), QColor(240, 180, 0), QColor(130, 130, 130)          # jisté, ke kontrole, čeká
+CERVENA, ORANZ = QColor(215, 25, 25), QColor(240, 120, 0)                                      # právě se dělá, dělá se znovu
+FIALA, MODRA = QColor(140, 60, 200), QColor(40, 110, 220)                                      # potvrdil uživatel, pomocné čáry
+
 QSS = '''
 QStatusBar::item { border: 1px solid %(dark)s; border-right-color: %(light)s; border-bottom-color: %(light)s; }
 QStatusBar QLabel { padding: 0 4px; }

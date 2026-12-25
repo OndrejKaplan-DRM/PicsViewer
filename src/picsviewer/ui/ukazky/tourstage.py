@@ -9,8 +9,8 @@ from PySide6.QtCore import QEvent, QObject, QPoint, QPointF, QRect, QRectF, Qt, 
 from PySide6.QtGui import QColor, QFont, QPainter, QPen, QPolygonF
 from PySide6.QtWidgets import (QApplication, QFrame, QHBoxLayout, QLabel, QProgressBar, QPushButton, QVBoxLayout, QWidget)
 
-from ..actions import BY_ID
-from ..core import activity
+from ...actions import BY_ID
+from ...core import activity
 
 ARROW = [(0, 0), (0, 20), (5, 15.5), (8.5, 23), (12, 21.5), (8.6, 14.2), (15, 14)]
 FRAME_MS = 16

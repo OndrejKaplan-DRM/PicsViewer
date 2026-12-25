@@ -10,7 +10,7 @@ import sys
 from PySide6.QtCore import QObject, QProcess, QProcessEnvironment, Signal
 from PySide6.QtWidgets import QFileDialog
 
-from ..core import ocrboy, outside
+from ...core import ocrboy, outside
 
 
 def pick_program(parent, win):

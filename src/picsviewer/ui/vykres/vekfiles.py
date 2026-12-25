@@ -5,7 +5,7 @@ import os
 import re
 import time
 
-from ..core import activity, safeio, vekdxf, veksvg, versions
+from ...core import activity, safeio, vekdxf, veksvg, versions
 
 EXPORTS = {'dxf': 'DXF – AutoCAD, LibreCAD, CorelDraw (*.dxf)', 'pdf': 'PDF – vektorové, k tisku (*.pdf)',
            'png': 'PNG – obrázek (*.png)', 'svg': 'SVG bez předlohy a seznamu změn (*.svg)'}

@@ -5,8 +5,8 @@ from dataclasses import replace
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import QInputDialog, QMenu
 
-from ..core import vekedit, vekgeo as geo
-from ..core.vektor import UNITS, Drawing, fmt, many, number
+from ...core import vekedit, vekgeo as geo
+from ...core.vektor import UNITS, Drawing, fmt, many, number
 from . import vektools
 from .vekselect import name
 

@@ -315,7 +315,7 @@ class ImageActions:
         dialogs.FormatsDialog(self, e.fmt if e and e.fmt else None).exec()
 
     def act_tour(self, topic=None):
-        from . import tour
+        from .ukazky import tour
         return tour.show(self, topic)
 
     def act_palette(self, run=True):

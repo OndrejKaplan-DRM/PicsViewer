@@ -5,8 +5,8 @@ from dataclasses import replace
 from PySide6.QtCore import QPointF, QRectF, QSizeF, Qt
 from PySide6.QtGui import QColor, QFont, QFontMetricsF, QImage, QPainter, QPainterPath, QPen, QPolygonF
 
-from ..core import vekgeo
-from ..core.vektor import ASCENT, NOTE_COLOR
+from ...core import vekgeo
+from ...core.vektor import ASCENT, NOTE_COLOR
 
 FONT = 'Arial'
 CAP = Qt.PenCapStyle.RoundCap

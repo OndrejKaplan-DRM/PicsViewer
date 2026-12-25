@@ -1,6 +1,6 @@
 """Jedno čtení textu (jeden soubor): příprava vstupu, běh OCR-boy, živý stav pro kreslení, model, opravy a uložení.
 
-Okno (`ui/dlg_ocr.py`) je jen pohled na tuhle úlohu, takže čtení běží dál, i když se zrovna kontroluje jiný soubor.
+Okno (`dlg_ocr.py`) je jen pohled na tuhle úlohu, takže čtení běží dál, i když se zrovna kontroluje jiný soubor.
 Události z OCR-boy jdou přes frontu: hlasování o řádcích chodí najednou na konci a bez zpomalení by nebylo vidět
 (volba `ocr.nazorne`). Čtení samo se tím nebrzdí – běží v jiném procesu.
 """
@@ -13,7 +13,7 @@ import time
 from PIL.Image import Transpose
 from PySide6.QtCore import QObject, QTimer, Signal
 
-from ..core import activity, imageio, ocrboy, ocrexport, ocrmodel, ops, vfs
+from ...core import activity, imageio, ocrboy, ocrexport, ocrmodel, ops, vfs
 from .ocrrun import OcrRun
 
 OCR_EXT = {'.bmp', '.gif', '.jfif', '.jpeg', '.jpg', '.pdf', '.png', '.tif', '.tiff', '.webp'}

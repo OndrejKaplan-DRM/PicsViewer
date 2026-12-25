@@ -12,18 +12,18 @@ from PySide6.QtGui import QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QFormLayout, QFrame, QHBoxLayout, QLabel, QListWidget, QListWidgetItem, QMenu,
                                QMessageBox, QProgressBar, QPushButton, QSplitter, QToolButton, QVBoxLayout, QWidget)
 
-from ..core import oldphoto
-from ..core.fotopamet import Memory
-from ..core.vektor import fmt, many
-from ..settings import SCHEMA
-from .busy import busy
+from ...core import oldphoto
+from ...core.fotopamet import Memory
+from ...core.vektor import fmt, many
+from ...settings import SCHEMA
+from ..busy import busy
+from ..icons import icon
+from ..winsize import fit
 from .curtain import Curtain
-from .icons import icon
 from .oldphotoedit import FrameEdits
 from .oldphotojob import AheadJob, OpenJob, Options, Preview, Sheet, dpi_of, screen
 from .oldphotosave import FOTKA, Saving
 from .oldphotoview import FrameView
-from .winsize import fit
 
 KE_KONTROLE = ('fotku ke kontrole', 'fotky ke kontrole', 'fotek ke kontrole')
 LEVELS = 7                                                       # kolikrát hledání ukáže návrhy (ukazatel průběhu)

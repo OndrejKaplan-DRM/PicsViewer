@@ -12,7 +12,8 @@ from PySide6.QtWidgets import QApplication, QMessageBox
 
 from conftest import pump
 from picsviewer.core import ocrboy, ocrexport, ocrmodel, vfs
-from picsviewer.ui import ocrcanvas, ocrjob
+from picsviewer.ui import thumbloader
+from picsviewer.ui.cteni import ocrjob
 
 FAKE = os.path.join(os.path.dirname(__file__), 'fake_ocrboy.py')
 CMD = [sys.executable, FAKE]
@@ -33,7 +34,7 @@ def _wait(qapp, cond, sec=20):
 
 
 def _dialog(win, *paths, **kw):
-    from picsviewer.ui.dlg_ocr import OcrDialog
+    from picsviewer.ui.cteni.dlg_ocr import OcrDialog
     d = win._ocr = OcrDialog(win, [vfs.entry_for(p) for p in paths], **kw)
     d.show()
     return d
@@ -132,7 +133,7 @@ def test_review_like_find_replace(qapp, read):
 
 def test_preview_keeps_table_rows_together(qapp, read):
     """Řádek tabulky se v náhledu nezalomí a druhý sloupec začíná ve všech řádcích na stejném místě."""
-    from picsviewer.ui.ocrreview import align_tables
+    from picsviewer.ui.cteni.ocrreview import align_tables
     edit = read.review.text
     edit.setPlainText('Nadpis\n' + 'slovo ' * 60 + '\nPoložka velmi dlouhého jména\tCena [Kč]\tDPH\nPapír\t1 250,00\t21 %\n\nkonec')
     align_tables(edit)
@@ -313,7 +314,7 @@ def test_sideways_page_is_reviewed_upright(qapp, tmp_path, deg, zpet):
 
 
 def test_qimage_and_pacing(qapp):
-    q = ocrcanvas.qimage(Image.new('L', (7, 3), 200))
+    q = thumbloader.pil_to_qimage(Image.new('L', (7, 3), 200))
     assert (q.width(), q.height(), q.pixelColor(6, 2).red()) == (7, 3, 200)
 
 

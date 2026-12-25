@@ -1,7 +1,7 @@
 """Tipy ukázky „Výkresy a schémata“: skutečné okno Výkres nad cvičným schématem a plánem, myš v něm hraje jeviště."""
 from PySide6.QtCore import QEvent
 
-from ..core import vfs
+from ...core import vfs
 from .tourmouse import drag, mouse, need, press
 
 
@@ -9,8 +9,8 @@ def vykres(text, keys='', name='Schema.png'):
     """Tip nad výkresem `fn(s, d)`: vloží okno, převede obrázek a po tipu okno zavře bez ptaní na uložení."""
     def wrap(fn):
         def tip(s):
-            from .dlg_vektor import VectorDialog
-            from .vekjob import reader
+            from ..vykres.dlg_vektor import VectorDialog
+            from ..vykres.vekjob import reader
             entry = vfs.entry_for(s.practice.path(name))
             d = VectorDialog(s.win, name, entry.real, reader(entry))
             s.win.drawings.append(d)

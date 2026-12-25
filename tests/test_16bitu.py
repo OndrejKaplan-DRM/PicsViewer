@@ -93,7 +93,8 @@ def test_druh_obsahu_a_hledani_fotek_vidi_16bitovy_obrazek(pair):
 
 def test_ostatni_programy_dostanou_16bitovy_obrazek_cely(win, tmp_path, pair):
     """OCR-boy, okno Výkres i kopie v PNG pro ostatní programy řady Boy."""
-    from picsviewer.ui import ocrjob, vekjob
+    from picsviewer.ui.cteni import ocrjob
+    from picsviewer.ui.vykres import vekjob
     src = tmp_path / 'sken16.png'
     pair[0].save(src)
     plain = np.asarray(pair[1]).astype(int)

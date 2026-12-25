@@ -12,10 +12,9 @@ from dataclasses import replace
 from PIL import Image
 from PySide6.QtCore import QThread, Signal
 
-from ..core import imageio, oldphoto, ops, safeio
-from ..core.fotopamet import Saved
-from .thumbloader import pil_to_qimage
-from .vekjob import PAGE_SIDE
+from ...core import imageio, oldphoto, ops, safeio
+from ...core.fotopamet import Saved
+from ..thumbloader import pil_to_qimage
 
 VIEW_SIDE, FIND_SIDE, THUMB, LOOK = 2800, 2000, 132, 900     # obraz na plátně, ke hledání, v pásu skenů a v náhledu PŘED a PO
 Options = namedtuple('Options', 'fmt sila sub rim')              # formát, úprava, do podsložky, oříznout bílý okraj papíru
@@ -125,7 +124,7 @@ def load(entry, page=0, side=0):
     try:
         full = doc._pil.size if doc.kind == 'image' else None
         fast = side and doc.kind == 'image' and doc._pil.format in ('JPEG', 'MPO')
-        pil = imageio.render(doc, page, PAGE_SIDE if doc.kind in ('pdf', 'svg') else side if fast else None)
+        pil = imageio.render(doc, page, imageio.FINE_SIDE if doc.kind in ('pdf', 'svg') else side if fast else None)
         size = pil.size if not fast else full if (full[0] > full[1]) == (pil.width > pil.height) else full[::-1]
         return pil, size, 1 if doc.animated else doc.pages
     finally:
@@ -213,7 +212,7 @@ class OpenJob(Job):
 
 def search(pil, size, tell=None):
     """(rámečky, nálezy) nebo None, když `tell` hledání zastavil."""
-    from ..core import fotonalez
+    from ...core import fotonalez
     scene = fotonalez.Scene(pil, size)
     shots = scene.find(tell)
     return None if shots is None else (tuple(oldphoto.frames(scene, shots)), scene)

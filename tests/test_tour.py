@@ -9,7 +9,7 @@ import pytest
 
 from picsviewer.actions import BY_ID
 from picsviewer.core import activity
-from picsviewer.ui import demo, tour, tourtips
+from picsviewer.ui.ukazky import demo, tour, tourtips
 
 
 def play(win, qapp, topic, limit=60):

@@ -25,7 +25,7 @@ class ToolActions:
         if not ents:
             self.status_msg('Digitalizace: vyberte sken nebo PDF se starými fotkami, klidně víc najednou.')
             return None
-        from .dlg_oldphoto import OldPhotoDialog
+        from .fotky.dlg_oldphoto import OldPhotoDialog
         fresh = self.mode == 'viewer' and self.viewer.modified
         dlg = OldPhotoDialog(self, ents, ' Neuložené úpravy z prohlížeče tu nejsou, sken je z disku.' if fresh else '')
         if run:
@@ -48,7 +48,7 @@ class ToolActions:
                 label = f'{ents[0].name} (výřez {sel.width()} × {sel.height()})'
             elif v.modified:
                 image, label = v.cur, f'{ents[0].name} (s úpravami)'
-        from .dlg_ocr import OcrDialog
+        from .cteni.dlg_ocr import OcrDialog
         dlg = self._ocr = OcrDialog(self, ents, image, label)
         if run:
             dlg.show()
@@ -61,8 +61,8 @@ class ToolActions:
         if e is None:
             self.status_msg('Výkres na čáry: vyberte sken nebo fotku schématu, plánu či mapy, nebo soubor SVG.')
             return None
-        from .dlg_vektor import VectorDialog
-        from .vekjob import reader
+        from .vykres.dlg_vektor import VectorDialog
+        from .vykres.vekjob import reader
         v, svg, page, name, load = self.viewer, None, None, e.name, None
         seen = self.mode == 'viewer' and v.ready()
         if e.fmt.id == 'svg':

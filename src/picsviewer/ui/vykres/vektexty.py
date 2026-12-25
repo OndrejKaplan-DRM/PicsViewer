@@ -13,11 +13,12 @@ from PySide6.QtGui import QColor, QKeySequence, QPen, QPixmap, QPolygonF, QTextC
 from PySide6.QtWidgets import (QGridLayout, QLabel, QListWidget, QListWidgetItem, QMenu, QPlainTextEdit, QProgressBar, QPushButton,
                                QTextEdit, QVBoxLayout, QWidget)
 
-from ..core import activity, ocrboy, vekcteni, vekgeo as geo, vekshoda, vfs
-from ..core.vektor import many
-from .ocrcanvas import CERVENA, FIALA, MODRA, ORANZ, SEDA, ZELENA, ZLUTA, qimage
-from .ocrjob import CTENO, HOTOVO, OcrJob
-from .ocrrun import pick_program
+from ...core import activity, ocrboy, vekcteni, vekgeo as geo, vekshoda, vfs
+from ...core.vektor import many
+from ..cteni.ocrjob import CTENO, HOTOVO, OcrJob
+from ..cteni.ocrrun import pick_program
+from ..theme import CERVENA, FIALA, MODRA, ORANZ, SEDA, ZELENA, ZLUTA
+from ..thumbloader import pil_to_qimage
 from .vekcanvas import label
 from .vekjob import Work, copy_of, text_sheets
 from .vekpaint import fit_text
@@ -438,7 +439,7 @@ class TextsPanel(QWidget):
         return max(200, self.picture.width() - 12)
 
     def _show(self, pil):
-        self.picture.setPixmap(QPixmap.fromImage(qimage(pil)))
+        self.picture.setPixmap(QPixmap.fromImage(pil_to_qimage(pil)))
 
     def _offer(self):
         """Nabídka jiných čtení a zvýraznění míst, kde se liší od toho, co je právě v políčku."""

@@ -4,8 +4,8 @@ from dataclasses import replace
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QMenu
 
-from ..core import oldphoto
-from .icons import icon
+from ...core import oldphoto
+from ..icons import icon
 
 
 class FrameEdits:

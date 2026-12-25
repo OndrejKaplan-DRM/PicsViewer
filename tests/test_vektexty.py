@@ -15,7 +15,7 @@ from test_vektor_okno import otevri as _otevri
 
 from picsviewer.core import ocrboy, vekcteni
 from picsviewer.core.vekgeo import bbox, text_box, text_len
-from picsviewer.ui.vekpaint import text_width
+from picsviewer.ui.vykres.vekpaint import text_width
 
 CMD = [sys.executable, os.path.join(os.path.dirname(__file__), 'fake_ocrboy.py')]
 K = Qt.Key

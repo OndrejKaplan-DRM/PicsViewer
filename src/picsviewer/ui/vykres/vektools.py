@@ -10,8 +10,8 @@ from dataclasses import replace
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QPen, QPolygonF
 
-from ..core import vekedit, vekgeo as geo
-from ..core.vektor import DIMS, NOTES, TEXT, Shape, number
+from ...core import vekedit, vekgeo as geo
+from ...core.vektor import DIMS, NOTES, TEXT, Shape, number
 from .vekcanvas import SEL, label
 from .vekpaint import fit_text
 

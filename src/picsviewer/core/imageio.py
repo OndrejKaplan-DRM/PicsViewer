@@ -15,6 +15,7 @@ Image.MAX_IMAGE_PIXELS = 600_000_000   # panoramata ano, dekompresní bomby ne
 _plugins_lock = threading.Lock()
 _plugins_done = False
 PDF_LOCK = threading.Lock()            # PDFium není vláknově bezpečné
+FINE_SIDE = 4200                       # strana PDF se pro výkres a staré fotky vykreslí podrobněji než pro prohlížení
 _SRGB = None
 _icc_cache = {}
 

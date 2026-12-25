@@ -3,8 +3,8 @@ import os
 
 from PySide6.QtWidgets import QMessageBox
 
-from ..core import activity, oldphoto
-from ..core.vektor import many
+from ...core import activity, oldphoto
+from ...core.vektor import many
 from .oldphotojob import SaveJob
 
 FOTKA = ('fotka', 'fotky', 'fotek')

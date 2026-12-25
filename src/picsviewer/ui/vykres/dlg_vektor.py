@@ -13,18 +13,18 @@ from PySide6.QtGui import QAction, QKeySequence, QShortcut
 from PySide6.QtWidgets import (QCheckBox, QDialog, QFileDialog, QFrame, QHBoxLayout, QLabel, QMenu, QMessageBox, QProgressBar,
                                QPushButton, QSlider, QSplitter, QTabWidget, QToolButton, QVBoxLayout)
 
-from ..core import activity, vekedit, veksvg, versions
-from ..core.vektor import PAPER, Drawing, fmt, many
+from ...core import activity, vekedit, veksvg, versions
+from ...core.vektor import PAPER, Drawing, fmt, many
+from ..icons import icon
+from ..thumbloader import pil_to_qimage
+from ..winsize import fit
 from . import vekfiles, vektools
-from .icons import icon
-from .ocrcanvas import qimage
 from .vekactions import EditActions
 from .vekcanvas import VekCanvas
 from .vekfind import FindPanel
 from .vekjob import VOLBY, LivePaint, TraceJob
 from .vekpanels import ChangesPanel, LayersPanel, NotesPanel, PropsPanel
 from .vektexty import TextsPanel
-from .winsize import fit
 
 # klíč, text, klávesa; None = oddělovač
 NASTROJE = (('vyber', 'Výběr', 'V'), None, ('cara', 'Čára', 'L'), ('lomena', 'Lomená čára', 'P'), ('obdelnik', 'Obdélník', 'R'),
@@ -318,14 +318,14 @@ class VectorDialog(EditActions, QDialog):
         c = self.canvas
         if not c.d.shapes and not c.d.changes:
             c.set_drawing(Drawing(*pil.size))
-        c.set_background(qimage(pil))
+        c.set_background(pil_to_qimage(pil))
 
     def _done(self, d, pil):
         c, old = self.canvas, self.canvas.d
         self.pil, self.back = pil, b''
         c.live = None
         self._fade(self.fade.value())
-        c.set_background(qimage(pil))
+        c.set_background(pil_to_qimage(pil))
         if old.changes or old.shapes:                            # nové rozpoznání jako vratný krok
             top = old.new_id()
             fresh = {i + top: replace(s, id=i + top) for i, s in d.shapes.items()}
@@ -390,7 +390,7 @@ class VectorDialog(EditActions, QDialog):
             from PIL import Image
             self.pil = Image.open(io.BytesIO(self.back))
             self.pil.load()
-        self.canvas.set_drawing(d, qimage(self.pil) if self.back else None)
+        self.canvas.set_drawing(d, pil_to_qimage(self.pil) if self.back else None)
         self._fade(self.fade.value())
 
     # ---------- stav ----------

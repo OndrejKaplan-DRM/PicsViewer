@@ -47,8 +47,8 @@ def run_ui(rep, app, w, shots_dir):
         return f'{len(names)} druhů souborů jde při zobrazení přejmenovat i smazat'
 
     def tours():
-        from .ui import tour, tourtips
-        from .ui.tourstage import Player
+        from .ui.ukazky import tour, tourtips
+        from .ui.ukazky.tourstage import Player
         done, played, t = [], 0, time.perf_counter()
         for topic in ('zaklady', 'bezpeci', 'stare'):
             d = tour.show(w, topic)

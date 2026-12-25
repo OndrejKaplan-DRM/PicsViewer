@@ -2,9 +2,9 @@
 from PySide6.QtCore import QLineF, QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QPen
 
-from ..core import vekedit, vekgeo as geo
-from ..core.vekkolmo import Wires
-from ..core.vektor import KINDS, fmt, many
+from ...core import vekedit, vekgeo as geo
+from ...core.vekkolmo import Wires
+from ...core.vektor import KINDS, fmt, many
 from .vekcanvas import SEL, label
 from .vektools import Tool
 

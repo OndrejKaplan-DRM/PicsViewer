@@ -2,7 +2,7 @@
 
 Nový tip = funkce `def jmeno(s)` s `yield` a řádek v TOPICS. Funkce programu se volají doopravdy, jen nad cvičnou složkou.
 """
-from ..core import fileops, notes, ops, vfs
+from ...core import fileops, notes, ops, vfs
 from .tourtips_fotky import TIPY as STARE
 from .tourtips_vykres import TIPY as VYKRESY
 
@@ -29,7 +29,7 @@ def listovat(s):
 
 
 def mezernik(s):
-    from .quicklook import QuickLook
+    from ..quicklook import QuickLook
     yield s.select('More_01.jpg') + s.point('file:More_01.jpg')
     ql = QuickLook(s.win)
     try:
@@ -110,7 +110,7 @@ def zamek(s):
 
 
 def porovnat(s):
-    from .compare import CompareDialog
+    from ..compare import CompareDialog
     yield s.select('Hory_01.jpg', 'Hory_02.jpg') + s.point('compare')
     yield s.say('Dvě až čtyři označené fotky jde porovnat vedle sebe. Lupa i posun jdou v obou naráz, klávesa D ukáže rozdíl.')
     yield s.embed(CompareDialog(s.win, [_entry(s, 'Hory_01.jpg'), _entry(s, 'Hory_02.jpg')]), .86, .7)
@@ -183,7 +183,7 @@ def narovnat(s):
 
 
 def velikost(s):
-    from .dlg_image import ResizeDialog
+    from ..dlg_image import ResizeDialog
     yield s.open('Hory_01.jpg')
     yield s.point('resize')
     yield s.say('Pro mail nebo web se fotka zmenší v bodech, procentech nebo na cílový rozměr. Poměr stran se drží sám.', 'Ctrl+R')
@@ -248,7 +248,7 @@ def smazani(s):
 
 
 def denik(s):
-    from .problem import ProblemDialog
+    from ..problem import ProblemDialog
     yield s.point('problem')
     yield s.say('Kam zmizela fotka? Mám problém ukáže, co se dělo, kde soubor je a jak změnu vrátit.', 'Shift+F1')
     yield s.click()
@@ -272,21 +272,21 @@ def presun(s):
 
 
 def trideni(s):
-    from .dlg_tools import SortTargetsDialog
+    from ..dlg_tools import SortTargetsDialog
     yield s.point('quick_sort')
     yield s.say('Rychlé třídění: v prohlížeči pošle číslice 1 až 9 fotku do připravené složky a hned ukáže další. Nula ji přeskočí.', 'T')
     yield s.embed(SortTargetsDialog(s.win, s.win.s), .6, .6) + 2.0
 
 
 def duplicity(s):
-    from .dlg_scan import DupesDialog
+    from ..dlg_scan import DupesDialog
     yield s.point('dupes')
     yield s.say('Najít duplicity projde složku a ukáže stejné i jen podobné fotky vedle sebe. Smaže jen to, co se označí.')
     yield s.embed(DupesDialog(s.win, s.practice.folder), .84, .68) + 2.4
 
 
 def hromadne(s):
-    from .dlg_save import BatchDialog
+    from ..dlg_save import BatchDialog
     yield s.select('Hory_01.jpg', 'Hory_02.jpg', 'More_01.jpg') + s.point('batch')
     yield s.say('Dávka přejmenuje nebo převede desítky souborů najednou. Dva soubory se nikdy neuloží přes sebe.', 'Ctrl+B')
     yield s.embed(BatchDialog(s.win, s.win.browser.selected_entries(), s.win.s), .66, .92)
@@ -334,14 +334,14 @@ def barvy(s):
 
 
 def stitky(s):
-    from .act_tags import TagsDialog
+    from ..act_tags import TagsDialog
     yield s.select('Hory_01.jpg') + s.point('tags_edit')
     yield s.say('Štítky popíšou, co na fotce je. Potom je najde pole Filtr zápisem #hory.', 'Ctrl+T')
     yield s.embed(TagsDialog(s.win, ['hory', 'chalupa'], [], ['děti', 'moře', 'Vánoce']), .46, .48) + 2.0
 
 
 def poznamka(s):
-    from .act_notes import NoteDialog
+    from ..act_notes import NoteDialog
     yield s.select('Hory_01.jpg') + s.point('note')
     yield s.say('Poznámka k fotce pojme delší text: kdo na ní je, kde a kdy vznikla.', 'Ctrl+N')
     yield s.embed(NoteDialog(s.win, ['Hory_01.jpg'], None), .5, .5)
@@ -365,7 +365,7 @@ def poznamka_drzi(s):
 # ---------- převod, tisk, arch ----------
 def ulozit_jako(s):
     from PIL import Image
-    from .dlg_save import SaveAsDialog
+    from ..dlg_save import SaveAsDialog
     yield s.select('Hory_01.jpg') + s.point('save_as')
     yield s.say('Uložit jako převede fotku do jiného formátu. Ještě před uložením ukáže, kolik bude mít megabajtů.', 'F9')
     with Image.open(s.practice.path('Hory_01.jpg')) as im:
@@ -374,14 +374,14 @@ def ulozit_jako(s):
 
 
 def davka(s):
-    from .dlg_save import BatchDialog
+    from ..dlg_save import BatchDialog
     yield s.select('Hory_01.jpg', 'Hory_02.jpg', 'More_01.jpg', 'Zapad_slunce.jpg') + s.point('batch')
     yield s.say('Celou složku zmenší nebo převede Dávka. Výsledky jdou do vlastní složky a originály zůstanou.', 'Ctrl+B')
     yield s.embed(BatchDialog(s.win, s.win.browser.selected_entries(), s.win.s), .66, .92) + 2.0
 
 
 def arch(s):
-    from .contactsheet import ContactSheetDialog
+    from ..contactsheet import ContactSheetDialog
     ents = [e for e in s.win.browser.model.entries if e.kind == 'file' and e.name.endswith('.jpg')]
     yield s.point('contact_sheet')
     yield s.say('Kontaktní arch složí náhledy fotek na stránku k vytištění nebo do PDF, i s názvy a hvězdičkami.', 'Ctrl+Shift+K')
@@ -448,7 +448,7 @@ def schvalit(s):
 
 
 def pecliveji(s):
-    from .dlg_settings import SettingsDialog
+    from ..dlg_settings import SettingsDialog
     d = SettingsDialog(s.win, s.win.s, s.win.keymap)
     yield s.embed(d, .92, .74)
     d.focus('ocr.profile')
@@ -464,7 +464,7 @@ def kam_text(s):
 
 # ---------- když si nevím rady ----------
 def najit_funkci(s):
-    from .palette import Palette
+    from ..palette import Palette
     yield s.point('palette')
     yield s.say('Každou funkci i volbu nastavení najde jedno okno. Hledat jde vlastními slovy a bez háčků.', 'Ctrl+Shift+F')
     yield s.click()
@@ -476,7 +476,7 @@ def najit_funkci(s):
 
 
 def pripnout(s):
-    from . import toolbars
+    from .. import toolbars
     yield s.point('palette')
     yield s.say('Co se používá často, jde z okna Najít funkci připnout na panel nástrojů. Pravým tlačítkem se zase odepne.')
     toolbars.set_pin(s.win, 'contact_sheet', True)
@@ -485,14 +485,14 @@ def pripnout(s):
 
 
 def klavesy(s):
-    from .dialogs import KeysHelp
+    from ..dialogs import KeysHelp
     yield s.point('keys_help')
     yield s.say('F1 vypíše všechny klávesy a jde v nich hledat. Zkratky jdou v Nastavení změnit.', 'F1')
     yield s.embed(KeysHelp(s.win, s.win.keymap), .7, .72) + 1.8
 
 
 def nastaveni(s):
-    from .dlg_settings import SettingsDialog
+    from ..dlg_settings import SettingsDialog
     yield s.point('settings')
     yield s.say('Nastavení je rozdělené do skupin a má vlastní hledání. Vzhled jde přepnout na klasický, XP nebo podle Windows.')
     yield s.embed(SettingsDialog(s.win, s.win.s, s.win.keymap), .7, .74) + 2.0

@@ -11,9 +11,10 @@ import math
 from PySide6.QtCore import QPointF, QRect, QRectF, Qt, Signal
 from PySide6.QtGui import QColor, QFont, QPainter, QPainterPath, QPen, QPixmap, QPolygonF
 
-from ..core import oldphoto
-from .ocrcanvas import CERVENA, MODRA, SEDA, ZELENA, ZLUTA, qimage
-from .zoomview import SPACE, ZoomView
+from ...core import oldphoto
+from ..theme import CERVENA, MODRA, SEDA, ZELENA, ZLUTA
+from ..thumbloader import pil_to_qimage
+from ..zoomview import SPACE, ZoomView
 
 HANDLE, EDGE, STEM = 9, 6, 30                # dosah úchytu rohu, strany a vzdálenost úchytu pro natočení (body obrazovky)
 START = 5                                    # o kolik se musí myš pohnout, než klepnutí začne být tažení
@@ -338,10 +339,10 @@ class FrameView(ZoomView):
     def _cut(self, box, n):
         """Výřez plného skenu zmenšený n×; poslední si plátno pamatuje, ať se při tažení nepočítá znovu."""
         if self._tile is None or self._tile[0] != (box, n):
-            from ..core.imageio import to_display
+            from ...core.imageio import to_display
             part = self.pil.crop(box)
             part.info = {k: v for k, v in self.pil.info.items() if k == 'icc_profile'}
-            self._tile = (box, n), QPixmap.fromImage(qimage(to_display(part.reduce(n) if n > 1 else part)))
+            self._tile = (box, n), QPixmap.fromImage(pil_to_qimage(to_display(part.reduce(n) if n > 1 else part)))
         return self._tile[1]
 
     def _paint_shade(self, p, page, frames):
@@ -447,7 +448,7 @@ class FrameView(ZoomView):
         mid += QPointF(LENS + 40 if mid.x() < self.width() / 2 else -LENS - 40, LENS + 40 if mid.y() < self.height() / 2 else -LENS - 40)
         r = LENS / k
         box = QRect(math.floor(x - r), math.floor(y - r), math.ceil(2 * r) + 1, math.ceil(2 * r) + 1)
-        from ..core.imageio import to_display
+        from ...core.imageio import to_display
         part = to_display(self.pil.crop((box.left(), box.top(), box.right() + 1, box.bottom() + 1)))
         p.save()
         round_ = QPainterPath()
@@ -458,7 +459,7 @@ class FrameView(ZoomView):
         p.scale(k, k)
         p.translate(-x, -y)
         p.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform, k * dpr < 3)
-        p.drawImage(QRectF(box), qimage(part))
+        p.drawImage(QRectF(box), pil_to_qimage(part))
         p.setPen(QPen(QColor(255, 255, 255, 220), 2.4 / k))
         p.drawPolygon(QPolygonF([QPointF(*v) for v in q]))
         p.setPen(QPen(MODRA, 1.2 / k))

@@ -1,5 +1,5 @@
 """Tipy ukázky „Staré fotky ze skeneru“: skutečné okno Digitalizace nad cvičnou stránkou alba, myš v něm hraje jeviště."""
-from ..core import vfs
+from ...core import vfs
 from .tourmouse import drag, need, press, spot
 
 
@@ -7,7 +7,7 @@ def okno(text, keys=''):
     """Tip nad oknem `fn(s, d)`: vloží ho a počká, až program najde fotky (hledání je vidět živě)."""
     def wrap(fn):
         def tip(s):
-            from .dlg_oldphoto import Memory, OldPhotoDialog
+            from ..fotky.dlg_oldphoto import Memory, OldPhotoDialog
             sheet = s.practice.path('Sken_alba.jpg')
             Memory(s.win.paths.backup / 'stare_fotky').forget(sheet)         # každý tip začíná hledáním, ne tím, co nechal minulý
             d = OldPhotoDialog(s.win, [vfs.entry_for(sheet)])

@@ -84,7 +84,7 @@ class OpenActions:
     def _png_copy(self, entry, path):
         """Kopie v PNG pro program, který formát nečte: <složka>/_PicsViewer/_output/<jméno>.png, nic existujícího se nepřepíše."""
         from ..core import vfs
-        from .vekjob import reader
+        from .vykres.vekjob import reader
         e = entry if path == entry.real else vfs.entry_for(path)
         page = self.viewer.page if self.mode == 'viewer' and e is entry else 0
         many = self.mode == 'viewer' and e is entry and self.viewer.result is not None and self.viewer.result.doc is not None \

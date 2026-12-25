@@ -9,16 +9,8 @@ from PySide6.QtCore import QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import QColor, QImage, QPainter, QPen, QPixmap, QPolygonF
 from PySide6.QtWidgets import QScrollArea, QWidget
 
+from ..theme import CERVENA, FIALA, MODRA, ORANZ, SEDA, ZELENA, ZLUTA
 from . import ocrjob
-
-ZELENA, ZLUTA, SEDA = QColor(40, 160, 60), QColor(240, 180, 0), QColor(130, 130, 130)
-CERVENA, ORANZ, FIALA, MODRA = QColor(215, 25, 25), QColor(240, 120, 0), QColor(140, 60, 200), QColor(40, 110, 220)
-
-
-def qimage(pil):
-    pil = pil if pil.mode == 'RGB' else pil.convert('RGB')
-    data = pil.tobytes()
-    return QImage(data, pil.width, pil.height, 3 * pil.width, QImage.Format.Format_RGB888).copy()
 
 
 class OcrCanvas(QWidget):
