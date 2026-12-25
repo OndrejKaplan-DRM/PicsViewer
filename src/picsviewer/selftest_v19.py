@@ -115,5 +115,14 @@ def run_suite(rep, app, w, shots_dir):
             suite.launch = launch
             os.environ.pop('PICSVIEWER_SADA') if old is None else os.environ.__setitem__('PICSVIEWER_SADA', old)
         return ', '.join(names[:3])
+
+    def czech():
+        """Tlačítka Qt jsou česky: překlad qtbase_cs musí být v balíku."""
+        from PySide6.QtWidgets import QDialogButtonBox
+        box = QDialogButtonBox(QDialogButtonBox.StandardButton.Close | QDialogButtonBox.StandardButton.Cancel)
+        names = {b.text().replace('&', '') for b in box.buttons()}
+        need(names == {'Zavřít', 'Zrušit'}, f'tlačítka: {names}')
+        return ', '.join(sorted(names))
+    _check(rep, 'qt_cesky', czech)
     _check(rep, 'rada_boy_popis', manifest)
     _check(rep, 'rada_boy_nabidka', menu)

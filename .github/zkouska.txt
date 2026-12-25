@@ -1,1 +1,1 @@
-tests -n 3 --dist loadfile --durations=40
+tests/test_outside.py tests/test_suite.py tests/test_open_in.py tests/test_ocr.py

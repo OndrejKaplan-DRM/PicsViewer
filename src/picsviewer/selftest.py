@@ -27,6 +27,8 @@ def run(out_json, samples_dir=None, home=None):
     from PySide6.QtWidgets import QApplication
     app = QApplication.instance() or QApplication(['PicsViewer'])
     from . import __version__, samples
+    from .app import _czech_qt
+    _czech_qt(app)
     from .core import imageio
     imageio.ensure_plugins()
     work = os.path.realpath(tempfile.mkdtemp(prefix='pvtest_'))   # Windows: TEMP bývá krátké jméno RUNNER~1
@@ -504,6 +506,9 @@ def _ui(rep, app, root, home, shots_dir):
     selftest_v18.run_ui(rep, app, w, shots_dir)
     selftest_v19.run_ui(rep, app, w, shots_dir)
     selftest_v19.run_suite(rep, app, w, shots_dir)
+    if os.environ.get('PICSVIEWER_SADA_SKUTECNA'):
+        from . import selftest_rada
+        selftest_rada.run(rep, app, w, shots_dir)
 
     def close():
         w.close()

@@ -34,9 +34,29 @@ jobs:
         run: |
           set +e
           if [ -f .github/zkouska.env ]; then set -a; . <(tr -d '\r' < .github/zkouska.env); set +a; fi
+          echo "RADA=$RADA" >> $GITHUB_ENV
           tr -d '\r' < .github/zkouska.txt | xargs python -X faulthandler -m pytest -v -s --durations=25 > out/pytest.log 2>&1
           echo "PYTEST_RC=$?" >> $GITHUB_ENV
           tail -40 out/pytest.log
+      - name: Hotové exe vedle skutečného PDF-boye a Paint-Boye (jen s RADA=1 v zkouska.env)
+        if: env.RADA == '1'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          python tools/build.py > out/sestaveni.log 2>&1 || tail -30 out/sestaveni.log
+          mkdir -p rada zipy && cp -r dist/PicsViewer rada/PicsViewer
+          gh release download -R "$GITHUB_REPOSITORY_OWNER/PDF-boy" prubezne -p 'PDFboy-win64.zip' -D zipy || echo "PDF-boy se nepodařilo stáhnout" | tee -a out/rada.txt
+          gh release download -R "$GITHUB_REPOSITORY_OWNER/Paint-Boy" prubezne -p 'PaintBoy-win.zip' -D zipy || echo "Paint-Boy se nepodařilo stáhnout" | tee -a out/rada.txt
+          for z in zipy/*.zip; do 7z x -y -orada "$z" > /dev/null; done
+          ls -la rada rada/* | grep -v '\.dll\|\.pyd' | head -60 | tee -a out/rada.txt
+          unset QT_QPA_PLATFORM
+          mkdir -p out/rada
+          PICSVIEWER_SADA_SKUTECNA=1 timeout 900 rada/PicsViewer/PicsViewer.exe --selftest 'out\rada\rada.json'
+          echo "rada_rc=$?" | tee -a out/rada.txt
+          cp out/rada/rada.json out/rada/shot_rada_*.png out/ 2>/dev/null
+          rm -rf out/rada
       - name: Výsledky do větve zkouska-results
         if: always()
         shell: bash
