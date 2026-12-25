@@ -50,6 +50,8 @@ class Sheet:
     # ---------- změny rámečků ----------
     def found(self, frames):
         """Výsledek hledání. Co už uživatel upravil nebo co si program pamatuje, zůstane."""
+        if self.auto:                                            # sken už mezitím prohlédlo druhé vlákno a našlo totéž
+            return False
         self.auto = tuple(frames)
         if self.state == 'hotovo' or self.touched:
             self.state = 'hotovo'

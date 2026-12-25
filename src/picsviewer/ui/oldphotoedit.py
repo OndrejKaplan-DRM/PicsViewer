@@ -15,7 +15,8 @@ class FrameEdits:
         s = self.sheet
         s.set(what, frames, merge)
         self.view.set_frames(s.frames)
-        self._sums = None
+        early = what == 'Nový rámeček' and self.view.scene is None
+        self._sums = 'Okraje fotek se ještě hledají, rámeček zatím zůstal, jak je nakreslený. Klávesa H ho potom přitáhne.' if early else None
         self.hint()
         self._changed()
 
@@ -102,7 +103,10 @@ class FrameEdits:
     def _asked(self, x, y):
         """Klepnutí mimo rámečky: program zkusí najít fotku, kterou předtím vynechal."""
         v = self.view
-        if v.scene is None:
+        if v.scene is None:                                      # hledání ještě běží: vyřídí se hned po něm
+            if self.sheet.state != 'chyba':
+                self.wish = x, y
+                self.say('Okraje fotek se ještě hledají, fotka v tomhle místě se přidá hned potom.')
             return
         shot = v.scene.at(x, y, [f.quad for f in v.frames if not f.whole])
         if shot is None:

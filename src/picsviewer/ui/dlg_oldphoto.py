@@ -30,15 +30,15 @@ LEVELS = 7                                                       # kolikrát hle
 
 
 class OldPhotoDialog(FrameEdits, Saving, QDialog):
-    def __init__(self, win, entries):
+    def __init__(self, win, entries, note=''):
         super().__init__(win)
-        self.win, self.s, self.i = win, win.s, 0
+        self.win, self.s, self.i, self.note = win, win.s, 0, note
         self.setWindowTitle('Digitalizace starých fotek')
         self.setWindowFlag(Qt.WindowType.WindowMaximizeButtonHint, True)
         fit(self, 1300, 840)
         self.memory = Memory(win.paths.backup / 'stare_fotky')
         self.sheets = [Sheet(e) for e in entries]
-        self.pil = self.small = self.opening = self.saving = None
+        self.pil = self.small = self.opening = self.saving = self.wish = None
         self.jobs, self._icons, self._sums = set(), {}, None
         self._build()
         self._later = QTimer(self, singleShot=True, interval=1200, timeout=self.remember)
@@ -253,7 +253,7 @@ class OldPhotoDialog(FrameEdits, Saving, QDialog):
             self.opening.stop()
             if self.sheet.state == 'ceka':                       # nedohledaný sken se dohledá na pozadí
                 self._ahead_go([self.sheet])
-        self.i, self.pil, self.small, s = i, None, None, self.sheets[i]
+        self.i, self.pil, self.small, self.wish, s = i, None, None, None, self.sheets[i]
         self._grow.stop()
         self.view.shown, self.view.pil = None, None
         self.view.set_frames((), 0)
@@ -348,10 +348,19 @@ class OldPhotoDialog(FrameEdits, Saving, QDialog):
             self._grow.start()
             self._sums = f'Za {fmt(seconds, 1)} s: ' + self.summary(s)
         else:
-            self._sums = 'Rámečky jsou, jak zůstaly posledně. Tlačítko Najít znovu vrátí ty, které našel program.' if s.touched else ''
+            text = self.summary(s)
+            self._sums = ('Rámečky jsou, jak zůstaly posledně. Tlačítko Najít znovu vrátí ty, které našel program.' if s.touched
+                          else text[:1].upper() + text[1:])
             self._first()
         self.hint()
         self._refresh()
+        self._granted()
+
+    def _granted(self):
+        """Klepnutí mimo rámečky, které přišlo, když se ještě hledalo. Co je teď pod ním, už hledání našlo samo."""
+        at, self.wish = self.wish, None
+        if at is not None and not any(f.inside(*at) for f in self.sheet.frames if not f.whole):
+            self._asked(*at)
 
     def _reveal(self):
         v = self.view
@@ -399,7 +408,7 @@ class OldPhotoDialog(FrameEdits, Saving, QDialog):
 
     def hint(self):
         """Stav, když se nic neděje: poslední výsledek, nebo co jde s rámečky dělat."""
-        self.say(self._sums or 'Rohy a strany rámečku jde táhnout myší, mimo rámečky jde natáhnout nový.')
+        self.say((self._sums or 'Rohy a strany rámečku jde táhnout myší, mimo rámečky jde natáhnout nový.') + self.note)
 
     def summary(self, s):
         n, bad = len(s.frames), s.doubts

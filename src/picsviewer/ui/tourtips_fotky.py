@@ -7,11 +7,14 @@ def okno(text, keys=''):
     """Tip nad oknem `fn(s, d)`: vloží ho a počká, až program najde fotky (hledání je vidět živě)."""
     def wrap(fn):
         def tip(s):
-            from .dlg_oldphoto import OldPhotoDialog
-            d = OldPhotoDialog(s.win, [vfs.entry_for(s.practice.path('Sken_alba.jpg'))])
+            from .dlg_oldphoto import Memory, OldPhotoDialog
+            sheet = s.practice.path('Sken_alba.jpg')
+            Memory(s.win.paths.backup / 'stare_fotky').forget(sheet)         # každý tip začíná hledáním, ne tím, co nechal minulý
+            d = OldPhotoDialog(s.win, [vfs.entry_for(sheet)])
             yield s.embed(d, .94, .77)
             yield s.say(text, keys)
-            while d.sheet.state == 'ceka' or d.view.shown is not None:
+            while d.view.scene is None or d.view.shown is not None:
+                need(d.sheet.state != 'chyba', d.sheet.error)
                 yield .1
             need(len(d.view.frames) == 3, f'na cvičném skenu jsou 3 fotky, našlo se {len(d.view.frames)}')
             yield .6

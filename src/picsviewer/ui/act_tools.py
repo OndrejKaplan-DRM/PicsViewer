@@ -26,7 +26,8 @@ class ToolActions:
             self.status_msg('Digitalizace: vyberte sken nebo PDF se starými fotkami, klidně víc najednou.')
             return None
         from .dlg_oldphoto import OldPhotoDialog
-        dlg = OldPhotoDialog(self, ents)
+        fresh = self.mode == 'viewer' and self.viewer.modified
+        dlg = OldPhotoDialog(self, ents, ' Neuložené úpravy z prohlížeče tu nejsou, sken je z disku.' if fresh else '')
         if run:
             dlg.exec()
         return dlg
