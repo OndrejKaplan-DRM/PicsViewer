@@ -119,6 +119,21 @@ def test_review_like_find_replace(qapp, read):
     assert '1:1:0' not in d.job.fixes and r.edit.text() == 'Položka'
 
 
+def test_preview_keeps_table_rows_together(qapp, read):
+    """Řádek tabulky se v náhledu nezalomí a druhý sloupec začíná ve všech řádcích na stejném místě."""
+    from picsviewer.ui.ocrreview import align_tables
+    edit = read.review.text
+    edit.setPlainText('Nadpis\n' + 'slovo ' * 60 + '\nPoložka velmi dlouhého jména\tCena [Kč]\tDPH\nPapír\t1 250,00\t21 %\n\nkonec')
+    align_tables(edit)
+    pump(qapp, .05)
+    doc = edit.document()
+    b = [doc.findBlockByNumber(i) for i in range(doc.blockCount())]
+    edit.document().documentLayout().documentSize()
+    assert b[1].layout().lineCount() > 1 and b[2].layout().lineCount() == b[3].layout().lineCount() == 1
+    kde = [q.layout().lineAt(0).cursorToX(q.text().index('\t') + 1)[0] for q in b[2:4]]
+    assert abs(kde[0] - kde[1]) < 1 and kde[0] > edit.fontMetrics().horizontalAdvance('Položka velmi dlouhého jména')
+
+
 def test_keys_and_click(qapp, read):
     d, r = read, read.review
     r.step(1)

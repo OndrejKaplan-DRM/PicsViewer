@@ -7,12 +7,36 @@ import html
 import re
 
 from PySide6.QtCore import QEvent, Qt
-from PySide6.QtGui import QColor, QKeySequence, QPixmap, QShortcut, QSyntaxHighlighter, QTextCharFormat
+from PySide6.QtGui import (QColor, QKeySequence, QPixmap, QShortcut, QSyntaxHighlighter, QTextBlockFormat, QTextCharFormat,
+                           QTextCursor, QTextOption)
 from PySide6.QtWidgets import (QApplication, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMenu,
-                               QMessageBox, QPlainTextEdit, QPushButton, QSplitter, QVBoxLayout, QWidget)
+                               QMessageBox, QPushButton, QSplitter, QTextEdit, QVBoxLayout, QWidget)
 
 from ..core import imageio, ocrexport, ocrmodel
 from . import ocrcanvas
+
+
+def align_tables(edit):
+    """Řádky tabulek (buňky oddělené tabulátorem) se nezalamují a sloupce stojí pod sebou; ostatní text se zalamuje dál."""
+    m, block, rows = edit.fontMetrics(), edit.document().begin(), []
+    while True:
+        cells = block.text().split('\t') if block.isValid() else []
+        if len(cells) > 1:
+            rows.append((block, [m.horizontalAdvance(c) for c in cells]))
+        elif rows:                                               # konec tabulky
+            fmt, at, tabs = QTextBlockFormat(), 0, []
+            for i in range(max(len(w) for _b, w in rows) - 1):
+                at += max(w[i] for _b, w in rows if i < len(w)) + 14
+                tabs.append(QTextOption.Tab(at, QTextOption.TabType.LeftTab))
+            fmt.setTabPositions(tabs)
+            fmt.setNonBreakableLines(True)
+            c = QTextCursor(rows[0][0])
+            c.setPosition(rows[-1][0].position(), QTextCursor.MoveMode.KeepAnchor)
+            c.mergeBlockFormat(fmt)
+            rows = []
+        if not block.isValid():
+            return
+        block = block.next()
 
 
 class _Marks(QSyntaxHighlighter):
@@ -97,7 +121,7 @@ class ReviewPanel(QWidget):
         sp = QSplitter(Qt.Orientation.Vertical)
         self.list = QListWidget()
         self.list.itemClicked.connect(lambda it: self.pick(it.data(Qt.ItemDataRole.UserRole)))
-        self.text = QPlainTextEdit()
+        self.text = QTextEdit()
         self.text.setReadOnly(True)
         self._hl = _Marks(self.text.document())
         sp.addWidget(self.list)
@@ -342,6 +366,7 @@ class ReviewPanel(QWidget):
         pos = self.text.verticalScrollBar().value()
         self._fill()
         self.text.setPlainText(ocrexport.txt(self.job.pages, self.job.fixes))
+        align_tables(self.text)
         self.text.verticalScrollBar().setValue(pos)
         left = self.job.left()
         self.lbl_left.setText('Všechno zkontrolováno' if not left else f'Ke kontrole zbývá {left} z {len(self.disp)} slov')
