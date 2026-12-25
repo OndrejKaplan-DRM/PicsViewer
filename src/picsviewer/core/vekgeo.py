@@ -170,12 +170,12 @@ def nearest(s, x, y):
 
 
 def grips(s):
-    """Úchopy vybraného tvaru: [(x, y, co)], co = index bodu, 'stred' (posun celého) nebo 'polomer'."""
+    """Úchopy vybraného tvaru: [(x, y, co)], co = index bodu, ('usek', k) = celá strana, 'stred' (posun celého) nebo 'polomer'."""
     if s.kind in ('cara', 'lomena'):
         out = [(*p, i) for i, p in enumerate(s.pts)]
-        if s.kind == 'cara':
-            out.append(((s.pts[0][0] + s.pts[1][0]) / 2, (s.pts[0][1] + s.pts[1][1]) / 2, 'stred'))
-        return out
+        sides = segments(s) if len(s.pts) <= 24 else []
+        return out + [((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 'stred' if s.kind == 'cara' else ('usek', k))
+                      for k, (a, b) in enumerate(sides)]
     if s.kind == 'kruh':
         x, y = s.pts[0]
         return [(x, y, 'stred')] + [(x + dx * s.r, y + dy * s.r, 'polomer') for dx, dy in ((1, 0), (0, 1), (-1, 0), (0, -1))]
@@ -262,6 +262,18 @@ def set_point(s, what, x, y):
         p = list(s.pts)
         p[what] = (x, y)
         return replace(s, pts=tuple(p))
+    if isinstance(what, tuple):                                  # strana lomené čáry, u obdélníku jen kolmo k ní
+        k, p = what[1], list(s.pts)
+        n = (k + 1) % len(p)
+        (ax, ay), (bx, by) = p[k], p[n]
+        dx, dy = x - (ax + bx) / 2, y - (ay + by) / 2
+        if is_rect(s):
+            ln = dist(p[k], p[n]) or 1.0
+            nx, ny = (by - ay) / ln, (ax - bx) / ln
+            t = dx * nx + dy * ny
+            dx, dy = t * nx, t * ny
+        p[k], p[n] = (ax + dx, ay + dy), (bx + dx, by + dy)
+        return replace(s, pts=tuple(p))
     if what == 'polomer':
         return replace(s, r=max(.1, dist(s.pts[0], (x, y))))
     if what in ('zacatek', 'konec'):
@@ -277,6 +289,68 @@ def set_point(s, what, x, y):
         mx, my = (s.pts[0][0] + s.pts[1][0]) / 2, (s.pts[0][1] + s.pts[1][1]) / 2
         return move(s, x - mx, y - my)
     return move(s, x - s.pts[0][0], y - s.pts[0][1])
+
+
+def is_rect(s, tol=.6):
+    """Obdélník (i pootočený): čtyři rohy a pravé úhly."""
+    if s.kind != 'lomena' or not s.closed or len(s.pts) != 4:
+        return False
+    a = [angle(s.pts[i], s.pts[(i + 1) % 4]) for i in range(4)]
+    return all(abs((a[(i + 1) % 4] - a[i]) % 180 - 90) <= tol for i in range(4))
+
+
+def set_corner(s, i, x, y):
+    """Roh obdélníku na (x, y); protější roh stojí a pravé úhly zůstanou."""
+    p = list(s.pts)
+    o = p[(i + 2) % 4]
+    for k in ((i + 1) % 4, (i - 1) % 4):
+        ln = dist(o, p[k]) or 1.0
+        ux, uy = (p[k][0] - o[0]) / ln, (p[k][1] - o[1]) / ln
+        t = (x - o[0]) * ux + (y - o[1]) * uy
+        p[k] = o[0] + t * ux, o[1] + t * uy
+    a, b = p[(i + 1) % 4], p[(i - 1) % 4]
+    p[i] = a[0] + b[0] - o[0], a[1] + b[1] - o[1]
+    return replace(s, pts=tuple(p))
+
+
+def set_sides(s, w, h):
+    """Obdélník s novou šířkou a výškou; první roh stojí."""
+    a, b, c = s.pts[:3]
+    k, m = w / (dist(a, b) or 1.0), h / (dist(b, c) or 1.0)
+    ux, uy, vx, vy = (b[0] - a[0]) * k, (b[1] - a[1]) * k, (c[0] - b[0]) * m, (c[1] - b[1]) * m
+    return replace(s, pts=(a, (a[0] + ux, a[1] + uy), (a[0] + ux + vx, a[1] + uy + vy), (a[0] + vx, a[1] + vy)))
+
+
+def loops(lines, eps=.05, most=40):
+    """Uzavřené obrysy z rovných čar, kde se v každém rohu potkají právě dva konce (krabička součástky, obvod domu):
+    [[(čára, který konec je první)]]. Kde se v rohu potkává víc čar (parcely), zůstanou čáry samostatné."""
+    cells = {}
+    for s in lines:
+        for n in (0, 1):
+            cells.setdefault((round(s.pts[n][0]), round(s.pts[n][1])), []).append((s, n))
+
+    def mates(s, n):
+        x, y = s.pts[n]
+        return [q for i in (-1, 0, 1) for j in (-1, 0, 1) for q in cells.get((round(x) + i, round(y) + j), ())
+                if dist(q[0].pts[q[1]], (x, y)) <= eps and (q[0].id, q[1]) != (s.id, n)]
+    out, used = [], set()
+    for s in lines:
+        path, at = [(s, 0)], (s, 1)
+        while s.id not in used and len(path) <= most:
+            m = mates(*at)
+            if len(m) != 1 or m[0][0].id in used:
+                break
+            z, n = m[0]
+            if z.id == s.id:
+                if n == 0 and len(path) > 2:
+                    out.append(path)
+                    used |= {q.id for q, _ in path}
+                break
+            if any(z.id == q.id for q, _ in path):
+                break
+            path.append((z, n))
+            at = z, 1 - n
+    return out
 
 
 def rotate(s, cx, cy, deg):

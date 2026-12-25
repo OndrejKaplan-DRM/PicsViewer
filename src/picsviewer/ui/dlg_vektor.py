@@ -5,20 +5,20 @@ panely `vekpanels`, ukládá `vekfiles`. Originál se nikdy nepřepisuje: výkre
 """
 import io
 import os
-import re
 import time
 from dataclasses import replace
 
 from PySide6.QtCore import QSize, Qt, QTimer
-from PySide6.QtGui import QAction, QGuiApplication, QKeySequence, QShortcut
-from PySide6.QtWidgets import (QCheckBox, QDialog, QFileDialog, QFrame, QHBoxLayout, QInputDialog, QLabel, QMenu, QMessageBox,
-                               QProgressBar, QPushButton, QSlider, QSplitter, QTabWidget, QToolButton, QVBoxLayout)
+from PySide6.QtGui import QAction, QKeySequence, QShortcut
+from PySide6.QtWidgets import (QCheckBox, QDialog, QFileDialog, QFrame, QHBoxLayout, QLabel, QMenu, QMessageBox, QProgressBar,
+                               QPushButton, QSlider, QSplitter, QTabWidget, QToolButton, QVBoxLayout)
 
 from ..core import vekedit, veksvg
-from ..core.vektor import UNITS, Drawing, fmt, number
+from ..core.vektor import Drawing, fmt, many
 from . import vekfiles, vektools
 from .icons import icon
 from .ocrcanvas import qimage
+from .vekactions import EditActions
 from .vekcanvas import VekCanvas
 from .vekjob import VOLBY, LivePaint, TraceJob
 from .vekpanels import ChangesPanel, LayersPanel, NotesPanel, PropsPanel
@@ -28,25 +28,22 @@ NASTROJE = (('vyber', 'Výběr', 'V'), None, ('cara', 'Čára', 'L'), ('lomena',
             ('kruznice', 'Kružnice', 'C'), ('oblouk', 'Oblouk', 'A'), ('text', 'Text', 'T'), None, ('kota', 'Kóta', 'K'),
             ('poznamka', 'Komentář', 'N'), ('mereni', 'Měření', 'M'), None, ('orez', 'Oříznout', 'X'),
             ('protahnout', 'Protáhnout', 'E'), ('rozdelit', 'Rozdělit', 'B'))
-ZAROVNAT = (('vlevo', 'Vlevo'), ('stred', 'Na střed vodorovně'), ('vpravo', 'Vpravo'), None, ('nahoru', 'Nahoru'),
-            ('prostred', 'Na střed svisle'), ('dolu', 'Dolů'), None, ('vodorovne', 'Stejné mezery vodorovně'),
-            ('svisle', 'Stejné mezery svisle'))
 VLNA = ((None, 'Podle papíru (samo)'), (0, 'Rovný papír'), (3, 'Mírně zvlněný (3 body)'), (8, 'Zvlněný (8 bodů)'),
         (16, 'Pomačkaný (16 bodů)'))
 
 
-class VectorDialog(QDialog):
-    def __init__(self, win, name, source='', load=None, svg=None):
+class VectorDialog(EditActions, QDialog):
+    def __init__(self, win, name, source='', load=None, svg=None, page=None):
         """`source` = cesta originálu na disku ('' = z archivu), `load` = funkce, která vrátí obrázek (volá se ve vlákně),
-        `svg` = bajty SVG k úpravě místo obrázku."""
+        `svg` = bajty SVG k úpravě místo obrázku, `page` = strana dokumentu od nuly."""
         super().__init__(win)
-        self.win, self.name, self.source, self.load, self.svg = win, name, source, load, svg
+        self.win, self.name, self.source, self.load, self.svg, self.page = win, name, source, load, svg, page
         self.setWindowTitle(f'Výkres – {name}')
         self.setWindowFlag(Qt.WindowType.WindowMaximizeButtonHint, True)
         self.resize(1240, 820)
         self.path, self.back, self.pil, self.job, self.live = '', b'', None, None, LivePaint()
         self.options, self.clip, self._pasted = dict(VOLBY), [], 0
-        self.rescue = vekfiles.Rescue(win.paths.backup / 'vykresy', source or name)
+        self.rescue = vekfiles.Rescue(win.paths.backup / 'vykresy', f'{source or name}|{page}')
         self._build()
         self._auto = QTimer(self, singleShot=True, interval=8000, timeout=self._autosave)
         self._grow = QTimer(self, interval=40, timeout=self._reveal)
@@ -81,6 +78,7 @@ class VectorDialog(QDialog):
         self.bar.setVisible(False)
         self.status, self.where, self.scale_info = QLabel(), QLabel(), QLabel()
         self.status.setWordWrap(True)
+        self.status.setMinimumHeight(self.bar.sizeHint().height() + 2)     # ať plátno neposkočí, když ukazatel zmizí
         bottom.addWidget(self.bar)
         bottom.addWidget(self.status, 1)
         bottom.addWidget(self.where)
@@ -170,8 +168,7 @@ class VectorDialog(QDialog):
                 col.addWidget(line)
                 continue
             key, text, k = q
-            hint = vektools.CutTool.MODES[key][0] if key in vektools.CutTool.MODES else vektools.TOOLS[key].hint
-            add(key, text, f'{hint}  ({k})', lambda key=key: self.use(key)).setCheckable(True)
+            add(key, text, f'{vektools.hint(key)}  ({k})', lambda key=key: self.use(key)).setCheckable(True)
         add('meritko', 'Měřítko', 'Skutečná délka jedné čáry; od ní se pak počítají všechny míry a DXF', self.scale)
         col.addStretch(1)
         return col
@@ -217,22 +214,17 @@ class VectorDialog(QDialog):
                 key(q[2], lambda k=q[0]: self.use(k), c, only)
 
     # ---------- rozpoznání ----------
-    def open(self):
+    def open_or_trace(self):
         """Začne: vlastní nebo cizí SVG rovnou otevře, obrázek rozpozná. Zbylou zálohu po pádu nabídne."""
         self.show()
+        self.canvas.setFocus()
         saved = self.rescue.found()
-        if saved and QMessageBox.question(
-                self, 'Neuložený výkres', f'K souboru {self.name} zbyl neuložený výkres z {time.strftime("%d.%m.%Y %H:%M", time.localtime(saved))}. '
-                'Pokračovat v něm?') == QMessageBox.StandardButton.Yes:
-            try:
-                d, self.back, _ = self.rescue.read()
-                d.saved = object()                               # v souboru ještě není
-                self._show(d)
-                self.status.setText('Obnovená práce ze zálohy. Uloží ji Ctrl+S.')
+        if saved:
+            when = time.strftime('%d.%m.%Y %H:%M', time.localtime(saved))
+            if QMessageBox.question(self, 'Neuložený výkres', f'K souboru {self.name} zbyl neuložený výkres z {when}. '
+                                    'Pokračovat v něm?') == QMessageBox.StandardButton.Yes and self._restore():
                 return
-            except (OSError, ValueError) as e:
-                self.status.setText(f'Zálohu nejde přečíst: {e}')
-        self.rescue.drop()
+            self.rescue.put_aside()                              # nic se nemaže: záloha zůstane ve složce ještě měsíc
         if self.svg is None:
             self.trace()
             return
@@ -243,9 +235,20 @@ class VectorDialog(QDialog):
             self.close()
             return
         own = b'urn:picsviewer:vykres' in self.svg
-        self.path = self.source if own else ''                   # cizí SVG se nepřepisuje, uloží se jako další verze
+        self.path = self.source if own and self.source.lower().endswith('.svg') else ''      # cizí SVG se nepřepisuje
         self._show(d)
         self.status.setText(note or f'Otevřeno: {len(d.shapes)} tvarů' + ('.' if own else ', uloží se jako nový soubor.'))
+
+    def _restore(self):
+        try:
+            d, self.back, _ = self.rescue.read()
+        except (OSError, ValueError) as e:
+            QMessageBox.warning(self, 'Neuložený výkres', f'Zálohu nejde přečíst: {e}')
+            return False
+        d.saved = object()                                       # v souboru vedle originálu ještě není
+        self._show(d)
+        self.status.setText('Obnovená práce ze zálohy. Uloží ji Ctrl+S.')
+        return True
 
     def trace(self):
         if self.job is not None:
@@ -310,9 +313,11 @@ class VectorDialog(QDialog):
             c.set_drawing(d)
         n = [s.kind for s in d.shapes.values()]
         texts = n.count('text')
+        parts = [many(k, *w) for k, w in ((n.count('cara'), ('čára', 'čáry', 'čar')), (n.count('lomena'), ('obrys', 'obrysy', 'obrysů')),
+                                          (n.count('kruh') + n.count('oblouk'), ('kružnice', 'kružnice', 'kružnic a oblouků')),
+                                          (texts, ('text', 'texty', 'textů'))) if k]
         self.status.setText(
-            f'Hotovo za {time.monotonic() - self._t0:.1f} s: {n.count("cara")} čar, {n.count("kruh") + n.count("oblouk")} kružnic a oblouků, '
-            f'{texts} textů. ' + ('Texty jsou zatím obrysy z předlohy, přepíše je dvojklik nebo tlačítko Přepsat texty.' if texts else
+            f'Hotovo za {fmt(time.monotonic() - self._t0, 1)} s: {", ".join(parts)}. ' + ('Texty jsou zatím obrysy z předlohy, přepíše je dvojklik nebo tlačítko Přepsat texty.' if texts else
                                   'Tvary jde rovnou vybírat a táhnout.'))
         if n:
             self._hide_all()
@@ -391,172 +396,6 @@ class VectorDialog(QDialog):
         self.canvas.set_tool(vektools.make(self.canvas, key))
         self.canvas.setFocus()
 
-    # ---------- měřítko ----------
-    def scale(self):
-        """Skutečná délka vybrané čáry, nebo dvou bodů, které uživatel ukáže."""
-        c = self.canvas
-        lines = [c.d.shapes[i] for i in c.sel if c.d.shapes[i].kind in ('cara', 'kota')]
-        if len(lines) == 1:
-            from ..core import vekgeo
-            self.ask_scale(vekgeo.length(lines[0]))
-            return
-        c.set_tool(vektools.MeasureTool(c, lambda a, b: self._scaled(a, b)))
-        self._tool_changed('meritko')
-        c.said.emit('Měřítko: dva body, mezi kterými je skutečná délka známá (třeba konce kóty).')
-
-    def _scaled(self, a, b):
-        from ..core import vekgeo
-        self.ask_scale(vekgeo.dist(a, b))
-        self.use('vyber')
-
-    def ask_scale(self, px, text=None):
-        d = self.canvas.d
-        if text is None:
-            text, ok = QInputDialog.getText(self, 'Měřítko výkresu', f'Skutečná délka ukázané čáry ({fmt(px)} bodů), třeba 3500 mm nebo 3,5 m:',
-                                            text=f'{fmt(d.real(px))} {d.unit}' if d.per_px else '')
-            if not ok:
-                return False
-        m = re.fullmatch(r'\s*([\d.,\s]+?)\s*(mm|cm|m|km)?\s*', text)
-        try:
-            v = number(m[1])
-            if v <= 0:
-                raise ValueError
-        except (ValueError, TypeError):
-            self.status.setText(f'Délce „{text}“ nerozumím. Stačí číslo a jednotka: mm, cm, m nebo km.')
-            return False
-        unit = m[2] or d.unit
-        assert unit in UNITS
-        d.set_meta(f'Měřítko: {fmt(px)} b = {fmt(v)} {unit}', per_px=v / px, unit=unit)
-        self.canvas.touch()
-        self.status.setText(f'Měřítko nastavené, míry jsou v {unit}. Celý výkres má {d.label(d.size[0])} × {d.label(d.size[1])}.')
-        return True
-
-    # ---------- výběr a úpravy ----------
-    def _ids(self):
-        c = self.canvas
-        return {i for i in c.sel if i in c.d.shapes and c.d.editable(c.d.shapes[i])}
-
-    def _one(self, fn):
-        if len(self.canvas.sel) == 1:
-            fn(next(iter(self.canvas.sel)))
-
-    def apply(self, text, new):
-        if new:
-            self.canvas.do(text, new)
-        else:
-            self.status.setText(f'{text}: s tímhle výběrem to nejde.')
-
-    def select_all(self):
-        c = self.canvas
-        c.select([s.id for s in c.d.visible() if c.d.editable(s)])
-
-    def delete(self):
-        ids = self._ids()
-        if ids:
-            self.canvas.do(f'Smazáno: {self._what(ids)}', dict.fromkeys(ids))
-            self.canvas.selected.emit()
-
-    def _what(self, ids):
-        return vektools.name(self.canvas.d.shapes[next(iter(ids))]) if len(ids) == 1 else f'{len(ids)} tvarů'
-
-    def copy(self):
-        """Do schránky programu jako tvary, do systémové jako obrázek (do Wordu, mailu)."""
-        c = self.canvas
-        self.clip, self._pasted = [c.d.shapes[i] for i in sorted(c.sel)], 0
-        if self.clip:
-            from ..core import vekgeo as geo
-            from .vekpaint import to_image
-            b, pad = geo.bounds(self.clip), 4 + max(s.w for s in self.clip)
-            part = Drawing(b[2] - b[0] + 2 * pad, b[3] - b[1] + 2 * pad)
-            part.layers, part.cuts, part.per_px, part.unit = c.d.layers, c.d.cuts, c.d.per_px, c.d.unit
-            part.shapes = {s.id: geo.move(s, pad - b[0], pad - b[1]) for s in self.clip}
-            QGuiApplication.clipboard().setImage(to_image(part, min(3000, max(1200, round(max(part.size))))))
-            self.status.setText(f'Zkopírováno: {self._what(c.sel)}. Ctrl+V vloží kopii sem, v jiném programu se vloží obrázek.')
-
-    def cut(self):
-        self.copy()
-        self.delete()
-
-    def paste(self):
-        if self.clip:
-            self._pasted += 1
-            step = 18 / self.canvas.zoom * self._pasted
-            new = vekedit.copies(self.canvas.d, self.clip, step, step)
-            self.canvas.do('Vložená kopie', new, select=True)
-
-    def duplicate(self):
-        c = self.canvas
-        if c.sel:
-            step = 18 / c.zoom
-            c.do('Kopie', vekedit.copies(c.d, [c.d.shapes[i] for i in sorted(c.sel)], step, step), select=True)
-
-    def group(self):
-        c, ids = self.canvas, self._ids()
-        if len(ids) > 1:
-            g = max((s.group for s in c.d.shapes.values()), default=0) + 1
-            c.do(f'Skupina z {len(ids)} tvarů', {i: replace(c.d.shapes[i], group=g) for i in ids})
-
-    def ungroup(self):
-        c = self.canvas
-        self.apply('Rozdělená skupina', {i: replace(c.d.shapes[i], group=0) for i in self._ids() if c.d.shapes[i].group})
-
-    def _menu(self, pos):
-        c, d, m = self.canvas, self.canvas.d, QMenu(self)
-        ids, (x, y) = self._ids(), c.to_doc(pos)
-        if ids:
-            kinds = {d.shapes[i].kind for i in ids}
-            if len(ids) == 1 and kinds & {'text', 'kota', 'poznamka'}:
-                m.addAction('Přepsat…\tF2', lambda: self._one(c.edit_shape))
-            m.addAction('Kopírovat\tCtrl+C', self.copy)
-            m.addAction('Kopie vedle\tCtrl+D', self.duplicate)
-            m.addAction('Smazat\tDel', self.delete)
-            m.addSeparator()
-            t = m.addMenu('Otočit a převrátit')
-            for text, fn in (('O 90° vlevo', lambda: vekedit.turn(d, ids, 90)), ('O 90° vpravo', lambda: vekedit.turn(d, ids, -90)),
-                             ('Převrátit vodorovně', lambda: vekedit.flip(d, ids)), ('Převrátit svisle', lambda: vekedit.flip(d, ids, True))):
-                t.addAction(text, lambda text=text, fn=fn: self.apply(text, fn()))
-            t.addAction('O úhel…', self._turn_by)
-            t.addAction('Zvětšit nebo zmenšit…', self._resize_by)
-            if len(ids) > 1:
-                a = m.addMenu('Zarovnat')
-                for q in ZAROVNAT:
-                    if q:
-                        a.addAction(q[1], lambda q=q: self.apply(f'Zarovnáno: {q[1].lower()}', vekedit.align(d, ids, q[0])))
-                    else:
-                        a.addSeparator()
-                m.addAction('Seskupit\tCtrl+G', self.group)
-            if any(d.shapes[i].group for i in ids):
-                m.addAction('Zrušit skupinu\tCtrl+Shift+G', self.ungroup)
-            if kinds <= {'cara', 'lomena'}:
-                if len(ids) > 1:
-                    m.addAction('Spojit čáry', lambda: self.apply('Spojené čáry', vekedit.join(d, ids)))
-                if 'lomena' in kinds:
-                    m.addAction('Rozložit na jednotlivé čáry', lambda: self.apply('Rozložená čára', vekedit.explode(d, ids)))
-                if kinds == {'cara'} and len(ids) == 1:
-                    i = next(iter(ids))
-                    m.addAction('Rozdělit tady', lambda: self.apply('Rozdělená čára', vekedit.split(d, i, x, y)))
-                    m.addAction('Měřítko podle této čáry…', self.scale)
-            lay = m.addMenu('Do vrstvy')
-            for q in d.layers:
-                lay.addAction(q.name, lambda q=q: c.do(f'Do vrstvy {q.name}', {i: replace(d.shapes[i], layer=q.name) for i in ids}))
-            m.addSeparator()
-        elif self.clip:
-            m.addAction('Vložit\tCtrl+V', self.paste)
-        m.addAction('Vybrat vše\tCtrl+A', self.select_all)
-        m.addAction('Celý výkres do okna\tCtrl+0', c.fit)
-        m.popup(c.mapToGlobal(pos.toPoint()))
-        self._popup = m
-
-    def _turn_by(self):
-        v, ok = QInputDialog.getDouble(self, 'Otočit', 'Úhel ve stupních (kladný = proti směru hodin):', 45, -360, 360, 2)
-        if ok:
-            self.apply(f'Otočení o {fmt(v)}°', vekedit.turn(self.canvas.d, self._ids(), v))
-
-    def _resize_by(self):
-        v, ok = QInputDialog.getDouble(self, 'Velikost', 'Nová velikost v procentech:', 100, 1, 10000, 1)
-        if ok:
-            self.apply(f'Velikost {fmt(v)} %', vekedit.resize(self.canvas.d, self._ids(), v / 100))
-
     # ---------- soubory ----------
     def _backdrop(self):
         """Předloha pro uložení (spočítá se jednou)."""
@@ -581,7 +420,7 @@ class VectorDialog(QDialog):
         path = self.path
         if not path:
             if self.source:
-                path = vekfiles.default_path(self.source)
+                path = vekfiles.default_path(self.source, self.page)
             else:
                 path, _ = QFileDialog.getSaveFileName(self, 'Uložit výkres', os.path.splitext(self.name)[0] + '.svg', 'SVG (*.svg)')
                 if not path:
@@ -635,13 +474,11 @@ class VectorDialog(QDialog):
         if self.job is not None:
             self.job.stop()
             self.job.wait(15000)
-        if self.win._vektor is self:
-            self.win._vektor = None
+        if self in self.win.drawings:
+            self.win.drawings.remove(self)
         super().closeEvent(ev)
         self.deleteLater()
 
     def keyPressEvent(self, ev):
-        if ev.key() == Qt.Key.Key_Escape:
-            self.close()                                         # stejná otázka jako u křížku
-            return
-        super().keyPressEvent(ev)
+        if ev.key() != Qt.Key.Key_Escape:                        # Esc jen ruší nástroj a výběr, okno zavírá křížek
+            super().keyPressEvent(ev)

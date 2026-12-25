@@ -4,8 +4,7 @@ from dataclasses import replace
 
 import pytest
 
-from picsviewer.core import vekgeo as geo
-from picsviewer.core import vektor
+from picsviewer.core import vekedit, vekgeo as geo, vektor
 from picsviewer.core.vektor import Drawing, Shape
 
 
@@ -188,16 +187,27 @@ def test_vykres_z_obrazku(nakres):
     from picsviewer.core import vektorizace
     d = vektor.from_trace(vektorizace.trace(nakres), 'nakres.png', 300)
     kinds = [s.kind for s in d.shapes.values()]
-    assert kinds.count('cara') == 5 and kinds.count('kruh') == 2, kinds
+    assert kinds.count('cara') == 1 and kinds.count('lomena') == 1 and kinds.count('kruh') == 2, kinds
+    frame = next(s for s in d.shapes.values() if s.kind == 'lomena')          # obvod je jeden tvar, příčka zůstala čárou
+    assert geo.is_rect(frame) and abs(geo.area(frame) / (695 * 495) - 1) < .02
     ring = next(s for s in d.shapes.values() if s.kind == 'kruh' and not s.fill)
     dot = next(s for s in d.shapes.values() if s.fill)
     assert abs(ring.r - 73.5) < 1 and geo.dist(ring.pts[0], (625, 325)) < 1.5
     assert abs(dot.r - 10) < 1.5
-    ends = {(round(x), round(y)) for s in d.shapes.values() if s.kind == 'cara' for x, y in s.pts}
-    assert len(ends) == 6, ends                                  # čtyři rohy a dva konce příčky, konce na sebe navazují
+    wall = next(s for s in d.shapes.values() if s.kind == 'cara')
+    assert all(geo.nearest(frame, *p)[0] < .01 for p in wall.pts)             # příčka na obvod přesně navazuje
     assert not d.dirty and all(d.mark(s) == '' for s in d.shapes.values())
-    x, y = d.shapes[min(d.shapes)].pts[0]
-    assert len(d.joined((x, y))) == 2
+
+
+def test_uzavreny_obrys_jen_kdyz_v_rozich_nic_jineho_nekonci():
+    q = [(0, 0), (100, 0), (100, 60), (0, 60)]
+    box = [replace(line(*(q[i] + q[(i + 1) % 4])), id=i + 1) for i in range(4)]
+    box[2] = replace(box[2], pts=box[2].pts[::-1])                            # na směru čar nezáleží
+    path = geo.loops(box)
+    assert len(path) == 1 and [s.pts[n] for s, n in path[0]] == q
+    assert geo.loops(box + [replace(line(100, 60, 200, 60), id=9)]) == []     # do rohu vede další čára: jako u parcel nechat
+    assert len(geo.loops(box + [replace(line(100, 30, 200, 30), id=9)])) == 1  # přívod doprostřed strany nevadí
+    assert geo.loops(box[:3]) == []
 
 
 # ---------- úpravy (vekedit) ----------
@@ -214,7 +224,6 @@ def rohy():
 
 
 def test_roh_a_odbocka_drzi_pohromade(rohy):
-    from picsviewer.core import vekedit
     n = vekedit.grip(rohy, 1, 1, 200, 20)                        # pravý horní roh jinam
     assert n[1].pts == ((0, 0), (200, 20)) and n[2].pts == ((200, 20), (100, 100))
     assert n[5].pts[0] == pytest.approx((50, 5)) and set(n) == {1, 2, 5}        # odbočka zůstala ve čtvrtině hrany
@@ -228,7 +237,6 @@ def test_roh_a_odbocka_drzi_pohromade(rohy):
 
 
 def test_orez_protazeni_rozdeleni_a_spojeni(rohy):
-    from picsviewer.core import vekedit
     d = Drawing(300, 300)
     with d.step('A') as k:
         a = k.put(line(0, 50, 200, 50))
@@ -258,7 +266,6 @@ def test_orez_protazeni_rozdeleni_a_spojeni(rohy):
 
 
 def test_zarovnani_a_kopie():
-    from picsviewer.core import vekedit
     d = Drawing(300, 300)
     with d.step('A') as k:
         ids = [k.put(Shape('lomena', ((x, y), (x + 10, y), (x + 10, y + 10), (x, y + 10)), closed=True, group=g)).id
@@ -310,3 +317,43 @@ def test_nove_rozpoznani_jde_vratit():
     assert [c.text for c in e.changes] == ['Posun'] and e.mark(e.shapes[7]) == 'zmenene'
     d.undo(), d.undo()
     assert d.size == (100, 100) and d.origin == {a.id: a} and list(d.shapes) == [a.id]
+
+
+@pytest.fixture()
+def soucastka():
+    """Krabička s přívodem do levé a pravé strany; na levém přívodu je tečka spoje a svislá odbočka."""
+    d = Drawing(500, 300)
+    with d.step('A') as k:
+        k.put(Shape('lomena', ((200, 80), (300, 80), (300, 120), (200, 120)), closed=True, w=2))
+        k.put(line(50, 100, 200, 100))
+        k.put(line(300, 100, 450, 100))
+        k.put(Shape('kruh', ((120.5, 100.2),), r=5, fill='#000000'))
+        k.put(line(120, 100, 120, 250))
+    return d
+
+
+def test_krabicka_se_hybe_i_s_privody(soucastka):
+    d = soucastka
+    n = vekedit.move(d, {1}, 0, 30)
+    assert set(n) == {1, 2, 3} and n[2].pts == ((50, 100), (200, 130)) and n[3].pts == ((300, 130), (450, 100))
+    n = vekedit.grip(d, 1, 2, 340, 160)                          # roh: obdélník zůstane obdélníkem, přívody drží na stranách
+    assert n[1].pts == ((200, 80), (340, 80), (340, 160), (200, 160)) and geo.is_rect(n[1])
+    assert n[2].pts[1] == (200, 120) and n[3].pts[0] == (340, 120)
+    n = vekedit.grip(d, 1, ('usek', 1), 350, 55)                 # pravá strana jen vodorovně
+    assert n[1].pts == ((200, 80), (350, 80), (350, 120), (200, 120)) and n[3].pts[0] == (350, 100) and 2 not in n
+    assert not geo.is_rect(vekedit.grip(d, 1, 2, 340, 160, detach=True)[1])                 # Alt táhne jen jeden roh
+    n = vekedit.resize(d, {1}, 2, (200, 80))
+    assert n[1].pts[2] == (400, 160) and n[3].pts[0] == (400, 120) and n[2].pts[1] == (200, 120)
+    n = vekedit.turn(d, {1}, 90)
+    assert {(round(x), round(y)) for x, y in n[1].pts} == {(230, 50), (270, 50), (270, 150), (230, 150)}
+    assert tuple(map(round, n[2].pts[1])) == (250, 150)          # levý přívod se otočil se stranou, na které drží
+    assert geo.set_sides(d.shapes[1], 60, 20).pts == ((200, 80), (260, 80), (260, 100), (200, 100))
+
+
+def test_tecka_spoje_jde_s_carou(soucastka):
+    d = soucastka
+    n = vekedit.move(d, {2}, 0, 40)
+    assert n[4].pts[0] == (120.5, 140.2) and n[5].pts == ((120, 140), (120, 250))
+    n = vekedit.grip(d, 2, 0, 50, 200)                           # otáčí se kolem krabičky, tečka i odbočka zůstanou na čáře
+    assert geo.nearest(n[2], *n[4].pts[0])[0] < 1e-6 and geo.nearest(n[2], *n[5].pts[0])[0] < 1e-6
+    assert set(vekedit.move(d, {2}, 0, 40, detach=True)) == {2}

@@ -4,6 +4,7 @@ Tvary jsou obyčejné prvky SVG ve vrstvách. Co SVG neumí (měřítko, stav po
 v <metadata>. Když výkres mezitím upravil jiný program, platí tvary ze souboru a seznam změn se nenačte.
 """
 import base64
+import gzip
 import json
 import xml.etree.ElementTree as ET
 from dataclasses import asdict, replace
@@ -172,6 +173,8 @@ def _same(a, b):
 
 def loads(data):
     """SVG → (výkres, bajty předlohy, zpráva pro uživatele nebo '')."""
+    if data[:2] == b'\x1f\x8b':
+        data = gzip.decompress(data)
     try:
         root = ET.fromstring(data)
     except ET.ParseError as e:

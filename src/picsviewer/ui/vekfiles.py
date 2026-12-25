@@ -22,9 +22,9 @@ def background_bytes(pil):
     return out.getvalue()
 
 
-def default_path(entry_path):
+def default_path(source, page=None):
     """Kam se výkres uloží poprvé: vedle originálu, a když tam takový soubor je, jako další verze."""
-    path = os.path.splitext(entry_path)[0] + '.svg'
+    path = os.path.splitext(source)[0] + ('' if page is None else f'_strana{page + 1}') + '.svg'
     return versions.next_path(path) if os.path.exists(path) else path
 
 
@@ -88,5 +88,12 @@ class Rescue:
     def drop(self):
         try:
             os.remove(self.path)
+        except OSError:
+            pass
+
+    def put_aside(self):
+        """Uživatel zálohu nechce: přejmenuje se, ať nepřekáží, a smaže se až po měsíci."""
+        try:
+            os.replace(self.path, f'{self.path[:-4]}_{int(time.time())}.svg')
         except OSError:
             pass

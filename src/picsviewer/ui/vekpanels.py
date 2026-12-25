@@ -59,6 +59,7 @@ class PropsPanel(QWidget):
         if self.c.d is None:
             return
         old = self.box
+        typing = next((k for k, w in self.fields.items() if w.hasFocus()), None)
         self.box, self.fields = QWidget(), {}
         form = QFormLayout(self.box)
         form.setContentsMargins(0, 0, 0, 0)
@@ -77,7 +78,12 @@ class PropsPanel(QWidget):
         if shapes:
             self._common(form, shapes)
         self.layout().replaceWidget(old, self.box)
+        old.hide()                                               # smaže se až po návratu do smyčky, do té doby by prosvítalo
         old.deleteLater()
+        if typing in self.fields:                                # po Enteru jde psát dál, Tab vede na další políčko
+            self.fields[typing].setFocus()
+            if isinstance(self.fields[typing], QLineEdit):
+                self.fields[typing].selectAll()
 
     def _row(self, form, key, title, value, apply):
         e = QLineEdit(value)
@@ -103,7 +109,7 @@ class PropsPanel(QWidget):
         def apply(text):
             v = number(text)
             new = change(d.shapes[s.id], d.pixels(v) if px else v)
-            self.c.do(f'{title}: {text}', {s.id: new})
+            self.c.do(f'{title}: {text}', vekedit.reshape(d, s.id, new))
         self._row(form, key, title, fmt(d.real(value) if px else value, 2), apply)
 
     def _one(self, form, s):
@@ -112,7 +118,8 @@ class PropsPanel(QWidget):
         area = geo.area(s)
         info = [t for t in (state, f'plocha {fmt(d.real(d.real(area)))} {d.unit_name()}²' if area else '',
                             f'obvod {d.label(geo.length(s))}' if area else '') if t]
-        self.title.setText(f'<b>{KINDS[s.kind].capitalize()}</b>' + (f'<br>{", ".join(info)}' if info else ''))
+        rect = geo.is_rect(s)
+        self.title.setText(f'<b>{"Obdélník" if rect else KINDS[s.kind].capitalize()}</b>' + (f'<br>{", ".join(info)}' if info else ''))
         if s.kind == 'cara':
             self._num(form, s, 'delka', 'Délka', geo.length(s),
                       lambda q, v: geo.set_point(q, 1, *geo.polar(q.pts[0], v, geo.angle(*q.pts))))
@@ -121,6 +128,10 @@ class PropsPanel(QWidget):
             for i, word in enumerate(('Začátek', 'Konec')):
                 self._num(form, s, f'x{i + 1}', f'{word} X', s.pts[i][0], lambda q, v, i=i: geo.set_point(q, i, v, q.pts[i][1]))
                 self._num(form, s, f'y{i + 1}', f'{word} Y', s.pts[i][1], lambda q, v, i=i: geo.set_point(q, i, q.pts[i][0], v))
+        elif rect:
+            w, h = geo.dist(*s.pts[:2]), geo.dist(*s.pts[1:3])
+            self._num(form, s, 'sirka', 'Šířka', w, lambda q, v: geo.set_sides(q, max(v, .01), geo.dist(*q.pts[1:3])))
+            self._num(form, s, 'vyska', 'Výška', h, lambda q, v: geo.set_sides(q, geo.dist(*q.pts[:2]), max(v, .01)))
         elif s.kind in ('kruh', 'oblouk'):
             self._num(form, s, 'polomer', 'Poloměr', s.r, lambda q, v: replace(q, r=max(v, .01)))
             self._num(form, s, 'prumer', 'Průměr', 2 * s.r, lambda q, v: replace(q, r=max(v / 2, .01)))

@@ -7,6 +7,7 @@ import math
 from dataclasses import replace
 
 from . import vekgeo as geo
+from .vektor import Shape
 
 EPS = .05                                                        # do kolika bodů se konce berou jako spojené
 
@@ -18,47 +19,61 @@ def _ends(s):
     return list(s.pts) if s.kind in ('cara', 'lomena', 'kota') else []
 
 
-def _touch(s, p):
-    """Leží bod p na tvaru? Vrací 'konec', polohu na čáře 0–1, 'obvod' kružnice, nebo None."""
-    if any(geo.dist(p, q) <= EPS for q in _ends(s)):
+def _touch(s, p, eps=EPS):
+    """Leží bod p na tvaru? Vrací 'konec', (úsek, poloha na něm 0–1), 'obvod' kružnice, nebo None."""
+    if any(geo.dist(p, q) <= eps for q in _ends(s)):
         return 'konec'
-    if s.kind == 'cara':
-        d, q = geo.nearest(s, *p)
-        return geo.dist(q, s.pts[0]) / (geo.length(s) or 1) if d <= EPS else None
+    if s.kind in ('cara', 'lomena'):
+        for k, (a, b) in enumerate(geo.segments(s)):
+            q = geo.on_segment(p, a, b)
+            if geo.dist(p, q) <= eps:
+                return k, geo.dist(q, a) / (geo.dist(a, b) or 1)
+        return None
     if s.kind in ('kruh', 'oblouk'):
         d = geo.dist(p, s.pts[0])
-        return 'obvod' if abs(d - s.r) <= max(EPS, .02 * s.r) or s.fill and d <= s.r + EPS else None
-    if s.kind == 'lomena':
-        return 'obvod' if geo.nearest(s, *p)[0] <= EPS else None
+        return 'obvod' if abs(d - s.r) <= max(eps, .02 * s.r) or s.fill and d <= s.r + eps else None
     return None
 
 
+def _joints(z):
+    """Body, kterými tvar drží na jiných: konce čar a střed plné tečky (spoj ve schématu): [(který, bod, tolerance)]."""
+    if z.kind == 'kruh' and z.fill:
+        return [('stred', z.pts[0], max(EPS, .4 * z.r))]
+    return [(i, p, EPS) for i, p in enumerate(z.pts)] if z.kind in ('cara', 'lomena', 'kota') else []
+
+
 def attached(d, ids):
-    """Konce ostatních čar napojené na tvary `ids`: [(číslo čáry, index konce, číslo tvaru, jak)]."""
+    """Co je napojené na tvary `ids`: [(číslo tvaru, který jeho bod, číslo tvaru z `ids`, jak)]."""
     out = []
-    base = [d.shapes[i] for i in ids if i in d.shapes]
-    boxes = [(s, geo.bbox(s)) for s in base]
+    boxes = [(s, geo.bbox(s)) for s in (d.shapes[i] for i in ids if i in d.shapes)]
     for z in d.shapes.values():
-        if z.id in ids or z.kind not in ('cara', 'lomena', 'kota') or not d.editable(z):
+        if z.id in ids or not d.editable(z):
             continue
-        for i in range(len(z.pts)):
-            x, y = z.pts[i]
+        for i, (x, y), eps in _joints(z):
             for s, b in boxes:
-                if b[0] - 1 <= x <= b[2] + 1 and b[1] - 1 <= y <= b[3] + 1:
-                    how = _touch(s, (x, y))
+                if i == 'stred' and s.kind not in ('cara', 'lomena', 'oblouk'):
+                    continue
+                if b[0] - 1 - eps <= x <= b[2] + 1 + eps and b[1] - 1 - eps <= y <= b[3] + 1 + eps:
+                    how = _touch(s, (x, y), eps)
                     if how is not None:
                         out.append((z.id, i, s.id, how))
                         break
     return out
 
 
-def move(d, ids, dx, dy, detach=False):
+def _apply(d, ids, fn, detach=False):
+    """Stejná proměna (posun, otočení, zvětšení) pro vybrané tvary i pro konce čar, které na ně navazují."""
     ids = {i for i in ids if i in d.shapes and d.editable(d.shapes[i])}
-    out = {i: geo.move(d.shapes[i], dx, dy) for i in ids}
+    out = {i: fn(d.shapes[i]) for i in ids}
     for i, n, _, _how in [] if detach else attached(d, ids):
         s = out.get(i, d.shapes[i])
-        out[i] = geo.set_point(s, n, s.pts[n][0] + dx, s.pts[n][1] + dy)
+        p = s.pts[0 if n == 'stred' else n]
+        out[i] = geo.set_point(s, n, *fn(Shape('cara', (p, p))).pts[0])
     return out
+
+
+def move(d, ids, dx, dy, detach=False):
+    return _apply(d, ids, lambda s: geo.move(s, dx, dy), detach)
 
 
 def grip(d, i, what, x, y, detach=False):
@@ -67,23 +82,28 @@ def grip(d, i, what, x, y, detach=False):
     if what == 'stred':
         q = geo.set_point(s, what, x, y)
         return move(d, {i}, q.pts[0][0] - s.pts[0][0], q.pts[0][1] - s.pts[0][1], detach)
-    new = geo.set_point(s, what, x, y)
+    corner = isinstance(what, int) and geo.is_rect(s) and not detach     # obdélník zůstane obdélníkem, Alt táhne jen roh
+    new = (geo.set_corner if corner else geo.set_point)(s, what, x, y)
+    return {i: new} if detach else reshape(d, i, new)
+
+
+def reshape(d, i, new):
+    """Nová podoba jednoho tvaru; co na něm drželo, se natáhne za ním."""
+    s = d.shapes[i]
     out = {i: new}
-    if detach:
-        return out
     old_ends, new_ends = _ends(s), _ends(new)
     for j, n, _, how in attached(d, {i}):
         z = out.get(j, d.shapes[j])
-        p = z.pts[n]
+        p = z.pts[0 if n == 'stred' else n]
         if how == 'konec':
             k = min(range(len(old_ends)), key=lambda q: geo.dist(old_ends[q], p))
             p = new_ends[k]
         elif how == 'obvod' and s.kind in ('kruh', 'oblouk'):    # čára končící na kružnici se natáhne k novému obvodu
             c, r = new.pts[0], geo.dist(p, s.pts[0]) or 1
             p = (c[0] + (p[0] - c[0]) * new.r / r, c[1] + (p[1] - c[1]) * new.r / r)
-        elif s.kind == 'cara':
-            a, b = new.pts
-            p = (a[0] + how * (b[0] - a[0]), a[1] + how * (b[1] - a[1]))
+        elif s.kind in ('cara', 'lomena'):
+            a, b = geo.segments(new)[how[0]]
+            p = (a[0] + how[1] * (b[0] - a[0]), a[1] + how[1] * (b[1] - a[1]))
         else:
             continue
         out[j] = geo.set_point(z, n, *p)
@@ -95,20 +115,20 @@ def _around(d, ids):
     return (x0 + x1) / 2, (y0 + y1) / 2
 
 
-def turn(d, ids, deg):
-    """Otočení kolem středu výběru, proti směru hodin."""
-    c = _around(d, ids)
-    return {i: geo.rotate(d.shapes[i], *c, deg) for i in ids}
+def turn(d, ids, deg, at=None, detach=False):
+    """Otočení kolem středu výběru (nebo bodu `at`), proti směru hodin."""
+    c = at or _around(d, ids)
+    return _apply(d, ids, lambda s: geo.rotate(s, *c, deg), detach)
 
 
 def flip(d, ids, vertical=False):
     c = _around(d, ids)
-    return {i: geo.mirror(d.shapes[i], vertical, c[1] if vertical else c[0]) for i in ids}
+    return _apply(d, ids, lambda s: geo.mirror(s, vertical, c[1] if vertical else c[0]))
 
 
-def resize(d, ids, k):
-    c = _around(d, ids)
-    return {i: geo.scale(d.shapes[i], *c, k) for i in ids}
+def resize(d, ids, k, at=None, detach=False):
+    c = at or _around(d, ids)
+    return _apply(d, ids, lambda s: geo.scale(s, *c, k), detach)
 
 
 def copies(d, shapes, dx, dy):

@@ -149,8 +149,9 @@ class Drawing:
 
     def group_of(self, ids):
         """Vybrané tvary a s nimi celé jejich skupiny."""
-        groups = {self.shapes[i].group for i in ids if i in self.shapes} - {0}
-        return set(ids) | {s.id for s in self.shapes.values() if s.group in groups}
+        ids = {i for i in ids if i in self.shapes}
+        groups = {self.shapes[i].group for i in ids} - {0}
+        return ids | {s.id for s in self.shapes.values() if s.group in groups}
 
     def joined(self, p, eps=.05):
         """Konce čar ležící v bodě p: [(id, index bodu)]."""
@@ -299,6 +300,11 @@ def fmt(v, digits=None):
     return '0' if t == '-0' else t.replace('.', ',')
 
 
+def many(n, one, few, lots):
+    """Počet česky: 1 čára, 2 čáry, 5 čar."""
+    return f'{n} {one if n == 1 else few if 2 <= n <= 4 else lots}'
+
+
 def number(text):
     """Číslo napsané česky nebo anglicky ('1 250,5'); ValueError, když to číslo není."""
     return float(text.replace('\u00a0', '').replace(' ', '').replace(',', '.'))
@@ -330,8 +336,21 @@ def from_trace(t, source='', dpi=0.0):
     for s in shapes:
         s = replace(s, id=d.new_id())
         d.shapes[s.id] = s
+    _outlines(d)
     d.origin = dict(d.shapes)
     return d
+
+
+def _outlines(d):
+    """Uzavřené obrysy stejnou čarou udělá jedním tvarem: krabička součástky se pak vybere jedním kliknutím."""
+    for path in vekgeo.loops([s for s in d.shapes.values() if s.kind == 'cara' and not s.dash]):
+        w = sorted(s.w for s, _ in path)
+        if w[-1] > 1.5 * w[0] or len({s.layer for s, _ in path}) > 1:
+            continue
+        first = path[0][0]
+        for s, _ in path[1:]:
+            del d.shapes[s.id]
+        d.shapes[first.id] = replace(first, kind='lomena', pts=tuple(s.pts[n] for s, n in path), closed=True, w=w[len(w) // 2])
 
 
 def _main_width(t):

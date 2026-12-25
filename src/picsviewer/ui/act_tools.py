@@ -16,7 +16,7 @@ class ToolActions:
             'assoc': lambda: AssocDialog(self).exec(), 'contact_sheet': self.act_contact_sheet,
             'problem': self.act_problem, 'versions': self.act_versions, 'before_after': self.act_before_after,
             'save_over': self.act_save_over, 'old_photos': self.act_old_photos, 'ocr': self.act_ocr,
-            'kind': self.act_kind,
+            'kind': self.act_kind, 'vector': self.act_vector,
         }
 
     def act_old_photos(self, run=True):
@@ -52,6 +52,40 @@ class ToolActions:
         if run:
             dlg.show()
             dlg.open_or_start()
+        return dlg
+
+    def act_vector(self, run=True):
+        """Výkres na čáry: otevřený obrázek tak, jak je vidět (s úpravami nebo jen výřez), nebo vybraný soubor. SVG rovnou k úpravám."""
+        e = next((e for e in self.targets() if e.kind == 'file' and e.fmt and e.fmt.cat in ('image', 'raw', 'pdf', 'vector')), None)
+        if e is None:
+            self.status_msg('Výkres na čáry: vyberte sken nebo fotku schématu, plánu či mapy, nebo soubor SVG.')
+            return None
+        from .dlg_vektor import VectorDialog
+        from .vekjob import reader
+        v, svg, page, name, load = self.viewer, None, None, e.name, None
+        seen = self.mode == 'viewer' and v.result is not None and not v.result.error
+        if e.fmt.id == 'svg':
+            svg = vfs.read_bytes(e)
+        else:
+            if seen and v.result.doc is not None and v.result.doc.pages > 1:
+                page, name = v.page, f'{e.name} (strana {v.page + 1})'
+            load = reader(e, page or 0)
+            sel = v.view.sel if self.mode == 'viewer' and v.can_edit() else None
+            if sel is not None and sel.width() > 20 and sel.height() > 20:
+                part = v.cur.crop((sel.x(), sel.y(), sel.x() + sel.width(), sel.y() + sel.height()))
+                load, name = (lambda: part), f'{e.name} (výřez {sel.width()} × {sel.height()})'
+            elif seen and v.can_edit() and v.modified:
+                whole = v.cur
+                load, name = (lambda: whole), f'{e.name} (s úpravami)'
+        same = next((w for w in self.drawings if w.name == name and w.source == ('' if e.inner else e.real)), None)
+        if same is not None:                                     # už je otevřený: neotvírat podruhé, ukázat
+            same.raise_()
+            same.activateWindow()
+            return same
+        dlg = VectorDialog(self, name, '' if e.inner else e.real, load, svg, page)
+        self.drawings.append(dlg)
+        if run:
+            dlg.open_or_trace()
         return dlg
 
     def act_kind(self, run=True):

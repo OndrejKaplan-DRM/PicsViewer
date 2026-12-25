@@ -1,4 +1,5 @@
-"""Nástroje plátna výkresu: výběr s úchopy, čára, lomená čára, obdélník, kružnice, oblouk, text, kóta, komentář, měření.
+"""Nástroje plátna výkresu: čára, lomená čára, obdélník, kružnice, oblouk, text, kóta, komentář, měření, ořez, vzor.
+Výběr a úchopy jsou ve `vekselect`.
 
 Kreslit jde klikáním i tažením. Při kreslení stačí napsat číslo: délka, `délka<úhel`, u obdélníku `šířka x výška`.
 """
@@ -14,7 +15,7 @@ from ..core.vektor import DIMS, NOTES, TEXT, Shape, number
 from .vekcanvas import SEL, label
 from .vekpaint import fit_text
 
-CROSS, ARROW = Qt.CursorShape.CrossCursor, Qt.CursorShape.ArrowCursor
+CROSS = Qt.CursorShape.CrossCursor
 
 
 def parse(text):
@@ -46,6 +47,7 @@ class Tool:
     key, hint, cursor = '', '', CROSS
     base = None                                                  # odkud se počítá délka, kolmice a směr
     skip = ()                                                    # tvary, na které se nepřichytává
+    shift = (0.0, 0.0)                                           # o kolik uživatel chytil vedle bodu, který táhne
 
     def __init__(self, canvas):
         self.c, self.now = canvas, None
@@ -88,145 +90,11 @@ class Tool:
         va, vb = self.c.to_view(*a), self.c.to_view(*b)
         p.setPen(QPen(SEL, 1.6))
         p.drawLine(va, vb)
-        label(p, vb + QPointF(14, 22), text or self.measure(a, b))
+        if self.c.entry is None:
+            label(p, vb + QPointF(14, 22), text or self.measure(a, b))
 
     def measure(self, a, b):
         return f'{self.c.d.label(geo.dist(a, b))}   {geo.angle(a, b):.1f}°'.replace('.', ',')
-
-
-# ---------- výběr ----------
-class SelectTool(Tool):
-    key, cursor = 'vyber', ARROW
-    hint = 'Klik vybere, tažení posune, tažení po ploše vybere víc (doleva i to, co rámeček jen protne). Dvojklik přepíše text.'
-
-    def __init__(self, canvas):
-        super().__init__(canvas)
-        self.mode, self.what, self.new, self.start, self.from_, self.toggled = '', None, {}, None, None, False
-
-    def grips(self):
-        c = self.c
-        if not c.sel or len(c.sel) > 40:
-            return []
-        return [(c.to_view(x, y), i, what) for i in c.sel if i in c.d.shapes and i not in c.hidden
-                for x, y, what in geo.grips(c.d.shapes[i])]
-
-    def grip_at(self, pos):
-        best = min(((geo.dist((v.x(), v.y()), (pos.x(), pos.y())), what == 'stred', i, what) for v, i, what in self.grips()),
-                   default=None, key=lambda q: (q[0] > 8, q[1], q[0]))
-        return best[2:] if best and best[0] <= 8 else None
-
-    def press(self, p, ev):
-        c, self.start = self.c, ev.position()
-        x, y = c.to_doc(ev.position())
-        self.new, self.toggled = {}, False
-        more = bool(ev.modifiers() & (Qt.KeyboardModifier.ShiftModifier | Qt.KeyboardModifier.ControlModifier))
-        g = None if more else self.grip_at(ev.position())
-        if g and g[1] != 'stred':
-            i, what = g
-            s = c.d.shapes[i]
-            self.mode, self.what = 'uchop', g
-            others = [q for q in s.pts if isinstance(what, int) and q != s.pts[what]]
-            self.base = s.pts[what - 1] if isinstance(what, int) and len(s.pts) > 1 and others else s.pts[0]
-            self.skip = {i} | {q[0] for q in vekedit.attached(c.d, {i})}
-            return
-        i = c.pick(x, y) or (g[0] if g else 0)
-        if not i:
-            self.mode, self.from_ = 'ramecek', (x, y)
-            self.now = (x, y)
-            if not more:
-                c.select([])
-            return
-        if more:
-            group = c.d.group_of({i})
-            c.sel = c.sel - group if i in c.sel else c.sel | group
-            c.selected.emit()
-            self.toggled = True
-            return
-        if i not in c.sel:
-            c.select([i])
-        near = c.snap(x, y)
-        self.mode, self.from_ = 'posun', near[:2] if near else (x, y)
-        self.skip = set(c.sel) | {q[0] for q in vekedit.attached(c.d, c.sel)}
-        self.base = None
-
-    def move(self, p, ev):
-        c = self.c
-        if not self.mode:
-            pos = ev.position()
-            g = self.grip_at(pos)
-            c.hot = 0 if g else c.pick(*c.to_doc(pos))
-            c.setCursor(Qt.CursorShape.SizeAllCursor if g or c.hot in c.sel and c.hot else ARROW)
-            return
-        if self.mode == 'ramecek':
-            self.now = c.to_doc(ev.position())
-            return
-        if (ev.position() - self.start).manhattanLength() < 4 and not self.new:
-            return
-        alone = bool(ev.modifiers() & Qt.KeyboardModifier.AltModifier)
-        if self.mode == 'posun':
-            self.base = self.from_
-            self.new = vekedit.move(c.d, c.sel, p[0] - self.from_[0], p[1] - self.from_[1], alone)
-        elif self.mode == 'uchop':
-            self.new = vekedit.grip(c.d, *self.what, *p, alone)
-        self.now = p
-        c.hidden, c.ghost, c.hot = set(self.new), list(self.new.values()), 0
-
-    def release(self, p, ev):
-        c, mode, new = self.c, self.mode, self.new
-        self.mode, self.new, self.base, self.skip = '', {}, None, ()
-        c.hidden, c.ghost = set(), []
-        if mode == 'ramecek':
-            (x0, y0), (x1, y1) = self.from_, self.now or self.from_
-            if abs(x1 - x0) * c.zoom > 4 or abs(y1 - y0) * c.zoom > 4:
-                ids = c.in_box(min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1), x1 < x0)
-                c.select(ids, add=bool(ev.modifiers() & Qt.KeyboardModifier.ShiftModifier))
-        elif new:
-            n = len(c.sel)
-            what = 'Posun' if mode == 'posun' else 'Tažení úchopu'
-            c.do(f'{what}: {name(c.d.shapes[next(iter(c.sel))])}' if n == 1 else f'{what}: {n} tvarů', new)
-            c.selected.emit()
-
-    def double(self, p, ev):
-        i = self.c.pick(*p)
-        return bool(i) and self.c.edit_shape(i)
-
-    def cancel(self):
-        busy = bool(self.mode)
-        self.mode, self.new, self.base, self.skip = '', {}, None, ()
-        self.c.hidden, self.c.ghost = set(), []
-        return busy
-
-    stop = cancel
-
-    def quiet(self):
-        return self.mode not in ('posun', 'uchop') or not self.new
-
-    def paint(self, p):
-        c = self.c
-        if self.mode == 'ramecek' and self.now:
-            a, b = c.to_view(*self.from_), c.to_view(*self.now)
-            color = QColor(0, 150, 60) if b.x() < a.x() else SEL
-            p.setPen(QPen(color, 1, Qt.PenStyle.DashLine if b.x() < a.x() else Qt.PenStyle.SolidLine))
-            color.setAlpha(30)
-            p.setBrush(color)
-            p.drawRect(QRectF(a, b).normalized())
-        elif self.new and self.now:
-            if self.mode == 'posun':
-                label(p, c.to_view(*self.now) + QPointF(14, 22), self.measure(self.from_, self.now))
-            else:
-                s = self.new.get(self.what[0]) or c.d.shapes[self.what[0]]
-                text = f'r = {c.d.label(s.r)}' if s.kind in ('kruh', 'oblouk') else self.measure(self.base, self.now)
-                label(p, c.to_view(*self.now) + QPointF(14, 22), text)
-        for v, _, what in self.grips() if not self.mode or self.mode == 'ramecek' else []:
-            p.setPen(QPen(Qt.GlobalColor.white, 1))
-            p.setBrush(SEL)
-            r = QRectF(v.x() - 4, v.y() - 4, 8, 8)
-            p.drawEllipse(r) if what == 'stred' else p.drawRect(r)
-
-
-def name(s):
-    from ..core.vektor import KINDS
-    return KINDS[s.kind]
 
 
 # ---------- kreslení ----------
@@ -586,8 +454,16 @@ class SampleTool(Tool):
             p.drawRect(QRectF(self.c.to_view(*self.from_), self.c.to_view(*self.now)).normalized())
 
 
-TOOLS = {t.key: t for t in (SelectTool, LineTool, PolyTool, RectTool, CircleTool, ArcTool, TextTool, DimTool, NoteTool, MeasureTool)}
+TOOLS = {t.key: t for t in (LineTool, PolyTool, RectTool, CircleTool, ArcTool, TextTool, DimTool, NoteTool, MeasureTool)}
 
 
 def make(canvas, key):
+    if key == 'vyber':
+        from .vekselect import SelectTool
+        return SelectTool(canvas)
     return CutTool(canvas, key) if key in CutTool.MODES else TOOLS[key](canvas)
+
+
+def hint(key):
+    from .vekselect import SelectTool
+    return CutTool.MODES[key][0] if key in CutTool.MODES else (SelectTool if key == 'vyber' else TOOLS[key]).hint

@@ -52,6 +52,7 @@ class MainWindow(FileActions, ImageActions, UndoActions, ToolActions, TagActions
         self.back_hist, self.fwd_hist = [], []
         self._fs_from_browser = False
         self._ocr = None                 # otevřené okno Přečíst text
+        self.drawings = []               # otevřená okna Výkres
         self.qa = {}
         self._build_docks()
         self._build_actions()
@@ -514,8 +515,8 @@ class MainWindow(FileActions, ImageActions, UndoActions, ToolActions, TagActions
             self.open_path(urls[0])
 
     def closeEvent(self, ev):
-        if self._ocr is not None and not self._ocr.close():      # rozdělané čtení textu se zeptá na uložení
-            ev.ignore()
+        if self._ocr is not None and not self._ocr.close() or not all(w.close() for w in list(self.drawings)):
+            ev.ignore()                  # rozdělané čtení textu nebo výkres se zeptá na uložení
             return
         if self.mode == 'viewer' and not self.viewer.confirm_leave():
             ev.ignore()

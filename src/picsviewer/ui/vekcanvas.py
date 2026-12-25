@@ -123,13 +123,14 @@ class VekCanvas(QWidget):
         self.snap_at = None
         self.style, self.text_size = {'layer': MAIN, 'w': 2.0}, 16.0       # s čím se kreslí nové tvary
         self.entry = self.editor = None
+        self._text_at = (-1, 0)              # kde se naposled přepisoval text
         self._still = self._key = self._index = None
         self._pan, self._pos, self._fitted = None, QPointF(), False
         self.setMouseTracking(True)
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         self.setMinimumSize(320, 240)
         self.pt = Painter(self.d)
-        from .vektools import SelectTool
+        from .vekselect import SelectTool
         self.tool = SelectTool(self)
 
     # ---------- obsah ----------
@@ -180,7 +181,7 @@ class VekCanvas(QWidget):
         return ids
 
     def select(self, ids, add=False):
-        ids = self.d.group_of(i for i in ids if i in self.d.shapes)
+        ids = self.d.group_of(ids)
         new = self.sel | ids if add else ids
         if new != self.sel:
             self.sel = new
@@ -318,6 +319,7 @@ class VekCanvas(QWidget):
     def point(self, ev, base=None, skip=()):
         """Bod výkresu pro událost myši s přichycením. Shift = směry po 45°, Ctrl = bez přichycení."""
         x, y = self.to_doc(ev.position())
+        x, y = x + self.tool.shift[0], y + self.tool.shift[1]
         mods = ev.modifiers()
         self.snap_at = None
         if mods & Qt.KeyboardModifier.ShiftModifier and base is not None:
@@ -362,24 +364,26 @@ class VekCanvas(QWidget):
         if s is None or s.kind not in ('text', 'kota', 'poznamka'):
             return False
         b = geo.bbox(s)
+        self._text_at = _reading(s)
         self.edit_text(s.text, b[0], b[3] + 4 / self.zoom, s.size, lambda t: rewrite(self, i, t))
         return True
 
     def waiting_texts(self):
-        """Texty z předlohy, které ještě nikdo nepřepsal, shora dolů."""
+        """Texty z předlohy, které ještě nikdo nepřepsal, v pořadí čtení."""
         t = [s for s in self.d.visible() if s.kind == 'text' and not s.text and self.d.editable(s)]
-        return [s.id for s in sorted(t, key=lambda s: (round(s.pts[0][1] / max(s.size * 2, 1)), s.pts[0][0]))]
+        return [s.id for s in sorted(t, key=_reading)]
 
     def next_text(self):
-        """Další nepřepsaný text: přiblíží ho a otevře psaní."""
+        """Další nepřepsaný text za tím posledním: přiblíží ho a otevře psaní."""
         todo = self.waiting_texts()
         if not todo:
             self.said.emit('Všechny texty jsou přepsané.')
             return False
-        s = self.d.shapes[todo[0]]
+        s = self.d.shapes[next((i for i in todo if _reading(self.d.shapes[i]) > self._text_at), todo[0])]
         b = geo.bbox(s)
-        if s.size * self.zoom < 14 or not self.rect().contains(self.to_view(b[0], b[3]).toPoint()):
-            z = max(self.zoom, 22 / max(s.size, 1))
+        seen = self.rect().adjusted(8, 8, -8, -40)
+        if s.size * self.zoom < 14 or not all(seen.contains(self.to_view(x, b[3]).toPoint()) for x in (b[0], b[2])):
+            z = min(max(self.zoom, 22 / max(s.size, 1)), (self.width() - 60) / max(b[2] - b[0], 1))
             cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
             w, h = self.width() / z / 2, self.height() / z / 2
             self.fit((cx - w, cy - h, cx + w, cy + h), 0)
@@ -442,7 +446,7 @@ class VekCanvas(QWidget):
         arrows = {Qt.Key.Key_Left: (-1, 0), Qt.Key.Key_Right: (1, 0), Qt.Key.Key_Up: (0, -1), Qt.Key.Key_Down: (0, 1)}
         if k == Qt.Key.Key_Escape:
             if not self.tool.cancel():
-                from .vektools import SelectTool
+                from .vekselect import SelectTool
                 if not isinstance(self.tool, SelectTool):
                     self.set_tool(SelectTool(self))
                 elif self.sel or self.found:
@@ -563,6 +567,11 @@ class VekCanvas(QWidget):
             p.setPen(QPen(SNAP, 1, Qt.PenStyle.DashLine))
             p.drawLine(self.to_view(*self.tool.base), c)
         label(p, c + QPointF(12, -10), DRUHY[kind], SNAP)
+
+
+def _reading(s):
+    """Pořadí čtení: shora dolů, v řádku zleva."""
+    return round(s.pts[0][1] / 40), s.pts[0][0]
 
 
 def label(p, at, text, color=QColor(40, 40, 40)):

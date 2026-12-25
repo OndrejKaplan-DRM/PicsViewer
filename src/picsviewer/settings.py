@@ -116,6 +116,8 @@ SCHEMA = {
                        tip='Pečlivé čtení je pomalejší, ale méně se mýlí v číslech a diakritice.'),
     'ocr.nazorne': Opt('bool', True, 'Průběh čtení textu ukazovat názorně (rámečky, čtené řádky, hlasování motorů)', 'Soubory',
                        tip='Vypnuto = výsledek se ukáže hned po dočtení. Samotné čtení je stejně rychlé.'),
+    'vektor.embed': Opt('bool', True, 'Výkres: do SVG uložit i předlohu (sken)', 'Soubory',
+                        tip='Rozdělaný výkres jde pak otevřít i bez původního skenu. Soubor je o velikost skenu v JPEG větší.'),
     'tags.mode': Opt('choice', 'embed', 'Hodnocení a štítky ukládat', 'Soubory',
                      C('embed=do souboru (JPEG, PNG, WebP), jinak vedle do .xmp', 'sidecar=vždy vedle do jméno.xmp'),
                      level=1, tip='Do souboru se zapíše jen blok XMP, obraz se nepřekóduje. Vedlejší .xmp čte '

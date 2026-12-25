@@ -7,6 +7,18 @@ from ..core import imageio
 KROKY = ('Hledá se okraj listu', 'Srovnává se podklad', 'Odděluje se písmo', 'Hledají se plné tvary', 'Hledají se osy čar',
          'Zpřesňují se čáry', 'Spojují se úseky', 'Skládají se kružnice', 'Výkres se vyrovnává')
 VOLBY = {'sheet': True, 'level': True, 'texts': True, 'wave': None}
+PAGE_SIDE = 4200                             # strana PDF se pro rozpoznání vykreslí podrobněji než pro prohlížení
+
+
+def reader(entry, page=0):
+    """Funkce, která obrázek načte v plném rozlišení (volá se ve vlákně) a soubor hned zase pustí."""
+    def load():
+        doc = imageio.open_doc(entry)
+        try:
+            return imageio.render(doc, page, PAGE_SIDE if doc.kind in ('pdf', 'svg') else None)
+        finally:
+            doc.detach()
+    return load
 
 
 class TraceJob(QThread):
