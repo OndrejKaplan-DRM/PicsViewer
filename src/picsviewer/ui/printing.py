@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, 
 
 from ..core import imageio
 from .thumbloader import pil_to_qimage
+from .winsize import fit
 
 
 class PrintOptions(QDialog):
@@ -121,7 +122,7 @@ def print_items(parent, items, settings):
     if res == 2:
         pv = QPrintPreviewDialog(printer, parent)
         pv.setWindowTitle('Náhled tisku')
-        pv.resize(900, 760)
+        fit(pv, 900, 760)
         pv.paintRequested.connect(lambda pr: render_pages(pr, items, o))
         pv.exec()
         return True

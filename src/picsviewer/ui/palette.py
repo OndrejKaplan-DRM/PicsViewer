@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (QCheckBox, QDialog, QHBoxLayout, QLabel, QLineEdi
 from ..actions import ACTIONS
 from ..settings import SCHEMA
 from . import toolbars
+from .winsize import fit
 
 # Slova, kterými lidé funkci hledají, když neznají její název v programu.
 SYNONYMA = {
@@ -104,7 +105,7 @@ class Palette(QDialog):
         super().__init__(win)
         self.win = win
         self.setWindowTitle('Najít funkci')
-        self.resize(620, 440)
+        fit(self, 620, 440)
         lay = QVBoxLayout(self)
         self.edit = QLineEdit()
         self.edit.setPlaceholderText('Napište, co chcete udělat: otočit, oříznout, převést do PDF, OCR, tapeta…')

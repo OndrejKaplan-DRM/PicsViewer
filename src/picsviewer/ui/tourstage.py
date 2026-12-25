@@ -4,9 +4,8 @@ Tip je generátor `def tip(s)`; každé `yield` vrací dobu v sekundách, po kte
 (`say`, `point`, `click`, `keys`, `drag`, `open`, `embed`…) tu dobu sami vracejí. Po tipu vždy proběhne `reset()`.
 """
 import math
-import time
 
-from PySide6.QtCore import QEvent, QEventLoop, QObject, QPoint, QPointF, QRect, QRectF, Qt, QTimer, Signal
+from PySide6.QtCore import QEvent, QObject, QPoint, QPointF, QRect, QRectF, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QFont, QPainter, QPen, QPolygonF
 from PySide6.QtWidgets import (QApplication, QFrame, QHBoxLayout, QLabel, QProgressBar, QPushButton, QVBoxLayout, QWidget)
 
@@ -201,9 +200,7 @@ class Stage(QWidget):
         w = self.win
         w.browser.select_vpath(self.practice.path(name))
         w.enter_viewer(w.browser.current_entry())
-        end = time.monotonic() + 4
-        while not w.viewer.can_edit() and time.monotonic() < end:      # úpravy jdou až po načtení plného obrázku
-            QApplication.processEvents(QEventLoop.ProcessEventsFlag.ExcludeUserInputEvents, 20)
+        w.viewer.ready(4)
         self.mark = None
         self.raise_()
         return 0.6

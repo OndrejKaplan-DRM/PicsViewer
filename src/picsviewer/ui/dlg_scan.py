@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QDialog,
 
 from ..core import aidetect, dupes, imageio, meta
 from .thumbloader import pil_to_qimage
+from .winsize import PathLabel, fit
 
 
 class Job(QObject):
@@ -40,12 +41,12 @@ class _ScanBase(QDialog):
     def __init__(self, parent, folder, title):
         super().__init__(parent)
         self.setWindowTitle(title)
-        self.resize(980, 620)
+        fit(self, 980, 620)
         self.folder = folder
         self.job = None
         self.lay = QVBoxLayout(self)
         top = QHBoxLayout()
-        top.addWidget(QLabel(f'Složka: <b>{folder}</b>'), 1)
+        top.addWidget(PathLabel('Složka: ', folder), 1)
         self.recursive = QCheckBox('i podsložky')
         self.recursive.setChecked(True)
         top.addWidget(self.recursive)
@@ -65,8 +66,10 @@ class _ScanBase(QDialog):
         self.b_stop.setEnabled(False)
         row.addWidget(self.b_start)
         row.addWidget(self.b_stop)
-        row.addWidget(self.bar, 1)
         self.top.addLayout(row)
+        self.status.setWordWrap(True)
+        self.bar.hide()                       # místo na něj je dole přes celou šířku, dokud hledání běží
+        self.lay.addWidget(self.bar)
         self.lay.addWidget(self.status)
 
     def _run(self, fn, done):
@@ -74,7 +77,8 @@ class _ScanBase(QDialog):
         self.job = Job(fn)
         self.job.progress.connect(self._progress)
         self.job.finished.connect(done)
-        self.job.finished.connect(lambda *_: (self.b_start.setEnabled(True), self.b_stop.setEnabled(False)))
+        self.job.finished.connect(lambda *_: (self.b_start.setEnabled(True), self.b_stop.setEnabled(False), self.bar.hide()))
+        self.bar.show()
         self.b_start.setEnabled(False)
         self.b_stop.setEnabled(True)
         self.job.start()

@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QFileDialog, QForm
 
 from ..core import imageio, meta, safeio, xmpmeta
 from .thumbloader import pil_to_qimage
+from .winsize import fit
 
 PAPERS = {'A4': QPageSize.PageSizeId.A4, 'A3': QPageSize.PageSizeId.A3, 'A5': QPageSize.PageSizeId.A5,
           'Letter': QPageSize.PageSizeId.Letter}
@@ -327,7 +328,7 @@ class ContactSheetDialog(QDialog):
         pr = make_printer(o)
         pv = QPrintPreviewDialog(pr, self)
         pv.setWindowTitle('Náhled kontaktního archu')
-        pv.resize(900, 760)
+        fit(pv, 900, 760)
         pv.paintRequested.connect(lambda printer: self._busy(lambda: render_printer(printer, self.src, o)))
         pv.exec()
 

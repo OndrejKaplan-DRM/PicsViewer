@@ -51,14 +51,15 @@ class ImageActions:
         fn(self.viewer.view)
 
     def _ensure_viewer(self):
-        if self.mode != 'viewer':
-            if not self.enter_viewer():
-                self.status_msg('Vyberte obrázek.')
-                return False
-        if not self.viewer.can_edit():
-            self.status_msg('Obrázek se ještě načítá nebo ho nelze upravit.')
+        """Je v prohlížeči obrázek, který jde upravit? Na načítaný se počká."""
+        if self.mode != 'viewer' and not self.enter_viewer():
+            self.status_msg('Vyberte obrázek.')
             return False
-        return True
+        if self.viewer.ready():
+            return True
+        self.status_msg('Úprava se neprovedla: obrázek se nestihl načíst.' if self.viewer.loading()
+                        else 'Tento soubor nejde upravit.')
+        return False
 
     def edit(self, fn, label, geom=None):
         if self._ensure_viewer():
@@ -188,7 +189,7 @@ class ImageActions:
 
     def _source_image(self):
         """(entry, PIL obrázek) pro uložení jako / tisk – upravený v prohlížeči, jinak načtený ze souboru."""
-        if self.mode == 'viewer' and self.viewer.can_edit():
+        if self.mode == 'viewer' and self.viewer.ready():
             return self.viewer.current_entry(), self.viewer.cur
         ents = [e for e in self.targets() if e.kind == 'file']
         if not ents:
@@ -289,7 +290,7 @@ class ImageActions:
 
     def act_print(self):
         from .printing import print_entries, print_image
-        if self.mode == 'viewer' and self.viewer.can_edit():
+        if self.mode == 'viewer' and self.viewer.ready():
             e = self.viewer.current_entry()
             print_image(self, self.viewer.cur, e.name if e else '', self.s)
             return

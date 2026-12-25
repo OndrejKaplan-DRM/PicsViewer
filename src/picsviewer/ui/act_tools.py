@@ -40,7 +40,7 @@ class ToolActions:
         if self._ocr is not None and not self._ocr.close():      # rozdělaná kontrola: dotaz, jestli uložit
             return None
         image, label, v = None, '', self.viewer
-        if self.mode == 'viewer' and v.can_edit():
+        if self.mode == 'viewer' and v.ready():
             sel = v.view.sel
             if sel is not None and sel.width() > 20 and sel.height() > 10:
                 image = v.cur.crop((sel.x(), sel.y(), sel.x() + sel.width(), sel.y() + sel.height()))
@@ -63,18 +63,18 @@ class ToolActions:
         from .dlg_vektor import VectorDialog
         from .vekjob import reader
         v, svg, page, name, load = self.viewer, None, None, e.name, None
-        seen = self.mode == 'viewer' and v.result is not None and not v.result.error
+        seen = self.mode == 'viewer' and v.ready()
         if e.fmt.id == 'svg':
             svg = vfs.read_bytes(e)
         else:
             if seen and v.result.doc is not None and v.result.doc.pages > 1:
                 page, name = v.page, f'{e.name} (strana {v.page + 1})'
             load = reader(e, page or 0)
-            sel = v.view.sel if self.mode == 'viewer' and v.can_edit() else None
+            sel = v.view.sel if seen else None
             if sel is not None and sel.width() > 20 and sel.height() > 20:
                 part = v.cur.crop((sel.x(), sel.y(), sel.x() + sel.width(), sel.y() + sel.height()))
                 load, name = (lambda: part), f'{e.name} (výřez {sel.width()} × {sel.height()})'
-            elif seen and v.can_edit() and v.modified:
+            elif seen and v.modified:
                 whole = v.cur
                 load, name = (lambda: whole), f'{e.name} (s úpravami)'
         same = next((w for w in self.drawings if w.name == name and w.source == ('' if e.inner else e.real)), None)
@@ -94,6 +94,7 @@ class ToolActions:
         from .kindhint import KindDialog
         v, name = self.viewer, ''
         if self.mode == 'viewer':
+            v.settle()
             im, name = v.cur, getattr(v.current_entry(), 'name', '')
             sel = v.view.sel
             if im is not None and sel is not None and sel.width() > 63 and sel.height() > 63:

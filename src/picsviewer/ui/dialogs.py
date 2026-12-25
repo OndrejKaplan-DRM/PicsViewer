@@ -13,6 +13,7 @@ from .. import __version__
 from ..actions import ACTIONS, MENU_ORDER
 from ..core import formatdb, meta
 from ..core.meta import short_size
+from .winsize import fit
 
 
 def ask_name(parent, title, label, text, select_stem=False):
@@ -171,7 +172,7 @@ class Progress:
 def edit_favorites(parent, favs):
     d = QDialog(parent)
     d.setWindowTitle('Oblíbené složky')
-    d.resize(640, 360)
+    fit(d, 640, 360)
     lay = QVBoxLayout(d)
     t = QTableWidget(len(favs), 2)
     t.setHorizontalHeaderLabels(['Název', 'Cesta'])
@@ -228,7 +229,7 @@ class KeysHelp(QDialog):
     def __init__(self, parent, keymap):
         super().__init__(parent)
         self.setWindowTitle('Klávesové zkratky a funkce')
-        self.resize(760, 640)
+        fit(self, 760, 640)
         lay = QVBoxLayout(self)
         flt = QLineEdit()
         flt.setPlaceholderText('Hledat funkci nebo klávesu…')
@@ -250,7 +251,7 @@ class KeysHelp(QDialog):
         lay.addWidget(QLabel('Kontext: klávesy bez předpony platí všude; ostatní jen v prohlížeči obrázku '
                              '(písmena) nebo v seznamu souborů. V seznamu psaní písmen hledá jméno souboru.\n'
                              'Myš v prohlížeči: kolečko = další/předchozí (Ctrl = lupa), tažení = posun, pravé tlačítko '
-                             '= výběr, Alt+klik = kopírovat barvu, dvojklik = celá obrazovka, prostřední = zpět.'))
+                             '= výběr, Alt+klik = kopírovat barvu, dvojklik = celá obrazovka, prostřední = zpět.', wordWrap=True))
         flt.textChanged.connect(lambda s: [t.setRowHidden(i, bool(s) and s.lower() not in ' '.join(rows[i]).lower())
                                            for i in range(len(rows))])
         bb = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
@@ -264,7 +265,7 @@ class FormatsDialog(QDialog):
     def __init__(self, parent, current=None):
         super().__init__(parent)
         self.setWindowTitle('Podporované formáty – technické informace')
-        self.resize(980, 620)
+        fit(self, 980, 620)
         lay = QVBoxLayout(self)
         split = QSplitter(Qt.Orientation.Vertical)
         fmts = formatdb.FORMATS

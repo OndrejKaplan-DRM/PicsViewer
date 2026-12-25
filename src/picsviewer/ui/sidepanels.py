@@ -1,4 +1,5 @@
 """Část hlavního okna: miniatury, panely Náhled a Informace, stavový řádek, nabídky historie a oblíbených."""
+from PySide6.QtCore import QPoint
 from PySide6.QtWidgets import QMenu
 
 from .. import __version__
@@ -137,7 +138,8 @@ class SidePanels:
         m.addAction(self.qa['fav_add'])
         m.addAction(self.qa['fav_edit'])
         w = self.browser.view() if self.mode == 'browser' else self.viewer.view
-        m.exec(w.mapToGlobal(w.rect().center()) - m.sizeHint().center())
+        size = m.sizeHint()
+        m.exec(w.mapToGlobal(w.rect().center()) - QPoint(size.width() // 2, size.height() // 2))
 
     def go_favorite(self, n):
         favs = self.s.favorites()

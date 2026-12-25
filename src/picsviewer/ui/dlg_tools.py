@@ -6,6 +6,7 @@ from PySide6.QtWidgets import (QCheckBox, QDialog, QDialogButtonBox, QFileDialog
                                QWidget)
 
 from ..core import assoc, formatdb
+from .winsize import fit
 
 SORT_KEYS = [str(i) for i in range(1, 10)]
 
@@ -24,7 +25,7 @@ class SortTargetsDialog(QDialog):
         super().__init__(parent)
         self.s = settings
         self.setWindowTitle('Rychlé třídění – cílové složky')
-        self.resize(640, 420)
+        fit(self, 640, 420)
         lay = QVBoxLayout(self)
         lay.addWidget(QLabel('V prohlížeči zapněte třídění klávesou <b>T</b>. Pak číslice <b>1–9</b> pošle obrázek do '
                              'složky a ukáže další, <b>0</b> obrázek přeskočí. Každý krok vrátí Ctrl+Z.', wordWrap=True))
@@ -92,7 +93,7 @@ class AssocDialog(QDialog):
     def __init__(self, parent):
         super().__init__(parent)
         self.setWindowTitle('Přiřazení přípon (dvojklik v Průzkumníku)')
-        self.resize(700, 560)
+        fit(self, 700, 560)
         lay = QVBoxLayout(self)
         exe = assoc.exe_path()
         st = assoc.status() if assoc.available() else {}

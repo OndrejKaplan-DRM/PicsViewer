@@ -523,6 +523,10 @@ class MainWindow(FileActions, ImageActions, UndoActions, ToolActions, TagActions
         if self._ocr is not None and not self._ocr.close() or not all(w.close() for w in list(self.drawings)):
             ev.ignore()                  # rozdělané čtení textu nebo výkres se zeptá na uložení
             return
+        if self.viewer.waiting:          # stisknutá úprava čeká na načtení: nejdřív se provede, pak se okno zavře
+            ev.ignore()
+            QTimer.singleShot(50, self.close)
+            return
         if self.mode == 'viewer' and not self.viewer.confirm_leave():
             ev.ignore()
             return

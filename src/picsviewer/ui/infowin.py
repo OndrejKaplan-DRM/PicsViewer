@@ -9,6 +9,7 @@ from PySide6.QtWidgets import (QApplication, QDialog, QDialogButtonBox, QHBoxLay
 
 from ..core import aidetect, imageio, meta
 from .panels import InfoPanel
+from .winsize import fit
 
 
 class Histogram(QWidget):
@@ -86,7 +87,7 @@ class InfoDialog(QDialog):
     def __init__(self, parent, entry, result=None, current=None, tab=''):
         super().__init__(parent)
         self.setWindowTitle(f'Informace – {entry.name}')
-        self.resize(720, 640)
+        fit(self, 720, 640)
         self.entry = entry
         lay = QVBoxLayout(self)
         tabs = QTabWidget()

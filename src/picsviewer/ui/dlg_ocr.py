@@ -16,6 +16,7 @@ from .ocrcanvas import OcrCanvas, OcrScroll
 from .ocrjob import CTENO, OcrJob
 from .ocrreview import ReviewPanel
 from .ocrrun import pick_program
+from .winsize import fit
 
 STAV = {'ceka': 'čeká', 'cte': 'čte se…', 'hotovo': 'přečteno', 'chyba': 'nepovedlo se', 'zruseno': 'zrušeno'}
 LOGCOL = {'ok': '#1d7a32', 'sporne': '#a86a00', 'znovu': '#c25a00', 'chyba': '#b00000', 'nadpis': '#000080'}
@@ -91,7 +92,7 @@ class OcrDialog(QDialog):
         entries = entries if isinstance(entries, (list, tuple)) else [entries]
         self.setWindowTitle('Přečíst text' + (f' – {label or entries[0].name}' if len(entries) == 1 else f' – {len(entries)} souborů'))
         self.setWindowFlag(Qt.WindowType.WindowMaximizeButtonHint, True)
-        self.resize(1240, 820)
+        fit(self, 1240, 820)
         root = win.paths.temp_dir('ocr')
         self.jobs = [OcrJob(self, e, os.path.join(root, str(i)), image, label) for i, e in enumerate(entries)]
         for j in self.jobs:

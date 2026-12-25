@@ -5,13 +5,14 @@ from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QHBoxLayout, QLabel, Q
                                QPushButton, QVBoxLayout)
 
 from ..core import notes
+from .winsize import fit
 
 
 class NoteDialog(QDialog):
     def __init__(self, parent, names, note):
         super().__init__(parent)
         self.setWindowTitle('Poznámka k fotce' if len(names) == 1 else f'Poznámka k {len(names)} souborům')
-        self.resize(560, 420)
+        fit(self, 560, 420)
         lay = QVBoxLayout(self)
         bound = sorted(set(names) | set(note.names() if note else []), key=str.lower)
         lay.addWidget(QLabel('Poznámka patří k souborům (pozná je i po přejmenování – podle obsahu a obrazu):'))

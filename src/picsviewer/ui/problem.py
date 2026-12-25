@@ -18,6 +18,7 @@ from PySide6.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QHBoxLayout
 
 from .. import __version__
 from ..core import activity, meta
+from .winsize import fit
 
 COLORS = {'chyba': '#c62828', 'varovani': '#ef6c00', 'vraceno': '#8d6e00', 'znovu': '#8d6e00', 'verze': '#2e7d32',
           'ulozeno': '#1565c0', 'zmena': '#1565c0', 'start': '#757575', 'konec': '#757575', 'uklid': '#757575'}
@@ -40,7 +41,7 @@ class ProblemDialog(QDialog):
         super().__init__(win)
         self.win = win
         self.setWindowTitle('Mám problém – co se dělo a jak to vrátit')
-        self.resize(900, 560)
+        fit(self, 900, 560)
         lay = QVBoxLayout(self)
         intro = QLabel('<b>Nic se neztratilo nadarmo.</b> Program si zapisuje, co se se soubory dělo. Tady najdete, '
                        'kam soubor zmizel, co se přepsalo a jak to vrátit. Zálohy pro vrácení jsou ve složce '
@@ -106,7 +107,7 @@ class ProblemDialog(QDialog):
         w = QWidget()
         v = QVBoxLayout(w)
         v.addWidget(QLabel('Napište jméno souboru (stačí část). Ukáže se každé přejmenování, přesun, smazání a verze, '
-                           'a kde je soubor teď.'))
+                           'a kde je soubor teď.', wordWrap=True))
         row = QHBoxLayout()
         self.lost_q = QLineEdit(placeholderText='např. dovolena_015.jpg')
         go = QPushButton('Hledat stopu')
@@ -155,7 +156,7 @@ class ProblemDialog(QDialog):
         w = QWidget()
         v = QVBoxLayout(w)
         v.addWidget(QLabel('Změny souborů, které jdou vrátit (nejnovější nahoře). „Vrátit až sem“ vrátí i všechny '
-                           'novější změny; Ctrl+Y je zase provede.'))
+                           'novější změny; Ctrl+Y je zase provede.', wordWrap=True))
         self.undo_list = _tree(['Kdy', 'Změna', 'Stav'], [120, 560, 120])
         v.addWidget(self.undo_list, 1)
         row = QHBoxLayout()
@@ -250,7 +251,7 @@ class ProblemDialog(QDialog):
         v = QVBoxLayout(w)
         v.addWidget(QLabel('Popište, co se stalo a co jste čekali. Balíček (zip ve složce Logy) obsahuje popis, deník '
                            'posledních 7 dní, záznamy chyb a nastavení – <b>i jména a cesty souborů</b>. Nikam se '
-                           'neposílá; pošlete ho sami, komu chcete.'))
+                           'neposílá; pošlete ho sami, komu chcete.', wordWrap=True))
         self.report = QPlainTextEdit(placeholderText='Např.: Včera večer jsem upravoval fotky z dovolené a dnes '
                                      'nemůžu najít dovolena_015.jpg…')
         v.addWidget(self.report, 1)

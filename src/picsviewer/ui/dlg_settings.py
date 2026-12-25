@@ -6,6 +6,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QColorDialog, QComb
 
 from ..actions import BY_ID, Keymap
 from ..settings import GROUPS, SCHEMA
+from .winsize import fit
 
 
 class ColorButton(QPushButton):
@@ -30,7 +31,7 @@ class SettingsDialog(QDialog):
     def __init__(self, parent, settings, keymap):
         super().__init__(parent)
         self.setWindowTitle('Nastavení')
-        self.resize(720, 560)
+        fit(self, 720, 560)
         self.s = settings
         self.keys_changed = False
         lay = QVBoxLayout(self)

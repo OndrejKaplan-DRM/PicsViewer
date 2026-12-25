@@ -24,6 +24,7 @@ from .vekfind import FindPanel
 from .vekjob import VOLBY, LivePaint, TraceJob
 from .vekpanels import ChangesPanel, LayersPanel, NotesPanel, PropsPanel
 from .vektexty import TextsPanel
+from .winsize import fit
 
 # klíč, text, klávesa; None = oddělovač
 NASTROJE = (('vyber', 'Výběr', 'V'), None, ('cara', 'Čára', 'L'), ('lomena', 'Lomená čára', 'P'), ('obdelnik', 'Obdélník', 'R'),
@@ -42,7 +43,7 @@ class VectorDialog(EditActions, QDialog):
         self.win, self.name, self.source, self.load, self.svg, self.page = win, name, source, load, svg, page
         self.setWindowTitle(f'Výkres – {name}')
         self.setWindowFlag(Qt.WindowType.WindowMaximizeButtonHint, True)
-        self.resize(1240, 820)
+        fit(self, 1240, 820)
         self.path, self.back, self.pil, self.job, self.live = '', b'', None, None, LivePaint()
         self.options, self.clip, self._pasted, self._waits = dict(VOLBY), [], 0, 0
         self.known = vekfiles.digest(svg) if svg else None       # soubor `path`, jak ho program naposled viděl

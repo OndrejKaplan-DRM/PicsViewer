@@ -189,6 +189,8 @@ class FileActions:
             self.navigate(self.cwd, select=path, history=False, keep_scroll=True)
 
     def act_delete(self, recycle):
+        if self.mode == 'viewer' and not self.viewer.settle():       # smazat jde až obrázek, který je opravdu vidět
+            return
         ents = self._real_targets('mazání')
         if not ents:
             return
@@ -239,7 +241,7 @@ class FileActions:
     # ---------- schránka ----------
     def act_copy(self, cut=False):
         if self.mode == 'viewer' and not cut:
-            img = self.viewer.view.img
+            img = self.viewer.view.img if self.viewer.settle() else None
             if img is not None:
                 sel = self.viewer.view.sel
                 QApplication.clipboard().setImage(img.copy(sel) if sel else img)

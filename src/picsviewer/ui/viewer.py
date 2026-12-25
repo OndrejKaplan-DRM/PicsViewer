@@ -1,6 +1,6 @@
 """Prohlížeč: listování souborů, strany a snímky, animace, prezentace. Úpravy a uložení jsou v ui/viewedit.py."""
-from PySide6.QtCore import QTimer, Signal
-from PySide6.QtWidgets import QLabel, QVBoxLayout, QWidget
+from PySide6.QtCore import QEventLoop, Qt, QTimer, Signal
+from PySide6.QtWidgets import QApplication, QLabel, QVBoxLayout, QWidget
 
 from ..core import imageio, meta
 from .decoder import DecodeService
@@ -38,6 +38,7 @@ class ViewerPane(EditMixin, QWidget):
         self.page = 0
         self.result = None
         self.hist, self.hpos = [], 0   # historie úprav aktuálního obrázku; hist[0] = jak je na disku
+        self.waiting = False           # příkaz čeká na načtení obrázku (ready)
         self.anim_doc, self.anim_frame = None, 0
         self.anim_timer = QTimer(self, singleShot=True, timeout=self._anim_tick)
         self.slide_timer = QTimer(self, timeout=self._slide_tick)
@@ -173,6 +174,41 @@ class ViewerPane(EditMixin, QWidget):
         self._emit_status()
         if not r.draft:
             self.loaded.emit(r)
+
+    # ---------- příkaz stisknutý dřív, než se obrázek načetl ----------
+    def loading(self):
+        """Obrázek se teprve načítá, nebo je z něj vidět jen rychlý náhled."""
+        return self.current_entry() is not None and (self.result is None or self.result.draft)
+
+    def ready(self, seconds=15):
+        """Jde obrázek upravit? Na načítaný počká, takže se stisknutá úprava, uložení ani tisk nezahodí."""
+        return self.settle(seconds) and self.can_edit()
+
+    def settle(self, seconds=15):
+        """Počká, až je vidět obrázek, kterého se příkaz týká (do té doby je na obrazovce ještě ten předchozí).
+
+        Klávesy a kliknutí mezitím zůstanou ve frontě a přijdou na řadu potom. False = obrázek zatím vystřídal jiný
+        (prezentace, soubor otevřený z Průzkumníka) a příkaz se nesmí provést na něm."""
+        if self.waiting:
+            return False
+        e = self.current_entry()
+        if self.loading():
+            self.waiting = True
+            self.action.emit('status:Obrázek se načítá, příkaz se provede hned potom…')
+            QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+            loop = QEventLoop()
+            limit = QTimer(singleShot=True, interval=int(seconds * 1000), timeout=loop.quit)
+            limit.start()
+            self.loaded.connect(loop.quit)
+            try:
+                loop.exec(QEventLoop.ProcessEventsFlag.ExcludeUserInputEvents)
+            finally:
+                self.loaded.disconnect(loop.quit)
+                limit.stop()
+                QApplication.restoreOverrideCursor()
+                self.waiting = False
+        now = self.current_entry()
+        return now is e or now is not None and e is not None and now.vpath == e.vpath
 
     # ---------- navigace ----------
     def step(self, d):

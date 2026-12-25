@@ -8,18 +8,40 @@ from PIL import ImageDraw, ImageFont
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QImage, QPixmap
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QGridLayout, QHBoxLayout, QLabel, QListWidget,
-                               QListWidgetItem, QMessageBox, QPushButton, QVBoxLayout)
+                               QListWidgetItem, QMessageBox, QPushButton, QSizePolicy, QVBoxLayout)
 
 from ..core import activity, imageio, oldphoto
+from .winsize import fit
 
 FORMATY = [('png', 'PNG (bezztrátově)'), ('jpeg', 'JPEG 95 % bez podvzorkování'), ('tiff', 'TIFF (LZW)')]
 
 
-def _pix(pil, w, h):
-    im = pil.convert('RGB').copy()
-    im.thumbnail((w, h))
-    q = QImage(im.tobytes(), im.width, im.height, im.width * 3, QImage.Format.Format_RGB888)
-    return QPixmap.fromImage(q.copy())
+class Picture(QLabel):
+    """Obrázek, který vyplní místo, jaké na něj v okně zrovna je (ostře i při zvětšení Windows 125 a 150 %)."""
+
+    def __init__(self, w, h):
+        super().__init__()
+        self.im = None
+        self.setMinimumSize(w, h)
+        self.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Ignored)
+        self.setAlignment(Qt.AlignmentFlag.AlignCenter)
+
+    def show_image(self, pil):
+        self.im = pil.convert('RGB')
+        self._draw()
+
+    def resizeEvent(self, ev):
+        super().resizeEvent(ev)
+        self._draw()
+
+    def _draw(self):
+        if self.im is None:
+            return
+        dpr, im = self.devicePixelRatioF(), self.im.copy()
+        im.thumbnail((max(1, round(self.width() * dpr)), max(1, round(self.height() * dpr))))
+        q = QImage(im.tobytes(), im.width, im.height, im.width * 3, QImage.Format.Format_RGB888).copy()
+        q.setDevicePixelRatio(dpr)
+        self.setPixmap(QPixmap.fromImage(q))
 
 
 class OldPhotoDialog(QDialog):
@@ -27,27 +49,28 @@ class OldPhotoDialog(QDialog):
         super().__init__(win)
         self.win, self.entries, self.i = win, entries, 0
         self.setWindowTitle('Digitalizace starých fotek')
-        self.resize(1180, 760)
+        self.setWindowFlag(Qt.WindowType.WindowMaximizeButtonHint, True)
+        fit(self, 1180, 760)
         g = QGridLayout(self)
-        self.scan = QLabel()
-        self.scan.setMinimumSize(520, 600)
-        self.scan.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        g.addWidget(self.scan, 0, 0, 3, 1)
+        g.setColumnStretch(0, 1)
+        g.setColumnStretch(1, 1)
+        g.setRowStretch(1, 1)
+        g.setRowStretch(2, 1)
+        self.scan = Picture(360, 300)
+        g.addWidget(self.scan, 0, 0, 4, 1)
         g.addWidget(QLabel('Nalezené fotky (zaškrtnuté se uloží):'), 0, 1)
         self.list = QListWidget()
         self.list.currentRowChanged.connect(self._show_one)
         g.addWidget(self.list, 1, 1)
         ba = QHBoxLayout()
-        self.before, self.after = QLabel(), QLabel()
+        self.before, self.after = Picture(180, 130), Picture(180, 130)
         for lab, t in ((self.before, 'PŘED'), (self.after, 'PO')):
             box = QVBoxLayout()
             box.addWidget(QLabel(t))
-            lab.setMinimumSize(280, 220)
-            lab.setAlignment(Qt.AlignmentFlag.AlignCenter)
-            box.addWidget(lab)
-            ba.addLayout(box)
+            box.addWidget(lab, 1)
+            ba.addLayout(box, 1)
         g.addLayout(ba, 2, 1)
-        row = QHBoxLayout()
+        how = QGridLayout()
         self.sila = QComboBox()
         for k, cz in oldphoto.SILY_CZ.items():
             self.sila.addItem('Úprava: ' + cz, k)
@@ -57,8 +80,11 @@ class OldPhotoDialog(QDialog):
         for k, cz in FORMATY:
             self.fmt.addItem(cz, k)
         self.out = QCheckBox('Ukládat do podsložky _PicsViewer\\_output')
-        for w in (self.sila, self.fmt, self.out):
-            row.addWidget(w)
+        how.addWidget(self.sila, 0, 0)
+        how.addWidget(self.fmt, 0, 1)
+        how.addWidget(self.out, 1, 0, 1, 2)
+        g.addLayout(how, 3, 1)
+        row = QHBoxLayout()
         row.addStretch(1)
         self.prev, self.next = QPushButton('◀ Předchozí sken'), QPushButton('Další sken ▶')
         self.prev.clicked.connect(lambda: self._go(-1))
@@ -69,7 +95,7 @@ class OldPhotoDialog(QDialog):
         close.clicked.connect(self.accept)
         for w in (self.prev, self.next, self.save_btn, close):
             row.addWidget(w)
-        g.addLayout(row, 3, 0, 1, 2)
+        g.addLayout(row, 4, 0, 1, 2)
         self.saved = []
         self._load()
 
@@ -103,7 +129,7 @@ class OldPhotoDialog(QDialog):
 
     def _draw_scan(self, sel=-1):
         im = self.pil.convert('RGB').copy()
-        im.thumbnail((900, 900))
+        im.thumbnail((1400, 1400))
         k = im.width / self.pil.width
         d = ImageDraw.Draw(im)
         f = ImageFont.load_default(size=28) if hasattr(ImageFont, 'load_default') else None
@@ -111,16 +137,16 @@ class OldPhotoDialog(QDialog):
             pts = [(x * k, y * k) for x, y in b.corners()]
             d.line(pts + [pts[0]], fill=(220, 30, 30) if n != sel else (255, 200, 0), width=4 if n == sel else 3)
             d.text((b.cx * k - 8, b.cy * k - 14), str(n + 1), fill=(220, 30, 30), font=f, stroke_width=3, stroke_fill=(255, 255, 255))
-        self.scan.setPixmap(_pix(im, 560, 640))
+        self.scan.show_image(im)
 
     def _show_one(self, r):
         if r < 0 or r >= len(self.crops):
             return
         c = self.crops[r]
-        self.before.setPixmap(_pix(c, 300, 240))
         prev = c.copy()
-        prev.thumbnail((600, 600))
-        self.after.setPixmap(_pix(oldphoto.restore(prev, self.sila.currentData()), 300, 240))
+        prev.thumbnail((900, 900))
+        self.before.show_image(prev)
+        self.after.show_image(oldphoto.restore(prev, self.sila.currentData()))
         self._draw_scan(r)
 
     def save(self):

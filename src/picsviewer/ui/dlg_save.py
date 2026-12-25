@@ -5,11 +5,12 @@ import threading
 
 from PySide6.QtCore import QObject, Qt, QTimer, Signal
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QFormLayout, QGroupBox,
-                               QHBoxLayout, QLabel, QLineEdit, QMessageBox, QPushButton, QRadioButton, QSpinBox,
-                               QVBoxLayout, QWidget)
+                               QHBoxLayout, QLabel, QLineEdit, QMessageBox, QPushButton, QRadioButton,
+                               QSizePolicy, QSpinBox, QVBoxLayout, QWidget)
 
 from ..core import batch, formatdb, meta, safeio, saveimg
 from . import dialogs
+from .winsize import Scrolled, fit
 
 
 class OptionsPanel(QWidget):
@@ -76,7 +77,7 @@ class SaveAsDialog(QDialog):
         super().__init__(parent)
         self.setWindowTitle('Uložit jako / převést formát')
         self.im, self.s, self.entry, self.pages = im, settings, entry, pages
-        self.resize(560, 420)
+        fit(self, 560, 420)
         lay = QVBoxLayout(self)
         form = QFormLayout()
         row = QHBoxLayout()
@@ -220,8 +221,9 @@ class BatchDialog(QDialog):
         super().__init__(parent)
         self.setWindowTitle('Dávkový převod a přejmenování')
         self.entries, self.s = entries, settings
-        self.resize(620, 640)
-        lay = QVBoxLayout(self)
+        body = QWidget()
+        lay = QVBoxLayout(body)
+        lay.setContentsMargins(0, 0, 0, 0)
         lay.addWidget(QLabel(f'<b>Souborů: {len(entries)}</b> (vybrané v seznamu; bez výběru celá složka)'))
         form = QFormLayout()
         base = os.path.dirname(entries[0].real) if entries else ''
@@ -268,8 +270,8 @@ class BatchDialog(QDialog):
         l3 = QFormLayout(g3)
         self.tpl = QLineEdit(settings.get_raw('Batch', 'template', '{jmeno}'))
         l3.addRow('Šablona:', self.tpl)
-        l3.addRow('', QLabel('{jmeno} původní jméno · {n} pořadí · {n:4} 4 číslice · {porizeno} datum pořízení '
-                             '· {datum} dnes · {s}×{v} rozměry'))
+        l3.addRow('', QLabel('{jmeno} původní jméno · {n} pořadí · {n:4} 4 číslice<br>'
+                             '{porizeno} datum pořízení · {datum} dnes · {s}×{v} rozměry'))
         self.start = QSpinBox(minimum=0, maximum=999999, value=1)
         l3.addRow('Číslovat od:', self.start)
         self.policy = QComboBox()
@@ -278,6 +280,7 @@ class BatchDialog(QDialog):
         l3.addRow('Když soubor existuje:', self.policy)
         self.preview = QLabel()
         self.preview.setStyleSheet('color:#333')
+        self.preview.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)     # dlouhá jména okno neroztáhnou
         l3.addRow('Ukázka:', self.preview)
         lay.addWidget(g3)
         self.keep = QCheckBox('Zachovat metadata (EXIF, ICC)')
@@ -289,13 +292,15 @@ class BatchDialog(QDialog):
         self.warn = QLabel()
         self.warn.setWordWrap(True)
         self.warn.setStyleSheet('color:#b26a00')
-        lay.addWidget(self.warn)
+        outer = QVBoxLayout(self)
+        outer.addWidget(Scrolled(body), 1)
+        outer.addWidget(self.warn)
         bb = QDialogButtonBox()
         self.run_btn = bb.addButton('Spustit', QDialogButtonBox.ButtonRole.AcceptRole)
         bb.addButton(QDialogButtonBox.StandardButton.Close)
         bb.accepted.connect(self._run)
         bb.rejected.connect(self.reject)
-        lay.addWidget(bb)
+        outer.addWidget(bb)
         self.fmt.currentIndexChanged.connect(self._fmt_changed)
         self.tpl.textChanged.connect(self._update_preview)
         self.start.valueChanged.connect(self._update_preview)
@@ -304,6 +309,7 @@ class BatchDialog(QDialog):
         self.rv2.setEnabled(False)
         self._fmt_changed()
         self._mode_changed()
+        fit(self, 640, 700)
 
     def _browse(self):
         p = QFileDialog.getExistingDirectory(self, 'Výstupní složka', self.out.text())

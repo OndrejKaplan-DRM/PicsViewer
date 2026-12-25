@@ -35,6 +35,9 @@ def samples_dir(tmp_path_factory, qapp):
     return str(d)
 
 
+SMALL = (1264, 632)        # 1280 × 720 bez hlavního panelu, rámu a titulku okna
+
+
 def _loading(app):
     for w in app.topLevelWidgets():
         v = getattr(w, 'viewer', None)
@@ -50,6 +53,13 @@ def pump(app, sec, limit=20):
     while time.time() - t < sec or (_loading(app) and time.time() - t < limit):
         app.processEvents()
         time.sleep(0.01)
+
+
+@pytest.fixture(autouse=True)
+def small_screen(monkeypatch):
+    """Okna se zkoušejí v místě, jaké mají na notebooku s Full HD a zvětšením Windows 150 % (1280 × 720 bodů)."""
+    from picsviewer.ui import winsize
+    monkeypatch.setattr(winsize, 'room', lambda win: SMALL)
 
 
 @pytest.fixture(autouse=True)

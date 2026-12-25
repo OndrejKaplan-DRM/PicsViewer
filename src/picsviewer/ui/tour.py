@@ -16,6 +16,7 @@ from . import icons, tourtips
 from .demo import Practice
 from .mainwin import MainWindow
 from .tourstage import Player, Stage
+from .winsize import fit
 
 KEEP = ('ui.theme', 'ui.font', 'ui.font_size', 'ui.fkey_bar', 'files.sevenzip', 'files.ocrboy')
 
@@ -27,7 +28,7 @@ class Chooser(QDialog):
         super().__init__(parent)
         self.topic = None
         self.setWindowTitle('Ukázky – co program umí')
-        self.resize(560, 520)
+        fit(self, 560, 520)
         lay = QVBoxLayout(self)
         intro = QLabel('Každá ukázka trvá asi minutu. Běží ve vlastním okně nad cvičnými obrázky, '
                        'takže se vašich souborů ani nastavení nedotkne.')
