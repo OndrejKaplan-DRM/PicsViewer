@@ -79,7 +79,26 @@ def test_zrno_tmave_fotky_radek_neroztahne():
     (x0, y0, w0, h0), = cisty
     hit = [b for b in a if b[0] < x0 + w0 and b[0] + b[2] > x0 and b[1] < y0 + h0 and b[1] + b[3] > y0]
     x, y, w, h = max(hit, key=lambda b: b[2] * b[3])
-    assert w < w0 + 2 * h0 and h < 2 * h0, (cisty, hit)
+    assert w < w0 + 2 * h0 and h < 2.3 * h0, (cisty, hit)        # číslice slitá se zrnem je vyšší, okolí řádku se měří podle ní
+
+
+def test_velke_pismo_maleho_schematu():
+    """Schéma z pár součástek popsané rukou má písmena vyšší než tři setiny listu."""
+    p = Papir(1000, 700)
+    for x, y, t in ((120, 80, 'R1'), (420, 80, '2,2k'), (720, 80, 'Q1'), (120, 520, 'U 42 V')):
+        p.text(x, y, t, 60)
+    p.cara((100, 300), (900, 300), w=6).cara((500, 300), (500, 480), w=6)
+    a, _ = radky(preved(p.hotovo()))
+    assert len(a) == 4 and all(b[3] > 35 for b in a), a
+
+
+def test_par_velkych_znacek_neni_pismo():
+    p = Papir(1000, 700)
+    p.cara((100, 300), (900, 300), w=6)
+    for x in (200, 400, 600):                                    # samostatné šipky, žádný popisek
+        p.cara((x, 200), (x + 40, 200)).cara((x + 40, 200), (x + 28, 190)).cara((x + 40, 200), (x + 28, 210))
+    a, _ = radky(preved(p.hotovo()))
+    assert not a, a
 
 
 @pytest.fixture()

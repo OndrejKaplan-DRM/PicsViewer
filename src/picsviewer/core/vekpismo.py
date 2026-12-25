@@ -188,6 +188,13 @@ def _word(np, lab, st, i):
     return runs >= max(3.0, 1.1 * w / h)
 
 
+def _most(np, high, d):
+    """Největší písmeno v bodech: tři setiny listu, u malého schématu popsaného rukou podle běžné výšky kusů až pět setin."""
+    high = high[high <= .05 * d]
+    usual = float(np.median(high)) if len(high) > 5 else 0.0
+    return min(max(.03 * d, 1.8 * usual), .05 * d)
+
+
 def texts(cv2, np, mask, stroke):
     """Oblasti písma: řádky z podobně vysokých kusů, vodorovné a psané zdola nahoru (kóty svislých zdí).
     Vrátí [(x, y, š, v)], ke každé natočení (0 nebo -90) a masku s číslem řádku od 1 (0 = kresba)."""
@@ -195,9 +202,10 @@ def texts(cv2, np, mask, stroke):
     x, y, w, h, area = st.T
     d = max(mask.shape)
     big, solid = np.maximum(w, h), area / np.maximum(w * h, 1)
-    small = big <= d * .03
-    small[0] = False
     dash = (long_ > 3.2 * thick) & (thick <= 2.4 * stroke + 1)
+    most = _most(np, h[(big > 3 * stroke) & (big > d * .006) & ~dash], d)
+    small = big <= most
+    small[0] = False
     straight = area > .84 * long_ * thick                        # rovná čárka vyplní svůj obdélník, závorka je prohnutá
     cand, reach = np.flatnonzero(small & (big >= max(5, 1.6 * stroke)) & ~dash), d * .08
     wide = np.flatnonzero((h >= 7) & (h <= d * .035) & (w > d * .03) & (w <= d * .3) & (w >= 1.5 * h))
@@ -218,7 +226,7 @@ def texts(cv2, np, mask, stroke):
         if used.isdisjoint(r) and fits(flat.h[r].max()) and (full < .92 if len(r) == 2 else usual and full < .7):
             good.append(r)
     used |= {i for r in good for i in r} | set(words)
-    loose = [i for i in np.flatnonzero(small | dash & (big <= d * .04)).tolist() if i and i not in used]    # závorka je vyšší než písmena
+    loose = [i for i in np.flatnonzero(small | dash & (big <= 1.33 * most)).tolist() if i and i not in used]    # závorka je vyšší než písmena
     out, areas, turns = np.zeros(n, np.int32), [], []
     for frame, turn, groups in ((flat, 0, good + [[i] for i in words]), (up, -90, tall)):
         found = frame.merge([frame.row(r) for r in groups])

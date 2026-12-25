@@ -9,7 +9,7 @@
 - **Výkres: přívody zůstanou kolmé,** když se součástka posune tažením, šipkami nebo se změní její velikost (vypíná se
   zatržítkem Kolmé přívody).
 - **Výkres: řádky písma** se najdou i na nakloněném nebo zvlněném listu, svislé kóty se čtou jako svislé, závorky a lomítka
-  zůstanou v řádku.
+  zůstanou v řádku. Na malém schématu popsaném rukou se poznají i velká písmena (dosud z nich byly čáry).
 - **Čtení textu:** dokument naskenovaný na bok nebo vzhůru nohama se při kontrole ukazuje narovnaný, i s výřezem slova. Řádky
   tabulek se v náhledu textu nezalamují a sloupce stojí pod sebou.
 - **Výkres:** rámeček textu je široký jako text (dosud se šířka odhadovala podle počtu písmen) a dlouhý přepsaný popisek
