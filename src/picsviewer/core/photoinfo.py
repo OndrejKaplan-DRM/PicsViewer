@@ -9,11 +9,11 @@ import struct
 from PIL import Image
 from PIL.TiffImagePlugin import ImageFileDirectory_v2
 
-EXIF_IFD, GPS_IFD, INTEROP = 0x8769, 0x8825, 0xA005
+EXIF_IFD, GPS_IFD, INTEROP, XMP, IPTC = 0x8769, 0x8825, 0xA005, 0x02BC, 0x83BB
 # popisné značky TIFF: název, popis, výrobce, přístroj, natočení, strana, program, datum, autor, počítač, práva,
 # hvězdičky a texty z Průzkumníku (0x4746, 0x4749, 0x9C9B až 0x9C9F), IPTC
 TIFF_TAGS = (0x010D, 0x010E, 0x010F, 0x0110, 0x0112, 0x011D, 0x0131, 0x0132, 0x013B, 0x013C, 0x8298,
-             0x4746, 0x4749, 0x9C9B, 0x9C9C, 0x9C9D, 0x9C9E, 0x9C9F, 0x83BB)
+             0x4746, 0x4749, 0x9C9B, 0x9C9C, 0x9C9D, 0x9C9E, 0x9C9F, IPTC)
 XMP_TEXT = 'XML:com.adobe.xmp'
 KEEP = ('tiff_exif', 'png_texts', 'iptc')      # klíče v Image.info, které jdou s obrázkem i přes úpravy
 FACTS = KEEP + ('exif', 'xmp', XMP_TEXT)       # všechno, co o fotce říká soubor a s obrazem to nesouvisí
@@ -33,13 +33,48 @@ def _raw(tags):
     return {k: _Raw(v) if isinstance(v, str) else v for k, v in tags.items()}
 
 
+def utf8(text):
+    """Text pro značku EXIF, zapíše se v UTF-8."""
+    return _Raw(text.encode('utf-8', 'ignore').decode('latin-1'))
+
+
+def text(value, tag=0):
+    """Text ze značky EXIF nebo IPTC, jak ho kdo napsal: UTF-8, značky Průzkumníka UTF-16, starší programy česká stránka Windows."""
+    if isinstance(value, str):
+        try:
+            value = value.encode('latin-1')
+        except UnicodeEncodeError:                        # už je to hotový text
+            return value.strip('\0 ')
+    if not isinstance(value, bytes):
+        return '' if value is None else str(value)
+    if 0x9C9B <= tag <= 0x9C9F:
+        return value.decode('utf-16-le', 'replace').split('\0')[0].strip()
+    try:
+        return value.decode('utf-8').strip('\0 ')
+    except UnicodeDecodeError:
+        return value.decode('cp1250', 'replace').strip('\0 ')
+
+
+def iptc_caption(im):
+    """Popisek IPTC (ukládal ho třeba starší ACDSee) otevřeného souboru JPEG nebo TIFF, jinak prázdný."""
+    from PIL import IptcImagePlugin
+    try:
+        found = (IptcImagePlugin.getiptcinfo(im) or {}).get((2, 120))
+    except Exception:   # noqa: BLE001 – poškozený blok IPTC nesmí shodit kartu Informace
+        return ''
+    return text(found[0] if isinstance(found, list) else found)
+
+
 # ---------- čtení ----------
 def _of_tiff(im):
     """Popisné značky právě vybrané strany TIFF i s vnořeným EXIF a GPS (stavbu souboru si Pillow píše sám)."""
     src, ex = im.getexif(), Image.Exif()
     for tag in TIFF_TAGS:
-        if tag in src:
+        if tag in src and tag != IPTC:
             ex[tag] = src[tag]
+    iptc = im.tag_v2._tagdata.get(IPTC)                   # bývá zapsané jako čtyřbajtová čísla a z nich Pillow vrátí jen první
+    if iptc:
+        ex[IPTC] = iptc
     for ifd in (EXIF_IFD, GPS_IFD):
         ex.get_ifd(ifd).update(src.get_ifd(ifd))
     return exif_bytes(ex) if len(ex) or any(ex.get_ifd(i) for i in (EXIF_IFD, GPS_IFD)) else b''
@@ -50,7 +85,8 @@ def attach(out, src):
     if src.format == 'TIFF':
         out.info['tiff_exif'] = _of_tiff(src)
     elif src.format == 'PNG':
-        out.info['png_texts'] = {k: v for k, v in src.text.items() if k != XMP_TEXT and not k.startswith('Raw profile')}
+        out.info['png_texts'] = {k: v for k, v in src.text.items()
+                                 if k != XMP_TEXT and (not k.startswith('Raw profile') or k.endswith(('iptc', '8bim')))}
     elif src.format in ('JPEG', 'MPO'):
         out.info['iptc'] = [data for name, data in getattr(src, 'applist', []) if name == 'APP13']
     return out

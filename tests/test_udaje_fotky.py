@@ -7,7 +7,7 @@ from PIL import Image, PngImagePlugin
 from PySide6.QtWidgets import QMessageBox
 
 from conftest import pump
-from picsviewer.core import batch, vfs
+from picsviewer.core import aidetect, batch, vfs, xmpmeta
 
 AUTHOR, TITLE = 'Jiří Žák', 'Výlet na Šumavu, příště líp'
 HOW = ['nova_verze', 'pres_original', 'otoceni', 'otoceni_v_seznamu', 'davka']
@@ -58,7 +58,7 @@ def change(win, qapp, tmp_path, monkeypatch):
     def run(path, how):
         if how == 'davka':
             job = batch.BatchJob([vfs.entry_for(path)], out_dir=str(tmp_path / 'vystup'), template='{jmeno}',
-                                 writer={'.jpg': 'JPEG', '.png': 'PNG', '.tif': 'TIFF'}[os.path.splitext(path)[1]])
+                                 writer={'.jpg': 'JPEG', '.png': 'PNG', '.tif': 'TIFF', '.webp': 'WEBP'}[os.path.splitext(path)[1]])
             os.makedirs(job.out_dir)
             batch.run(job)
             return os.path.join(job.out_dir, os.listdir(job.out_dir)[0])
@@ -139,3 +139,29 @@ def test_png_texty(tmp_path, change, how):
     with Image.open(out) as im:
         assert {k: str(v) for k, v in im.text.items() if k in ('Author', 'Description', 'parameters')} == {
             'Author': AUTHOR, 'Description': TITLE, 'parameters': 'a photo of a cat\nSteps: 20, Seed: 1'}
+
+
+XMP = f"""<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="{xmpmeta.RDF}"><rdf:Description rdf:about=""
+ xmlns:xmp="http://ns.adobe.com/xap/1.0/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:photoshop="http://ns.adobe.com/photoshop/1.0/"
+ xmp:Rating="4" photoshop:DateCreated="1974"><dc:description><rdf:Alt><rdf:li xml:lang="x-default">{TITLE}</rdf:li></rdf:Alt></dc:description>
+ <dc:subject><rdf:Bag><rdf:li>rodina</rdf:li></rdf:Bag></dc:subject></rdf:Description></rdf:RDF></x:xmpmeta>""".encode()
+
+
+@pytest.mark.parametrize('how', HOW)
+@pytest.mark.parametrize('ext', ['jpg', 'png', 'webp', 'tif'])
+def test_xmp_od_jinych_programu(tmp_path, change, how, ext):
+    """Popis, hodnocení, štítky a datum z Lightroomu. Z TIFF je do verze 1.10.0 smazala každá úprava."""
+    p = str(tmp_path / 'd' / f'a.{ext}')
+    os.makedirs(os.path.dirname(p))
+    more = {'jpg': {'xmp': XMP, 'quality': 95}, 'webp': {'xmp': XMP, 'quality': 95}}.get(ext, {})
+    if ext == 'png':
+        more['pnginfo'] = PngImagePlugin.PngInfo()
+        more['pnginfo'].add_itxt('XML:com.adobe.xmp', XMP.decode())
+    elif ext == 'tif':
+        more['exif'] = Image.Exif()
+        more['exif'][700] = XMP
+    picture().save(p, **more)
+    found = aidetect.read_blocks(change(p, how)).xmp
+    assert found, 'XMP v souboru chybí'
+    assert TITLE in found[0].decode() and 'DateCreated="1974"' in found[0].decode()
+    assert xmpmeta.to_meta(xmpmeta.parse(found[0])) == (4, '', ('rodina',))

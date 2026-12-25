@@ -112,8 +112,10 @@ def prepare(im: Image.Image, writer: str, keep_meta=True, pixels_oriented=True):
         xmp = im.info.get('xmp') or im.info.get('XML:com.adobe.xmp')   # hodnocení a štítky (XMP) zůstanou
         if xmp:
             xb = xmp if isinstance(xmp, bytes) else str(xmp).encode('utf-8')
-            if writer in ('JPEG', 'WEBP', 'AVIF'):
+            if writer in ('JPEG', 'WEBP', 'AVIF', 'JXL'):
                 extra['xmp'] = xb
+            elif writer == 'TIFF':
+                extra.setdefault('exif', Image.Exif())[photoinfo.XMP] = xb
         if writer == 'PNG':
             from PIL.PngImagePlugin import PngInfo
             extra['pnginfo'] = photoinfo.add_texts(PngInfo(), im)
