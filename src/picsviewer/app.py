@@ -119,6 +119,9 @@ def main(argv=None):
     win = MainWindow(paths, settings, start=start)
     win.show()
     _log_start(paths, act, win, quit_after=args.bench_start)
+    if not args.bench_start:
+        from PySide6.QtCore import QTimer
+        QTimer.singleShot(1200, win.drafts.offer)
     if settings.get('ui.single_instance') and not args.bench_start:
         win._instance_server = instance.serve(chan, win)
     from .core import assoc

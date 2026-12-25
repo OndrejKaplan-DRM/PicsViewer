@@ -19,6 +19,7 @@ from .act_tools import ToolActions
 from .act_undo import HistoryPanel, UndoActions
 from .sidepanels import SidePanels
 from .browser import BrowserPane
+from .draftkeeper import DraftKeeper
 from .panes import PaneLayout
 from .kindhint import KindHint
 from .panels import FavoritesPanel, FKeyBar, FolderTree, InfoPanel, PreviewPanel, StatusBarLabels
@@ -61,6 +62,7 @@ class MainWindow(FileActions, ImageActions, UndoActions, ToolActions, TagActions
         self.status = StatusBarLabels(self.statusBar())
         self._wire()
         self._init_undo()
+        self.drafts = DraftKeeper(self)
         self.watcher = QFileSystemWatcher(self)
         self.watcher.directoryChanged.connect(lambda *_: self._refresh_timer.start())
         self._refresh_timer = QTimer(self, singleShot=True, interval=700, timeout=lambda: self.refresh(quiet=True))
@@ -532,6 +534,7 @@ class MainWindow(FileActions, ImageActions, UndoActions, ToolActions, TagActions
             QMessageBox.warning(self, 'Nastavení', f'Nastavení se nepodařilo uložit:\n{e}')
         self.loader.stop()
         self.kind_hint.stop()
+        self.drafts.close()
         self.viewer.shutdown()
         vfs.close_archives()
         super().closeEvent(ev)

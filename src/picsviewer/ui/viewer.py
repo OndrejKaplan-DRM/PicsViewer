@@ -32,6 +32,7 @@ class ViewerPane(QWidget):
     action = Signal(str)
     loaded = Signal(object)               # Result
     history_changed = Signal()
+    abandoned = Signal()                  # úpravy se zahazují; ještě jsou v paměti
 
     def __init__(self, keymap, settings, parent=None):
         super().__init__(parent)
@@ -304,19 +305,22 @@ class ViewerPane(QWidget):
     def apply(self, fn, label, geom=None, refit=True):
         if not self.can_edit():
             return False
-        self.stop_animation()
         st = self.hist[self.hpos]
-        new = EditState(label, fn(st.img), st.geom + [geom] if geom else st.geom, st.pixel or not geom)
-        del self.hist[self.hpos + 1:]
-        self.hist.append(new)
-        self.hpos += 1
-        self._trim()
-        self._refresh(refit)
-        self.history_changed.emit()
+        self.push(EditState(label, fn(st.img), st.geom + [geom] if geom else st.geom, st.pixel or not geom), refit)
         self.action.emit(f'status:{label} – Ctrl+Z vrátí')
         e = self.current_entry()
         activity.get().log('uprava', label, e.real if e else '')
         return True
+
+    def push(self, state, refit=True):
+        """Další krok úprav; vrácené kroky za ním zmizí."""
+        self.stop_animation()
+        del self.hist[self.hpos + 1:]
+        self.hist.append(state)
+        self.hpos += 1
+        self._trim()
+        self._refresh(refit)
+        self.history_changed.emit()
 
     def _trim(self):
         """Původní stav zůstává vždy; nejstarší mezikroky ustoupí limitu počtu a paměti."""
@@ -367,7 +371,10 @@ class ViewerPane(QWidget):
         return [h.label for h in self.hist]
 
     def confirm_leave(self):
-        if not self.modified or not self.settings.get('view.confirm_unsaved'):
+        if not self.modified:
+            return True
+        if not self.settings.get('view.confirm_unsaved'):
+            self.abandoned.emit()
             return True
         from PySide6.QtWidgets import QMessageBox
         e = self.current_entry()
@@ -381,6 +388,7 @@ class ViewerPane(QWidget):
             return False
         if b == QMessageBox.StandardButton.Save:
             return self.save() is not False
+        self.abandoned.emit()
         self.discard_edits()
         return True
 

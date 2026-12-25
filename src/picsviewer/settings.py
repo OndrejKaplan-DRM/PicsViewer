@@ -127,6 +127,7 @@ SCHEMA = {
                            'a velikost (robocopy, FreeFileSync), pak změnu nemusí poznat.'),
     # --- Zpět a znovu ---
     'edit.undo_steps': Opt('int', 30, 'Počet kroků Zpět u úprav obrázku', 'Soubory', min=1, max=200),
+    'edit.autosave': Opt('bool', True, 'Zálohovat rozdělané úpravy obrázku (po pádu programu je nabídne)', 'Soubory', level=1),
     'edit.undo_mb': Opt('int', 1500, 'Paměť pro kroky Zpět (MB)', 'Soubory', min=100, max=16000, level=3),
     'files.journal': Opt('bool', True, 'Pamatovat si změny souborů, aby šly vrátit (Ctrl+Z)', 'Soubory', level=1,
                          tip='Uložení, otočení, přejmenování, přesun, kopie i mazání do Koše; zálohy ve složce BackUp.'),
