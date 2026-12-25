@@ -1,6 +1,5 @@
 """Rozdělané úpravy obrázku: po pádu programu je příští start nabídne, uložené a vrácené po sobě nic nenechají."""
 import os
-import shutil
 import time
 
 import pytest
@@ -158,10 +157,14 @@ def test_original_mezitim_zmizel(qapp, okno, monkeypatch):
 
 def test_plny_disk_praci_nezastavi(qapp, okno, monkeypatch):
     w = okno()
-    monkeypatch.setattr(draft.safeio, 'writing', lambda *a, **k: (_ for _ in ()).throw(OSError(28, 'plno')))
-    w.do('rotate_right')
-    w.drafts.save()
+    with monkeypatch.context() as m:
+        m.setattr(draft.safeio, 'writing', lambda *a, **k: (_ for _ in ()).throw(OSError(28, 'plno')))
+        w.do('rotate_right')
+        w.drafts.save()
+        w.drafts.pool.shutdown(wait=True)
+        w.drafts.pool = None
+    assert w.viewer.modified and not list(okno.backup.glob('*.json'))
+    w.drafts.save()                                              # místo se uvolnilo: další pokus projde
     w.drafts.pool.shutdown(wait=True)
     w.drafts.pool = None
-    assert w.viewer.modified and not list(okno.backup.glob('*.json'))
-    shutil.rmtree(okno.backup, ignore_errors=True)
+    assert len(list(okno.backup.glob('*.json'))) == 1
