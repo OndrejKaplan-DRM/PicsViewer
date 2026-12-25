@@ -1,5 +1,10 @@
 # Změny
 
+## 1.8.1 (2026-12-25)
+
+- **Ukázka Výkresy a schémata** (Nápověda → Ukázky): šest tipů nad cvičným schématem a plánem bytu. Převod skenu na čáry,
+  posun součástky, přepis popisků, hledání stejných součástek, skutečné rozměry a předání do CADu.
+
 ## 1.8.0 (2026-12-25)
 
 - **Výkres: ze skenu schématu, plánu nebo mapy vzniknou čáry, které jde upravovat** (Nástroje → Převést výkres na čáry

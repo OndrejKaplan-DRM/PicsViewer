@@ -188,10 +188,28 @@ def plan():
     return _paint(fn)
 
 
+def schema():
+    """Obvod se třemi stejnými odpory (jeden na výšku) a žárovkou."""
+    def fn(p):
+        p.setPen(QPen(QColor('#1c1c1c'), 5))
+        for pts in (((120, 180), (240, 180)), ((360, 180), (560, 180)), ((680, 180), (960, 180), (960, 340)),
+                    ((960, 460), (960, 640), (585, 640)), ((495, 640), (120, 640), (120, 180))):
+            p.drawPolyline([QPointF(x, y) for x, y in pts])
+        for r in ((240, 158, 120, 44), (560, 158, 120, 44), (938, 340, 44, 120)):
+            p.drawRect(*r)
+        p.drawEllipse(QPointF(540, 640), 45, 45)
+        f = QFont('Tahoma')
+        f.setPixelSize(30)
+        p.setFont(f)
+        for t, x, y in (('R1', 282, 290), ('R2', 602, 290), ('R3', 840, 410), ('Žárovka 12 V', 450, 745)):
+            p.drawText(QPointF(x, y), t)
+    return _paint(fn, 1080, 800, '#fcfcf8')
+
+
 SCENES = [('Hory_01.jpg', lambda: hory(1)), ('Hory_02.jpg', lambda: hory(2, '#5a9be0')), ('More_01.jpg', more),
           ('Zapad_slunce.jpg', lambda: more('#5b2a6b', '#ff9a4a', '#5a3557', '#ffd23e')), ('Na_boku.jpg', None),
           ('Tmava.jpg', tmava), ('Nakrivo.jpg', nakrivo), ('Sken_alba.jpg', sken_alba), ('Faktura.png', faktura),
-          ('Plan_bytu.png', plan)]
+          ('Plan_bytu.png', plan), ('Schema.png', schema)]
 
 
 def make(folder):

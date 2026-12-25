@@ -41,7 +41,7 @@ def test_topic_plays_to_the_end(win, qapp, topic, monkeypatch):
 
 
 def test_topics_are_about_a_minute_and_random():
-    assert len(tourtips.TOPICS) == 10
+    assert len(tourtips.TOPICS) == 11
     for key, _name, _what, _icon, tips in tourtips.TOPICS:
         assert 5 <= len(tips) <= 14, key
     a, b = (tourtips.pick('mix', random.Random(i)) for i in (1, 2))
@@ -82,6 +82,6 @@ def test_practice_restores_everything(tmp_path):
 
 def test_chooser_and_action(win, monkeypatch):
     c = tour.Chooser(win)
-    assert c.list.count() == 10 and 'tour' in BY_ID
+    assert c.list.count() == 11 and 'tour' in BY_ID
     c._go('mix')
     assert c.topic == 'mix'

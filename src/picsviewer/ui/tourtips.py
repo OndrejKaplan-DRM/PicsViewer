@@ -3,6 +3,7 @@
 Nový tip = funkce `def jmeno(s)` s `yield` a řádek v TOPICS. Funkce programu se volají doopravdy, jen nad cvičnou složkou.
 """
 from ..core import fileops, notes, ops, vfs
+from .tourtips_vykres import TIPY as VYKRESY
 
 
 def _entry(s, name):
@@ -567,6 +568,7 @@ TOPICS = [
     ('text', 'Text z obrázku', 'Přečtení skenu, kontrola a schválení textu', 'ocr', [
         ('Přečíst text', precist), ('Co znamenají barvy', barvy_textu), ('Schválit sporná slova', schvalit),
         ('Pečlivě, nebo rychle', pecliveji), ('Kde je výsledek', kam_text)]),
+    ('vykres', 'Výkresy a schémata', 'Ze skenu čáry, které jde posouvat, kótovat a předat do CADu', 'vektor', VYKRESY),
     ('pomoc', 'Když není jasné, kde co je', 'Hledání funkcí, klávesy, nastavení, pomoc', 'help', [
         ('Najít funkci', najit_funkci), ('Připnout na panel', pripnout), ('Klávesové zkratky', klavesy),
         ('Nastavení', nastaveni), ('Pravé tlačítko', nabidka), ('Mám problém', denik), ('Původ obrázku', puvod)]),

@@ -160,7 +160,7 @@ qimgv – skok do další složky; macOS Quick Look – mezerník.
 
 - ☑ Najít funkci (Ctrl+Shift+F): funkce i volby nastavení vlastními slovy a bez háčků, připnutí na panel nástrojů.
 - ☑ Panel nástrojů se základní sadou (seznam 11, prohlížeč 14 ikon), úplný panel jako volba.
-- ☑ Ukázky (Nápověda): 10 témat, 61 tipů, náhodná směs 5 až 14 tipů, ve cvičné složce.
+- ☑ Ukázky (Nápověda): 11 témat, 67 tipů, náhodná směs 5 až 14 tipů, ve cvičné složce.
 
 ## 5h. Druh obsahu (1.7)
 

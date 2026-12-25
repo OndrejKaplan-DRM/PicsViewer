@@ -192,8 +192,8 @@ Seznam pro Ondřeje (co chybí proti zadání): `docs/CO_CHYBI.md`. Tady jsou te
 
 Etapy E1 až E7 mají hotový základ, stav vydání je v `CHANGELOG.md` a na stránce Releases, mezery v `docs/CO_CHYBI.md`.
 
-1. Výkres: přepis textů přes OCR-boy (obrysy textů má `Drawing.cuts`, sporné čtení nabídnout ke schválení), ukázka do
-   `ui/tourtips.py`, čisté kružnice z ruční kresby. Z E6 chybí rozlišení schéma × plán × mapa; tabulky bez linek se čtou jako
+1. Výkres: přepis textů přes OCR-boy (obrysy textů má `Drawing.cuts`, sporné čtení nabídnout ke schválení),
+   čisté kružnice z ruční kresby. Z E6 chybí rozlišení schéma × plán × mapa; tabulky bez linek se čtou jako
    text. Chybí skutečné katastrální mapy a výkresy na zkoušku (čeká se na ně od Ondřeje).
 2. Dodělat E2: zadní strana fotky, 16bitový TIFF, digitalizace na skutečném skenu (čeká se na sken od Ondřeje).
 3. Z rešerše stížností na prohlížeče chybí: pořadí souborů stejné jako v okně Průzkumníku, dvojice RAW + JPEG, EXR.

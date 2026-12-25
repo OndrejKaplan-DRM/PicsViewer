@@ -1,13 +1,12 @@
 # Co PicsViewer zatím neumí nebo není ověřené
 
-Stav k 1.8.0 (2026-12-25). Poctivý seznam proti zadání z 13. a 24. 12.; co se udělá, se odsud smaže.
+Stav k 1.8.1 (2026-12-25). Poctivý seznam proti zadání z 13. a 24. 12.; co se udělá, se odsud smaže.
 
 ## Chybí celé
 
 | Co | Poznámka |
 |---|---|
 | Výkres: automatický přepis textů přes OCR-boy, otevření DXF (zatím se jen ukládá) | texty jsou po převodu obrysy písmen, přepisují se ručně |
-| Ukázka (tutoriál) k výkresům | ostatních deset témat hotových |
 | Zadní strana fotky a uložení ve 16 bitech v okně Staré fotky | zbytek etapy E2 |
 | Pořadí souborů stejné jako v okně Průzkumníka, dvojice RAW + JPEG, formát EXR | z rešerše stížností na prohlížeče |
 | „Otevřít v…“ pro PDF-boy, OCR-boy a Paint-Boy | OCR-boye program volá jen pro čtení textu |

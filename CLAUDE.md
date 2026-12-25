@@ -44,7 +44,7 @@ Uživatel: Ondřej (česky, tyká, konzervativní vzhled TC/WinXP, chce rychlost
 | Výkres: model a soubory | `core/vektor.py` (`Drawing.step`), `vekgeo.py`, `vekedit.py`, `veksvg.py`, `vekimport.py` (cizí SVG), `vekdxf.py`, `vekhledani.py` (podle vzoru) |
 | Výkres: okno | `ui/dlg_vektor.py`, `vekjob.py` (vlákno), `vekcanvas.py` + `vektools.py` + `vekselect.py`, `vekactions.py`, `vekpanels.py`, `vekfind.py`, `vekfiles.py`, `vekpaint.py` |
 | Rozložení panelů (doky) v seznamu a prohlížeči | `ui/panes.py` (panely se jen schovají, `restoreState` jen při startu) |
-| Ukázky (tutoriály) | `ui/tour.py` (okno, výběr), `ui/tourstage.py` (ukazatel, bublina, přehrávač), `ui/tourtips.py` (tipy), `ui/demo.py` (cvičné obrázky) |
+| Ukázky (tutoriály) | `ui/tour.py` (okno, výběr), `ui/tourstage.py` (ukazatel, bublina, přehrávač), `ui/tourtips.py` a `ui/tourtips_vykres.py` (tipy), `ui/demo.py` (cvičné obrázky) |
 | Bezpečný zápis, soubory s více stranami, mazání | `core/safeio.py`, `core/multiframe.py`, `ui/deleting.py` |
 | Rozvaha a etapy zadání 2026-12-13 | `docs/ROZVAHA_1.3.md` |
 | Jedna instance (dvojklik v Průzkumníku) | `ui/instance.py`, zapojení v `app.py` |
