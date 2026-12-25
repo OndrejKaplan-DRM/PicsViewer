@@ -12,6 +12,40 @@ import threading
 from urllib.parse import unquote
 
 
+def available(path):
+    """Má disk s touto cestou Koš? Síť, flashka a paměťová karta ho nemají a Windows by tam mazaly natrvalo."""
+    if sys.platform != 'win32':
+        return True
+    import ctypes
+    k32 = ctypes.windll.kernel32
+    full = os.path.abspath(path)
+    vol = ctypes.create_unicode_buffer(300)
+    if full.startswith('\\\\') or not k32.GetVolumePathNameW(full, vol, 300):
+        return False
+    if k32.GetDriveTypeW(vol.value) != 3:                  # 3 = pevný disk
+        return False
+    return not _bin_disabled(k32, vol.value, full)
+
+
+def _bin_disabled(k32, volume, full):
+    """Nastavení Koše svazku: „Soubory nepřesouvat do Koše“ nebo soubor větší než jeho kapacita."""
+    import ctypes
+    import winreg
+    guid = ctypes.create_unicode_buffer(100)
+    if not k32.GetVolumeNameForVolumeMountPointW(volume, guid, 100):
+        return False
+    name = guid.value.strip('\\').rsplit('\\', 1)[-1].replace('Volume', '')
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, 'Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\'
+                            'BitBucket\\Volume\\' + name) as key:
+            if winreg.QueryValueEx(key, 'NukeOnDelete')[0]:
+                return True
+            cap = winreg.QueryValueEx(key, 'MaxCapacity')[0] * 2**20
+    except OSError:
+        return False                                       # výchozí nastavení Windows: Koš zapnutý
+    return bool(cap) and os.path.isfile(full) and os.path.getsize(full) > cap
+
+
 def send(path):
     """Do Koše. Ve Windows vlastní SHFileOperationW ve vedlejším vlákně, ne send2trash.
 
@@ -46,7 +80,8 @@ def _win_recycle(path):
         _fields_ = [('hwnd', wintypes.HWND), ('wFunc', wintypes.UINT), ('pFrom', wintypes.LPCWSTR),
                     ('pTo', wintypes.LPCWSTR), ('fFlags', ctypes.c_ushort), ('fAnyOperationsAborted', wintypes.BOOL),
                     ('hNameMappings', ctypes.c_void_p), ('lpszProgressTitle', wintypes.LPCWSTR)]
-    fo_delete, flags = 3, 0x0004 | 0x0010 | 0x0040 | 0x0400   # SILENT | NOCONFIRMATION | ALLOWUNDO | NOERRORUI
+    # SILENT | NOCONFIRMATION | ALLOWUNDO | NOERRORUI | WANTNUKEWARNING: kdyby Windows chtěly mazat natrvalo, zeptají se
+    fo_delete, flags = 3, 0x0004 | 0x0010 | 0x0040 | 0x0400 | 0x4000
     full = os.path.abspath(path)
     if not os.path.lexists(full):
         raise FileNotFoundError(full)
@@ -64,7 +99,7 @@ def restore(path, since=0.0):
         raise OSError(f'{path}: na původním místě už něco je')
     found = _find_windows(path, since) if sys.platform == 'win32' else _find_xdg(path, since)
     if found is None:
-        raise OSError(f'{os.path.basename(path)}: v Koši jsem soubor nenašla – obnovte ho z Koše ručně.')
+        raise OSError(f'{os.path.basename(path)}: v Koši se soubor nenašel, obnovte ho z Koše ručně.')
     info, data, _ = found
     os.makedirs(os.path.dirname(path), exist_ok=True)
     shutil.move(data, path)

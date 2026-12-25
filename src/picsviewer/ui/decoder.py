@@ -3,7 +3,6 @@
 U velkých JPEG se nejdřív pošle rychlý náhled v rozlišení okna (dekódování DCT ve zmenšeném
 měřítku), plné rozlišení dorazí hned za ním. Výsledky jdou do hlavního vlákna signálem.
 """
-import os
 import threading
 import time
 from collections import OrderedDict
@@ -140,7 +139,3 @@ def decode(entry, page, view, opts, max_side=None) -> Result:
 def _pil_bytes(im):
     bands = len(im.getbands())
     return im.width * im.height * max(1, bands)
-
-
-def file_exists(entry):
-    return entry.inner is not None or os.path.exists(entry.real)

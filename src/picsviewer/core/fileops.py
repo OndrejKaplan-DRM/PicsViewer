@@ -6,14 +6,18 @@ import os
 import re
 import shutil
 
-from . import notes, vfs, xmpmeta
+from . import notes, safeio, vfs, xmpmeta
 
 INVALID = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
 RESERVED = {'CON', 'PRN', 'AUX', 'NUL', *(f'COM{i}' for i in range(1, 10)), *(f'LPT{i}' for i in range(1, 10))}
 
 
 class Cancelled(Exception):
-    pass
+    """Zrušeno uživatelem; co se do té chvíle stihlo, je v `done`, `skipped` a `errors` (a jde vrátit)."""
+
+    def __init__(self, done=(), skipped=(), errors=()):
+        super().__init__('zrušeno')
+        self.done, self.skipped, self.errors = list(done), list(skipped), list(errors)
 
 
 def check_name(name: str) -> str:
@@ -61,34 +65,71 @@ def transfer(entries, dst_dir: str, move=False, ask=None, progress=None, rec=Non
     os.makedirs(dst_dir, exist_ok=True)
     for i, e in enumerate(entries):
         if progress and progress(i, len(entries), e.name) is False:
-            raise Cancelled()
+            raise Cancelled(done, skipped, errors)
         try:
-            same = (not e.inner and os.path.normcase(os.path.dirname(os.path.abspath(e.real)))
-                    == os.path.normcase(os.path.abspath(dst_dir)))
-            if same and move:
+            here = os.path.join(dst_dir, e.name)
+            same = not e.inner and (safeio.key(os.path.dirname(os.path.abspath(e.real))) == safeio.key(dst_dir)
+                                    or (os.path.exists(here) and safeio.same_file(e.real, here)))
+            if same and move:                        # tentýž soubor, i když vede jinou cestou (disk × síťové jméno)
                 skipped.append(e.vpath)
                 continue
+            if not e.inner and e.kind == 'dir' and _inside(dst_dir, e.real):
+                raise OSError('složku nejde vložit do ní samotné')
             dst = _resolve(dst_dir, e.name, None if same else ask, e.vpath)
             if same:
                 dst = os.path.join(dst_dir, unique_name(dst_dir, e.name))
             if dst is None:
                 skipped.append(e.vpath)
                 continue
-            _transfer_one(e, dst, move, rec)
+            _transfer_one(e, dst, move, rec, ask, skipped)
             done.append(dst)
         except Cancelled:
-            raise
+            raise Cancelled(done, skipped, errors) from None
         except OSError as ex:
             errors.append(f'{e.name}: {ex.strerror or ex}')
     return done, skipped, errors
 
 
-def _transfer_one(e, dst, move, rec):
+def _inside(path, folder):
+    a, b = safeio.key(os.path.realpath(path)), safeio.key(os.path.realpath(folder))
+    return a == b or a.startswith(b.rstrip(os.sep) + os.sep)
+
+
+def _transfer_one(e, dst, move, rec, ask=None, skipped=None):
     sides = xmpmeta.companions(e.real) if e.kind == 'file' and not e.inner else []
-    _transfer_path(e, dst, move, rec)
+    if e.kind == 'dir':
+        _transfer_dir(e, dst, move, rec, ask, [] if skipped is None else skipped)
+        return
+    if rec is not None:
+        rec.will_write(dst)
+    if e.inner:
+        safeio.write_bytes(dst, vfs.read_bytes(e), durable=False)
+    elif move:
+        safeio.move_file(e.real, dst)
+        if rec is not None:
+            rec.moved(e.real, dst)
+    else:
+        safeio.copy_file(e.real, dst)
     carry_sidecars(sides, e.real, dst, move, rec)
-    if e.kind == 'file' and not e.inner:
+    if not e.inner:
         carry_note(e.real, dst, move, rec)
+
+
+def move_one(src, dst, rec=None):
+    """Přejmenuje nebo přesune jeden soubor i s vedlejším .xmp a poznámkou. Existující cíl se předtím zálohuje."""
+    sides = xmpmeta.companions(src)
+    if rec is not None and os.path.exists(dst) and not safeio.same_file(src, dst):
+        rec.will_write(dst)
+    safeio.move_file(src, dst)
+    if rec is not None:
+        rec.moved(src, dst)
+    carry_sidecars(sides, src, dst, True, rec)
+    carry_note(src, dst, True, rec)
+
+
+def copy_one(e, dst, rec=None):
+    """Zkopíruje jeden soubor (i z archivu) s vedlejším .xmp a poznámkou."""
+    _transfer_one(e, dst, False, rec)
 
 
 def carry_note(src, dst, move, rec=None):
@@ -109,54 +150,88 @@ def carry_sidecars(sides, src, dst, move, rec=None):
         if rec is not None:
             rec.will_write(sdst)
         if move:
-            if os.path.isfile(sdst):
-                os.remove(sdst)
-            shutil.move(side, sdst)
+            safeio.move_file(side, sdst)
             if rec is not None:
                 rec.moved(side, sdst)
         else:
-            shutil.copy2(side, sdst)
+            safeio.copy_file(side, sdst)
 
 
-def _transfer_path(e, dst, move, rec):
-    existed = os.path.exists(dst)
-    is_dir = e.kind == 'dir'
-    if is_dir and existed and move:
-        raise OSError(f'složka „{os.path.basename(dst)}“ v cíli už existuje')
-    if rec is not None and not (is_dir and existed):
-        if is_dir:
-            rec.created(dst)
+def _transfer_dir(e, dst, move, rec, ask, skipped):
+    """Složka: do nového jména celá naráz, do existující soubor po souboru (na každý stejný se ptá a zálohuje ho)."""
+    if not os.path.exists(dst):
+        if e.inner:
+            _merge_archive(e, dst, rec, ask, skipped)
+        elif move:
+            shutil.move(e.real, dst)
+            if rec is not None:
+                rec.moved(e.real, dst)
         else:
-            rec.will_write(dst)
+            if rec is not None:
+                rec.created(dst)
+            shutil.copytree(e.real, dst)
+        return
+    if not os.path.isdir(dst):
+        raise OSError(f'„{os.path.basename(dst)}“ v cíli je soubor, ne složka')
     if e.inner:
-        if is_dir:
-            _extract_dir(e, dst)
-        else:
-            with open(dst, 'wb') as fh:
-                fh.write(vfs.read_bytes(e))
-    elif move:
-        if existed and not os.path.isdir(dst):
-            os.remove(dst)
-        shutil.move(e.real, dst)
-        if rec is not None:
-            rec.moved(e.real, dst)
-    elif is_dir:
-        if existed and rec is not None:
-            rec.skipped += 1
-        shutil.copytree(e.real, dst, dirs_exist_ok=True)
-    else:
-        shutil.copy2(e.real, dst)
+        _merge_archive(e, dst, rec, ask, skipped)
+        return
+    for root, _dirs, files in os.walk(e.real):
+        rel = os.path.relpath(root, e.real)
+        tdir = _mkdir(dst if rel == '.' else os.path.join(dst, rel), rec)
+        for f in sorted(files):
+            src = os.path.join(root, f)
+            target = _resolve(tdir, f, ask, src)
+            if target is None:
+                skipped.append(src)
+                continue
+            if rec is not None:
+                rec.will_write(target)
+            if move:
+                safeio.move_file(src, target)
+                if rec is not None:
+                    rec.moved(src, target)
+            else:
+                safeio.copy_file(src, target)
+    if move:
+        for root, _dirs, _files in os.walk(e.real, topdown=False):
+            try:
+                os.rmdir(root)             # zůstanou jen složky s přeskočenými soubory
+            except OSError:
+                pass
 
 
-def _extract_dir(e, dst):
+def _mkdir(path, rec):
+    if os.path.isdir(path):
+        return path
+    _mkdir(os.path.dirname(path), rec)
+    os.mkdir(path)
+    if rec is not None:
+        rec.created(path)
+    return path
+
+
+def _merge_archive(e, dst, rec, ask, skipped):
+    """Rozbalí složku z archivu. Jména, která by mířila mimo cílovou složku („..“, „C:“), vfs vůbec nepustí dál."""
     arc = vfs.get_archive(e.real)
     pre = e.inner.rstrip('/') + '/'
+    root = safeio.key(dst)
+    _mkdir(dst, rec)
     for name in arc.members:
-        if name.startswith(pre):
-            target = os.path.join(dst, *name[len(pre):].split('/'))
-            os.makedirs(os.path.dirname(target), exist_ok=True)
-            with open(target, 'wb') as fh:
-                fh.write(arc.read(name))
+        if not name.startswith(pre):
+            continue
+        parts = name[len(pre):].split('/')
+        tdir = os.path.join(dst, *parts[:-1])
+        if not vfs.safe_member(name) or not (safeio.key(tdir) + os.sep).startswith(root.rstrip(os.sep) + os.sep):
+            skipped.append(name)
+            continue
+        target = _resolve(_mkdir(tdir, rec), parts[-1], ask, f'{e.real}: {name}')
+        if target is None:
+            skipped.append(name)
+            continue
+        if rec is not None:
+            rec.will_write(target)
+        safeio.write_bytes(target, arc.read(name), durable=False)
 
 
 def rename(entry, new_name: str, rec=None) -> str:
@@ -188,8 +263,9 @@ def new_folder(parent: str, name: str, rec=None) -> str:
     return path
 
 
-def delete(entries, recycle=True, rec=None):
-    """Smaže do Koše (výchozí, jde vrátit přes rec) nebo trvale. Vrátí (smazané, chyby)."""
+def delete(entries, how='kos', rec=None):
+    """Smaže položky. how: 'kos' = do Koše, 'zaloha' = přesun do zálohy deníku (disk bez Koše), 'natrvalo'.
+    Vrátí (smazané, chyby)."""
     done, errors = [], []
     for e in entries:
         if e.inner is not None and e.kind != 'archive':
@@ -198,12 +274,14 @@ def delete(entries, recycle=True, rec=None):
         try:
             sides = xmpmeta.companions(e.real) if e.kind == 'file' and not e.inner else []
             for path in [e.real] + sides:
-                if recycle:
+                if how == 'kos':
                     from . import trash
                     trash.send(path)
                     if rec is not None:
                         rec.trashed(path)
-                elif os.path.isdir(path):
+                elif how == 'zaloha':
+                    rec.remove(path)
+                elif os.path.isdir(path) and not os.path.islink(path):
                     shutil.rmtree(path)
                 else:
                     os.remove(path)

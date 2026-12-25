@@ -1,4 +1,5 @@
 """Menší dialogy: jméno, cíl kopírování, konflikt jmen, průběh, oblíbené, klávesy, formáty, O programu."""
+import datetime
 import os
 import sys
 
@@ -11,6 +12,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QComb
 from .. import __version__
 from ..actions import ACTIONS, MENU_ORDER
 from ..core import formatdb, meta
+from ..core.meta import short_size
 
 
 def ask_name(parent, title, label, text, select_stem=False):
@@ -74,32 +76,62 @@ def _browse(d, combo):
         combo.setEditText(os.path.normpath(p))
 
 
+def _facts(path):
+    """Velikost a čas změny jako „1,2 MB, 24. 12. 2026 21:05“; pro složku a obsah archivu jen co je známo."""
+    try:
+        st = os.stat(path)
+    except (OSError, ValueError):
+        return '', 0, 0
+    when = datetime.datetime.fromtimestamp(st.st_mtime)
+    text = f'{when.day}. {when.month}. {when.year} {when:%H:%M}'
+    if not os.path.isdir(path):
+        text = f'{short_size(st.st_size)}, {text}'
+    return text, st.st_size, st.st_mtime
+
+
 class ConflictAsker:
-    """Konflikt jmen: Přepsat / Přeskočit / Přejmenovat / Zrušit, volitelně „pro všechny“."""
+    """Soubor nebo složka v cíli už je: Přepsat (Sloučit) / Přeskočit / Přidat číslo / Zrušit.
+
+    „Použít pro všechny další“ si pamatuje zvlášť pro soubory a zvlášť pro složky: souhlas se sloučením složek
+    nesmí znamenat souhlas s přepsáním souborů v nich.
+    """
 
     def __init__(self, parent):
         self.parent = parent
-        self.remember = None
+        self.remember = {}
 
     def ask(self, src, dst):
-        if self.remember:
-            return self.remember
+        folder = os.path.isdir(dst)
+        if folder in self.remember:
+            return self.remember[folder]
         box = QMessageBox(self.parent)
-        box.setWindowTitle('Soubor už existuje')
-        box.setText(f'Cíl už existuje:\n{dst}\n\nZdroj:\n{src}')
-        b_over = box.addButton('Přepsat', QMessageBox.ButtonRole.AcceptRole)
+        box.setIcon(QMessageBox.Icon.Question)
+        box.setWindowTitle('Složka už existuje' if folder else 'Soubor už existuje')
+        box.setText(self._text(src, dst, folder))
+        b_over = box.addButton('Sloučit' if folder else 'Přepsat', QMessageBox.ButtonRole.AcceptRole)
         b_skip = box.addButton('Přeskočit', QMessageBox.ButtonRole.RejectRole)
-        b_ren = box.addButton('Přejmenovat', QMessageBox.ButtonRole.ActionRole)
+        b_ren = box.addButton('Přidat číslo (2)', QMessageBox.ButtonRole.ActionRole)
         b_cancel = box.addButton('Zrušit', QMessageBox.ButtonRole.DestructiveRole)
-        cb = QCheckBox('Použít pro všechny další')
+        cb = QCheckBox('Použít pro všechny další ' + ('složky' if folder else 'soubory'))
         box.setCheckBox(cb)
         box.setDefaultButton(b_ren)
+        box.setEscapeButton(b_cancel)
         box.exec()
-        clicked = box.clickedButton()
-        choice = {b_over: 'overwrite', b_skip: 'skip', b_ren: 'rename', b_cancel: 'cancel'}.get(clicked, 'cancel')
+        choice = {b_over: 'overwrite', b_skip: 'skip', b_ren: 'rename'}.get(box.clickedButton(), 'cancel')
         if cb.isChecked() and choice != 'cancel':
-            self.remember = choice
+            self.remember[folder] = choice
         return choice
+
+    @staticmethod
+    def _text(src, dst, folder):
+        have, size, when = _facts(dst)
+        new, nsize, nwhen = _facts(src)
+        note = ''
+        if new and not folder:
+            note = ('stejná velikost i čas' if (size, int(when)) == (nsize, int(nwhen)) else
+                    'novější je ten v cíli' if when > nwhen else 'novější je zdroj' if nwhen > when else 'stejný čas, jiná velikost')
+        text = f'V cíli už je:\n{dst}\n{have}\n\nZdroj:\n{src}' + (f'\n{new}' if new else '') + (f'\n\n({note})' if note else '')
+        return text + ('\n\nSloučit = soubory se přidají do existující složky, na stejná jména se program zeptá.' if folder else '')
 
 
 class Progress:

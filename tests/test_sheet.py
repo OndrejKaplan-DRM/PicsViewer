@@ -6,7 +6,6 @@ from PySide6.QtCore import QRectF
 from conftest import pump
 from picsviewer.core import vfs
 from picsviewer.ui import contactsheet as cs
-from test_ui import win  # noqa: F401
 
 O = {'cols': 5, 'rows': 6, 'gap_mm': 3, 'caption': 'full', 'stars': True, 'header': True, 'fill': False,
      'paper': 'A4', 'orient': 'auto', 'img_dpi': 72, 'margin_mm': 10}
@@ -52,7 +51,7 @@ def test_pdf_and_page_images(qapp, samples_dir, tmp_path):
         assert min(px) < 200 and max(px) > 240                       # na stránce něco je, okraj zůstal bílý
 
 
-def test_dialog_preview_and_settings(qapp, win, samples_dir, tmp_path):  # noqa: F811
+def test_dialog_preview_and_settings(qapp, win, samples_dir, tmp_path):
     from picsviewer.ui.contactsheet import ContactSheetDialog
     ents = _images(samples_dir)
     dlg = ContactSheetDialog(win, win.s, ents, 'samples', folder=str(tmp_path))

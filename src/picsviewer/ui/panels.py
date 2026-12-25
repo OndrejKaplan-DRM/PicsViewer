@@ -142,10 +142,6 @@ class PreviewPanel(QWidget):
         else:
             self.view.set_image(r.qimg, r.fit)
 
-    def show_pixmap_image(self, vpath, qimg):
-        self.vpath = vpath
-        self.view.set_image(qimg)
-
     def clear(self, text=''):
         self.vpath = None
         self.view.set_image(None)

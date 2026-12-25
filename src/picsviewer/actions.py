@@ -244,9 +244,6 @@ class Keymap:
     def global_keys(self, aid):
         return [s for c, s in map(split_key, self.keys.get(aid, [])) if c == 'g']
 
-    def context_keys(self, aid, ctx):
-        return [s for c, s in map(split_key, self.keys.get(aid, [])) if c == ctx]
-
     def display(self, aid):
         ks = self.keys.get(aid, [])
         return ', '.join(s for _, s in map(split_key, ks))

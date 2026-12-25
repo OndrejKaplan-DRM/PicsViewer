@@ -12,7 +12,7 @@ from PySide6.QtPrintSupport import QPrintDialog, QPrinter, QPrintPreviewDialog
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QFileDialog, QFormLayout, QHBoxLayout, QLabel, QLineEdit,
                                QMessageBox, QPushButton, QSpinBox, QVBoxLayout)
 
-from ..core import imageio, meta, xmpmeta
+from ..core import imageio, meta, safeio, xmpmeta
 from .thumbloader import pil_to_qimage
 
 PAPERS = {'A4': QPageSize.PageSizeId.A4, 'A3': QPageSize.PageSizeId.A3, 'A5': QPageSize.PageSizeId.A5,
@@ -216,7 +216,9 @@ def save_images(base, src, o, rec=None):
         path = f'{stem}_{i + 1:02d}{ext}' if pages > 1 else stem + ext
         if rec is not None:
             rec.will_write(path)
-        page_image(src, o, i, o['img_dpi']).save(path, None, 92)
+        with safeio.writing(path) as tmp:
+            if not page_image(src, o, i, o['img_dpi']).save(tmp, 'PNG' if ext == '.png' else 'JPG', 92):
+                raise OSError(f'{os.path.basename(path)}: stranu nejde zapsat (plný disk nebo složka jen pro čtení?)')
         out.append(path)
     return out
 

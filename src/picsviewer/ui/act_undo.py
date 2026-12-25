@@ -29,6 +29,9 @@ class NullRecorder:
     def trashed(self, path):
         pass
 
+    def remove(self, path):
+        raise OSError('bez deníku změn nejde smazat se zálohou')
+
     def commit(self):
         return None
 

@@ -244,7 +244,7 @@ def _windows(rep, root):
         p = os.path.join(root, 'do_kose.txt')
         with open(p, 'w', encoding='ascii') as fh:
             fh.write('x')
-        done, errors = fileops.delete([vfs.entry_for(p)], recycle=True)
+        done, errors = fileops.delete([vfs.entry_for(p)], 'kos')
         need(done and not errors and not os.path.exists(p), f'Koš: {errors}')
         return 'smazáno do Koše'
     _check(rep, 'windows_recycle_bin', recycle)
@@ -292,7 +292,7 @@ def _v11(rep, app, root, work):
             with open(t, 'w', encoding='ascii') as fh:
                 fh.write('obnov me')
             with j.record('Smazání') as r:
-                done, err = fileops.delete([vfs.entry_for(t)], True, r)
+                done, err = fileops.delete([vfs.entry_for(t)], 'kos', r)
             need(done and not os.path.exists(t), f'do Koše: {err}')
             j.undo()
             need(os.path.exists(t) and open(t, encoding='ascii').read() == 'obnov me', 'obnova z Koše selhala')

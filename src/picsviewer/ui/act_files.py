@@ -6,7 +6,7 @@ from PySide6.QtCore import QMimeData, QUrl
 from PySide6.QtWidgets import QApplication, QFileDialog, QInputDialog, QMenu, QMessageBox
 
 from ..core import fileops, formatdb, vfs, winshell
-from . import dialogs
+from . import deleting, dialogs
 
 
 class FileActions:
@@ -143,8 +143,10 @@ class FileActions:
         with self.rec('Přesun' if move else 'Kopie') as rec:
             try:
                 done, skipped, errors = fileops.transfer(ents, dst, move, conflict.ask, prog.step, rec)
-            except fileops.Cancelled:
-                done, skipped, errors = [], [], ['Zrušeno.']
+            except fileops.Cancelled as c:
+                done, skipped, errors = c.done, c.skipped, c.errors
+                errors.append(f'Zrušeno. Hotovo {len(done)} z {len(ents)}'
+                              + (', Ctrl+Z to vrátí.' if done and self.journal else '.'))
         prog.close()
         if move and self.mode == 'viewer':
             for e in ents:
@@ -187,23 +189,15 @@ class FileActions:
         ents = self._real_targets('mazání')
         if not ents:
             return
-        if self.s.get('files.confirm_delete') or not recycle:
-            what = f'„{ents[0].name}“' if len(ents) == 1 else f'{len(ents)} položek'
-            where = 'do Koše' if recycle else 'TRVALE (bez Koše, nepůjde vrátit)'
-            b = QMessageBox.question(self, 'Smazat', f'Smazat {what} {where}?',
-                                     QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                                     QMessageBox.StandardButton.Yes if recycle else QMessageBox.StandardButton.No)
-            if b != QMessageBox.StandardButton.Yes:
-                return
-        if self.mode == 'viewer':
-            self.viewer.discard_edits()
-            self.viewer.stop_animation()
-        with self.rec('Smazání do Koše') as rec:
-            done, errors = fileops.delete(ents, recycle, rec if recycle else None)
-        for e in ents:
-            self.viewer.decoder.invalidate(e.vpath)
-        self.status_msg(f'Smazáno: {len(done)}' + (f', chyby: {len(errors)}' if errors else '')
-                        + ('  (Ctrl+Z obnoví z Koše)' if recycle and done and self.journal else ''))
+        def leave():
+            if self.mode == 'viewer':
+                self.viewer.discard_edits()
+                self.viewer.stop_animation()
+        res = deleting.run(self, ents, recycle, before=leave)
+        if res is None:
+            return
+        _done, errors, text = res
+        self.status_msg(text)
         if errors:
             QMessageBox.warning(self, 'Smazat', '\n'.join(errors[:30]))
         self._after_files_changed(True)
@@ -273,9 +267,16 @@ class FileActions:
             ents = [vfs.entry_for(u.toLocalFile()) for u in md.urls() if u.isLocalFile()]
             ents = [e for e in ents if e]
             move = bytes(md.data('Preferred DropEffect'))[:1] == b'\x02'
+            prog = dialogs.Progress(self, 'Přesouvám' if move else 'Kopíruji', len(ents))
             with self.rec('Vložení') as rec:
-                done, _, errors = fileops.transfer(ents, self.cwd, move, dialogs.ConflictAsker(self).ask, None, rec)
-            self.status_msg(f'Vloženo: {len(done)}' + (f', chyby: {len(errors)}' if errors else ''))
+                try:
+                    done, _, errors = fileops.transfer(ents, self.cwd, move, dialogs.ConflictAsker(self).ask, prog.step, rec)
+                except fileops.Cancelled as c:
+                    done, errors = c.done, [*c.errors, 'Zrušeno.']
+            prog.close()
+            if move and not errors and len(done) == len(ents):
+                QApplication.clipboard().clear()             # vyjmuté soubory už na původním místě nejsou
+            self.status_msg(f'Vloženo: {len(done)} z {len(ents)}' + (f' ({"; ".join(errors[:2])})' if errors else ''))
             self.refresh(quiet=True)
         elif md.hasImage():
             img = QApplication.clipboard().image()
@@ -284,7 +285,10 @@ class FileActions:
             with self.rec('Vložení obrázku') as rec:
                 rec.will_write(path)
                 ok = img.save(path)
-            if ok:
+            if not ok:
+                QMessageBox.warning(self, 'Vložit', f'Obrázek ze schránky nejde uložit:\n{path}\n\nPlný disk, složka '
+                                    'jen pro čtení, nebo přípona, do které se nedá zapisovat (Nastavení → Soubory).')
+            else:
                 self.navigate(self.cwd, select=path, history=False, keep_scroll=True)
                 self.status_msg(f'Obrázek ze schránky uložen: {os.path.basename(path)}')
         else:

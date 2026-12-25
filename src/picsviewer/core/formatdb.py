@@ -271,10 +271,6 @@ def for_name(name):
     return by_ext(ext_of(name))
 
 
-def by_id(fid):
-    return _BY_ID.get(fid)
-
-
 def by_writer(writer):
     return _BY_WRITER.get(writer)
 

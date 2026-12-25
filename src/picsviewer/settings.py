@@ -8,6 +8,8 @@ import json
 import os
 from dataclasses import dataclass, field
 
+from .core import safeio
+
 
 @dataclass
 class Opt:
@@ -226,10 +228,6 @@ class Settings:
         if self.cp.has_section(sec):
             self.cp.remove_option(sec, name)
 
-    def reset_all(self):
-        for key in SCHEMA:
-            self.reset(key)
-
     # --- volné sekce ---
     def section(self, sec):
         return dict(self.cp.items(sec)) if self.cp.has_section(sec) else {}
@@ -279,9 +277,7 @@ class Settings:
 
     # --- uložení ---
     def save(self):
-        tmp = self.path + '.tmp'
         os.makedirs(os.path.dirname(self.path) or '.', exist_ok=True)
-        with open(tmp, 'w', encoding='utf-8') as fh:
+        with safeio.writing(self.path) as tmp, open(tmp, 'w', encoding='utf-8') as fh:
             fh.write('; PicsViewer – nastavení. Lze upravovat ručně; neplatná hodnota = výchozí.\n')
             self.cp.write(fh)
-        os.replace(tmp, self.path)

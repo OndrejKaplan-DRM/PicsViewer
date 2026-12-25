@@ -3,7 +3,7 @@ import os
 
 from PySide6.QtCore import QAbstractTableModel, QMimeData, QModelIndex, QRect, QSize, Qt, QUrl
 from PySide6.QtGui import QColor, QFont, QIcon, QPalette, QPen
-from PySide6.QtWidgets import QApplication, QFileIconProvider, QStyle, QStyledItemDelegate
+from PySide6.QtWidgets import QFileIconProvider, QStyle, QStyledItemDelegate
 
 from ..core import meta, vfs, xmpmeta
 
@@ -88,9 +88,6 @@ class FileModel(QAbstractTableModel):
 
     def entry(self, row):
         return self.entries[row] if 0 <= row < len(self.entries) else None
-
-    def file_rows(self):
-        return [i for i, e in enumerate(self.entries) if e.kind in ('file', 'archive')]
 
     # ---------- Qt rozhraní ----------
     def rowCount(self, parent=QModelIndex()):
@@ -349,7 +346,3 @@ class ThumbDelegate(QStyledItemDelegate):
         p.fillRect(rr, QColor(0, 0, 0, 150))
         p.setPen(QColor('white'))
         p.drawText(rr, Qt.AlignmentFlag.AlignCenter, label)
-
-
-def entry_icon_size():
-    return QApplication.style().pixelMetric(QStyle.PixelMetric.PM_SmallIconSize)

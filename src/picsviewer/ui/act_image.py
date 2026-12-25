@@ -1,13 +1,13 @@
 """Akce nad obrázkem: otočení, ořez, změna velikosti a barev, uložení, převod, tisk, informace, nápověda."""
 import os
 
-from PySide6.QtWidgets import QMessageBox
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import QApplication, QMessageBox
 
-from ..core import imageio, jpegexif, ops, saveimg, vfs
+from ..core import batch, imageio, jpegexif, multiframe, ops, saveimg, vfs
 from . import dialogs
 
-GEOM = {'rotate_left': ops.rotate_left, 'rotate_right': ops.rotate_right, 'rotate_180': ops.rotate_180,
-        'flip_h': ops.flip_h, 'flip_v': ops.flip_v}
+GEOM = ops.GEOM
 GEOM_LABEL = {'rotate_left': 'Otočeno doleva', 'rotate_right': 'Otočeno doprava', 'rotate_180': 'Otočeno o 180°',
               'flip_h': 'Překlopeno vodorovně', 'flip_v': 'Překlopeno svisle'}
 
@@ -70,15 +70,18 @@ class ImageActions:
             if self.viewer.lossless_jpeg_possible():
                 self.status_msg(GEOM_LABEL[aid] + ' – Ctrl+S uloží bezztrátově')
             return
-        ents = [e for e in self._real_targets('otočení') if e.kind == 'file' and e.fmt and e.fmt.cat == 'image']
+        ents = [e for e in self._real_targets('otočení') if e.kind == 'file' and e.fmt
+                and (e.fmt.cat == 'image' or multiframe.is_pdf(e) and aid in multiframe.TURN)]
         if not ents:
             return
         jpegs = [e for e in ents if e.fmt.id == 'jpeg']
-        others = [e for e in ents if e.fmt.id != 'jpeg' and e.fmt.writable]
-        if others and QMessageBox.question(
-                self, 'Otočit soubory', f'{len(others)} souborů není JPEG – otočení je překóduje (PNG/TIFF/BMP… '
-                'bezztrátově, WebP/AVIF ztrátově). Pokračovat?') != QMessageBox.StandardButton.Yes:
-            others = []
+        pdfs = [e for e in ents if multiframe.is_pdf(e)]
+        others = [e for e in ents if e.fmt.id != 'jpeg' and e.fmt.writable and e not in pdfs]
+        if (others or pdfs) and QMessageBox.question(
+                self, 'Otočit soubory', f'{len(others) + len(pdfs)} souborů není JPEG. PNG, TIFF a BMP se otočí bez ztráty '
+                'kvality, WebP a AVIF se překódují. PDF, vícestránkové TIFF a animace se otočí celé. Pokračovat?') \
+                != QMessageBox.StandardButton.Yes:
+            others, pdfs = [], []
         errors = []
         rec = self.rec(GEOM_LABEL[aid])
         for e in jpegs:
@@ -87,18 +90,14 @@ class ImageActions:
                 jpegexif.apply_op_to_file(e.real, aid)
             except (OSError, ValueError) as ex:
                 errors.append(f'{e.name}: {ex}')
-        for e in others:
+        for e in others + pdfs:
             try:
                 rec.will_write(e.real)
-                doc = imageio.open_doc(e)
-                im = imageio.render(doc, 0, exif_rotate=True)
-                src = doc._pil
-                saveimg.save(GEOM[aid](im), e.real, e.fmt.write, saveimg.same_format_opts(src, e.fmt.write),
-                             self.s.get('files.keep_meta'), same_file=True)
-                doc.close()
-            except Exception as ex:   # noqa: BLE001
+                self._turn_file(e, aid)
+            except Exception as ex:   # noqa: BLE001 – vadný soubor nezastaví ostatní
                 errors.append(f'{e.name}: {ex}')
         rec.commit()
+        others += pdfs
         for e in jpegs + others:
             self.viewer.decoder.invalidate(e.vpath)
         self.status_msg(f'{GEOM_LABEL[aid]}: {len(jpegs) + len(others) - len(errors)} souborů'
@@ -106,6 +105,23 @@ class ImageActions:
         if errors:
             QMessageBox.warning(self, 'Otočit', '\n'.join(errors[:20]))
         self.refresh(quiet=True)
+
+    def _turn_file(self, e, aid):
+        """Otočí soubor na disku celý: všechny strany PDF a TIFF, všechny snímky animace, všechny velikosti ikony."""
+        keep = self.s.get('files.keep_meta')
+        if multiframe.is_pdf(e):
+            multiframe.rotate_pdf(e.real, multiframe.TURN[aid])
+            return
+        if multiframe.count(e.real)[0] > 1:
+            multiframe.transform(e.real, GEOM[aid], keep_meta=keep)
+            return
+        doc = imageio.open_doc(e)
+        try:
+            im = GEOM[aid](imageio.render(doc, 0, exif_rotate=True))
+            opts = saveimg.same_format_opts(doc._pil, e.fmt.write)
+        finally:
+            doc.close()
+        saveimg.save(im, e.real, e.fmt.write, opts, keep, same_file=True)
 
     def act_crop(self):
         if not self._ensure_viewer():
@@ -196,10 +212,14 @@ class ImageActions:
         folder = self.cwd if self.cwd and vfs.split_vpath(self.cwd)[1] is None else os.path.expanduser('~')
         if e is not None and e.inner is None:
             folder = os.path.dirname(e.real)
-        d = SaveAsDialog(self, im, e, folder, self.s, strip=self.qa['strip_meta'].isChecked())
+        pages, animated = self._page_count(e)
+        d = SaveAsDialog(self, im, e, folder, self.s, self.qa['strip_meta'].isChecked(), pages, animated)
         if not d.exec():
             return
         path, writer, opts, keep = d.values()
+        if d.whole():
+            self._save_all_pages(e, path, writer, opts, keep)
+            return
         try:
             with self.rec('Uložit jako') as rec:
                 rec.will_write(path)
@@ -213,6 +233,36 @@ class ImageActions:
             self.viewer.discard_edits()
         if os.path.normcase(os.path.dirname(path)) == os.path.normcase(self.cwd or ''):
             self.refresh(quiet=True)
+
+    def _page_count(self, e):
+        """(počet stran, je to animace) souboru; otevřený v prohlížeči se znovu nečte."""
+        r = self.viewer.result
+        if self.mode == 'viewer' and r is not None and r.doc is not None:
+            return r.doc.pages, r.doc.animated
+        try:
+            doc = imageio.open_doc(e)
+            doc.close()
+            return doc.pages, doc.animated
+        except imageio.LoadError:
+            return 1, False
+
+    def _save_all_pages(self, e, path, writer, opts, keep):
+        """Uložit jako se všemi stranami: strana upravená v prohlížeči jde s úpravou, ostatní ze souboru."""
+        edited = {self.viewer.page: self.viewer.cur} if self.mode == 'viewer' and self.viewer.modified else {}
+        job = batch.BatchJob([e], os.path.dirname(path), writer, opts, os.path.splitext(os.path.basename(path))[0], None,
+                             keep, self.s.get('view.exif_rotate'),
+                             'overwrite' if writer in saveimg.MULTIPAGE else 'rename', edited=edited)
+        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+        try:
+            with self.rec('Uložit jako') as rec:
+                out, errors = batch.run(job, None, rec)
+        finally:
+            QApplication.restoreOverrideCursor()
+        if errors:
+            QMessageBox.warning(self, 'Uložit jako', '\n'.join(errors))
+        elif out:
+            self.status_msg(f'Uloženo: {os.path.basename(out[0])}' + (f' až {os.path.basename(out[-1])}' if len(out) > 1 else ''))
+        self.refresh(quiet=True)
 
     def _after_save(self, path):
         self.viewer.decoder.invalidate()

@@ -20,7 +20,7 @@ import hashlib
 import os
 import uuid
 
-from . import activity
+from . import activity, safeio
 
 FOLDER = '_PicsViewer'
 SUB = 'PracovniPoznamky'
@@ -168,10 +168,7 @@ def _write(n, rec=None):
     os.makedirs(os.path.dirname(n.path), exist_ok=True)
     if rec is not None:
         rec.will_write(n.path)
-    tmp = n.path + '.tmp'
-    with open(tmp, 'w', encoding='utf-8', newline='\r\n') as fh:
-        fh.write(n.dump())
-    os.replace(tmp, n.path)
+    safeio.write_bytes(n.path, n.dump().replace('\n', '\r\n').encode('utf-8'))
     _cache.pop(os.path.dirname(n.path), None)
 
 

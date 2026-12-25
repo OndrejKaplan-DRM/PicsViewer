@@ -1,5 +1,25 @@
 # Změny
 
+## 1.5.1 (2026-12-25)
+
+Nic omylem nepřepsat ani nesmazat. Opravy k prověrce z 24. 12. (15 nálezů) a k jednomu dalšímu, na který se přišlo při opravě.
+
+- **Dávka** nikdy nepřepíše soubor, který sama vyrobila, ani zdroj, který má teprve zpracovat. Přejmenování do řady
+  (02 → 03 → 04) proběhne ve správném pořadí a kruh se rozetne dočasným jménem. Vedlejší `.xmp` a poznámka jdou se
+  souborem, celou dávku vrátí Ctrl+Z.
+- **Soubory s více stranami:** dávka a „Uložit jako“ převedou všechny strany PDF, TIFF a dokumentů (dřív bez varování jen
+  první). Otočení v seznamu otočí celý TIFF, PDF, animaci i všechny velikosti ikony.
+- **PDF:** uložení otočené strany dřív vyrobilo PDF s jedinou překreslenou stranou. Teď se jen změní údaj o natočení:
+  ostatní strany i text zůstanou. Úprava obrazu se do PDF nezapisuje, nabídne se uložení strany jako obrázku.
+- **Animace:** upravený snímek nepřepíše celou animaci, uloží se zvlášť.
+- **Disk bez Koše** (flashka, karta, síť): Windows by tam mazaly natrvalo. Program soubory přesune do své zálohy a Ctrl+Z
+  je vrátí. Trvalé smazání se vždy ptá a výchozí odpověď je Ne.
+- **Kopírování a přesun:** složka se do stejnojmenné sloučí soubor po souboru a jde to vrátit; při zrušení se ukáže, co se
+  stihlo; „Použít pro všechny“ platí zvlášť pro složky a zvlášť pro soubory a u obou souborů je velikost a čas.
+- **Archivy:** jméno souboru mířící mimo cílovou složku (`..`, `C:`) se nerozbalí.
+- Zápisy souborů se dokončují až na disku a cíl se vymění naráz; když soubor na chvíli drží antivirus, zkusí se to znovu.
+- Vypnutá záloha změn, neuložený obrázek ze schránky, strana kontaktního archu a ztracený EXIF se teď ohlásí.
+
 ## 1.5.0 – 2026-12-25
 
 - **Přečíst text (OCR)** (Ctrl+Shift+T; Nástroje): čte sourozenec OCR-boy, PicsViewer ukazuje, co se právě děje – šedé

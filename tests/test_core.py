@@ -254,7 +254,7 @@ def test_fileops(tmp_path):
     assert not (src / 'x.jpg').exists()
     new = fileops.rename(vfs.entry_for(str(dst / 'x.jpg')), 'y.jpg')
     assert os.path.basename(new) == 'y.jpg'
-    d, errs = fileops.delete([vfs.entry_for(new)], recycle=False)
+    d, errs = fileops.delete([vfs.entry_for(new)], how='natrvalo')
     assert d and not errs and not os.path.exists(new)
     fileops.new_folder(str(tmp_path), 'Nová')
     assert (tmp_path / 'Nová').is_dir()

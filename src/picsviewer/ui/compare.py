@@ -157,22 +157,21 @@ class CompareDialog(QDialog):
         return (max(pxs) if len(set(pxs)) > 1 else -1), (max(sizes) if len(set(sizes)) > 1 else -1)
 
     def trash(self, pane):
-        from ..core import fileops
+        from . import deleting
         mw = self.parent()
-        if QMessageBox.question(self, 'Do Koše', f'Přesunout „{pane.entry.name}“ do Koše?') \
-                != QMessageBox.StandardButton.Yes:
+        res = deleting.run(mw, [pane.entry], parent=self)
+        if res is None:
             return
-        with mw.rec('Smazání do Koše') as rec:
-            done, errors = fileops.delete([pane.entry], True, rec)
+        _done, errors, text = res
         if errors:
-            QMessageBox.warning(self, 'Do Koše', '\n'.join(errors))
+            QMessageBox.warning(self, 'Smazat', '\n'.join(errors))
             return
         mw.viewer.decoder.invalidate()
         mw.refresh(quiet=True)
         self.panes.remove(pane)
         pane.setParent(None)
         pane.deleteLater()
-        mw.status_msg(f'Smazáno do Koše: {pane.entry.name} (Ctrl+Z obnoví)')
+        mw.status_msg(text)
         if len(self.panes) < 2:
             self.accept()
 

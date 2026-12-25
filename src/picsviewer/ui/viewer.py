@@ -8,7 +8,7 @@ import os
 from PySide6.QtCore import QTimer, Signal
 from PySide6.QtWidgets import QLabel, QVBoxLayout, QWidget
 
-from ..core import activity, imageio, jpegexif, meta, saveimg, versions, vfs
+from ..core import activity, imageio, jpegexif, meta, multiframe, safeio, saveimg, versions, vfs
 from .decoder import DecodeService
 from .imageview import ImageView
 from .thumbloader import pil_to_qimage
@@ -382,8 +382,16 @@ class ViewerPane(QWidget):
         if e.inner or not e.fmt or not e.fmt.writable:
             self.action.emit('save_as')
             return None
+        if multiframe.is_pdf(e) and not multiframe.only_rotated(self.geom_ops, self.pixel_edit):
+            self.action.emit('status:Do PDF jde zapsat jen otočení strany; upravenou stranu uložte jako obrázek')
+            self.action.emit('save_as')
+            return None
         if overwrite is None:
             overwrite = self.settings.get('files.save_mode') == 'overwrite'
+        asked, frames = overwrite, 1
+        if self.pixel_edit:                        # snímek animace nesmí přepsat celou animaci
+            frames, fmt = multiframe.count(e.real)
+            overwrite = overwrite and (frames < 2 or fmt in ('TIFF', 'ICO'))
         target = e.real if overwrite else versions.next_path(e.real)
         steps = ', '.join(h.label for h in self.hist[1:self.hpos + 1])[:80]
         rec = self.journal.record('Uložení úprav' if overwrite else 'Nová verze') if self.journal else None
@@ -391,24 +399,7 @@ class ViewerPane(QWidget):
             if rec:
                 rec.quiet = True
                 rec.will_write(target)
-            if self.lossless_jpeg_possible():
-                with open(e.real, 'rb') as fh:
-                    data = fh.read()
-                cur = imageio.exif_orientation(self.result.doc._pil) if self.result.doc and self.result.doc._pil else 1
-                new = jpegexif.compose_ops(cur, self.geom_ops)
-                out = jpegexif.set_orientation_bytes(data, new)
-                with open(target + '.pvtmp', 'wb') as fh:
-                    fh.write(out)
-                os.replace(target + '.pvtmp', target)
-                how = 'bezztrátově (EXIF)'
-            else:
-                src = self.result.doc._pil if self.result.doc is not None else None
-                opts = saveimg.same_format_opts(src, e.fmt.write) if src is not None else saveimg.default_opts(e.fmt.write)
-                if not overwrite and self.settings.get('files.keep_meta'):
-                    self._fresh_xmp(e.real)
-                saveimg.save(self.cur, target, e.fmt.write, opts, self.settings.get('files.keep_meta'),
-                             pixels_oriented=self.settings.get('view.exif_rotate'), same_file=overwrite)
-                how = f'{e.fmt.name}' + (f', kvalita {opts["quality"]}' if 'quality' in opts else '')
+            how = self._write(e, target, overwrite)
         except Exception as ex:   # noqa: BLE001 – chyba kodéru i disku se ukáže uživateli
             if rec:
                 rec.commit()
@@ -424,10 +415,37 @@ class ViewerPane(QWidget):
         self.discard_edits()
         self.action.emit(f'saved:{target}')
         if overwrite:
-            self.action.emit(f'status:Uloženo {how}: {e.name} – Ctrl+Z vrátí soubor do stavu před uložením')
+            self.action.emit(f'status:Uloženo {how}: {e.name}'
+                             + (' – Ctrl+Z vrátí soubor do stavu před uložením' if self.journal else ''))
+        elif asked:
+            self.action.emit(f'status:{e.name} má {frames} snímků a přepsáním by se ztratily: upravený snímek je uložený '
+                             f'zvlášť jako {os.path.basename(target)}')
         else:
             self.action.emit(f'status:Uloženo jako {os.path.basename(target)} ({how}); originál {e.name} beze změny')
         return target
+
+    def _write(self, e, target, overwrite):
+        """Zapíše úpravy do `target` a vrátí popis, jak se ukládalo."""
+        keep, oriented = self.settings.get('files.keep_meta'), self.settings.get('view.exif_rotate')
+        if self.lossless_jpeg_possible():
+            with open(e.real, 'rb') as fh:
+                data = fh.read()
+            cur = imageio.exif_orientation(self.result.doc._pil) if self.result.doc and self.result.doc._pil else 1
+            safeio.write_bytes(target, jpegexif.set_orientation_bytes(data, jpegexif.compose_ops(cur, self.geom_ops)))
+            return 'bezztrátově (EXIF)'
+        try:
+            how = multiframe.save_edit(e, target, self.cur, self.page, self.geom_ops, self.pixel_edit, keep, oriented)
+            if how:
+                return f'{e.fmt.name}, {how}'
+        except multiframe.NotPossible:
+            if overwrite:
+                raise
+        src = self.result.doc._pil if self.result.doc is not None else None
+        opts = saveimg.same_format_opts(src, e.fmt.write) if src is not None else saveimg.default_opts(e.fmt.write)
+        if not overwrite and keep:
+            self._fresh_xmp(e.real)
+        saveimg.save(self.cur, target, e.fmt.write, opts, keep, pixels_oriented=oriented, same_file=overwrite)
+        return f'{e.fmt.name}' + (f', kvalita {opts["quality"]}' if 'quality' in opts else '')
 
     def before_after(self):
         """Klávesa O: porovnat PŘED / PO. PŘED = stav před úpravami, jinak originál otevřené verze Foto_vRR.I."""
@@ -469,13 +487,6 @@ class ViewerPane(QWidget):
                 self.cur.info['xmp'] = fresh[0]
         except (OSError, ValueError):
             pass
-
-    def reload(self):
-        e = self.current_entry()
-        if e is not None:
-            self.decoder.invalidate(e.vpath)
-            self.result = None
-            self.open_index(self.index, self.page, force=True)
 
     # ---------- stav ----------
     def _emit_status(self):

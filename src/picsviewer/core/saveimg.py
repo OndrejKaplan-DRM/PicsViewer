@@ -5,10 +5,11 @@ nebo odstranění metadat a vynulování EXIF Orientation, když už jsou pixely
 """
 import io
 import os
+from contextlib import contextmanager
 
 from PIL import Image
 
-from . import formatdb, ops
+from . import activity, formatdb, ops, safeio
 from .imageio import ensure_plugins
 
 MODES = {   # zapisovač -> povolené režimy (první = preferovaný cíl převodu)
@@ -22,6 +23,7 @@ MODES = {   # zapisovač -> povolené režimy (první = preferovaný cíl převo
 }
 EXIF_OK = {'JPEG', 'PNG', 'WEBP', 'TIFF', 'HEIF', 'AVIF', 'JXL'}
 ICC_OK = {'JPEG', 'PNG', 'WEBP', 'TIFF', 'HEIF', 'AVIF', 'JXL', 'JPEG2000', 'PDF'}
+MULTIPAGE = {'TIFF', 'PDF'}        # do jednoho souboru jde víc stran
 
 
 def convert_for(im: Image.Image, writer: str) -> Image.Image:
@@ -105,8 +107,8 @@ def prepare(im: Image.Image, writer: str, keep_meta=True, pixels_oriented=True):
                     if pixels_oriented and ex.get(0x0112, 1) != 1:
                         ex[0x0112] = 1
                     extra['exif'] = ex.tobytes()
-            except Exception:   # noqa: BLE001
-                pass
+            except Exception as err:   # noqa: BLE001 – vadný EXIF nesmí zabránit uložení, ale nesmí zmizet potichu
+                activity.get().log('varovani', f'Metadata EXIF se do nového souboru nepodařilo přenést: {err}')
         xmp = im.info.get('xmp') or im.info.get('XML:com.adobe.xmp')   # hodnocení a štítky (XMP) zůstanou
         if xmp:
             xb = xmp if isinstance(xmp, bytes) else str(xmp).encode('utf-8')
@@ -136,8 +138,8 @@ def encode(im: Image.Image, writer: str, opts=None, keep_meta=True, pixels_orien
 
 
 def save(im: Image.Image, path: str, writer: str | None = None, opts=None, keep_meta=True,
-         pixels_oriented=True, same_file=False) -> int:
-    """Uloží atomicky (dočasný soubor + přejmenování). Vrátí velikost v bajtech.
+         pixels_oriented=True, same_file=False, durable=True) -> int:
+    """Uloží naráz (dočasný soubor + výměna cíle). Vrátí velikost v bajtech.
 
     same_file: přepisuje se původní soubor – XMP (hodnocení, štítky) se vezme čerstvě z disku, ne z načtení.
     """
@@ -154,12 +156,42 @@ def save(im: Image.Image, path: str, writer: str | None = None, opts=None, keep_
                 im.info['xmp'] = fresh[0]
         except (OSError, ValueError):
             pass
-    data = encode(im, writer, opts, keep_meta, pixels_oriented)
-    tmp = path + '.pvtmp'
-    with open(tmp, 'wb') as fh:
-        fh.write(data)
-    os.replace(tmp, path)
-    return len(data)
+    return safeio.write_bytes(path, encode(im, writer, opts, keep_meta, pixels_oriented), durable or os.path.exists(path))
+
+
+@contextmanager
+def tiff_pages(target):
+    """Zapisovač vícestránkového TIFF: po každé straně volat newFrame().
+
+    Pillow ho po zavření neoznačí za zavřený a při úklidu paměti by hlásil chybu, proto to druhé zavření.
+    """
+    from PIL import TiffImagePlugin
+    tf = TiffImagePlugin.AppendingTiffWriter(target, True)
+    try:
+        with tf:
+            yield tf
+    finally:
+        io.BytesIO.close(tf)
+
+
+def save_pages(images, path, writer, opts=None, keep_meta=True) -> int:
+    """Víc stran do jednoho TIFF nebo PDF. `images` smí být generátor: v paměti je vždy jen jedna strana."""
+    ensure_plugins()
+    params = build_params(writer, opts)
+    with safeio.writing(path) as tmp:
+        if writer == 'TIFF':
+            with tiff_pages(tmp) as tf:
+                for im in images:
+                    page, extra = prepare(im, writer, keep_meta)
+                    page.save(tf, writer, **params, **extra)
+                    tf.newFrame()
+        elif writer == 'PDF':
+            for i, im in enumerate(images):
+                page, extra = prepare(im, writer, keep_meta)
+                page.save(tmp, writer, append=i > 0, **params, **extra)
+        else:
+            raise ValueError(f'Do formátu {writer} nejde uložit víc stran.')
+        return os.path.getsize(tmp)
 
 
 def default_opts(writer: str) -> dict:

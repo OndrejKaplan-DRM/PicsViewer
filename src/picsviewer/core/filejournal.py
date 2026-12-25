@@ -18,7 +18,7 @@ import time
 import uuid
 from dataclasses import asdict, dataclass, field
 
-from . import activity, trash
+from . import activity, safeio, trash
 
 MAX_ENTRIES = 100
 
@@ -85,8 +85,14 @@ class Recorder:
         return os.path.join(self.dir, f'{len(self.e.items)}_{os.path.basename(path.rstrip("/\\")) or "x"}')
 
     def will_write(self, path):
-        """Soubor se bude přepisovat nebo nově vytvářet: záloha dosavadní verze (pokud existuje)."""
-        if any(i.op == 'swap' and os.path.normcase(i.path) == os.path.normcase(path) for i in self.e.items):
+        """Soubor se bude přepisovat nebo nově vytvářet: záloha dosavadní verze (pokud existuje).
+
+        Druhá záloha téže cesty se vynechá, jen když na ní od první leží vlastní zápis této akce. Když se tam mezitím
+        něco přesunulo (dávkové přejmenování), je to cizí obsah a zálohuje se znovu.
+        """
+        k = os.path.normcase(path)
+        last = next((i for i in reversed(self.e.items) if k in (os.path.normcase(i.path), os.path.normcase(i.src))), None)
+        if last is not None and last.op == 'swap':
             return
         if os.path.isdir(path):
             self.skipped += 1      # slučování do existující složky se nevrací
@@ -112,7 +118,15 @@ class Recorder:
     def trashed(self, path):
         self.e.items.append(Item('trash', path))
 
+    def remove(self, path):
+        """Smaže soubor nebo složku přesunem do zálohy (disky bez Koše). Vrácení ji přesune zpět."""
+        it = Item('swap', path, backup=self._slot(path))
+        shutil.move(path, it.backup)
+        self.e.items.append(it)
+
     def commit(self):
+        self.e.items = [i for i in self.e.items                       # zápis, který vůbec nezačal, není změna
+                        if i.op != 'swap' or os.path.lexists(i.path) or os.path.lexists(i.backup)]
         if self.skipped:
             self.e.note = f'{self.skipped} sloučených složek nejde vrátit'
         return self.j._commit(self.e, self.quiet)
@@ -152,13 +166,10 @@ class FileJournal:
             self.entries = []
 
     def _save(self):
-        tmp = self._index + '.tmp'
         try:
-            with open(tmp, 'w', encoding='utf-8') as fh:
-                json.dump([asdict(e) for e in self.entries], fh, ensure_ascii=False)
-            os.replace(tmp, self._index)
-        except OSError:
-            pass               # deník je pomocník; jeho chyba nesmí zastavit práci se soubory
+            safeio.write_bytes(self._index, json.dumps([asdict(e) for e in self.entries], ensure_ascii=False).encode())
+        except OSError as ex:      # chyba deníku nesmí zastavit práci se soubory, ale uživatel o ní má vědět
+            activity.get().log('chyba', f'Deník změn se nepodařilo zapsat, po restartu nepůjde vrátit: {ex}', self._index)
 
     def _changed(self):
         self._save()

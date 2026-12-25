@@ -204,12 +204,5 @@ class ThumbCache:
             except sqlite3.Error:
                 pass
 
-    def size_bytes(self):
-        try:
-            return os.path.getsize(self.path)
-        except OSError:
-            return 0
-
-
 def _xmp_json(tags):
     return None if tags is None else json.dumps([tags[0], tags[1], list(tags[2])], ensure_ascii=False)

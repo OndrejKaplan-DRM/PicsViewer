@@ -6,7 +6,7 @@ from PIL import Image
 
 from conftest import pump
 from picsviewer.core import fileops, filejournal, vfs, xmpmeta
-from test_ui import key, win  # noqa: F401 – fixture okna
+from test_ui import key
 
 FOREIGN = ('<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">'
            '<rdf:Description xmlns:photoshop="http://ns.adobe.com/photoshop/1.0/" photoshop:Credit="Jan Novák" '
@@ -95,7 +95,7 @@ def test_sidecar_follows_rename_move_delete(tmp_path):
     shutil.copy(t2, str(d / 'h.cr2'))                       # dvojče RAW + TIFF: sdílený .xmp zůstane
     assert xmpmeta.companions(t2) == []
     os.remove(str(d / 'h.cr2'))
-    fileops.delete([vfs.entry_for(t2)], recycle=False)
+    fileops.delete([vfs.entry_for(t2)], how='natrvalo')
     assert not os.path.exists(str(d / 'h.xmp'))
 
 
@@ -108,7 +108,7 @@ def test_filter_logic():
     assert tag_match((0, '', ()), 'r0', []) and tag_match((0, '', ()), 'l-', [])
 
 
-def test_ui_rate_label_tags_filter_undo(qapp, win, samples_dir, tmp_path):   # noqa: F811
+def test_ui_rate_label_tags_filter_undo(qapp, win, samples_dir, tmp_path):
     from PySide6.QtCore import Qt
     d = tmp_path / 'hodnoceni'
     d.mkdir()

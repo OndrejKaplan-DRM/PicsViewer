@@ -69,9 +69,11 @@ class ToolActions:
             self.status_msg('Uložit přes originál: nejdřív upravte obrázek v prohlížeči.')
             return
         e = self.viewer.current_entry()
-        if QMessageBox.question(self, 'Uložit přes originál',
-                                f'Přepsat soubor „{e.name}“ upravenou verzí?\n\nPůvodní podoba se uloží do zálohy '
-                                '(BackUp) a Ctrl+Z ji vrátí.') != QMessageBox.StandardButton.Yes:
+        yes, no = QMessageBox.StandardButton.Yes, QMessageBox.StandardButton.No
+        back = ('Původní podoba se uloží do zálohy (BackUp) a Ctrl+Z ji vrátí.' if self.journal else
+                'POZOR: záloha změn je vypnutá (Nastavení → Soubory), původní podoba se ztratí.')
+        if QMessageBox.question(self, 'Uložit přes originál', f'Přepsat soubor „{e.name}“ upravenou verzí?\n\n{back}',
+                                yes | no, yes if self.journal else no) != yes:
             return
         self.viewer.save(overwrite=True)
 

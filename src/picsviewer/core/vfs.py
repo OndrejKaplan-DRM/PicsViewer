@@ -31,10 +31,6 @@ class Entry:
     attrs: int = 0
 
     @property
-    def is_dir_like(self):
-        return self.kind in ('parent', 'dir', 'archive')
-
-    @property
     def in_archive(self):
         return self.inner is not None
 
@@ -96,6 +92,12 @@ def parent_of(vpath: str) -> str | None:
 
 
 # ---------- archivy ----------
+def safe_member(name: str) -> bool:
+    """Jméno v archivu, které po rozbalení zůstane uvnitř cílové složky."""
+    return bool(name) and not name.startswith(('/', '\\')) and '..' not in re.split(r'[\\/]', name) \
+        and (':' not in name or not _WIN) and not re.match(r'[A-Za-z]:', name)
+
+
 class _Archive:
     """Otevřený archiv: seznam členů a čtení dat (s malou cache)."""
 
@@ -115,6 +117,8 @@ class _Archive:
             self._open_rar()
         else:
             self._open_tar()
+        for name in [n for n in self.members if not safe_member(n)]:
+            del self.members[name]                 # „../“ a „C:“ míří mimo archiv; takové jméno je chyba nebo útok
 
     def _open_zip(self):
         self.kind = 'zip'
@@ -342,7 +346,3 @@ def _drives():
         return ['/']
     import string
     return [f'{d}:\\' for d in string.ascii_uppercase if os.path.exists(f'{d}:\\')]
-
-
-def drives():
-    return list(_drives())

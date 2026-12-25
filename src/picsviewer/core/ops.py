@@ -56,6 +56,17 @@ def flip_v(im):
     return _keep(im, im.transpose(Image.Transpose.FLIP_TOP_BOTTOM))
 
 
+GEOM = {'rotate_left': rotate_left, 'rotate_right': rotate_right, 'rotate_180': rotate_180,
+        'flip_h': flip_h, 'flip_v': flip_v}
+
+
+def geometry(im, names):
+    """Otočení a překlopení podle seznamu jmen z GEOM, popořadě."""
+    for n in names:
+        im = GEOM[n](im)
+    return im
+
+
 def rotate_any(im, angle, fill=(255, 255, 255)):
     if im.mode in ('RGBA', 'LA'):
         fill = None

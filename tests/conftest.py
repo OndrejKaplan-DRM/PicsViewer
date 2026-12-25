@@ -67,6 +67,7 @@ def win(qapp, samples_dir, tmp_path):
     w.show()
     pump(qapp, 0.4)
     yield w
+    w.viewer.discard_edits()
     w.close()
     pump(qapp, 0.1)
     activity.install(None)

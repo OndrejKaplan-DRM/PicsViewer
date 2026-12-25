@@ -4,10 +4,11 @@ Nejdřív se zkusí přepsat hodnotu přímo v bajtech (ostatní metadata včetn
 beze změny); když značka chybí, segment APP1 se vytvoří nebo přepíše přes Pillow.
 """
 import io
-import os
 import struct
 
 from PIL import Image
+
+from . import safeio
 
 # matice zobrazení pro hodnoty Orientation 1–8 (y dolů)
 _M = {1: (1, 0, 0, 1), 2: (-1, 0, 0, 1), 3: (-1, 0, 0, -1), 4: (1, 0, 0, -1),
@@ -114,10 +115,7 @@ def apply_op_to_file(path: str, op: str) -> int:
         pass
     new = compose(cur if cur in _M else 1, op)
     out = set_orientation_bytes(data, new)
-    tmp = path + '.pvtmp'
-    with open(tmp, 'wb') as fh:
-        fh.write(out)
-    os.replace(tmp, path)
+    safeio.write_bytes(path, out)
     return new
 
 

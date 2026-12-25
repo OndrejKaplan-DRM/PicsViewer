@@ -13,6 +13,8 @@ import os
 import numpy as np
 from PIL import Image
 
+from . import safeio
+
 SILY = {'nic': None, 'jemne': (0.3, 0.35, 0), 'stredne': (0.6, 0.6, 3), 'vyrazne': (1.0, 0.85, 5)}
 SILY_CZ = {'nic': 'jen narovnat a oříznout', 'jemne': 'jemně', 'stredne': 'středně', 'vyrazne': 'výrazně'}
 
@@ -133,9 +135,11 @@ def save(pil, path, fmt='png', src=None):
         if src.info.get('icc_profile'):
             kw['icc_profile'] = src.info['icc_profile']
     if fmt == 'jpeg':
-        pil.convert('RGB').save(path, 'JPEG', quality=95, subsampling=0, **kw)
+        pil, kw = pil.convert('RGB'), {'format': 'JPEG', 'quality': 95, 'subsampling': 0, **kw}
     elif fmt == 'tiff':
-        pil.save(path, 'TIFF', compression='tiff_lzw', **kw)
+        kw = {'format': 'TIFF', 'compression': 'tiff_lzw', **kw}
     else:
-        pil.save(path, 'PNG', **kw)
+        kw = {'format': 'PNG', **kw}
+    with safeio.writing(path) as tmp:
+        pil.save(tmp, **kw)
     return path

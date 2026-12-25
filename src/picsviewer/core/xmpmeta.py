@@ -13,6 +13,8 @@ import xml.etree.ElementTree as ET
 import zlib
 from dataclasses import dataclass, field
 
+from . import safeio
+
 RDF = 'http://www.w3.org/1999/02/22-rdf-syntax-ns#'
 NS = {'x': 'adobe:ns:meta/', 'rdf': RDF, 'xmp': 'http://ns.adobe.com/xap/1.0/', 'dc': 'http://purl.org/dc/elements/1.1/',
       'MicrosoftPhoto': 'http://ns.microsoft.com/photo/1.0/'}
@@ -384,10 +386,7 @@ def write(path, rating=None, label=None, keywords=None, mode='embed', keep_mtime
     packet = build_packet(old, rating, label, keywords)
     if rec is not None:
         rec.will_write(dest)
-    tmp = dest + '.pvtmp'
-    with open(tmp, 'wb') as fh:
-        fh.write(packet)
-    os.replace(tmp, dest)
+    safeio.write_bytes(dest, packet)
     return dest
 
 
@@ -412,10 +411,7 @@ def write_embedded(path, rating, label, keywords, keep_mtime=True):
         if rating is not None:
             new = jpeg_patch_exif_rating(new, int(rating))
     st = os.stat(path)
-    tmp = path + '.pvtmp'
-    with open(tmp, 'wb') as fh:
-        fh.write(new)
-    os.replace(tmp, path)
+    safeio.write_bytes(path, new)
     if keep_mtime:
         os.utime(path, ns=(st.st_atime_ns, st.st_mtime_ns))
     return path

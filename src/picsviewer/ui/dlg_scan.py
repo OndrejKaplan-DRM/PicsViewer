@@ -317,14 +317,11 @@ class DupesDialog(_ScanBase):
         self.parent().refresh(quiet=True)
 
     def trash_marked(self):
-        from ..core import fileops
+        from . import deleting
 
         def fn(ents):
-            with self.parent().rec('Smazání duplicit do Koše') as rec:
-                return fileops.delete(ents, True, rec)
-        if QMessageBox.question(self, 'Do Koše', f'Přesunout {len(self.marked())} označených souborů do Koše?') \
-                == QMessageBox.StandardButton.Yes:
-            self._apply(fn, 'Do Koše')
+            return (deleting.run(self.parent(), ents, label='Smazání duplicit', parent=self) or ([], []))[:2]
+        self._apply(fn, 'Smazáno')
 
     def move_marked(self):
         from PySide6.QtWidgets import QFileDialog

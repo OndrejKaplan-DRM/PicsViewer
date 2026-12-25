@@ -10,22 +10,6 @@ from PySide6.QtWidgets import QApplication
 from conftest import pump
 
 
-@pytest.fixture()
-def win(qapp, samples_dir, tmp_path):
-    from picsviewer.paths import Paths
-    from picsviewer.settings import Settings
-    from picsviewer.ui.mainwin import MainWindow
-    paths = Paths(str(tmp_path / 'home'))
-    w = MainWindow(paths, Settings(paths.ini), start=samples_dir)
-    w.resize(1200, 800)
-    w.show()
-    pump(qapp, 0.4)
-    yield w
-    w.viewer.discard_edits()
-    w.close()
-    pump(qapp, 0.1)
-
-
 def key(widget, k, mods=Qt.KeyboardModifier.NoModifier, text=''):
     QApplication.sendEvent(widget, QKeyEvent(QKeyEvent.Type.KeyPress, k, mods, text))
     QApplication.sendEvent(widget, QKeyEvent(QKeyEvent.Type.KeyRelease, k, mods, text))
