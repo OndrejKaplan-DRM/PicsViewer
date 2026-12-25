@@ -1,13 +1,13 @@
 # Co PicsViewer zatím neumí nebo není ověřené
 
-Stav k 1.9.1 (2026-12-25). Poctivý seznam proti zadání z 13. a 24. 12.; co se udělá, se odsud smaže.
+Stav k 1.10.0 (2026-12-25). Poctivý seznam proti zadání z 13. a 24. 12.; co se udělá, se odsud smaže.
 
 ## Chybí celé
 
 | Co | Poznámka |
 |---|---|
 | Výkres: otevření DXF | zatím se do něj jen ukládá |
-| Zadní strana fotky a uložení ve 16 bitech v okně Staré fotky | zbytek etapy E2 |
+| Staré fotky: zadní strana s popiskem, datum a popis do fotky, uložení v 16 bitech | sken s 16 bity se otevře a uloží v 8 bitech na barvu |
 | Pořadí souborů stejné jako v okně Průzkumníka, dvojice RAW + JPEG, formát EXR | z rešerše stížností na prohlížeče |
 
 ## Umí jen zčásti
@@ -16,6 +16,8 @@ Stav k 1.9.1 (2026-12-25). Poctivý seznam proti zadání z 13. a 24. 12.; co se
   a tužka ležící na papíře nebo tmavý okraj bloku se převedou taky. U tištěných schémat a plánů se dočišťuje málo.
 - Výkres neví, co která značka znamená. Najít stejné umí jen podle vzoru, který mu uživatel ukáže.
 - Fotka zvlněné mapy: rohy vyjdou i o několik bodů vedle, protože papír není rovný. Sken je přesný na desetiny bodu.
+- Staré fotky: výřez sedí na okraj fotky v průměru na půl bodu, u asi 2 % stran na skládaných skenech je vedle o víc než 3 body
+  (z 1000). Stín fotky širší než 9 bodů z 1000 může zůstat na kraji výřezu. Obojí jde opravit rukou.
 - Přepis popisků přes OCR-boy: na šesti cvičných výkresech přečetl správně 71 ze 78, sám zapsal 65 a mezi nimi žádný špatně.
   Zbytek čeká na schválení. Nejslabší je rozmazaná fotka schématu, tam se schvaluje skoro všechno (značka Ω se plete s 0).
   Popisky psané rukou sám nezapisuje, jen navrhuje: na jedné skutečné fotce vyšel správně první návrh u 7 ze 14 a další 4
@@ -30,6 +32,7 @@ Stav k 1.9.1 (2026-12-25). Poctivý seznam proti zadání z 13. a 24. 12.; co se
   napodobenina.
 - Výkres na skutečném skenu z katastru nebo ze stavebního úřadu. Zkoušený je na cvičných výkresech a sedmi cizích fotkách
   ručních schémat; DXF otevřela knihovna ezdxf, AutoCAD ani LibreCAD k dispozici nejsou.
-- Staré fotky na skutečném skenu z alba (zkoušené jen na složeném obrázku).
-- RAW ze skutečného fotoaparátu, Ctrl+1…9 a Alt+0…9 na české klávesnici.
+- Staré fotky na skenech z domácího skeneru. Zkoušené jsou na 33 dvoustranách skutečného alba z roku 1901 (volná licence) a na 60
+  skládaných skenech.
+- RAW ze skutečného fotoaparátu.
 - Aktualizace přes starší verzi ve stejné složce.

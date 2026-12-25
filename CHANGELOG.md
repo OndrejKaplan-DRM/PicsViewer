@@ -1,5 +1,29 @@
 # Změny
 
+## 1.10.0 (2026-12-25)
+
+- **Staré fotky se najdou i na skutečných stránkách alba** (Nástroje → Digitalizace starých fotek, Ctrl+Shift+G): na kartonu se
+  strukturou, vedle popisků, nalepené těsně u sebe i nakřivo. Na 33 dvoustranách alba z roku 1901 našel program všech 112 fotek
+  a nic navíc; verze 1.9.1 na nich nenašla ani jednu.
+- **Rámečky jdou opravit rukou.** Na skenu jde táhnout za roh, stranu nebo celý rámeček, natočit ho, nakreslit nový (k okrajům fotky
+  se přichytí sám), přitáhnout ho k hraně, posunout o hranu dál nebo smazat. Všechno vrací Ctrl+Z. Výsledek je vidět hned, před
+  úpravou a po ní na jednom obrázku s posuvnou čárou.
+- **Kde si program není jistý, tam je rámeček žlutý.** F3 jde na další sporný, tlačítko V pořádku ho schválí. Hledání se ukazuje přímo
+  na skenu: které plochy program bere za fotku a které hrany si vybral.
+- **Celé album naráz:** další skeny se prohledávají na pozadí a zaškrtnuté fotky se uloží ze všech najednou jako jeden krok Zpět. Umí
+  i PDF a TIFF s více stranami. Opravené rámečky zůstanou po zavření okna, po pádu i po přejmenování nebo přesunu skenu. Opravená
+  fotka nahradí svou dřívější podobu, jen když ji mezitím nikdo nezměnil.
+- **Bílý okraj papíru** se na přání ořízne. Pozná se podle rovné vnitřní hrany, takže světlá obloha zůstane celá.
+- **Ukázka Staré fotky** (Nápověda → Ukázky): sedm tipů nad cvičnou stránkou alba.
+- **F1 v každém okně** (Výkres, Staré fotky, Čtení textu, Porovnání) ukáže jeho klávesy, stejně jako tlačítko s otazníkem. Najít
+  funkci (Ctrl+Shift+F) teď zná i to, co je schované v těchto oknech, a rovnou je otevře.
+- **Česká klávesnice:** Ctrl+1 až Ctrl+9 (oblíbené složky) a Ctrl+0 v oknech fungují bez Shiftu. Ctrl a klávesa + zvětšuje, dokud
+  není nastavená oblíbená složka 1.
+- **Skeny a snímky v odstínech šedi s 16 bity** se při úpravě, uložení ani předání jinému programu nezmění na bílou plochu.
+  TIFF s opačným pořadím bajtů (Mac, ImageJ) jde otevřít.
+- Opraveno: přechod do jiné složky nad otevřeným obrázkem (strom, cesta, Zpět v historii) nechal na obrazovce viset starý obrázek;
+  teď se ukáže seznam nové složky.
+
 ## 1.9.1 (2026-12-25)
 
 - **Příkaz stisknutý dřív, než se obrázek načte, se už neztratí.** Úprava, uložení, tisk, kopie do schránky, čtení textu i výkres
