@@ -191,7 +191,7 @@ def test_stitek_se_pridava_k_souboru_ne_k_seznamu(qapp, win, samples_dir, tmp_pa
     win.navigate(str(tmp_path))
     pump(qapp, 0.3)
     xmpmeta.write(a, rating=4, keywords=['Praha'])       # jiný program
-    win.browser.model.set_tags(a, (0, '', ()))           # seznam o tom neví
+    win.browser.model.set_thumb(a, None, {'tags': (0, '', ())})      # seznam o tom neví
     win._apply_tags([vfs.entry_for(a)], 'Štítky', keywords_fn=lambda old: old + ['Brno'])
     t = xmpmeta.read(a)
     assert (t.rating, t.keywords) == (4, ['Praha', 'Brno'])

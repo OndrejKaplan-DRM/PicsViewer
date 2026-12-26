@@ -235,8 +235,8 @@ def of(path, im=None):
 
 def read(im):
     """Popis a datum z otevřeného obrázku: XMP, EXIF, IPTC, komentář JPEG."""
-    x, ex = xmpmeta.about(_packet(im)), photoinfo.exif_of(im)
-    part = ex.get_ifd(photoinfo.EXIF_IFD)
+    ex = photoinfo.exif_of(im)                                    # první: v PNG mohou údaje ležet až za obrazem a teprve teď se načtou
+    x, part = xmpmeta.about(_packet(im)), ex.get_ifd(photoinfo.EXIF_IFD)
     exif = {tag: human(photoinfo.text(where.get(tag), tag)) for where, tag in ((ex, 0x010E), (ex, 0x9C9B), (ex, 0x9C9C), (part, photoinfo.USER_COMMENT))}
     title, comment = x.title or exif[0x9C9B], x.comment or exif[0x9C9C] or exif[photoinfo.USER_COMMENT]
     text = next(filter(None, (x.text, x.title, exif[0x010E], title, comment, *map(human, photoinfo.iptc(im).get(120, [])),

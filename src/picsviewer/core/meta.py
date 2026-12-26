@@ -298,20 +298,16 @@ def gps_rows(g):
 def about_rows(entry, im):
     """Popis fotky a její datum, když je známý jen den, měsíc nebo rok: (řádky, jestli datum v EXIF nahrazují)."""
     from . import popis
-    f = popis.read(im) if im is not None else popis.Found()
-    if not f.text and entry.kind == 'file' and not entry.inner:
-        side = popis.beside(entry.real)
-        f = popis.Found(side.text, f.sure, side.title, side.comment, f.moved)
-    day, date = photo_day(im) if f.sure else '', f.sure or fmt_taken(f.moved)
+    f = popis.of(entry.real, im) if entry.kind == 'file' and not entry.inner else popis.read(im) if im is not None else popis.Found()
+    day, date = whole_day(f.day) if f.sure else '', f.sure or fmt_taken(f.moved)
     if day and date != day:
         date += f' (den není známý, fotka se řadí jako {day})'
     return [(k, v) for k, v in (('Text', f.text), ('Název', f.title), ('Komentář', f.comment), ('Datum', date)) if v], bool(date)
 
 
-def photo_day(im):
-    """Den pořízení z EXIF bez nul navíc: „1. 7. 1974“."""
-    from . import imageio
-    t = imageio.exif_taken(im)[:10]
+def whole_day(taken):
+    """Den z okamžiku pořízení bez nul navíc: „1. 7. 1974“."""
+    t = taken[:10]
     return f'{int(t[8:10])}. {int(t[5:7])}. {t[:4]}' if t.replace(':', '').isdigit() and len(t) == 10 else ''
 
 

@@ -9,6 +9,7 @@ from PySide6.QtWidgets import (QApplication, QDialog, QDialogButtonBox, QHBoxLay
 
 from ..core import aidetect, imageio, meta
 from .panels import InfoPanel
+from .sidepanels import sections
 from .winsize import fit
 
 
@@ -93,19 +94,17 @@ class InfoDialog(QDialog):
         tabs = QTabWidget()
         self.panel = InfoPanel()
         self.panel.collapsed_sections = {'Všechny značky EXIF'}
-        pil_src = result.doc._pil if result is not None and result.doc is not None and result.doc.kind == 'image' else None
         shown = current if current is not None else (result.pil if result is not None else None)
         if result is None:
             try:
                 doc = imageio.open_doc(entry)
-                pil_src = doc._pil if doc.kind == 'image' else None
                 shown = imageio.render(doc, 0)
-                self.sections = meta.gather(entry, doc, pil_src, shown)
+                self.sections = meta.gather(entry, doc, doc._pil if doc.kind == 'image' else None, shown)
                 doc.detach()
             except imageio.LoadError as e:
                 self.sections = meta.gather(entry) + [('Chyba', [('Načtení', str(e))])]
         else:
-            self.sections = meta.gather(entry, result.doc, pil_src, shown)
+            self.sections = sections(entry, result, shown)
         self.panel.show_sections(self.sections)
         tabs.addTab(self.panel, 'Vlastnosti')
         if shown is not None:

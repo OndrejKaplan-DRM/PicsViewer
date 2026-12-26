@@ -204,9 +204,6 @@ class FileModel(QAbstractTableModel):
     def sort(self, column, order=Qt.SortOrder.AscendingOrder):
         self.resort(SORT_OF_COL[COLS[column][0]], order == Qt.SortOrder.DescendingOrder)
 
-    def set_tags(self, vpath, tags):
-        self.set_thumb(vpath, None, {'tags': tags})
-
     def flags(self, index):
         f = super().flags(index)
         if index.isValid() and self.entries[index.row()].kind != 'parent':

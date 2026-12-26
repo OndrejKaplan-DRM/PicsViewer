@@ -7,6 +7,7 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, 
                                QListWidgetItem, QMessageBox, QVBoxLayout)
 
 from ..core import xmpmeta
+from .thumbloader import said_inside, with_tags
 
 FILTERS = [('', 'Hodnocení: vše'), ('r1', '★ a víc'), ('r2', '★★ a víc'), ('r3', '★★★ a víc'), ('r4', '★★★★ a víc'),
            ('r5', '★★★★★'), ('r0', 'Bez hodnocení'), ('l*', 'S barvou'), ('l-', 'Bez barvy')] + \
@@ -176,7 +177,7 @@ class TagActions:
             self._update_side_panels()
 
     def _tags_reload(self, paths):
-        """Po zápisu nebo vrácení: nové hodnocení do modelu, cache miniatur a stavového řádku."""
+        """Po zápisu nebo vrácení: nové hodnocení, štítky a datum do seznamu, cache miniatur a stavového řádku."""
         m = self.browser.model
         by_real = {os.path.normcase(e.real): e for e in m.entries if e.kind == 'file' and not e.inner}
         for p in paths:
@@ -187,9 +188,10 @@ class TagActions:
                 st = os.stat(e.real)
             except OSError:
                 continue
-            self.cache.file_rewritten(e.vpath, st.st_mtime, st.st_size, xmpmeta.to_meta(xmpmeta.read_embedded(e.real)))
+            now = said_inside(e)
+            self.cache.file_rewritten(e.vpath, st.st_mtime, st.st_size, now['xmp'], now['taken'])
             self.loader.tags_written(e.vpath)
-            m.set_tags(e.vpath, xmpmeta.to_meta(xmpmeta.read(e.real)))
+            m.set_thumb(e.vpath, None, with_tags(e, now))
 
     def _viewer_tags_status(self):
         e = self.viewer.current_entry()

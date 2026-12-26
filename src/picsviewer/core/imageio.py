@@ -499,12 +499,24 @@ def exif_taken(im) -> str:
         return ''
 
 
-def probe(entry: vfs.Entry):
-    """Rychlé zjištění rozměrů bez dekódování (jen hlavička)."""
+def header(entry: vfs.Entry):
+    """Obrázek otevřený jen kvůli údajům. U PNG by na ně Pillow dekódoval celý obraz (sken A4 asi 0,3 s), proto z bloků souboru."""
     ensure_plugins()
+    im = Image.open(vfs.open_source(entry))
+    if im.format == 'PNG' and not entry.inner:
+        from .aidetect import read_blocks
+        b = read_blocks(entry.real)
+        im.info.setdefault('exif', b.exif[0] if b.exif else b'')
+        if b.xmp:
+            im.info.setdefault(photoinfo.XMP_TEXT, b.xmp[0].decode('utf-8', 'replace'))
+    return im
+
+
+def probe(entry: vfs.Entry):
+    """Rychlé zjištění rozměrů a data bez dekódování (jen hlavička)."""
     if entry.fmt and entry.fmt.read in ('pil', 'pilwin', 'pilgs'):
         try:
-            with Image.open(vfs.open_source(entry)) as im:
+            with header(entry) as im:
                 return {'w': im.width, 'h': im.height, 'mode': im.mode, 'taken': exif_taken(im)}
         except Exception:   # noqa: BLE001
             return {}

@@ -3,8 +3,21 @@ from PySide6.QtCore import QPoint
 from PySide6.QtWidgets import QMenu
 
 from .. import __version__
-from ..core import meta
+from ..core import imageio, meta, safeio
 from . import icons
+from .decoder import stamp_of
+
+
+def sections(e, r, shown):
+    """Údaje do panelu a karty Informace. Popis, datum nebo hodnocení zapsané až po načtení obrázku se přečtou ze souboru znovu."""
+    pil = r.doc._pil if r.doc is not None and r.doc.kind == 'image' else None
+    if pil is not None and not e.inner and r.stamp not in (None, stamp_of(e)):
+        try:
+            with safeio.reading(e.real), imageio.header(e) as now:
+                return meta.gather(e, r.doc, now, shown)
+        except (OSError, ValueError, SyntaxError):
+            pass
+    return meta.gather(e, r.doc, pil, shown)
 
 
 class SidePanels:
@@ -17,8 +30,8 @@ class SidePanels:
 
     def _thumb_ready(self, vpath, qimg, m, gen):
         if gen == self.loader.gen:
-            if m.get('mark', 0) != self.loader.tags_mark(vpath):      # čteno před zápisem štítků: v seznamu jsou novější
-                m = {k: v for k, v in m.items() if k not in ('tags', 'xmp')}
+            if m.get('mark', 0) != self.loader.tags_mark(vpath):      # čteno před zápisem štítků nebo data: v seznamu jsou novější
+                m = {k: v for k, v in m.items() if k not in ('tags', 'xmp', 'taken')}
             self.browser.set_thumb(vpath, qimg, {k: v for k, v in m.items() if k != 'mark'})
 
     def _update_side_panels(self):
@@ -53,8 +66,7 @@ class SidePanels:
         if self.d_preview.isVisible():
             self.preview.show_result(r)
         if self.d_info.isVisible():
-            pil_src = r.doc._pil if r.doc is not None and r.doc.kind == 'image' else None
-            self.info.show_sections(meta.gather(e, r.doc, pil_src, r.pil))
+            self.info.show_sections(sections(e, r, r.pil))
 
     def _viewer_current(self, e):
         self.setWindowTitle(f'{e.name} – PicsViewer {__version__}')
@@ -64,8 +76,7 @@ class SidePanels:
 
     def _viewer_loaded(self, r):
         if self.d_info.isVisible():
-            pil_src = r.doc._pil if r.doc is not None and r.doc.kind == 'image' else None
-            self.info.show_sections(meta.gather(r.entry, r.doc, pil_src, r.pil))
+            self.info.show_sections(sections(r.entry, r, r.pil))
 
     # ---------- stavový řádek ----------
     def status_msg(self, text, ms=4000):

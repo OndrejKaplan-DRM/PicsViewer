@@ -77,7 +77,7 @@ class ThumbLoader(QObject):
             self._cv.notify_all()
 
     def tags_written(self, vpath):
-        """Volá okno po zápisu hodnocení nebo štítků: miniatura, která se právě čte, nese údaje z doby před zápisem."""
+        """Volá okno po zápisu hodnocení, štítků nebo data: miniatura, která se právě čte, nese údaje z doby před zápisem."""
         with self._cv:
             self._marks[vpath] = self._marks.get(vpath, 0) + 1
 
@@ -109,9 +109,9 @@ class ThumbLoader(QObject):
                     img, meta = self._make(e, px)
                     while mark != self.tags_mark(e.vpath):        # mezitím se štítky přepsaly: do cache patří nové
                         mark = self.tags_mark(e.vpath)
-                        meta = {**meta, 'xmp': embedded_tags(e)}
+                        meta = {**meta, **said_inside(e)}
                         if self.cache:
-                            self.cache.set_xmp(e, px, meta['xmp'])
+                            self.cache.set_xmp(e, px, meta['xmp'], meta['taken'])
                         meta = with_tags(e, meta)
             except Exception:   # noqa: BLE001 – vadný soubor = ikona typu místo miniatury
                 img = None
@@ -159,12 +159,19 @@ def embedded_tags(e):
         return (0, '', ())
 
 
+def said_inside(e):
+    """Údaje ze souboru, které se mění zápisem hodnocení, štítků nebo data (miniatura zůstává)."""
+    return {'xmp': embedded_tags(e), 'taken': imageio.probe(e).get('taken', '')}
+
+
 def with_tags(e, meta):
-    """meta['tags'] = vedlejší .xmp (čte se vždy čerstvě, mění ho i jiné programy), jinak XMP ze souboru."""
+    """meta['tags'] a datum pořízení: vedlejší .xmp (čte se vždy čerstvě, mění ho i jiné programy), jinak údaje ze souboru."""
     m = dict(meta)
     side = '' if e.inner else xmpmeta.find_sidecar(e.real)
     if side:
+        from ..core import popis
         m['tags'] = xmpmeta.to_meta(xmpmeta.read_sidecar(side))
+        m['taken'] = popis.taken_beside(e.real) or m.get('taken')
     else:
         m['tags'] = m.get('xmp') or (0, '', ())
     return m

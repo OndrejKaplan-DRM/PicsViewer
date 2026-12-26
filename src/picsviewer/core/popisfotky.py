@@ -11,17 +11,18 @@ import re
 import struct
 from dataclasses import dataclass
 
-from PIL import Image
-
 from . import iim, imageio, inplace, photoinfo, popis, safeio, xmpmeta
 
 SAID = xmpmeta.SAID
 TEXT, TITLE, COMMENT = 'ifd0:270', 'ifd0:40091', 'ifd0:40092'       # popis EXIF, název a komentář z Průzkumníku
 VERSION, TAKEN, SCANNED = 'exif:36864', 'exif:36867', 'exif:36868'   # verze EXIF, kdy fotka vznikla, kdy se digitalizovala
 ZONE, FRACTION, USER = 'exif:36881', 'exif:37521', 'exif:37510'      # časové pásmo a zlomek vteřiny k datu, komentář fotoaparátu
+SHOT = ('exif:33434', 'exif:33437')                                # doba expozice a clona: zapisuje je foťák, skener ne
 COPY = '{http://ns.adobe.com/tiff/1.0/}ImageDescription'             # opis popisu EXIF v XMP
 IPTC, IPTC_TIFF, COMMENTS = 'iptc', f'ifd0:{photoinfo.IPTC}', 'comments'   # údaje starších programů: IPTC v JPEG a v TIFF, komentáře JPEG
-KEYS = (TEXT, TITLE, COMMENT, VERSION, TAKEN, SCANNED, ZONE, FRACTION, USER, COPY, IPTC, IPTC_TIFF, COMMENTS, *SAID.values())
+KEYS = (TEXT, TITLE, COMMENT, VERSION, TAKEN, SCANNED, ZONE, FRACTION, USER, *SHOT, COPY, IPTC, IPTC_TIFF, COMMENTS, *SAID.values())
+
+WHOLE = re.compile(r'\d{4}(:\d\d){2} \d\d(:\d\d){2}')               # okamžik v EXIF
 
 
 @dataclass(frozen=True)
@@ -41,9 +42,8 @@ def read(entry):
     """Popis a datum fotky v seznamu."""
     found = popis.Found()
     if entry.fmt is not None and entry.fmt.read in ('pil', 'pilwin', 'pilgs'):
-        imageio.ensure_plugins()
         try:
-            with safeio.reading(entry.real), Image.open(entry.real) as im:
+            with safeio.reading(entry.real), imageio.header(entry) as im:
                 found = popis.of(entry.real, im)
         except (OSError, ValueError, SyntaxError, struct.error):     # vadný obrázek: popis může mít aspoň vedle
             found = popis.of(entry.real)
@@ -173,12 +173,14 @@ def _texts(now, text, png):
 def _dates(now, day):
     out = dict.fromkeys((TAKEN, ZONE, FRACTION, SAID['created'], SAID['taken'])) | _older(now, iim.DAY, iim.HOUR)
     if day is None:
+        if any(now.get(k) for k in SHOT) and WHOLE.fullmatch(said(now, SCANNED)):
+            out[TAKEN] = _ascii(said(now, SCANNED))                  # smazané datum: platí zase to, které zapsal foťák
         return out
     old = said(now, TAKEN)
     out[TAKEN] = _ascii(day.exif)
     out[SAID['created']] = xmpmeta.phrased(SAID['created'], now.get(SAID['created']), day.iso)
     out[SAID['taken']] = xmpmeta.phrased(SAID['taken'], now.get(SAID['taken']), day.exif[:10].replace(':', '-') + 'T' + popis.NOON)
-    if not said(now, SCANNED) and re.fullmatch(r'\d{4}(:\d\d){2} \d\d(:\d\d){2}', old) and not popis.known(said(now, SAID['created']), old):
+    if not said(now, SCANNED) and WHOLE.fullmatch(old) and not popis.known(said(now, SAID['created']), old):
         out[SCANNED] = _ascii(old)                                   # okamžik z foťáku nebo ze skeneru se neztratí
     if not said(now, VERSION):
         out[VERSION] = [inplace.UNDEFINED, b'0232'.hex()]

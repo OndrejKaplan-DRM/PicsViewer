@@ -5,8 +5,9 @@
 None = v souboru není. Deníku Zpět tak stačí pole před zápisem a po něm.
 
 EXIF má stejnou stavbu jako TIFF. Nové seznamy značek se připíšou za dosavadní obsah a přepojí se odkaz na ně. Dosavadní bajty se
-nehýbou, takže platí i poznámky výrobce fotoaparátu, které v sobě mají odkazy na místa v bloku. Dřívější vlastní přípisek se pozná
-podle patičky a nahradí se, proto soubor opakovanými úpravami neroste; po vrácení na původní údaje zmizí celý.
+nehýbou, takže platí i poznámky výrobce fotoaparátu, které v sobě mají odkazy na místa v bloku; jen místo, kde byl nahrazený nebo
+smazaný text, se vynuluje, aby v souboru nezůstal k přečtení. Dřívější vlastní přípisek se pozná podle patičky a nahradí se, proto
+soubor opakovanými úpravami neroste. Po vrácení na původní údaje zmizí celý a vynulovaná místa se vyplní zpátky.
 """
 import io
 import os
@@ -19,6 +20,7 @@ EXTS = xmpmeta.EMBED_EXTS | {'.tif', '.tiff'}
 SIZES = {1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 6: 1, 7: 1, 8: 2, 9: 4, 10: 8, 11: 4, 12: 8, 13: 4}      # typ značky → bajtů na jednu hodnotu
 ASCII, BYTE, LONG, UNDEFINED = 2, 1, 4, 7
 COMMENT = 0xFE                                                    # úsek JPEG s komentářem
+PAGES = 500                                                       # u souboru s víc stranami se nulují místa jen po téhle kontrole ostatních
 FOOT = b'PicsV\0\1\0'                                             # patička přípisku: za ní kde začíná a kam vedl původní odkaz
 EXIF_HEAD, EMPTY = b'Exif\0\0', b'II*\0\x08\0\0\0' + bytes(6)      # prázdný blok: hlavička a seznam bez značek
 
@@ -63,9 +65,26 @@ class Tree:
         n = SIZES.get(typ, 1) * count
         return raw[:n] if n <= 4 else self._at(self.fp, self._long(raw), n)
 
-    def _far(self, row, start):
-        """Leží hodnota ve vlastním dřívějším přípisku?"""
-        return SIZES.get(row[0], 1) * row[1] > 4 and self._long(row[2]) >= start
+    def _span(self, row):
+        """(začátek, konec) hodnoty uložené mimo seznam. Krátká hodnota je přímo v seznamu: (0, 0)."""
+        n = SIZES.get(row[0], 1) * row[1]
+        return (self._long(row[2]), self._long(row[2]) + n) if n > 4 else (0, 0)
+
+    def _others(self):
+        """Řádky seznamů dalších stran; None, když je jich moc."""
+        rows, link = [], self._long(self.after)
+        for _ in range(PAGES):
+            if not link:
+                return rows
+            page, after = self._list(link)
+            rows += page.values()
+            link = self._long(after)
+        return None
+
+    def _alone(self, row, rows):
+        """Patří místo v souboru jen této hodnotě? Některé programy ukládají stejný text jednou pro víc značek."""
+        a, b = self._span(row)
+        return a < b and not any(x < b and a < y for x, y in map(self._span, rows))
 
     def _own(self):
         """(kde začíná vlastní dřívější přípisek, kam vedl odkaz před ním). Bez přípisku konec souboru a nynější odkaz."""
@@ -77,18 +96,27 @@ class Tree:
         return self.size, self.link
 
     def put(self, fields):
-        """(nový odkaz, odkud se soubor mění, co tam bude). `fields` = {(seznam, značka): (typ, bajty) nebo None}."""
+        """(nový odkaz, konec dosavadního obsahu, co bude za ním, [(místo, bajty)] změny v něm).
+
+        `fields` = {(seznam, značka): (typ, bajty) nebo None}."""
         start, link = self._own()
-        lists, raw = {'ifd0': dict(self.top), 'exif': dict(self.inner)}, {}
+        lists, raw, gone = {'ifd0': dict(self.top), 'exif': dict(self.inner)}, {}, []
         for part, rows in lists.items():
-            raw |= {(part, tag): (row[0], self.value(row)) for tag, row in rows.items() if self._far(row, start) and tag != photoinfo.EXIF_IFD}
+            raw |= {(part, tag): (row[0], self.value(row)) for tag, row in rows.items() if self._span(row)[0] >= start and tag != photoinfo.EXIF_IFD}
         for (part, tag), value in fields.items():
             raw.pop((part, tag), None)
-            lists[part].pop(tag, None)
+            row = lists[part].pop(tag, None)
+            if row is not None and self._span(row)[1] <= start:
+                gone.append(row)
             if value is not None:
                 raw[part, tag] = value
-        if start < self.size and self._same(lists, raw, link):
-            return link, start, b''
+        others = self._others()
+        if start < self.size:
+            back = self._back(lists, raw, link, others)
+            if back is not None:
+                return link, start, b'', back
+        kept = None if others is None else [*lists['ifd0'].values(), *lists['exif'].values(), *others]
+        blank = [(self._span(row)[0], bytes(len(self.value(row)))) for row in gone if kept is not None and self._alone(row, kept)]
         tail = bytearray(start % 2)
         for (part, tag), (typ, data) in raw.items():
             data += bytes(-len(data) % SIZES[typ])
@@ -101,21 +129,26 @@ class Tree:
             tail += self._bytes(lists['exif'], bytes(4))
         new = start + len(tail)
         tail += self._bytes(lists['ifd0'], self.after) + FOOT + struct.pack(self.bo + 'II', start, link)
-        return new, start, bytes(tail)
+        return new, start, bytes(tail), blank
 
-    def _same(self, lists, raw, link):
-        """Jsou to po úpravě zase přesně původní údaje?"""
+    def _back(self, lists, raw, link, others):
+        """Vejdou se údaje přesně do původních seznamů? Vrací [(místo, bajty)] hodnot, které se tam mají doplnit, jinak None."""
         top, after = self._list(link)
         if after != self.after:
-            return False
-        for part, old in (('ifd0', top), ('exif', self._inner(top))):
+            return None
+        old, out = {'ifd0': top, 'exif': self._inner(top)}, []
+        for part, rows in old.items():
             now = {tag: (row[0], self.value(row)) for tag, row in lists[part].items()} | {tag: v for (p, tag), v in raw.items() if p == part}
-            was = {tag: (row[0], self.value(row)) for tag, row in old.items()}
-            now.pop(photoinfo.EXIF_IFD, None)
-            was.pop(photoinfo.EXIF_IFD, None)
-            if now != was:
-                return False
-        return True
+            if set(now) ^ set(rows) not in (set(), {photoinfo.EXIF_IFD}):
+                return None
+            for tag, row in rows.items():
+                if tag == photoinfo.EXIF_IFD or now[tag] == (row[0], self.value(row)):
+                    continue
+                rest = [r for each in old.values() for r in each.values() if r is not row]
+                if (now[tag][0], len(now[tag][1])) != (row[0], len(self.value(row))) or others is None or not self._alone(row, rest + others):
+                    return None
+                out.append((self._span(row)[0], now[tag][1]))
+        return out
 
     def _bytes(self, rows, after):
         return (struct.pack(self.bo + 'H', len(rows)) + b''.join(struct.pack(self.bo + 'HHI4s', tag, *rows[tag]) for tag in sorted(rows)) + after)
@@ -138,9 +171,10 @@ def _words(fields):
 
 def _block(block, fields):
     """Nový blok EXIF; prázdný, když v něm nic nezbylo."""
-    fp = io.BytesIO(block)
-    link, start, tail = Tree(fp).put(_tags(fields))
+    link, start, tail, inside = Tree(io.BytesIO(block)).put(_tags(fields))
     out = bytearray(block[:start].ljust(start, b'\0') + tail)
+    for at, data in inside:
+        out[at:at + len(data)] = data
     out[4:8] = struct.pack('<I' if block[:2] == b'II' else '>I', link)
     return b'' if out == EMPTY or not Tree(io.BytesIO(out)).top else bytes(out)
 
@@ -202,7 +236,7 @@ def _put_tiff(path, fields):
         if words:
             packet = xmpmeta.with_properties(_tiff_parts(fh)[1], words)
             tags['ifd0', photoinfo.XMP] = (BYTE, packet) if packet else None
-        link, start, tail = tree.put(tags)
+        link, start, tail, inside = tree.put(tags)
     if start + len(tail) >= 1 << 32:
         raise xmpmeta.TooBig('soubor TIFF je příliš velký')
     with safeio.writing(path) as tmp:
@@ -211,8 +245,9 @@ def _put_tiff(path, fields):
             fh.seek(start)
             fh.write(tail)
             fh.truncate()
-            fh.seek(4)
-            fh.write(struct.pack(tree.bo + 'I', link))
+            for at, data in [*inside, (4, struct.pack(tree.bo + 'I', link))]:
+                fh.seek(at)
+                fh.write(data)
 
 
 def _put_bytes(data, fields):

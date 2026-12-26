@@ -144,27 +144,28 @@ class ThumbCache:
             except sqlite3.Error:
                 pass
 
-    def set_xmp(self, entry, px, tags):
+    def set_xmp(self, entry, px, tags, taken=None):
+        """Hodnocení a štítky k uložené miniatuře; `taken` je datum pořízení, None = zůstane dosavadní."""
         if not self.enabled:
             return
         with self._wlock:
             try:
                 c = self._conn()
-                c.execute('UPDATE thumbs SET xmp=? WHERE key=?', (_xmp_json(tags), self.key(entry, px)))
+                c.execute('UPDATE thumbs SET xmp=?, taken=COALESCE(?, taken) WHERE key=?', (_xmp_json(tags), taken, self.key(entry, px)))
                 c.commit()
             except sqlite3.Error:
                 pass
 
-    def file_rewritten(self, vpath, mtime, size, tags):
-        """Po zápisu hodnocení do souboru: obraz se nezměnil, miniatury platí dál s novým časem a velikostí."""
+    def file_rewritten(self, vpath, mtime, size, tags, taken=None):
+        """Po zápisu hodnocení nebo data do souboru: obraz se nezměnil, miniatury platí dál s novým časem a velikostí."""
         if not self.enabled:
             return
         p = vpath.lower() if os.name == 'nt' else vpath
         with self._wlock:
             try:
                 c = self._conn()
-                c.execute('UPDATE thumbs SET mtime=?, size=?, xmp=? WHERE key >= ? AND key < ?',
-                          (mtime, size, _xmp_json(tags), p + '|', p + '}'))
+                c.execute('UPDATE thumbs SET mtime=?, size=?, xmp=?, taken=COALESCE(?, taken) WHERE key >= ? AND key < ?',
+                          (mtime, size, _xmp_json(tags), taken, p + '|', p + '}'))
                 c.commit()
             except sqlite3.Error:
                 pass
