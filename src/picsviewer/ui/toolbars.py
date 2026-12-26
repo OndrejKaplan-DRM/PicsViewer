@@ -50,6 +50,7 @@ def fill(win):
     find = tb.widgetForAction(win.qa['palette'])
     if isinstance(find, QToolButton):       # jediné tlačítko s textem: odtud vede cesta ke všemu ostatnímu
         find.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
+    win.undo_menus()
     tb.filled = want
     tb.setUpdatesEnabled(True)
 

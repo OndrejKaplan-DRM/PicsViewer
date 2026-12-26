@@ -205,6 +205,7 @@ class Acts:
         if action is None:
             raise LessonError(f'„{target}“ není příkaz z nabídky')
         anchor, path = self.host.menu_path(action)
+        path = [(menu, self.item(menu, item)) for menu, item in path]
         yield self.point(anchor)
         yield self.tap()
         yield self._browse(path, anchor.bottomLeft() + QPoint(0, 1))
@@ -235,7 +236,7 @@ class Acts:
         """Tlačítko, které samo otevírá nabídku (šipka vedle něj nebo celé)."""
         r = self.where(button)
         menu = button.menu()
-        item = target if isinstance(target, QAction) else self.item(menu, target)
+        item = self.item(menu, target)
         yield self.point(r)
         yield self.tap()
         yield self._browse([(menu, item)], r.bottomLeft() + QPoint(0, 1))
@@ -246,10 +247,15 @@ class Acts:
 
     @staticmethod
     def item(menu, text):
-        """Položka nabídky podle začátku textu."""
+        """Položka nabídky: příkaz sám, začátek textu, nebo s hvězdičkou vpředu kus textu kdekoli.
+
+        Nabídka se přitom naplní jako při otevření; víckrát se to dělat nesmí, nabídka plněná až při otevření by položku zrušila."""
         menu.aboutToShow.emit()
+        if isinstance(text, QAction):
+            return text
         for a in menu.actions():
-            if a.text().replace('&', '').split('\t')[0].startswith(text):
+            label = a.text().replace('&', '').split('\t')[0]
+            if text[1:] in label if text.startswith('*') else label.startswith(text):
                 return a
         raise LessonError(f'v nabídce není „{text}“ (je tam {[a.text() for a in menu.actions()][:12]})')
 
@@ -277,7 +283,7 @@ class Acts:
         popup, path = self.popup, []
         menu = popup.menu
         for part in (text if isinstance(text, tuple) else (text,)):
-            item = part if isinstance(part, QAction) else self.item(menu, part)
+            item = self.item(menu, part)
             path.append((menu, item))
             menu = item.menu() or menu
         yield self._browse(path, popup.pos)

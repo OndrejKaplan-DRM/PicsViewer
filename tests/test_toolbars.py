@@ -69,3 +69,23 @@ def test_find_button_has_text_and_menu_offers_everything(win):
     assert isinstance(find, QToolButton) and 'Najít funkci' in find.text()
     texts = [a.text() for a in toolbars.menu(win, find.pos()).actions()]
     assert any('Všechny ikony' in t for t in texts) and any('Připnout' in t for t in texts)
+
+
+def test_undo_button_keeps_its_list_of_steps(win, qapp):
+    """Panel se při přepnutí na obrázek a zpátky staví znovu; šipka u Zpět přitom mizela a nešlo vrátit víc kroků naráz."""
+    def steps(aid):
+        m = win.tb_main.widgetForAction(win.qa[aid]).menu()
+        assert m is not None, f'tlačítko {aid} nemá seznam kroků'
+        m.aboutToShow.emit()
+        return [a.text() for a in m.actions()]
+    assert steps('undo') == ['(nic)']
+    win.enter_viewer(next(e for e in win.browser.model.entries if e.name.lower().endswith('.jpg')))
+    pump(qapp, .1)
+    win.do('grayscale')
+    win.do('sharpen')
+    assert steps('undo') == ['Obrázek: Doostřeno', 'Obrázek: Stupně šedi']
+    win.do('undo')
+    assert steps('redo') == ['Obrázek: Doostřeno']
+    win.viewer.discard_edits()
+    win.back_to_list()
+    assert steps('undo') == ['(nic)']

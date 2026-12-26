@@ -214,8 +214,6 @@ class Stage(Acts, Gestures, QWidget):
     def picture(self, widget, at, keep=None):
         """Přidá obrázek nabídky u bodu `at` tak, aby se vešla do okna; `keep` = řádek, který musí zůstat vidět."""
         widget.ensurePolished()
-        if hasattr(widget, 'aboutToShow'):
-            widget.aboutToShow.emit()
         size = widget.sizeHint()
         widget.resize(size)
         dpr = self.devicePixelRatioF()
