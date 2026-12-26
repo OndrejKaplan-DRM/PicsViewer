@@ -53,8 +53,17 @@ class PathLabel(QLabel):
         self.setMinimumWidth(120)
         self.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
 
+    def say(self, lead, path):
+        """Jiná cesta ve stejném okně."""
+        self.lead, self.path = lead, path
+        self.setToolTip(path)
+        self._fit()
+
     def resizeEvent(self, ev):
         super().resizeEvent(ev)
+        self._fit()
+
+    def _fit(self):
         fm = self.fontMetrics()
         left = self.width() - fm.horizontalAdvance(self.lead) - 4
         self.setText(self.lead + fm.elidedText(self.path, Qt.TextElideMode.ElideMiddle, max(0, left)))

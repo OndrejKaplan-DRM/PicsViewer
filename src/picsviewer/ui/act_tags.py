@@ -182,16 +182,18 @@ class TagActions:
         by_real = {os.path.normcase(e.real): e for e in m.entries if e.kind == 'file' and not e.inner}
         for p in paths:
             e = by_real.get(os.path.normcase(p))
-            if e is None:
-                continue
-            try:
-                st = os.stat(e.real)
-            except OSError:
-                continue
-            now = said_inside(e)
-            self.cache.file_rewritten(e.vpath, st.st_mtime, st.st_size, now['xmp'], now['taken'])
-            self.loader.tags_written(e.vpath)
-            m.set_thumb(e.vpath, None, with_tags(e, now))
+            if e is not None:
+                self.tags_show(e, said_inside(e))
+
+    def tags_show(self, e, now):
+        """Údaje právě přečtené ze souboru (`said_inside`) do seznamu a cache miniatur."""
+        try:
+            st = os.stat(e.real)
+        except OSError:
+            return
+        self.cache.file_rewritten(e.vpath, st.st_mtime, st.st_size, now['xmp'], now['taken'])
+        self.loader.tags_written(e.vpath)
+        self.browser.model.set_thumb(e.vpath, None, with_tags(e, now))
 
     def _viewer_tags_status(self):
         e = self.viewer.current_entry()

@@ -1,4 +1,4 @@
-"""Klávesy samostatných oken (Výkres, Staré fotky, Čtení textu, Porovnání). Hlavní okno má svoje v `actions.py`.
+"""Klávesy samostatných oken (Výkres, Staré fotky, Popis a datum, Čtení textu, Porovnání). Hlavní okno má svoje v `actions.py`.
 
 Jediný zdroj pravdy: okno si klávesy připojí přes `ui.keys` a ze stejné tabulky je přehled kláves (F1), hledání funkcí
 i docs/OPERACE.md. Klíč okna je id akce, která okno otevírá.
@@ -70,6 +70,16 @@ WINDOWS = {
         ('Esc', 'Zrušit rozdělané tažení nebo kreslení rámečku'),
         ('Enter v popisu a datu', 'Další políčko, za datem další fotka; Esc zpátky k rámečkům'),
         ('Mezerník + tažení', 'Posunout pohled'))),
+    'describe': Window('Popis a datum', {
+        'prev': ('Předchozí fotka', 'PgUp'),
+        'next': ('Další fotka', 'PgDown'),
+        'again': ('Do prázdných políček totéž co u minulé popsané fotky', 'F4'),
+        'undo': ('Vrátit poslední zápis', 'Ctrl+Z'),
+        'redo': ('Zopakovat vrácený zápis', 'Ctrl+Y'),
+    }, (('Enter', 'Z popisu do data, z data zapsat a další fotka'),
+        ('Šipka dolů', 'Co už se do políčka psalo dřív'),
+        ('Esc', 'Vrátit napsané na to, co má fotka; podruhé zavřít okno'),
+        ('Kolečko a tažení', 'Zvětšit fotku a posunout ji, dvojklik ji ukáže zase celou'))),
     'ocr': Window('Čtení textu', {
         'save': ('Uložit do Wordu, Excelu a TXT', 'Ctrl+S'),
         'same': ('Schválit všechna stejně sporná slova', 'Ctrl+Return'),

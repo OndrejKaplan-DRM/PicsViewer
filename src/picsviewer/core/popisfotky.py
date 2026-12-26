@@ -9,7 +9,7 @@ Kam se do souboru psát nedá (RAW, PSD a další) nebo když to tak chce nastav
 import os
 import re
 import struct
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from . import iim, imageio, inplace, photoinfo, popis, safeio, xmpmeta
 
@@ -49,7 +49,15 @@ def read(entry):
             found = popis.of(entry.real)
     else:
         found = popis.of(entry.real)
+        if entry.fmt is not None and entry.fmt.read == 'raw' and not found.day:
+            found = replace(found, day=inplace.raw_taken(entry.real))
     return Said(*popis.parted(found.text, found.sure), '' if found.sure else found.day, found.text)
+
+
+def lacks(entry, said, key):
+    """Chybí u fotky popis (`who`) nebo datum (`when`), takže se smí doplnit stejný jako u ostatních? Snímek RAW datum má vždycky,
+    i když ho program neumí přečíst."""
+    return not getattr(said, key) and not (key == 'when' and (said.camera or entry.fmt.cat == 'raw'))
 
 
 def fits(path, mode='embed'):

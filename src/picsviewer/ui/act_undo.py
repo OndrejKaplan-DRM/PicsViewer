@@ -203,26 +203,15 @@ class UndoActions:
         if self.mode == 'viewer' and self.viewer.goto_state(i):
             self.status_msg(f'Stav obrázku: {self.viewer.hist[i].label}')
 
-    def _journal_step(self, undo, entry=None):
-        j = self.journal
-        if j is None:
-            self.status_msg('Není co vrátit' if undo else 'Není co provést znovu')
-            return False
-        e = entry or (j.last_done() if undo else j.first_undone())
-        if e is None:
-            self.status_msg('Není co vrátit' if undo else 'Není co provést znovu')
-            return False
-        if self.mode == 'viewer':
-            cur = self.viewer.current_entry()
-            if cur and any(os.path.normcase(cur.real) == os.path.normcase(p) for p in e.paths):
-                if not self.viewer.confirm_leave():
-                    return False
+    def journal_do(self, undo, e, parent=None):
+        """Vrátí nebo znovu provede jeden záznam deníku. Na cizí změnu se zeptá, chybu ukáže; `parent` je okno, ze kterého se to děje."""
+        j, parent = self.journal, parent or self
         fn = j.undo if undo else j.redo
         try:
             fn(e)
         except ConflictError as ex:
             b = QMessageBox.question(
-                self, 'Vrátit změnu' if undo else 'Provést znovu',
+                parent, 'Vrátit změnu' if undo else 'Provést znovu',
                 f'Od té doby se změnilo:\n\n{ex}\n\nPokračovat přesto? Současná podoba souboru se odloží do zálohy, '
                 'takže ani ona se neztratí.', QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
                 QMessageBox.StandardButton.No)
@@ -231,12 +220,27 @@ class UndoActions:
             try:
                 fn(e, force=True)
             except OSError as ex2:
-                QMessageBox.warning(self, 'Zpět', str(ex2))
+                QMessageBox.warning(parent, 'Zpět', str(ex2))
                 return False
         except OSError as ex:
-            QMessageBox.warning(self, 'Zpět' if undo else 'Znovu', f'{j.describe(e)}\n\n{ex}')
+            QMessageBox.warning(parent, 'Zpět' if undo else 'Znovu', f'{j.describe(e)}\n\n{ex}')
             return False
         self._tags_reload([it.path for it in e.items])
+        return True
+
+    def _journal_step(self, undo, entry=None):
+        j = self.journal
+        e = entry or (j and (j.last_done() if undo else j.first_undone()))
+        if e is None:
+            self.status_msg('Není co vrátit' if undo else 'Není co provést znovu')
+            return False
+        if self.mode == 'viewer':
+            cur = self.viewer.current_entry()
+            if cur and any(os.path.normcase(cur.real) == os.path.normcase(p) for p in e.paths):
+                if not self.viewer.confirm_leave():
+                    return False
+        if not self.journal_do(undo, e):
+            return False
         first = e.items[0]
         focus = first.src if (undo and first.op == 'move') else first.path
         self._after_journal(focus)

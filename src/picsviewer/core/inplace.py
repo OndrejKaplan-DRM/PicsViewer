@@ -19,6 +19,7 @@ from . import iim, photoinfo, safeio, xmpmeta
 EXTS = xmpmeta.EMBED_EXTS | {'.tif', '.tiff'}
 SIZES = {1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 6: 1, 7: 1, 8: 2, 9: 4, 10: 8, 11: 4, 12: 8, 13: 4}      # typ značky → bajtů na jednu hodnotu
 ASCII, BYTE, LONG, UNDEFINED = 2, 1, 4, 7
+RAWS = {42, 0x4F52, 0x5352, 0x55}                                 # značka za II nebo MM: TIFF a z něj odvozené RAW (Olympus dvě, Panasonic)
 COMMENT = 0xFE                                                    # úsek JPEG s komentářem
 PAGES = 500                                                       # u souboru s víc stranami se nulují místa jen po téhle kontrole ostatních
 FOOT = b'PicsV\0\1\0'                                             # patička přípisku: za ní kde začíná a kam vedl původní odkaz
@@ -29,10 +30,10 @@ EXIF_HEAD, EMPTY = b'Exif\0\0', b'II*\0\x08\0\0\0' + bytes(6)      # prázdný b
 class Tree:
     """Seznamy značek první strany souboru TIFF, nebo bloku EXIF. `fp` je otevřený binární soubor."""
 
-    def __init__(self, fp):
+    def __init__(self, fp, kinds=(42,)):
         self.fp, head = fp, self._at(fp, 0, 8)
         self.bo = {b'II': '<', b'MM': '>'}.get(head[:2], '')
-        if not self.bo or struct.unpack(self.bo + 'H', head[2:4])[0] != 42:
+        if not self.bo or struct.unpack(self.bo + 'H', head[2:4])[0] not in kinds:
             raise ValueError('neznámá stavba TIFF')
         self.link = self._long(head[4:])
         self.size = fp.seek(0, 2)
@@ -197,6 +198,17 @@ def get(path, keys):
             if row is not None:
                 out[f'{part}:{tag}'] = [row[0], tree.value(row).hex()]
     return out | xmpmeta.properties(packet, [k for k in keys if k.startswith('{')])
+
+
+def raw_taken(path):
+    """Kdy je snímek RAW pořízený („2019:12:24 18:00:00“). Prázdné, když soubor není stavěný jako TIFF (Canon CR3, Fuji RAF)."""
+    try:
+        with open(path, 'rb') as fh:
+            tree = Tree(fh, RAWS)
+            row = tree.inner.get(36867)
+            return photoinfo.text(tree.value(row)) if row else ''
+    except (OSError, ValueError, struct.error):
+        return ''
 
 
 def _is_tiff(path):

@@ -34,6 +34,7 @@ SYNONYMA = {
     'print': 'vytisknout tiskárna',
     'contact_sheet': 'náhledy tisk mřížka pdf arch',
     'note': 'komentář poznámka popisek',
+    'describe': 'popsat fotku popisek titulek kdo kde kdy rok datum pořízení vyfoceno změnit datum exif jméno osoby místo',
     'old_photos': 'sken skenování staré fotky album narovnat oříznout',
     'ocr': 'ocr text rozpoznat přečíst vytáhnout text sken dokument',
     'kind': 'druh obsahu rozpoznat typ schéma plán mapa výkres tabulka text fotka co to je',

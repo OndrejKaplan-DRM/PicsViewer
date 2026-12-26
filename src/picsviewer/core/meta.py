@@ -399,6 +399,10 @@ def gather(entry: vfs.Entry, doc=None, pil=None, shown=None):
             sections.append(('Všechny značky EXIF', every))
     elif shown is not None:
         sections.append(('Náhled', [('Rozměry vykreslení', f'{shown.width} × {shown.height} px')]))
+    if pil is None and not dated and entry.fmt is not None and entry.fmt.cat == 'raw':
+        from . import imageio
+        taken = imageio.probe(entry).get('taken')
+        sections += [('Fotoaparát (EXIF)', [('Pořízeno', fmt_taken(taken))])] if taken else []
     if doc is not None:
         if doc.pages > 1 and pil is None:
             sections.append(('Dokument', [('Strany', str(doc.pages))]))

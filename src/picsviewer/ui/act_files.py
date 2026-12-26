@@ -409,7 +409,7 @@ class FileActions:
         elif aid == 'rate':
             sub = m.addMenu('Hodnocení a štítky')
             for a in ('rate_1', 'rate_2', 'rate_3', 'rate_4', 'rate_5', 'rate_0', '-', 'label_red', 'label_yellow',
-                      'label_green', 'label_blue', 'label_purple', 'label_none', '-', 'tags_edit', 'note'):
+                      'label_green', 'label_blue', 'label_purple', 'label_none', '-', 'tags_edit', 'describe', 'note'):
                 sub.addSeparator() if a == '-' else sub.addAction(self.qa[a])
         elif aid in self.qa:
             m.addAction(self.qa[aid])

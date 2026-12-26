@@ -115,6 +115,8 @@ ACTIONS = [
     A('label_none', 'Bez barvy', '', 'Obrázek/Hodnocení', 2),
     A('tags_edit', 'Štítky (klíčová slova)…', 'Ctrl+T', 'Obrázek/Hodnocení', 2, 'tag',
       'Štítky do XMP (dc:subject); filtr #štítek v řádku Filtr'),
+    A('describe', 'Popis a datum…', 'Shift+F2', 'Obrázek/Hodnocení', 2, 'describe',
+      'Kdo, kde a kdy: zapíše se přímo do fotky, obraz se nezmění. Enter zapíše a ukáže další fotku'),
     A('note', 'Poznámka k fotce…', 'Ctrl+N; v:N', 'Obrázek/Hodnocení', 2, 'note',
       'Textová poznámka k fotce nebo k více vybraným; uloží se do _PicsViewer\\PracovniPoznamky a pozná fotku i po přejmenování'),
     # --- Zobrazení ---

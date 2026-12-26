@@ -132,6 +132,8 @@ class ThumbLoader(QObject):
             if is_img and self.ai_badges and 'ai' not in hit[1] and e.fmt.cat == 'image':
                 hit[1]['ai'] = aidetect.level_for(e)
                 self.cache.set_ai(e, px, hit[1]['ai'])
+            if is_img and e.fmt.cat == 'raw' and not hit[1].get('taken'):      # miniatura z verze 1.11: datum RAW tehdy nečetla
+                hit[1].update(imageio.probe(e))
             if is_img and 'xmp' not in hit[1]:
                 hit[1]['xmp'] = embedded_tags(e)
                 self.cache.set_xmp(e, px, hit[1]['xmp'])

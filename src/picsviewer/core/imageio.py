@@ -456,7 +456,7 @@ def thumbnail(entry: vfs.Entry, px: int, shell=True):
         try:
             im = render(doc, 0, max_side=max(px * 2, 256))
             if reader == 'raw':
-                meta['w'], meta['h'] = im.size
+                meta |= {'w': im.width, 'h': im.height, **probe(entry)}
             if reader == 'pdf':
                 meta['pages'] = doc.pages
             return _thumb_from(im, px), meta
@@ -520,4 +520,7 @@ def probe(entry: vfs.Entry):
                 return {'w': im.width, 'h': im.height, 'mode': im.mode, 'taken': exif_taken(im)}
         except Exception:   # noqa: BLE001
             return {}
+    if entry.fmt and entry.fmt.read == 'raw' and not entry.inner:
+        from .inplace import raw_taken
+        return {'taken': raw_taken(entry.real)}
     return {}
