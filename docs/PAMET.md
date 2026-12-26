@@ -216,8 +216,9 @@ Do vydání zbývá, v tomhle pořadí:
    ze 45, i `ui_popis_12`). Snímek `shot_popis.png` zkušební běh neukládá, prohlédnout ho při vydání.
    Po ní přibyla oprava paměti: `do()` v `ui/act_files.py` uvolní okna, která příkaz otevřel a zavřel (`_dialogs`), zkouška
    `tests/test_zavrena_okna.py`. Ve Windows (`65ab0b4`) prošla, hotové exe 45 ze 45. Z 1 383 zkoušek neprošla
-   jedna starší (`test_vysledek_jineho_skenu_se_neprimicha`): chyba zkoušky, ne programu, nečekala, až okno převezme obraz. Opraveno,
-   ve Windows se potvrdí při vydání.
+   jedna starší (`test_vysledek_jineho_skenu_se_neprimicha`): chyba zkoušky, ne programu, nečekala, až okno převezme obraz. Opraveno.
+   Návrhy slov od OCR-boye (`37e3d8e`) i ta opravená zkouška prošly ve Windows 26. 12. ve 14:44: 1 374 zkoušek, 11 přeskočeno, hotové
+   exe 45 ze 45. Zkoušky okna čtení tam běží s napodobeninou OCR-boye; skutečný 0.13.0 je vyzkoušený jen v Linuxu.
 3. Zvednout verzi na 1.12.0 (`__init__.py`, `project.json`), datum do CHANGELOG, stav do `docs/CO_CHYBI.md`, sloučit s `main`, vydat.
 
 OCR-boy 0.13.0 (26. 12. odpoledne): `jistota` je nově pravděpodobnost, že je slovo správně. PicsViewer podle ní nic nerozhoduje, sporná slova
