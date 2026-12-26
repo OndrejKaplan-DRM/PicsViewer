@@ -12,7 +12,7 @@ import threading
 import pytest
 from conftest import SMALL, pump
 from PIL import Image
-from PySide6.QtCore import QTimer
+from PySide6.QtCore import QCoreApplication, QEvent, QTimer
 from PySide6.QtWidgets import QApplication, QDialog, QFileDialog, QInputDialog, QMessageBox
 
 from picsviewer import actions
@@ -120,8 +120,9 @@ def test_kazdy_prikaz_jde_spustit_a_vejde_se(world, qapp, mode):
     assert found['big'] == []
     least = win.minimumSizeHint()
     assert least.width() <= SMALL[0] and least.height() <= SMALL[1]
+    QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)     # v testu neběží hlavní smyčka, která to dělá sama
     left = [type(w).__name__ for w in win.findChildren(QDialog) if not w.isVisible() and w is not win._ocr and w not in win.drawings]
-    assert left == [], 'zavřená okna zůstala v paměti'
+    assert left == [], f'zavřená okna zůstala v paměti: {left}'
     assert {'OldPhotoDialog', 'VectorDialog', 'BatchDialog', 'SettingsDialog', 'ProblemDialog', 'KeysHelp'} <= found['windows']
 
 

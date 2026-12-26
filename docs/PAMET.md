@@ -212,7 +212,10 @@ Do vydání zbývá, v tomhle pořadí:
 1. Hotovo 26. 12.: datum v PNG podle změřeného pořadí, samotest `ui_popis_12`, průchod všemi příkazy i s vypnutou historií změn,
    CHANGELOG, mapa v `CLAUDE.md`, `docs/CO_CHYBI.md`.
    Celá sada v Linuxu: 1 169 prošlo.
-2. Větev `zkouska` s celou sadou a `RADA=1` běží od 4:47 (`f654df8`), výsledek ve `zkouska-results`; snímek `shot_popis.png` prohlédnout.
+2. Hotovo 26. 12.: `f654df8` prošla ve Windows (1 364 zkoušek, 11 přeskočeno; hotové exe s PDF-boyem 0.21.2 a Paint-Boyem 1.3.0 45 kontrol
+   ze 45, i `ui_popis_12`). Snímek `shot_popis.png` zkušební běh neukládá, prohlédnout ho při vydání.
+   Po ní přibyla oprava paměti: `do()` v `ui/act_files.py` uvolní okna, která příkaz otevřel a zavřel (`_dialogs`), zkouška
+   `tests/test_zavrena_okna.py`. V Linuxu ověřená, **ve Windows ještě ne**: před vydáním pustit `zkouska` znovu.
 3. Zvednout verzi na 1.12.0 (`__init__.py`, `project.json`), datum do CHANGELOG, stav do `docs/CO_CHYBI.md`, sloučit s `main`, vydat.
 
 Co Průzkumník čte z PNG (změřeno 26. 12. ve Windows na 40 vzorcích, platí): blok eXIf vůbec; název jen z XMP `dc:title` a
