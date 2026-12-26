@@ -1,1 +1,1 @@
-tests/test_pruzkumnik.py -s
+tests -n 3 --dist loadfile --durations=40
