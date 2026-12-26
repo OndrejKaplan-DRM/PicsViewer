@@ -21,6 +21,7 @@ SIZES = {1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 6: 1, 7: 1, 8: 2, 9: 4, 10: 8, 11: 4, 12:
 ASCII, BYTE, LONG, UNDEFINED = 2, 1, 4, 7
 RAWS = {42, 0x4F52, 0x5352, 0x55}                                 # značka za II nebo MM: TIFF a z něj odvozené RAW (Olympus dvě, Panasonic)
 COMMENT = 0xFE                                                    # úsek JPEG s komentářem
+MADE = b'Creation Time\0'                                          # text PNG s datem vzniku: Průzkumník mu dává přednost před XMP
 PAGES = 500                                                       # u souboru s víc stranami se nulují místa jen po téhle kontrole ostatních
 FOOT = b'PicsV\0\1\0'                                             # patička přípisku: za ní kde začíná a kam vedl původní odkaz
 EXIF_HEAD, EMPTY = b'Exif\0\0', b'II*\0\x08\0\0\0' + bytes(6)      # prázdný blok: hlavička a seznam bez značek
@@ -182,7 +183,7 @@ def _block(block, fields):
 
 # ---------- soubory ----------
 def get(path, keys):
-    """Vybraná pole ze souboru, jak v něm jsou."""
+    """Vybraná pole ze souboru, jak v něm jsou. `block` říká, jestli soubor vůbec má údaje EXIF."""
     out = dict.fromkeys(keys)
     with open(path, 'rb') as fh:
         if _is_tiff(path):
@@ -192,6 +193,10 @@ def get(path, keys):
             block, packet = _parts(data)
             if data[:2] == b'\xff\xd8':
                 out |= {k: v for k, v in _jpeg_extras(xmpmeta.jpeg_segments(data)[0]).items() if k in out}
+            elif 'made' in out and data[:8] == xmpmeta.PNG_SIGN:
+                out['made'] = [[i, whole.hex()] for i, whole, is_made in _png_parts(data) if is_made] or None
+        if 'block' in out:
+            out['block'] = block is not None
         tree = Tree(block) if block is not None else None
         for part, tag in _tags(dict.fromkeys(keys)):
             row = ({'ifd0': tree.top, 'exif': tree.inner}[part] if tree else {}).get(tag)
@@ -267,13 +272,12 @@ def _put_bytes(data, fields):
     if _words(fields):
         packet = xmpmeta.with_properties(packet, _words(fields))
     block = block.getvalue() if block else b''
+    if _tags(fields):
+        block = _block(block or EMPTY, fields)
     if data[:2] == b'\xff\xd8':
-        if _tags(fields):
-            block = _block(block or EMPTY, fields)
         return _jpeg_with_extras(xmpmeta.jpeg_set_xmp(_jpeg_exif(data, block), packet), fields)
-    block = _block(block, fields) if block and _tags(fields) else block     # PNG a WebP: EXIF jen když už ho soubor má, stačí XMP
-    if data[:8] == b'\x89PNG\r\n\x1a\n':
-        return xmpmeta.png_set_xmp(_png_exif(data, block), packet)
+    if data[:8] == xmpmeta.PNG_SIGN:
+        return xmpmeta.png_set_xmp(_png_with(data, block, fields), packet)
     if data[:4] == b'RIFF' and data[8:12] == b'WEBP':
         return xmpmeta.webp_set_blocks(data, packet, block)
     raise ValueError('do tohoto souboru údaje zapsat nejdou')
@@ -314,14 +318,23 @@ def _jpeg_with_extras(data, fields):
     return data[:2] + b''.join(s[1] for s in segs) + rest
 
 
-def _png_exif(data, block):
-    """PNG s jiným blokem eXIf. Nový se nezakládá, Průzkumník ho v PNG nečte."""
-    out, i = [data[:8]], 8
-    while i + 8 <= len(data):
-        n, kind = struct.unpack('>I4s', data[i:i + 8])
-        if kind != b'eXIf':
-            out.append(data[i:i + 12 + n])
-        elif block:
-            out.append(xmpmeta.png_chunk(b'eXIf', block))
-        i += 12 + n
-    return b''.join(out)
+def made(at, moment):
+    """Datum vzniku PNG na místo dosavadního, ve tvaru, který jediný čte Průzkumník („1974:07:01 12:00:00“)."""
+    return [at, xmpmeta.png_chunk(b'tEXt', MADE + moment.encode()).hex()]
+
+
+def _png_parts(data):
+    """[(pořadí, celý úsek, je to datum vzniku?)]. Paket XMP se do pořadí nepočítá, při zápisu se stěhuje."""
+    parts = xmpmeta.png_chunks(xmpmeta.png_set_xmp(data, b''))
+    return [(i, whole, kind in (b'tEXt', b'zTXt', b'iTXt') and whole[8:].startswith(MADE)) for i, (kind, whole) in enumerate(parts)]
+
+
+def _png_with(data, block, fields):
+    """PNG bez XMP, s jiným blokem eXIf a s jiným datem vzniku."""
+    out = [whole for _i, whole, is_made in _png_parts(data) if not (is_made and 'made' in fields)]
+    for at, whole in fields.get('made') or ():
+        out.insert(min(at, next((i for i, c in enumerate(out) if c[4:8] == b'IEND'), len(out))), bytes.fromhex(whole))
+    old, new = next((i for i, c in enumerate(out) if c[4:8] == b'eXIf'), None), xmpmeta.png_chunk(b'eXIf', block) if block else b''
+    if old is not None:
+        out[old], new = new, b''
+    return xmpmeta.png_join([(c[4:8], c) for c in out], new)

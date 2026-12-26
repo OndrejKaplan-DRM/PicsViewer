@@ -11,7 +11,7 @@ import sys
 import pytest
 from PIL import Image
 
-from picsviewer.core import filejournal, imageio, oldphoto, popis, popisfotky, xmpmeta
+from picsviewer.core import filejournal, imageio, oldphoto, popis, xmpmeta
 from test_popis import xmp
 from test_popis_fotky import SAMPLES, read, write
 
@@ -133,7 +133,7 @@ def other_dates(path):
     with open(path, 'rb') as fh:
         data = fh.read()
     more = xmpmeta.png_chunk(b'tEXt', b'Creation Time\x002001:02:03 04:05:06') + xmpmeta.png_chunk(
-        b'iTXt', xmpmeta.PNG_KEY + b'\0\0\0\0\0' + xmp('', ' xmp:CreateDate="2002-03-04T05:06:07"'))
+        b'iTXt', xmpmeta.PNG_KEY + b'\0\0\0\0\0' + xmp('', ' xmlns:xmp="http://ns.adobe.com/xap/1.0/" xmp:CreateDate="2002-03-04T05:06:07"'))
     with open(path, 'wb') as fh:
         fh.write(data[:33] + more + data[33:])
 
@@ -180,4 +180,4 @@ def test_co_se_zmenilo_v_pruzkumniku_jde_tady_popsat_dal(anything):
         p['Photo.DateTaken'] = datetime.datetime(1980, 5, 6, 10, 11, 12)
     assert read(anything).camera == '1980:05:06 10:11:12' and read(anything).who == 'Zase jiný ěščř'
     write(anything, '', '1975')
-    assert shown(anything)[1] == '1975-07-01 12:00:00' and read(anything).when == '1975'
+    assert shown(anything)[1] == '1975-01-01 12:00:00' and read(anything).when == '1975'

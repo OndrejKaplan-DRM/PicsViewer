@@ -253,7 +253,7 @@ def beside(path):
             x = xmpmeta.about(fh.read())
     except OSError:
         return Found()
-    text, day = x.text or x.title or x.comment, _whole(x.taken)
+    text, day = x.text or x.title or x.comment, whole(x.taken)
     return Found(text, known(x.created, day), *(t if t not in text else '' for t in (x.title, x.comment)), day, day)
 
 
@@ -275,11 +275,11 @@ def _packet(im):
 
 def _moment(im, part, x):
     """Okamžik pořízení „1974:07:01 12:00:00“ z EXIF, a když tam není, z XMP; u PNG má přednost XMP."""
-    day, whole = photoinfo.text(part.get(0x9003)), _whole(x.taken)
-    return whole or day if photoinfo.XMP_TEXT in im.info else day or whole
+    exif, said = photoinfo.text(part.get(0x9003)), whole(x.taken)
+    return said or exif if photoinfo.XMP_TEXT in im.info else exif or said
 
 
-def _whole(taken):
+def whole(taken):
     """Okamžik z XMP ve tvaru EXIF."""
     m = re.match(r'(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)(?::(\d\d))?', taken)
     return '{}:{}:{} {}:{}:{}'.format(*m.groups('00')) if m else ''

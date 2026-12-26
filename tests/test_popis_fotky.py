@@ -2,12 +2,13 @@
 import hashlib
 import io
 import os
+import re
 import struct
 
 import pytest
 from PIL import Image
 
-from picsviewer.core import aidetect, filejournal, iim, imageio, inplace, photoinfo, popis, popisfotky, vfs, xmpmeta
+from picsviewer.core import aidetect, filejournal, iim, imageio, inplace, meta, photoinfo, popis, popisfotky, vfs, xmpmeta
 from test_popis import ALT, xmp
 
 WHO, OLD = 'Děda Žák u řeky', 'Příliš starý popis'
@@ -57,6 +58,14 @@ SAMPLES = {
     'holy.tif': tif, 'lzw.tif': lambda p: tif(p, compression='tiff_lzw'), 'strany.tif': lambda p: tif(p, pages=3, compression='tiff_lzw'),
     'velky_konec.tif': lambda p: tif(p, 'I;16B'), 'cernobily.tiff': lambda p: tif(p, '1', compression='group4'),
 }
+
+
+def raw_photo(path, magic=b'*\0'):
+    """Snímek RAW stavěný jako TIFF; `magic` jsou dva bajty, kterými se některé značky liší."""
+    picture().save(path, 'TIFF', exif=camera())
+    with open(path, 'r+b') as fh:
+        fh.seek(2)
+        fh.write(magic)
 
 
 @pytest.fixture(params=SAMPLES)
@@ -352,6 +361,83 @@ def test_udaje_za_obrazem_png(tmp_path):
     assert opened(path)[0] == WHO + ', 1974'
 
 
+CREATED = ' xmlns:xmp="http://ns.adobe.com/xap/1.0/" xmp:CreateDate="2026-12-25T10:00:00+01:00"'
+
+
+def more_dates(path, attrs=CREATED, time=b'2026:12:25 10:00:00', kind=b'tEXt'):
+    """PNG, do kterého datum zapsaly i jiné programy: do textu Creation Time a do XMP. Za koncem obrázku má cizí bajty."""
+    png(path)
+    data = raw(path)
+    with open(path, 'wb') as fh:
+        fh.write(data[:33] + xmpmeta.png_chunk(b'tEXt', b'Software\0skener') + xmpmeta.png_chunk(kind, b'Creation Time\0' + time)
+                 + xmpmeta.png_chunk(b'iTXt', xmpmeta.PNG_KEY + b'\0\0\0\0\0' + xmp('', attrs)) + data[33:] + b'pridano')
+
+
+def explorer(path):
+    """Datum, které u PNG ukáže Průzkumník Windows (pořadí míst změřené v `test_pruzkumnik`)."""
+    now = inplace.get(path, popisfotky.KEYS)
+    text = bytes.fromhex(now['made'][0][1])[8:-4] if now['made'] else b''
+    if re.fullmatch(rb'Creation Time\0\d{4}(:\d\d){2} \d\d(:\d\d){2}', text):
+        return text[14:].decode()
+    return popis.whole(next(filter(None, (xmpmeta.phrase(now[k]) for k in (popisfotky.CREATED, xmpmeta.SAID['taken']))), ''))
+
+
+@pytest.mark.parametrize('more', [{}, {'attrs': ''}, {'time': b'Fri, 25 Dec 2026 10:00:00 GMT'}, {'kind': b'iTXt', 'time': b'\0\0\0\0002026'},
+                                  {'attrs': CREATED + ' exif:DateTimeOriginal="2026-12-25T10:00:00"'}], ids=['vse', 'text', 'rfc', 'itxt', 'xmp'])
+def test_png_s_datem_od_jineho_programu(tmp_path, journal, more):
+    """Průzkumník dává v PNG přednost textu Creation Time a xmp:CreateDate: nové datum musí být i tam, jinak by dál ukazoval staré."""
+    path = str(tmp_path / 'a.png')
+    more_dates(path, **more)
+    before = raw(path)
+    write(path, '', 'léto 1974', journal)
+    assert explorer(path) == '1974:07:01 12:00:00' and opened(path)[2] == '1974:07:01 12:00:00|1974'
+    assert raw(path).endswith(b'pridano') and raw(path).count(b'Creation Time') == 1 and b'Software\0skener' in raw(path)
+    if 'xmp:CreateDate' in more.get('attrs', CREATED):
+        assert b'exif:DateTimeDigitized="2026-12-25T10:00:00' in raw(path)                     # kdy se skenovalo, se neztratí
+    write(path, '', '24. 12. 1968', journal)
+    assert explorer(path) == '1968:12:24 12:00:00' and raw(path).count(b'Creation Time') == 1
+    write(path, '', '', journal)
+    assert explorer(path) == '' and b'Creation Time' not in raw(path) and read(path).empty
+    for _ in range(3):
+        journal.undo()
+    assert inplace.get(path, popisfotky.KEYS) == inplace.get(more_again(tmp_path, before), popisfotky.KEYS)
+    order = [(kind, whole) for kind, whole in xmpmeta.png_chunks(raw(path)) if xmpmeta.PNG_KEY not in whole]
+    assert order == [(kind, whole) for kind, whole in xmpmeta.png_chunks(before) if xmpmeta.PNG_KEY not in whole]
+
+
+def more_again(folder, data):
+    path = str(folder / 'puvodni.png')
+    with open(path, 'wb') as fh:
+        fh.write(data)
+    return path
+
+
+@pytest.mark.parametrize('who', [WHO, ''])
+@pytest.mark.parametrize('ext', ['jpg', 'png', 'webp', 'tif'])
+def test_popis_ktery_byl_jen_v_exif_zpet_vrati(tmp_path, journal, ext, who):
+    """Starý popis se z EXIF maže a s ním někdy zmizí celý blok. Zpět ho musí založit znovu."""
+    path, ex = str(tmp_path / f'a.{ext}'), Image.Exif()
+    ex[0x010E] = photoinfo.utf8(OLD)
+    picture().save(path, exif=ex)
+    was = inplace.get(path, popisfotky.KEYS)
+    assert read(path).who == OLD
+    write(path, who, '', journal)
+    after = inplace.get(path, popisfotky.KEYS)
+    assert read(path).who == who and OLD.encode() not in raw(path)
+    journal.undo()
+    assert inplace.get(path, popisfotky.KEYS) == was and read(path).who == OLD
+    journal.redo()
+    assert inplace.get(path, popisfotky.KEYS) == after
+
+
+@pytest.mark.parametrize('ext', ['png', 'webp'])
+def test_exif_se_v_png_a_webp_nezaklada(tmp_path, ext):
+    path = str(tmp_path / f'a.{ext}')
+    picture().save(path)
+    write(path, WHO, 'léto 1974')
+    assert not inplace.get(path, ['block'])['block'] and opened(path)[0] == WHO + ', léto 1974'
+
+
 def test_popis_a_datum_nezkazi_hodnoceni_a_stitky(photo):
     if '.tif' in photo:
         pytest.skip('TIFF má hodnocení v souboru .xmp')
@@ -374,6 +460,32 @@ def test_format_bez_udaju_ma_popis_vedle(tmp_path, journal):
     assert popis.taken_beside(path) == '1974:07:01 12:00:00|1974'
     journal.undo()
     assert not os.path.exists(side) and read(path).empty
+
+
+@pytest.mark.parametrize('name, magic', [('a.nef', b'*\0'), ('a.orf', b'RO'), ('b.orf', b'RS'), ('a.rw2', b'U\0')])
+def test_datum_snimku_raw(tmp_path, journal, name, magic):
+    path = str(tmp_path / name)
+    raw_photo(path, magic)
+    before, e = raw(path), vfs.entry_for(path)
+    assert imageio.probe(e) == {'taken': CAMERA} and read(path).camera == CAMERA
+    assert dict(meta.gather(e))['Fotoaparát (EXIF)'] == [('Pořízeno', meta.fmt_taken(CAMERA))]
+    assert popisfotky.lacks(e, read(path), 'who') and not popisfotky.lacks(e, read(path), 'when')
+    side = xmpmeta.sidecar(path)
+    assert write(path, WHO, '', journal) == [side] and (read(path).text, read(path).camera) == (WHO, CAMERA)
+    assert write(path, WHO, 'léto 1974', journal) == [side] and (read(path).when, read(path).camera) == ('léto 1974', '')
+    assert dict(meta.gather(e))['Popis'][1][1].startswith('1974') and 'Fotoaparát (EXIF)' not in dict(meta.gather(e))
+    assert raw(path) == before, 'snímek RAW se změnil'
+    journal.undo()
+    journal.undo()
+    assert not os.path.exists(side) and read(path).camera == CAMERA
+
+
+@pytest.mark.parametrize('data', [b'', b'II*', b'II*\0\xff\xff\xff\xff', b'MM\0*\0\0\0\x08\0\x01', b'\0\0\0\x18ftypcrx \0\0\0\x01crx isom'])
+def test_raw_bez_citelneho_data(tmp_path, data):
+    path = tmp_path / 'a.nef'
+    path.write_bytes(data)
+    e = vfs.entry_for(str(path))
+    assert imageio.probe(e) == {'taken': ''} and read(str(path)).empty and not popisfotky.lacks(e, read(str(path)), 'when')
 
 
 def test_novy_soubor_vedle_nezakryje_hodnoceni_uvnitr(tmp_path):

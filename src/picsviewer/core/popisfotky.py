@@ -20,7 +20,11 @@ ZONE, FRACTION, USER = 'exif:36881', 'exif:37521', 'exif:37510'      # časové 
 SHOT = ('exif:33434', 'exif:33437')                                # doba expozice a clona: zapisuje je foťák, skener ne
 COPY = '{http://ns.adobe.com/tiff/1.0/}ImageDescription'             # opis popisu EXIF v XMP
 IPTC, IPTC_TIFF, COMMENTS = 'iptc', f'ifd0:{photoinfo.IPTC}', 'comments'   # údaje starších programů: IPTC v JPEG a v TIFF, komentáře JPEG
-KEYS = (TEXT, TITLE, COMMENT, VERSION, TAKEN, SCANNED, ZONE, FRACTION, USER, *SHOT, COPY, IPTC, IPTC_TIFF, COMMENTS, *SAID.values())
+BLOCK, MADE = 'block', 'made'                                      # má soubor údaje EXIF? datum vzniku v textu PNG
+CREATED, DIGITIZED = '{http://ns.adobe.com/xap/1.0/}CreateDate', '{http://ns.adobe.com/exif/1.0/}DateTimeDigitized'     # kdy vznikl soubor, sken
+KEYS = (TEXT, TITLE, COMMENT, VERSION, TAKEN, SCANNED, ZONE, FRACTION, USER, *SHOT, COPY, IPTC, IPTC_TIFF, COMMENTS, BLOCK, MADE, CREATED, DIGITIZED,
+        *SAID.values())
+LOOSE = ('.png', '.webp')                                          # EXIF mít nemusí a nezakládá se v nich, stačí XMP
 
 WHOLE = re.compile(r'\d{4}(:\d\d){2} \d\d(:\d\d){2}')               # okamžik v EXIF
 
@@ -93,8 +97,10 @@ def _day(day):
 
 
 def _inside(path, new, keep_mtime, rec):
-    now = inplace.get(path, KEYS)
-    fields = {k: v for k, v in _changes(now, new, path.lower().endswith('.png')).items() if v != now[k]}
+    now, ext = inplace.get(path, KEYS), os.path.splitext(path)[1].lower()
+    fields = {k: v for k, v in _changes(now, new, ext == '.png', ext in LOOSE).items() if v != now[k]}
+    if ext in LOOSE and not now[BLOCK]:
+        fields = {k: v for k, v in fields.items() if k.startswith('{') or k == MADE}
     if not fields:
         return
     if rec is not None:
@@ -149,13 +155,13 @@ def _older(now, *fields):
     return out
 
 
-def _changes(now, new, png):
+def _changes(now, new, png, loose=False):
     """Pole, která se mají změnit: {pole: hodnota nebo None}. V PNG patří popis jen do XMP, víc Průzkumník nečte ani nemění."""
     out = {}
     if 'text' in new:
         out |= _texts(now, new['text'], png)
     if 'day' in new:
-        out |= _dates(now, new['day'])
+        out |= _dates(now, new['day']) | (_more_dates(now, new['day']) if loose else {})
     return out
 
 
@@ -193,6 +199,14 @@ def _dates(now, day):
     if not said(now, VERSION):
         out[VERSION] = [inplace.UNDEFINED, b'0232'.hex()]
     return out
+
+
+def _more_dates(now, day):
+    """PNG a WebP: Průzkumník v nich dává přednost jiným místům (datum vzniku souboru, text PNG), ukazoval by tedy dál staré datum."""
+    moment = xmpmeta.phrase(now[CREATED]) or xmpmeta.phrase(now[SAID['taken']])
+    ours = popis.known(said(now, SAID['created']), popis.whole(moment))
+    return {CREATED: None, DIGITIZED: now[DIGITIZED] or (moment if moment and not ours else None),
+            MADE: [inplace.made(now[MADE][0][0], day.exif)] if day and now[MADE] else None}
 
 
 def _ascii(text):

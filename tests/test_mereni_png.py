@@ -26,7 +26,7 @@ def packet(attrs='', inner=''):
 
 
 DATE = '2001:02:03 04:05:06'
-ORIG, CREATE = ' exif:DateTimeOriginal="1974-07-01T12:00:00"', ' xmp:CreateDate="2002-03-04T05:06:07"'
+ORIG, CREATE = ' exif:DateTimeOriginal="1974-07-01T12:00:00"', ' xmlns:xmp="http://ns.adobe.com/xap/1.0/" xmp:CreateDate="2002-03-04T05:06:07"'
 CASES = {f'{kind} {key}': [text(key, value, kind)] for kind in ('tEXt', 'iTXt', 'zTXt') for key, value in (
     ('Title', 'nadpis'), ('Description', 'popis'), ('Comment', 'komentar'), ('Author', 'autor'), ('Software', 'program'), ('Creation Time', DATE),
     ('Subject', 'predmet'), ('Copyright', 'prava'))} | {
@@ -35,6 +35,7 @@ CASES = {f'{kind} {key}': [text(key, value, kind)] for kind in ('tEXt', 'iTXt', 
     'tEXt Creation Time ISO': [text('Creation Time', '2001-02-03T04:05:06+01:00')],
     'tEXt date:create': [text('date:create', '2001-02-03T04:05:06+01:00')],
     'xmp CreateDate': [packet(CREATE)], 'xmp DateTimeOriginal': [packet(ORIG)], 'xmp obojí': [packet(ORIG + CREATE)], 'xmp obojí obráceně': [packet(CREATE + ORIG)],
+    'xmp Digitized': [packet(' exif:DateTimeDigitized="2003-04-05T06:07:08"')], 'xmp Digitized + Original': [packet(ORIG + ' exif:DateTimeDigitized="2003-04-05T06:07:08"')],
     'xmp photoshop': [packet(' photoshop:DateCreated="1974-07-01"')],
     'čas + xmp obojí': [text('Creation Time', DATE), packet(ORIG + CREATE)],
     'iTXt čas + xmp': [text('Creation Time', DATE, 'iTXt'), packet(ORIG)],

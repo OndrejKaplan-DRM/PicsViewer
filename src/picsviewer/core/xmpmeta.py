@@ -31,7 +31,7 @@ SAID = {key: f'{{{NS[prefix]}}}{name}' for key, prefix, name in (
     ('created', 'photoshop', 'DateCreated'), ('taken', 'exif', 'DateTimeOriginal'))}
 TRANSLATED = (SAID['text'], SAID['title'])                          # pole, která mohou mít text ve více jazycích
 XMP_JPEG_HDR = b'http://ns.adobe.com/xap/1.0/\0'
-PNG_KEY = b'XML:com.adobe.xmp'
+PNG_SIGN, PNG_KEY = b'\x89PNG\r\n\x1a\n', b'XML:com.adobe.xmp'
 
 
 @dataclass(frozen=True)
@@ -438,27 +438,33 @@ def png_chunk(typ, body):
     return struct.pack('>I', len(body)) + typ + body + struct.pack('>I', zlib.crc32(typ + body) & 0xFFFFFFFF)
 
 
-def png_set_xmp(data, packet):
-    if data[:8] != b'\x89PNG\r\n\x1a\n':
+def png_chunks(data):
+    """Úseky PNG: [(druh, celý úsek)]. Co je za koncem obrázku, zůstane vcelku jako úsek bez druhu."""
+    if data[:8] != PNG_SIGN:
         raise ValueError('není PNG')
-    out, i, inserted = [data[:8]], 8, not packet                # prázdný paket = jen odebrat dosavadní
-    new = png_chunk(b'iTXt', PNG_KEY + b'\0\0\0\0\0' + packet)
-    while i + 8 <= len(data):
-        ln = struct.unpack('>I', data[i:i + 4])[0]
-        typ = data[i + 4:i + 8]
-        chunk = data[i:i + 12 + ln]
+    out, i, typ = [], 8, b''
+    while i + 8 <= len(data) and typ != b'IEND':
+        ln, typ = struct.unpack('>I4s', data[i:i + 8])
+        out.append((typ, data[i:i + 12 + ln]))
         i += 12 + ln
-        if typ == b'iTXt' and chunk[8:8 + len(PNG_KEY) + 1] == PNG_KEY + b'\0':
-            continue
-        out.append(chunk)
-        if typ == b'IHDR' and not inserted:
-            out.append(new)
-            inserted = True
-    return b''.join(out)
+    return out + ([(b'', data[i:])] if i < len(data) else [])
+
+
+def png_join(chunks, *new):
+    """PNG z úseků; `new` jsou celé úseky, které přijdou hned za hlavičku obrázku (prázdné se vynechají)."""
+    out = [whole for _typ, whole in chunks]
+    at = next((i + 1 for i, (typ, _whole) in enumerate(chunks) if typ == b'IHDR'), len(out))
+    return PNG_SIGN + b''.join(out[:at] + list(new) + out[at:])
+
+
+def png_set_xmp(data, packet):
+    """Jiný paket XMP; prázdný = jen odebrat dosavadní."""
+    keep = [c for c in png_chunks(data) if c[0] != b'iTXt' or not c[1][8:].startswith(PNG_KEY + b'\0')]
+    return png_join(keep, packet and png_chunk(b'iTXt', PNG_KEY + b'\0\0\0\0\0' + packet))
 
 
 def webp_set_blocks(data, packet, exif=None):
-    """Vymění údaje XMP a EXIF; prázdné = odebrat, `exif=None` = nechat, jak je."""
+    """Vymění nebo přidá údaje XMP a EXIF; prázdné = odebrat, `exif=None` = nechat, jak je."""
     if data[:4] != b'RIFF' or data[8:12] != b'WEBP':
         raise ValueError('není WebP')
     chunks, i = [], 12
@@ -472,6 +478,8 @@ def webp_set_blocks(data, packet, exif=None):
         with Image.open(io.BytesIO(data)) as im:
             (w, h), flags = im.size, 0x10 if im.mode in ('RGBA', 'LA') else 0
         chunks.insert(0, [b'VP8X', bytes([flags, 0, 0, 0]) + (w - 1).to_bytes(3, 'little') + (h - 1).to_bytes(3, 'little')])
+    if exif and b'EXIF' not in [t for t, _ in chunks]:
+        chunks.append([b'EXIF', exif])
     if packet:
         chunks.append([b'XMP ', packet])
     head, there = bytearray(chunks[0][1]), {t for t, _ in chunks}

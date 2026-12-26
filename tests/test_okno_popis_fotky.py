@@ -11,7 +11,7 @@ from PySide6.QtWidgets import QApplication, QMessageBox
 
 from picsviewer.core import filejournal, imageio, meta, popisfotky, vfs, xmpmeta
 from picsviewer.ui.act_undo import NullRecorder
-from test_popis_fotky import CAMERA, camera
+from test_popis_fotky import CAMERA, camera, raw_photo
 
 K, CTRL, NONE = Qt.Key, Qt.KeyboardModifier.ControlModifier, Qt.KeyboardModifier.NoModifier
 WHO, WHEN = 'Děda Žák u řeky', 'léto 1974'
@@ -327,6 +327,37 @@ def test_zpet_a_znovu(okno, win, slozka):
     d.redo()
     d.redo()
     assert said(slozka / 'b.png')[0] == 'Babička' and 'Není co zopakovat' in d.status.text()
+
+
+def test_datum_v_seznamu_a_v_cache_miniatur(okno, win, slozka):
+    path = str(slozka / 'c.jpg')
+
+    def listed():
+        return win.browser.model.meta.get(path, {}).get('taken'), win.cache.get(vfs.entry_for(path), win.loader.px)[1].get('taken')
+    d, new = okno('c.jpg'), '1974:07:01 12:00:00|1974'
+    until(lambda: win.browser.model.meta.get(path, {}).get('taken'))
+    assert listed() == (CAMERA, CAMERA)
+    write(d.when, WHEN)
+    d.step(1)
+    calm(d)
+    assert listed() == (new, new)
+    d.undo()
+    assert listed() == (CAMERA, CAMERA)
+    d.redo()
+    d.reject()
+    assert listed() == (new, new)
+    win.do('undo')                                               # totéž Zpět z hlavního okna
+    assert listed() == (CAMERA, CAMERA) and said(path) == ('', '')
+
+
+def test_raw_v_miniaturach_z_drivejsi_verze(win, tmp_path):
+    """Verze 1.11 datum snímků RAW nečetla, v její cache tedy chybí. Doplní se při načtení, bez nové miniatury."""
+    path = str(tmp_path / 'snimek.nef')
+    raw_photo(path)
+    e = vfs.entry_for(path)
+    win.cache.put(e, 128, Image.new('RGB', (90, 60)), {'w': 120, 'h': 90})
+    img, now = win.loader._make(e, 128)
+    assert img is not None and now['taken'] == CAMERA
 
 
 def test_zpet_hned_po_enteru_pocka_na_zapis(okno, slozka, monkeypatch):
