@@ -6,6 +6,7 @@ Kam se zapisuje:
 Pole: xmp:Rating (+ MicrosoftPhoto:Rating v procentech, ať hvězdičky ukáže i Průzkumník), xmp:Label (Red, Yellow,
 Green, Blue, Purple jako Lightroom), dc:subject (štítky). Ostatní obsah XMP zůstane.
 """
+import io
 import os
 import re
 import struct
@@ -17,15 +18,18 @@ from . import safeio
 
 RDF = 'http://www.w3.org/1999/02/22-rdf-syntax-ns#'
 NS = {'x': 'adobe:ns:meta/', 'rdf': RDF, 'xmp': 'http://ns.adobe.com/xap/1.0/', 'dc': 'http://purl.org/dc/elements/1.1/',
-      'MicrosoftPhoto': 'http://ns.microsoft.com/photo/1.0/'}
+      'MicrosoftPhoto': 'http://ns.microsoft.com/photo/1.0/', 'exif': 'http://ns.adobe.com/exif/1.0/',
+      'photoshop': 'http://ns.adobe.com/photoshop/1.0/', 'acdsee': 'http://ns.acdsee.com/iptc/1.0/'}
 LABELS = {'Red': ('Červená', '#d32f2f'), 'Yellow': ('Žlutá', '#f9a825'), 'Green': ('Zelená', '#388e3c'),
           'Blue': ('Modrá', '#1976d2'), 'Purple': ('Fialová', '#7b1fa2')}
 EMBED_EXTS = {'.jpg', '.jpeg', '.jpe', '.jfif', '.png', '.webp'}
 MS_PERCENT = {0: 0, 1: 1, 2: 25, 3: 50, 4: 75, 5: 99}
-LANG, DC, EXIF = '{http://www.w3.org/XML/1998/namespace}lang', '{http://purl.org/dc/elements/1.1/}', '{http://ns.adobe.com/exif/1.0/}'
+LANG = '{http://www.w3.org/XML/1998/namespace}lang'
 # co o fotce říkají slova a data (viz About); ACDSee má na popis svoje vlastní pole
-SAID = {'text': DC + 'description', 'own': '{http://ns.acdsee.com/iptc/1.0/}caption', 'title': DC + 'title', 'comment': EXIF + 'UserComment',
-        'created': '{http://ns.adobe.com/photoshop/1.0/}DateCreated', 'taken': EXIF + 'DateTimeOriginal'}
+SAID = {key: f'{{{NS[prefix]}}}{name}' for key, prefix, name in (
+    ('text', 'dc', 'description'), ('own', 'acdsee', 'caption'), ('title', 'dc', 'title'), ('comment', 'exif', 'UserComment'),
+    ('created', 'photoshop', 'DateCreated'), ('taken', 'exif', 'DateTimeOriginal'))}
+TRANSLATED = (SAID['text'], SAID['title'])                          # pole, která mohou mít text ve více jazycích
 XMP_JPEG_HDR = b'http://ns.adobe.com/xap/1.0/\0'
 PNG_KEY = b'XML:com.adobe.xmp'
 
@@ -82,7 +86,7 @@ def parse(xml):
         if m:
             t.rating = max(0, min(5, int(m.group(1) or m.group(2))))
         return t
-    for d in root.iter(q('rdf', 'Description')):
+    for d in _parts(root):
         r = d.get(q('xmp', 'Rating'))
         el = d.find(q('xmp', 'Rating'))
         r = r if r is not None else (el.text if el is not None else None)
@@ -109,17 +113,24 @@ def about(xml):
         root = ET.fromstring(_strip(xml.decode('utf-8', 'replace') if isinstance(xml, bytes) else xml or ''))
     except ET.ParseError:
         return About()
-    parts = list(root.iter(q('rdf', 'Description')))
-    said = {key: next(filter(None, (_said(d, tag) for d in parts)), '') for key, tag in SAID.items()}
+    said = {key: next(filter(None, (_said(d, tag) for d in _parts(root))), '') for key, tag in SAID.items()}
     own = said.pop('own')
     return About(**{**said, 'text': said['text'] or own})
+
+
+def _parts(root):
+    """Části Description téhle fotky. Vnořené patří obrázkům, ze kterých je složená (Photoshop o nich vede seznam)."""
+    rdf = root if root.tag == q('rdf', 'RDF') else root.find(q('rdf', 'RDF'))
+    return [] if rdf is None else rdf.findall(q('rdf', 'Description'))
 
 
 def _said(d, tag):
     """Pole zapsané jako atribut, prostý text nebo překlady do více jazyků (přednost má výchozí)."""
     node = d.find(tag)
-    if node is None:
-        return (d.get(tag) or '').strip()
+    return (d.get(tag) or '').strip() if node is None else _line(node)
+
+
+def _line(node):
     lines = {li.get(LANG, ''): (li.text or '').strip() for li in node.iterfind('*/' + q('rdf', 'li'))}
     return lines.get('x-default') or next(iter(lines.values()), '') or (node.text or '').strip()
 
@@ -255,12 +266,103 @@ def read_embedded_packet(data, ext):
     return b.xmp[0] if b.xmp else b''
 
 
+def embedded_packet(path):
+    """Paket pro nový vedlejší soubor: co je v souboru i s hodnocením, které může být jen v EXIF."""
+    from .aidetect import read_blocks
+    try:
+        found = read_blocks(path).xmp
+    except Exception:   # noqa: BLE001 – vadný soubor = bez údajů (jako v read_embedded)
+        found = []
+    t = read_embedded(path)
+    return build_packet(found[0] if found else b'', t.rating, t.label, t.keywords)
+
+
 # ---------- sestavení paketu ----------
 def build_packet(old, rating=None, label=None, keywords=None):
     """Upraví paket XMP: None = pole nechat, 0 / '' / [] = odebrat. Vrací bajty UTF-8 s obalem xpacket a rezervou.
     keywords smí být funkce(dosavadní štítky) → nové štítky: počítá z právě čteného souboru, ne z údajů v seznamu."""
+    root, descs = _open(old)
+    cur = parse(ET.tostring(root, encoding='unicode'))
+    rating = cur.rating if rating is None else int(rating)
+    label = cur.label if label is None else label
+    keywords = keywords(list(cur.keywords)) if callable(keywords) else cur.keywords if keywords is None else keywords
+    keywords = list(dict.fromkeys(k.strip() for k in keywords if k.strip()))
+    _drop(descs, (q('xmp', 'Rating'), q('xmp', 'Label'), q('MicrosoftPhoto', 'Rating'), q('dc', 'subject')))
+    d = descs[0]
+    if rating:
+        d.set(q('xmp', 'Rating'), str(rating))
+        d.set(q('MicrosoftPhoto', 'Rating'), str(MS_PERCENT[rating]))
+    if label:
+        d.set(q('xmp', 'Label'), label)
+    if keywords:
+        bag = ET.SubElement(ET.SubElement(d, q('dc', 'subject')), q('rdf', 'Bag'))
+        for k in keywords:
+            ET.SubElement(bag, q('rdf', 'li')).text = k
+    return _close(root)
+
+
+def properties(packet, names):
+    """Vlastnosti XMP podle jmen `{prostor}jméno`: atribut jako text, prvek jako ['xml', zápis], None = v paketu nejsou."""
+    out, descs = dict.fromkeys(names), _open(packet)[1] if names and packet else []
+    for name in names:
+        for d in descs:
+            node = d.find(name)
+            if node is not None:
+                out[name] = ['xml', ET.tostring(node, encoding='unicode').strip()]
+            elif name in d.attrib:
+                out[name] = d.get(name)
+            if out[name] is not None:
+                break
+    return out
+
+
+def with_properties(packet, words):
+    """Paket s jinými vlastnostmi (tvar jako z `properties`, None = odebrat); prázdný, když v něm nic nezbylo."""
+    root, descs = _open(packet)
+    _drop(descs, words)
+    for name, v in words.items():
+        if isinstance(v, str):
+            descs[0].set(name, v)
+        elif v:
+            descs[0].append(ET.fromstring(v[1]))
+    return _close(root) if any(len(d) or set(d.attrib) - {q('rdf', 'about')} for d in descs) else b''
+
+
+def phrase(value):
+    """Text vlastnosti ve tvaru z `properties`."""
+    return _line(ET.fromstring(value[1])) if isinstance(value, list) else (value or '').strip()
+
+
+def phrased(name, value, text):
+    """Vlastnost s novým textem ve tvaru, jaký už má: atribut, prostý prvek nebo překlady (změní se výchozí a jeho opisy)."""
+    node = ET.fromstring(value[1]) if isinstance(value, list) else None
+    lines = node.findall('*/' + q('rdf', 'li')) if node is not None else []
+    if lines:
+        main = next((li for li in lines if li.get(LANG) == 'x-default'), lines[0])
+        for li in [li for li in lines if li.text == main.text]:
+            li.text = text
+    elif name in TRANSLATED:
+        node = ET.Element(name)
+        ET.SubElement(ET.SubElement(node, q('rdf', 'Alt')), q('rdf', 'li'), {LANG: 'x-default'}).text = text
+    elif node is None:
+        return text
+    else:
+        node.text = text
+    return ['xml', ET.tostring(node, encoding='unicode')]
+
+
+def _drop(descs, names):
+    for d in descs:
+        for name in names:
+            d.attrib.pop(name, None)
+            for node in d.findall(name):
+                d.remove(node)
+
+
+def _open(old):
+    """(kořen paketu, jeho části Description). Z nečitelného nebo prázdného vznikne nový."""
     old_txt = old.decode('utf-8', 'replace') if isinstance(old, bytes) else (old or '')
-    for pre, uri in re.findall(r'xmlns:([\w.-]+)="([^"]+)"', old_txt):
+    for pre, uri in re.findall(r'''xmlns:([\w.-]+)\s*=\s*["']([^"']+)["']''', old_txt):
         try:
             ET.register_namespace(pre, uri)
         except ValueError:
@@ -279,31 +381,10 @@ def build_packet(old, rating=None, label=None, keywords=None):
     rdf = root if root.tag == q('rdf', 'RDF') else root.find(q('rdf', 'RDF'))
     if rdf is None:
         rdf = ET.SubElement(root, q('rdf', 'RDF'))
-    descs = list(rdf.iter(q('rdf', 'Description')))
-    if not descs:
-        descs = [ET.SubElement(rdf, q('rdf', 'Description'), {q('rdf', 'about'): ''})]
-    cur = parse(ET.tostring(root, encoding='unicode'))
-    rating = cur.rating if rating is None else int(rating)
-    label = cur.label if label is None else label
-    keywords = keywords(list(cur.keywords)) if callable(keywords) else cur.keywords if keywords is None else keywords
-    keywords = list(dict.fromkeys(k.strip() for k in keywords if k.strip()))
-    drop_attr = [q('xmp', 'Rating'), q('xmp', 'Label'), q('MicrosoftPhoto', 'Rating')]
-    for d in descs:
-        for a in drop_attr:
-            d.attrib.pop(a, None)
-        for ch in list(d):
-            if ch.tag in drop_attr or ch.tag == q('dc', 'subject'):
-                d.remove(ch)
-    d = descs[0]
-    if rating:
-        d.set(q('xmp', 'Rating'), str(rating))
-        d.set(q('MicrosoftPhoto', 'Rating'), str(MS_PERCENT[rating]))
-    if label:
-        d.set(q('xmp', 'Label'), label)
-    if keywords:
-        bag = ET.SubElement(ET.SubElement(d, q('dc', 'subject')), q('rdf', 'Bag'))
-        for k in keywords:
-            ET.SubElement(bag, q('rdf', 'li')).text = k
+    return root, _parts(root) or [ET.SubElement(rdf, q('rdf', 'Description'), {q('rdf', 'about'): ''})]
+
+
+def _close(root):
     body = ET.tostring(root, encoding='unicode')
     pad = ('\n' + ' ' * 99) * 20
     return ('<?xpacket begin="﻿" id="W5M0MpCehiHzreSzNTczkc9d"?>\n' + body + pad
@@ -315,12 +396,10 @@ class TooBig(ValueError):
     pass
 
 
-def jpeg_set_xmp(data, packet):
+def jpeg_segments(data):
+    """([(značka, celý úsek)] před obrazem, zbytek souboru)"""
     if data[:2] != b'\xff\xd8':
         raise ValueError('není JPEG')
-    payload = XMP_JPEG_HDR + packet
-    if len(payload) + 2 > 65535:
-        raise TooBig('XMP je pro JPEG příliš velké')
     segs, i = [], 2
     while i + 4 <= len(data):
         if data[i] != 0xFF:
@@ -337,25 +416,33 @@ def jpeg_set_xmp(data, packet):
         ln = int.from_bytes(data[i + 2:i + 4], 'big')
         segs.append((m, data[i:i + 2 + ln]))
         i += 2 + ln
-    rest = data[i:]
+    return segs, data[i:]
+
+
+def jpeg_set_xmp(data, packet):
+    """Vymění blok XMP, prázdný paket ho odebere."""
+    segs, rest = jpeg_segments(data)
+    payload = XMP_JPEG_HDR + packet
+    if len(payload) + 2 > 65535:
+        raise TooBig('XMP je pro JPEG příliš velké')
     keep = [s for s in segs if not (s[0] == 0xE1 and s[1][4:4 + len(XMP_JPEG_HDR)] == XMP_JPEG_HDR)]
     at = 0
     while at < len(keep) and keep[at][0] in (0xE0, 0xE1):     # za JFIF a EXIF, jako Photoshop
         at += 1
-    new = (0xE1, b'\xff\xe1' + (len(payload) + 2).to_bytes(2, 'big') + payload)
-    keep.insert(at, new)
+    if packet:
+        keep.insert(at, (0xE1, b'\xff\xe1' + (len(payload) + 2).to_bytes(2, 'big') + payload))
     return data[:2] + b''.join(s[1] for s in keep) + rest
 
 
-def _png_chunk(typ, body):
+def png_chunk(typ, body):
     return struct.pack('>I', len(body)) + typ + body + struct.pack('>I', zlib.crc32(typ + body) & 0xFFFFFFFF)
 
 
 def png_set_xmp(data, packet):
     if data[:8] != b'\x89PNG\r\n\x1a\n':
         raise ValueError('není PNG')
-    out, i, inserted = [data[:8]], 8, False
-    new = _png_chunk(b'iTXt', PNG_KEY + b'\0\0\0\0\0' + packet)
+    out, i, inserted = [data[:8]], 8, not packet                # prázdný paket = jen odebrat dosavadní
+    new = png_chunk(b'iTXt', PNG_KEY + b'\0\0\0\0\0' + packet)
     while i + 8 <= len(data):
         ln = struct.unpack('>I', data[i:i + 4])[0]
         typ = data[i + 4:i + 8]
@@ -370,7 +457,8 @@ def png_set_xmp(data, packet):
     return b''.join(out)
 
 
-def webp_set_xmp(data, packet, size=None, alpha=False):
+def webp_set_blocks(data, packet, exif=None):
+    """Vymění údaje XMP a EXIF; prázdné = odebrat, `exif=None` = nechat, jak je."""
     if data[:4] != b'RIFF' or data[8:12] != b'WEBP':
         raise ValueError('není WebP')
     chunks, i = [], 12
@@ -378,18 +466,19 @@ def webp_set_xmp(data, packet, size=None, alpha=False):
         typ, ln = data[i:i + 4], struct.unpack('<I', data[i + 4:i + 8])[0]
         chunks.append([typ, data[i + 8:i + 8 + ln]])
         i += 8 + ln + (ln & 1)
-    chunks = [c for c in chunks if c[0] != b'XMP ']
-    if chunks and chunks[0][0] == b'VP8X':
-        body = bytearray(chunks[0][1])
-        body[0] |= 0x04
-        chunks[0][1] = bytes(body)
-    else:
-        if size is None:
-            raise ValueError('WebP bez VP8X potřebuje rozměry')
-        w, h = size
-        flags = 0x04 | (0x10 if alpha else 0)
+    chunks = [[t, exif if t == b'EXIF' and exif is not None else c] for t, c in chunks if t != b'XMP ' and (t != b'EXIF' or exif != b'')]
+    if not chunks or chunks[0][0] != b'VP8X':
+        from PIL import Image
+        with Image.open(io.BytesIO(data)) as im:
+            (w, h), flags = im.size, 0x10 if im.mode in ('RGBA', 'LA') else 0
         chunks.insert(0, [b'VP8X', bytes([flags, 0, 0, 0]) + (w - 1).to_bytes(3, 'little') + (h - 1).to_bytes(3, 'little')])
-    chunks.append([b'XMP ', packet])
+    if packet:
+        chunks.append([b'XMP ', packet])
+    head, there = bytearray(chunks[0][1]), {t for t, _ in chunks}
+    head[0] = head[0] & ~0x0C | (0x04 if b'XMP ' in there else 0) | (0x08 if b'EXIF' in there else 0)
+    chunks[0][1] = bytes(head)
+    if not packet and [t for t, _ in chunks[1:]] in ([b'VP8 '], [b'VP8L']):
+        del chunks[0]                                           # samotný obraz rozšířenou hlavičku nepotřebuje
     body = b''.join(t + struct.pack('<I', len(c)) + c + (b'\0' if len(c) & 1 else b'') for t, c in chunks)
     return b'RIFF' + struct.pack('<I', 4 + len(body)) + b'WEBP' + body
 
@@ -445,13 +534,7 @@ def write_embedded(path, rating, label, keywords, keep_mtime=True):
     if ext == '.png':
         new = png_set_xmp(data, packet)
     elif ext == '.webp':
-        size, alpha = None, False
-        if data[12:16] != b'VP8X':
-            from PIL import Image
-            import io
-            with Image.open(io.BytesIO(data)) as im:
-                size, alpha = im.size, im.mode in ('RGBA', 'LA')
-        new = webp_set_xmp(data, packet, size, alpha)
+        new = webp_set_blocks(data, packet)
     else:
         new = jpeg_set_xmp(data, packet)
         if rating is not None:

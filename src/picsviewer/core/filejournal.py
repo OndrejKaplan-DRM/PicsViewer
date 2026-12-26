@@ -170,10 +170,9 @@ class Recorder:
         self.e.before.setdefault(path, _state(path))
 
     def meta(self, path, before, after, keep_mtime=True):
-        """Změna hodnocení a štítků v souboru (volat PO zápisu); before/after = (hodnocení, značka, štítky)."""
+        """Změna údajů uvnitř souboru (volat PO zápisu): (hodnocení, značka, štítky), nebo pole pro `inplace.put`."""
         self.e.items.append(Item('meta', path, data=json.dumps(
-            {'before': [before[0], before[1], list(before[2])], 'after': [after[0], after[1], list(after[2])],
-             'keep_mtime': bool(keep_mtime)}, ensure_ascii=False)))
+            {'before': before, 'after': after, 'keep_mtime': bool(keep_mtime)}, ensure_ascii=False)))
 
     def trashed(self, path):
         self.e.items.append(Item('trash', path))
@@ -449,10 +448,13 @@ class FileJournal:
             else:
                 trash.send(it.path)
         elif it.op == 'meta':
-            from . import xmpmeta
+            from . import inplace, xmpmeta
             d = json.loads(it.data)
-            r, lab, kw = d['before' if undo else 'after']
-            xmpmeta.write_embedded(it.path, r, lab, kw, d.get('keep_mtime', True))
+            said, keep = d['before' if undo else 'after'], d.get('keep_mtime', True)
+            if isinstance(said, dict):
+                inplace.put(it.path, said, keep)
+            else:
+                xmpmeta.write_embedded(it.path, *said, keep)
 
     def _check(self, e, expected):
         problems = []

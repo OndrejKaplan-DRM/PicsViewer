@@ -10,7 +10,7 @@ jen na jednom místě a datum z XMP má při čtení přednost, jinak by program
 import datetime
 import re
 import unicodedata
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from xml.sax.saxutils import escape, quoteattr
 
 from PIL import Image
@@ -31,9 +31,13 @@ TENS = {'dvacat': 20, 'tricat': 30, 'ctyricat': 40, 'padesat': 50, 'sedesat': 60
 PARTS = (('zacat|pocat', 0), ('polovin|pulk', 5), ('konec|konce|koncem', 8))
 SEP, YEAR = r'\s*[./-]\s*', r'(?<!\d)(1[89]\d\d|20\d\d)(?!\d)'
 FROM_TO = r'(?<!\d)(\d{1,2})\s*\.?(?:\s*(\d{1,2})\s*\.(?:\s*(\d{4}))?)?\s*-\s*\d{1,2}\s*\.\s*(\d{1,2})\s*\.\s*(\d{4})(?!\d)'
-# co si do popisu píšou foťáky a programy samy
+# co si do popisu píšou foťáky a programy samy; údaje mikroskopů, map a měření se navíc nesmí přepsat
 JUNK = re.compile(r'digital camera|^sony dsc|^dcim|exif_jpeg|jpeg_picture|^default$|^untitled$|^image description$|jpeg|quality ?=|created with|'
                   r'written by|photoshop|applemark|acd systems|lead tech|^lavc|ulead|software|https?://', re.I)
+MACHINE = re.compile(r'\s*(?:<[a-z?!]|\{\s*"|imagej\s*=|\w+\s*=.*[\r\n]+\s*\w+\s*=)', re.I)
+# slova, která v datu nic neubírají: „asi 1974“, „kolem roku 1974“, „začátek 60. let“
+ABOUT = re.compile(r'asi|snad|nekdy|kolem|okolo|cca|priblizne|nejspis|pravdepodobne|r|rok[uy]?|v|ve|na|z|ze|od|do|az|a|nebo|pred|po|mezi|let\w*|'
+                   r'zacat\w*|pocat\w*|polovin\w*|pulk\w*|kon(?:ec|ce|cem)|brzy|pozdni\w*|cas\w*')
 
 
 @dataclass(frozen=True)
@@ -44,6 +48,7 @@ class When:
     day: int = 0
     place: tuple = (1, 1)
     plain: bool = True                                            # text neříká nic navíc: samotné datum
+    dated: bool = True                                            # nanejvýš upřesňuje datum („asi 1974“), nic jiného v něm není
 
     @property
     def exif(self):
@@ -85,8 +90,8 @@ def when(text, today=None):
         return None, 'To datum teprve bude.'
     if year < OLDEST:
         return None, 'Tehdy ještě fotky nebyly.'
-    rest = t[:used[0]] + ' ' + t[used[1]:]
-    return When(year, month, day, place, not re.search(r'[a-z0-9]', rest)), ''
+    rest = re.findall(r'[a-z0-9]+', t[:used[0]] + ' ' + t[used[1]:])
+    return When(year, month, day, place, not rest, all(ABOUT.fullmatch(w) for w in rest)), ''
 
 
 def _century(two, today):
@@ -170,6 +175,18 @@ def caption(who, text):
     return f'{who}, {text}' if who else text
 
 
+def parted(text, sure):
+    """Opak `caption`: popis ze souboru rozdělený do políček (kdo a kde, kdy). `sure` je známé datum fotky, viz `Found`."""
+    known_ = when(sure)[0]
+    if known_ is None:
+        return text, ''
+    for who, tail in [(text[:m.start()], text[m.end():]) for m in re.finditer(', ', text)][::-1] + [('', text)]:
+        w = when(tail)[0]
+        if w is not None and w.dated and w.iso == known_.iso and caption(who, tail) == text:
+            return who, tail
+    return text, sure
+
+
 # ---------- zápis ----------
 XMP = ('<?xpacket begin="\ufeff" id="W5M0MpCehiHzreSzNTczkc9d"?>\n<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="' + xmpmeta.RDF + '">'
        '<rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:photoshop="http://ns.adobe.com/photoshop/1.0/" '
@@ -206,18 +223,26 @@ class Found:
     title: str = ''                                               # název a komentář, jen když říkají něco jiného než popis
     comment: str = ''
     moved: str = ''                                               # okamžik pořízení z XMP, když ho EXIF nemá nebo má jiný
+    day: str = field(default='', compare=False)                   # okamžik pořízení „1974:07:01 12:00:00“, ať je odkudkoli
+
+
+def of(path, im=None):
+    """Popis a datum fotky na disku: vedlejší .xmp má přednost (jako u hodnocení), co v něm není, řekne sám soubor."""
+    own, side = read(im) if im is not None else Found(), beside(path)
+    text, date = side if side.text else own, side if side.day or side.sure else own
+    return Found(text.text, date.sure, text.title, text.comment, date.moved, date.day)
 
 
 def read(im):
     """Popis a datum z otevřeného obrázku: XMP, EXIF, IPTC, komentář JPEG."""
     x, ex = xmpmeta.about(_packet(im)), photoinfo.exif_of(im)
     part = ex.get_ifd(photoinfo.EXIF_IFD)
-    exif = {tag: _human(photoinfo.text(where.get(tag), tag)) for where, tag in ((ex, 0x010E), (ex, 0x9C9B), (ex, 0x9C9C), (part, photoinfo.USER_COMMENT))}
+    exif = {tag: human(photoinfo.text(where.get(tag), tag)) for where, tag in ((ex, 0x010E), (ex, 0x9C9B), (ex, 0x9C9C), (part, photoinfo.USER_COMMENT))}
     title, comment = x.title or exif[0x9C9B], x.comment or exif[0x9C9C] or exif[photoinfo.USER_COMMENT]
-    text = next(filter(None, (x.text, x.title, exif[0x010E], title, comment, *map(_human, photoinfo.iptc(im).get(120, [])),
-                              _human(photoinfo.text(im.info.get('comment'))))), '')
+    text = next(filter(None, (x.text, x.title, exif[0x010E], title, comment, *map(human, photoinfo.iptc(im).get(120, [])),
+                              human(photoinfo.text(im.info.get('comment'))))), '')
     old, day = photoinfo.text(part.get(0x9003)), _moment(im, part, x)
-    return Found(text, known(x.created, day), *(t if t not in text else '' for t in (title, comment)), day if day != old else '')
+    return Found(text, known(x.created, day), *(t if t not in text else '' for t in (title, comment)), day if day != old else '', day)
 
 
 def beside(path):
@@ -228,13 +253,20 @@ def beside(path):
             x = xmpmeta.about(fh.read())
     except OSError:
         return Found()
-    text = x.text or x.title or x.comment
-    return Found(text, title=x.title if x.title not in text else '', comment=x.comment if x.comment not in text else '')
+    text, day = x.text or x.title or x.comment, _whole(x.taken)
+    return Found(text, known(x.created, day), *(t if t not in text else '' for t in (x.title, x.comment)), day, day)
 
 
-def _human(text):
+def taken_beside(path):
+    """Datum pořízení z vedlejšího souboru .xmp, tvar jako `taken`; prázdné, když ho tam nikdo nezapsal."""
+    f = beside(path)
+    day = f.day or (when(f.sure)[0].exif if f.sure else '')
+    return f'{day}|{f.sure}' if f.sure else day
+
+
+def human(text):
     """Prázdné, když text nenapsal člověk, ale foťák nebo program, nebo když nejde přečíst."""
-    return '' if '\ufffd' in text or re.search(r'[\x00-\x08\x0e-\x1f]', text) or JUNK.search(text) else text
+    return '' if '\ufffd' in text or re.search(r'[\x00-\x08\x0e-\x1f]', text) or JUNK.search(text) or MACHINE.match(text) else text
 
 
 def _packet(im):
@@ -243,9 +275,14 @@ def _packet(im):
 
 def _moment(im, part, x):
     """Okamžik pořízení „1974:07:01 12:00:00“ z EXIF, a když tam není, z XMP; u PNG má přednost XMP."""
-    day, m = photoinfo.text(part.get(0x9003)), re.match(r'(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)(?::(\d\d))?', x.taken)
-    whole = '{}:{}:{} {}:{}:{}'.format(*m.groups('00')) if m else ''
+    day, whole = photoinfo.text(part.get(0x9003)), _whole(x.taken)
     return whole or day if photoinfo.XMP_TEXT in im.info else day or whole
+
+
+def _whole(taken):
+    """Okamžik z XMP ve tvaru EXIF."""
+    m = re.match(r'(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)(?::(\d\d))?', taken)
+    return '{}:{}:{} {}:{}:{}'.format(*m.groups('00')) if m else ''
 
 
 def known(created, taken):
