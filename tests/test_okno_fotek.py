@@ -307,7 +307,7 @@ def test_vysledek_jineho_skenu_se_neprimicha(okno, monkeypatch):
         return real(self, tell)
     monkeypatch.setattr(fotonalez.Scene, 'find', slow)
     d = okno('sklo.png', 'album.jpg', ready=False)
-    wait(began.is_set)
+    wait(lambda: began.is_set() and d.pil is not None)        # hledání smí začít dřív, než okno převezme obraz
     assert d.pil.size == (1500, 1050) and not d.sheet.frames and d.save_btn.isEnabled() is False
     d.go(1)
     wait(lambda: d.pil is not None)
