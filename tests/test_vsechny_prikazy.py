@@ -120,6 +120,8 @@ def test_kazdy_prikaz_jde_spustit_a_vejde_se(world, qapp, mode):
     assert found['big'] == []
     least = win.minimumSizeHint()
     assert least.width() <= SMALL[0] and least.height() <= SMALL[1]
+    left = [type(w).__name__ for w in win.findChildren(QDialog) if not w.isVisible() and w is not win._ocr and w not in win.drawings]
+    assert left == [], 'zavřená okna zůstala v paměti'
     assert {'OldPhotoDialog', 'VectorDialog', 'BatchDialog', 'SettingsDialog', 'ProblemDialog', 'KeysHelp'} <= found['windows']
 
 

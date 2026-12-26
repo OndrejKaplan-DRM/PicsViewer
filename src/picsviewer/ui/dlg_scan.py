@@ -77,11 +77,16 @@ class _ScanBase(QDialog):
         self.job = Job(fn)
         self.job.progress.connect(self._progress)
         self.job.finished.connect(done)
-        self.job.finished.connect(lambda *_: (self.b_start.setEnabled(True), self.b_stop.setEnabled(False), self.bar.hide()))
+        self.job.finished.connect(self._ended)                   # metoda, ne lambda: po zavření okna se odpojí sama
         self.bar.show()
         self.b_start.setEnabled(False)
         self.b_stop.setEnabled(True)
         self.job.start()
+
+    def _ended(self, _result):
+        self.b_start.setEnabled(True)
+        self.b_stop.setEnabled(False)
+        self.bar.hide()
 
     def _progress(self, i, n, name):
         self.bar.setMaximum(max(1, n))

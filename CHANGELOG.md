@@ -7,6 +7,8 @@
   mění se jen popisná pole souboru.
 - Zapisuje se do JPEG, PNG, WebP a TIFF. Fotka z RAW a dalších formátů, do kterých zapsat nejde, dostane soubor .xmp vedle sebe.
 - Datum změněné v PicsVieweru ukáže Průzkumník Windows i u PNG, kterému předtím datum zapsal on nebo skener.
+- **Zavřená okna uvolní paměť.** Staré fotky, Uložit jako, Informace a další okna zůstávala v paměti i s obrázkem až do konce programu:
+  u skenu A4 v 600 dpi asi 250 MB za každé otevření Starých fotek a 130 MB za každé Uložit jako.
 
 ## 1.11.1 (2026-12-26)
 

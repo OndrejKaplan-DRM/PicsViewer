@@ -2,8 +2,8 @@
 import datetime
 import os
 
-from PySide6.QtCore import QMimeData, QUrl
-from PySide6.QtWidgets import QApplication, QFileDialog, QInputDialog, QMenu, QMessageBox
+from PySide6.QtCore import QMimeData, Qt, QUrl
+from PySide6.QtWidgets import QApplication, QDialog, QFileDialog, QInputDialog, QMenu, QMessageBox
 
 from ..core import fileops, formatdb, vfs, winshell
 from . import deleting, dialogs
@@ -31,7 +31,18 @@ class FileActions:
         if fn is None:
             self.status_msg(f'Akce „{aid}“ není dostupná')
             return
-        fn()
+        before = self._dialogs()
+        try:
+            fn()
+        finally:
+            for d in self._dialogs() - before:
+                if not d.isVisible():
+                    d.deleteLater()
+
+    def _dialogs(self):
+        """Okna otevřená nad hlavním. Zavřené okno by jinak žilo až do konce programu i s obrázkem: sken A4 v 600 dpi 250 MB."""
+        own = {self._ocr, *self.drawings}                            # tahle dvě nejsou modální a uklízejí se sama
+        return set(self.findChildren(QDialog, options=Qt.FindChildOption.FindDirectChildrenOnly)) - own
 
     def _handlers(self):
         v = self.viewer
