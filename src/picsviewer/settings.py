@@ -128,11 +128,11 @@ SCHEMA = {
                         tip='Staré fotky mívají kolem obrazu bílý rámeček. Zapnuto = uloží se jen obraz.'),
     'vektor.embed': Opt('bool', True, 'Výkres: do SVG uložit i předlohu (sken)', 'Soubory',
                         tip='Rozdělaný výkres jde pak otevřít i bez původního skenu. Soubor je o velikost skenu v JPEG větší.'),
-    'tags.mode': Opt('choice', 'embed', 'Hodnocení a štítky ukládat', 'Soubory',
-                     C('embed=do souboru (JPEG, PNG, WebP), jinak vedle do .xmp', 'sidecar=vždy vedle do jméno.xmp'),
-                     level=1, tip='Do souboru se zapíše jen blok XMP, obraz se nepřekóduje. Vedlejší .xmp čte '
+    'tags.mode': Opt('choice', 'embed', 'Hodnocení, štítky a popis ukládat', 'Soubory',
+                     C('embed=do souboru, a kde to nejde, vedle do .xmp', 'sidecar=vždy vedle do jméno.xmp'),
+                     level=1, tip='Do souboru se zapíšou jen údaje, obraz se nepřekóduje. Vedlejší .xmp čte '
                      'Lightroom, Bridge a darktable; hvězdičky v souboru ukáže i Průzkumník Windows.'),
-    'tags.keep_mtime': Opt('bool', True, 'Hodnocení a štítky nemění datum změny souboru', 'Soubory',
+    'tags.keep_mtime': Opt('bool', True, 'Hodnocení, štítky ani popis nemění datum změny souboru', 'Soubory',
                            tip='Řazení podle data zůstane. Pozor: zálohovací program, který porovnává jen datum '
                            'a velikost (robocopy, FreeFileSync), pak změnu nemusí poznat.'),
     # --- Zpět a znovu ---

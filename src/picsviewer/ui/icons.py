@@ -220,7 +220,7 @@ MDI = {   # název ikony -> (Material Design Icons 6, barva)
     'sort': ('tag-arrow-right-outline', OK), 'ai': ('robot-outline', AI), 'assoc': ('open-in-app', GRAY),
     'tag': ('tag-outline', GOLD), 'sheet': ('view-dashboard-outline', VIEW),
     'beforeafter': ('compare-horizontal', EDIT), 'problem': ('lifebuoy', BAD),
-    'note': ('note-text-outline', GOLD), 'oldphoto': ('image-auto-adjust', EDIT),
+    'note': ('note-text-outline', GOLD), 'describe': ('image-text', GOLD), 'oldphoto': ('image-auto-adjust', EDIT),
     'search': ('magnify', NAV), 'ocr': ('text-recognition', VIEW), 'tips': ('lightbulb-on-outline', GOLD),
     'pin': ('pin-outline', GRAY),
     'vektor': ('vector-polyline-edit', EDIT), 'v_vyber': ('cursor-default-outline', GRAY), 'v_cara': ('vector-line', NAV),

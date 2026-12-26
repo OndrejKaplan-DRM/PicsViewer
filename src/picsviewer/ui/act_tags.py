@@ -72,6 +72,7 @@ class TagActions:
             h['label_' + lab.lower()] = lambda lab=lab: self.act_label(lab)
         h['label_none'] = lambda: self.act_label('')
         h['tags_edit'] = self.act_tags_edit
+        h['describe'] = self.act_describe
         return h
 
     def _build_tag_filter(self, toolbar):
@@ -151,6 +152,32 @@ class TagActions:
             return list(dict.fromkeys(base + words))
         self._apply_tags(ents, 'Štítky', keywords_fn=new_kw)
         self.s.set_list('Tags', 'recent', list(dict.fromkeys(words + recent))[:RECENT_MAX])
+
+    def act_describe(self, run=True):
+        """Popis a datum: od vybrané fotky dál po celém seznamu; když je vybráno víc fotek, jen ty."""
+        picked = self.targets()
+        around = self.viewer.files if self.mode == 'viewer' else self.browser.model.entries
+        scope = picked if len(picked) > 1 else around
+        ents = [e for e in scope if e.kind == 'file' and not e.inner and e.fmt is not None and e.fmt.cat in ('image', 'raw')]
+        if not ents:
+            self.status_msg('Fotky uvnitř archivu nejde popsat – nejdřív je rozbalte (F5).' if any(e.inner for e in scope)
+                            else 'Popis a datum: tady žádná fotka není.')
+            return None
+        from .dlg_popis import DescribeDialog
+        at = next((i for i, e in enumerate(ents) if picked and e.vpath == picked[0].vpath), 0)
+        dlg = DescribeDialog(self, ents, at)
+        if run:
+            dlg.exec()
+            if self.mode == 'viewer':
+                if not self.viewer.modified:                    # rozdělaná úprava zůstane otevřená
+                    self.viewer.show_entry(dlg.entry)
+                self._viewer_tags_status()
+            else:
+                if len(picked) < 2:
+                    self.browser.select_vpath(dlg.entry.vpath)
+                self._update_side_panels()
+            dlg.deleteLater()
+        return dlg
 
     def _apply_tags(self, ents, label, rating=None, color=None, keywords_fn=None):
         """Zapíše do všech souborů jednou akcí deníku (Ctrl+Z vrátí celou dávku). None = pole nechat."""

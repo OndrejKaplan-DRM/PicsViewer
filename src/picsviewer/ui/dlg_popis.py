@@ -68,7 +68,8 @@ class DescribeDialog(QDialog):
 
     @property
     def sharing(self):
-        return self.job is not None and self.job.spare
+        """Doplňují se teď, nebo hned po rozdělaném zápisu, údaje ostatním fotkám?"""
+        return any(spare for _todo, spare in self.queue) or (self.job is not None and self.job.spare)
 
     # ---------- stavba okna ----------
     def _build(self):
@@ -216,7 +217,7 @@ class DescribeDialog(QDialog):
         if not popisfotky.fits(e.real, self.s.get('tags.mode')):
             say += f' Zapíše se vedle fotky do {os.path.basename(xmpmeta.find_sidecar(e.real) or xmpmeta.sidecar(e.real))}.'
         elif not say:
-            say = 'Zapíše se přímo do fotky, obraz se nezmění.'
+            say = 'Enter zapíše popis přímo do fotky a ukáže další. Obraz se nezmění.'
         if fail:
             say, wrong = f'Nezapsalo se: {fail[1]}. {say}', True
         self.about.setText(say.strip())
@@ -328,7 +329,7 @@ class DescribeDialog(QDialog):
         job, step, done = self.job, self.rec.commit(), [d for d in self.out if d.files]
         self.job = None
         if step is not None:
-            self.mine[step.id] = [d.entry for d in done]
+            self.mine[step.id] = [d.entry for d in self.out if d.files or d.error]     # i napůl zapsaná (soubor ano, .xmp vedle ne)
         if job.spare:
             self._shared(job, len(done))
         elif done:
@@ -363,7 +364,7 @@ class DescribeDialog(QDialog):
         left = len(self.out) - n - len(wrong)
         self._buttons()
         self.who.setFocus()
-        self.say(('Zastaveno. ' if job.stopped else '') + (f'Doplněno u {many(n, *FOTEK)}.' if n else 'Není co doplnit.')
+        self.say(('Zastaveno. ' if job.stopped else '') + (f'Doplněno u {many(n, *FOTEK)}.' if n else 'Nic se nezměnilo.')
                  + (f' U {many(left, *FOTEK)} zůstalo, co tam už bylo.' if left else ''))
         if wrong:
             QMessageBox.warning(self, 'Popis a datum', f'Do {many(len(wrong), *FOTEK)} se zapsat nepodařilo:\n\n' + '\n'.join(wrong[:12]))
@@ -454,6 +455,7 @@ class DescribeDialog(QDialog):
             self.leaving = True
             for e in bad:
                 self._send(e, self.unsaved[e.vpath][0])
+            self._next()                                         # text mezitím ve fotce už je: není co psát a okno se zavře
         elif box.clickedButton() is not drop:
             self.show_at(self.entries.index(bad[0]))
             self.who.into()
@@ -463,3 +465,4 @@ class DescribeDialog(QDialog):
         self._start.stop()
         self.decoder.done.disconnect(self._ready)
         self._halt()
+        self.view.set_image(None)                                # velká fotka by v paměti zůstala, dokud žije hlavní okno

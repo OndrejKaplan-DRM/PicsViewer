@@ -2,7 +2,7 @@
 import threading
 
 from PIL import Image
-from PySide6.QtCore import QObject, QPointF, Qt, QUrl, Signal
+from PySide6.QtCore import QObject, QPointF, Qt, QTimer, QUrl, Signal
 from PySide6.QtGui import QColor, QDesktopServices, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import (QApplication, QDialog, QDialogButtonBox, QHBoxLayout, QLabel, QPushButton, QTabWidget,
                                QTextBrowser, QVBoxLayout, QWidget)
@@ -121,6 +121,11 @@ class InfoDialog(QDialog):
         b_hash = QPushButton('Spočítat MD5 / SHA-256')
         b_hash.clicked.connect(self._hashes)
         row.addWidget(b_hash)
+        if entry.kind == 'file' and not entry.inner and entry.fmt is not None and entry.fmt.cat in ('image', 'raw'):
+            b_say = QPushButton('Popis a datum…')
+            b_say.setToolTip('Napsat do fotky, kdo na ní je, kde a kdy vznikla  (Shift+F2)')
+            b_say.clicked.connect(self._describe)
+            row.addWidget(b_say)
         gps = next((rows for name, rows in self.sections if name == 'GPS'), None)
         if gps:
             url = dict(gps).get('Mapy.cz')
@@ -137,6 +142,11 @@ class InfoDialog(QDialog):
         lay.addWidget(bb)
         self._h = _Hashes()
         self._h.done.connect(self._hash_done)
+
+    def _describe(self):
+        """Okno Popis a datum místo téhle karty: ta by po zápisu ukazovala staré údaje."""
+        self.accept()
+        QTimer.singleShot(0, lambda: self.parent().do('describe'))
 
     def _ai_tab(self, entry):
         w = QWidget()

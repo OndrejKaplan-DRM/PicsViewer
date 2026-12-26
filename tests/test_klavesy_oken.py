@@ -37,6 +37,9 @@ def okna(qapp, win, tmp_path):
         elif wid == 'old_photos':
             from picsviewer.ui.fotky.dlg_oldphoto import OldPhotoDialog
             d = OldPhotoDialog(win, ents)
+        elif wid == 'describe':
+            from picsviewer.ui.dlg_popis import DescribeDialog
+            d = DescribeDialog(win, ents)
         elif wid == 'ocr':
             from picsviewer.ui.cteni.dlg_ocr import OcrDialog
             d = win._ocr = OcrDialog(win, ents[:1])

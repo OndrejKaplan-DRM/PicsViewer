@@ -21,6 +21,9 @@ class NullRecorder:
     def will_write(self, path):
         pass
 
+    def will_touch(self, path):
+        pass
+
     def created(self, path):
         pass
 

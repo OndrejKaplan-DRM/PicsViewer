@@ -39,6 +39,7 @@ CODES = {
     'image-multiple-outline': 0xF02EF,
     'image-outline': 0xF0976,
     'image-search-outline': 0xF0978,
+    'image-text': 0xF160D,
     'information-outline': 0xF02FD,
     'lifebuoy': 0xF087E,
     'lightbulb-on-outline': 0xF06E9,

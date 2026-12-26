@@ -86,6 +86,7 @@ Klávesa s předponou `v:` platí jen v prohlížeči obrázku, `b:` jen v sezna
 | Hodnocení › Barva: fialová | – | Ú2 menu | `label_purple` |
 | Hodnocení › Bez barvy | – | Ú2 menu | `label_none` |
 | Hodnocení › Štítky (klíčová slova)… | `Ctrl+T` | Ú2 menu | `tags_edit` |
+| Hodnocení › Popis a datum… | `Shift+F2` | Ú2 menu | `describe` |
 | Hodnocení › Poznámka k fotce… | `Ctrl+N`; `v:N` | Ú2 menu | `note` |
 
 ## Zobrazení
@@ -259,6 +260,21 @@ Tabulka je v `src/picsviewer/shortcuts.py`; F1 v okně ukáže jen jeho klávesy
 | Další políčko, za datem další fotka; Esc zpátky k rámečkům | Enter v popisu a datu |
 | Posunout pohled | Mezerník + tažení |
 
+### Popis a datum
+
+| Co udělá | Klávesy |
+|---|---|
+| Předchozí fotka | PgUp |
+| Další fotka | PgDown |
+| Do prázdných políček totéž co u minulé popsané fotky | F4 |
+| Vrátit poslední zápis | Ctrl+Z |
+| Zopakovat vrácený zápis | Ctrl+Y |
+| Klávesy tohoto okna | F1 |
+| Z popisu do data, z data zapsat a další fotka | Enter |
+| Co už se do políčka psalo dřív | Šipka dolů |
+| Vrátit napsané na to, co má fotka; podruhé zavřít okno | Esc |
+| Zvětšit fotku a posunout ji, dvojklik ji ukáže zase celou | Kolečko a tažení |
+
 ### Čtení textu
 
 | Co udělá | Klávesy |
@@ -295,4 +311,4 @@ go_back · go_forward · go_up · refresh · fav_menu · view_thumbs · view_det
 
 F1 Nápověda · F2 Přejmen. · F3 Zobrazit · F4 Upravit · F5 Kopírovat · F6 Přesunout · F7 Nová složka · F8 Smazat · F9 Převést · F11 Celá obr. · F12 Prezentace
 
-Celkem 144 operací.
+Celkem 145 operací.
