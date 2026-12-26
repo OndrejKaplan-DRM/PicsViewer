@@ -1,5 +1,9 @@
 # Změny
 
+## 1.11.1 (2026-12-26)
+
+- Opraveno: s vypnutým nastavením „Pamatovat si změny souborů“ nešlo dávat hvězdičky, barvy ani štítky, skončilo to chybou (od verze 1.8.2).
+
 ## 1.11.0 (2026-12-26)
 
 - **Popis a datum staré fotky přímo v souboru.** V okně Digitalizace starých fotek jsou pod náhledem políčka „Kdo a kde“ a „Kdy“
