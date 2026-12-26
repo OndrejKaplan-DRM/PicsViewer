@@ -1,1 +1,1 @@
-tests/test_pruzkumnik.py tests/test_mereni_png.py tests/test_popis_fotky.py -s
+tests -n 3 --dist loadfile --durations=40
