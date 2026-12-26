@@ -29,3 +29,7 @@ knihovna vrací něco jiného, než se čekalo 4, příkaz nebo okno nikdo nikdy
 - [rozpoznávání] Nejdřív pravda a měřidlo na skutečných datech, pak ladění. (digitalizace starých fotek prošla na vymyšleném skenu
   a na skutečném albu nenašla ani jednu fotku ze 112; dvě verze to tak vyšlo)
 - [deník] U neúspěšných pokusů psát i minuty (`--min`): zatím nejde spočítat, co slepé uličky stály. (0 min u všech 3; 2026-12-25)
+- [zkoušky] U všeho, co si pamatuje stav (panel, výběr, nabídka tlačítka, odkud se přišlo), zkoušet i druhou akci: zavřít a znovu otevřít,
+  načíst složku znovu, vrátit se jinudy. (5 z 8 chyb nalezených přehráváním tutoriálů v 1.11.0, 2026-12-26)
+- [zkoušky] Celý úkol od začátku do konce na skutečném okně se snímky je jiná zkouška než zkouška funkce: 19 dílů tutoriálů našlo 8 chyb,
+  které přes 800 zkoušek pustilo, dvě z nich jen okem na snímku. (`ui/lessons/`, 2026-12-26)

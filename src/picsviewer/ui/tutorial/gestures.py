@@ -226,6 +226,11 @@ class Gestures:
         yield wait
 
     # ---------- zvýraznění a kulisy ----------
+    def shut(self, wait=.4):
+        """Křížek v titulku okna, které je navrchu."""
+        box = self.boxes[-1]
+        yield self.click(box.cross(), do=box.widget.close, wait=wait)
+
     def frame(self, target, label='', color=None, wait=.3):
         """Rámeček s popiskem, který zůstane do `unframe()`."""
         self.frames.append((self.where(target), color or ACCENT, label))

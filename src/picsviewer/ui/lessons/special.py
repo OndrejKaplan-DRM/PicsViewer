@@ -1,12 +1,14 @@
 """Díly 17–20: staré fotky z alba, text z fotky, výkres ze skenu a hledání funkcí."""
 import os
 
+from PySide6.QtWidgets import QLineEdit
+
 from ..tutorial import props
-from .common import names, opened, thumb
+from .common import names, opened, size_text, thumb
 from .practice import ALBUM, PAPERS
 from .reading import feed, finish, recorded
 
-PAGE, BILL = 'Strana_alba.jpg', 'Faktura.jpg'
+PAGE, BILL, SCHEME, PLAN = 'Strana_alba.jpg', 'Faktura.jpg', 'Schema_zapojeni.png', 'Plan_bytu.png'
 
 
 def on(view, x, y):
@@ -161,3 +163,91 @@ def table(job):
         grid = {(c[0], c[1]): ' '.join(filter(None, (ocrexport.line_text(r, job.fixes) for r in c[4]))) for c in item.cells}
         out += [[grid.get((r, c), '') for c in range(item.cols)] for r in range(item.rows)]
     return out
+
+
+def traced(s):
+    """Příkaz Výkres nad vybraným skenem a počkat, až se čáry dokreslí."""
+    yield s.menu('vector')
+    d = s.dlg
+    yield s.until(lambda: d.job is None and d.canvas.d.shapes and not d._grow.isActive(), 40, 2.5, 'převod na čáry se nedokončil')
+
+
+def draw(s):
+    """19. Ze skenu výkres."""
+    w = s.win
+    yield s.chapter('Papír, ne soubor')
+    yield s.say('Schéma existuje jen na papíře a je potřeba v něm něco změnit. Celé se kvůli tomu překreslovat nemusí.', 'scan', '→', 'draw')
+    yield s.click(lambda: s.row(w.tree, PAPERS))
+    yield s.click('file:' + SCHEME)
+    yield s.rest()
+    yield s.say('Nabídka Nástroje, Výkres. Program ze skenu udělá čáry, kružnice a popisky, se kterými jde hýbat.', 'draw')
+    yield traced(s)
+    d = s.dlg
+    c = d.canvas
+    yield s.rest()
+    yield s.say('Pod výkresem prosvítá předloha. Posuvník ji schová, takže je hned vidět, jestli něco nechybí.', 'curtain', 'eye')
+    yield s.slide(d.fade, 0, 1.1)
+    yield 1.0
+    yield s.slide(d.fade, 35, .7)
+
+    yield s.chapter('Změnit zapojení')
+    yield s.say('Součástka se přesune tažením. Přívody zůstanou připojené a rovné.', 'move')
+    yield s.drag(on(c, 300, 158), on(c, 300, 88), 1.6)
+    s.need(len(c.d.changes) == 1, 'odpor se neposunul')
+    yield s.say('Popisek je zatím obrys z předlohy. Po dvojkliku se napíše znovu, teď už jako text.', 'text', 'pen')
+    yield s.click(on(c, 540, 735), double=True, wait=.3)
+    s.need(c.editor is not None, 'popisek se neotevřel k přepsání')
+    yield s.type(c.editor, 'Žárovka 24 V', clear=True, click=False)
+    yield s.strike('Return', c.editor)
+    s.need(len(c.d.changes) == 2, 'popisek se nepřepsal')
+    yield s.say('Najít podobné: jeden odpor se orámuje a program najde všechny ostatní, i otočené.', 'search', 'crop')
+    yield s.click(d.buttons['vzor'])
+    yield s.drag(on(c, 545, 140), on(c, 695, 220), 1.1)
+    yield s.until(lambda: d.find.job is None and d.find.hits, 15, .6, 'hledání podobných se nedokončilo')
+    yield 1.0
+    s.need(len(d.find.good()) == 2, f'podobné odpory jsou 2, našlo se {len(d.find.good())}')
+    yield s.rest()
+    yield s.say('Ctrl+S uloží výkres jako SVG vedle skenu. Seznam změn jde s ním a předloha také.', 'disk', 'history')
+    yield s.strike('Ctrl+S', c)
+    s.need(d.path and not c.d.dirty, 'výkres se neuložil')
+    yield s.shut()
+
+    yield s.chapter('Skutečné rozměry')
+    yield s.say('Plán bytu má na papíře jen čáry. Stačí jedna známá délka a program dopočítá všechny ostatní.', 'level', 'resize')
+    yield s.click('file:' + PLAN)
+    yield traced(s)
+    d = s.dlg
+    c = d.canvas
+    yield s.click(d.buttons['meritko'])
+    yield s.click(on(c, 120, 90), wait=.25)
+    yield s.click(on(c, 1080, 90))
+    ask = s.dlg
+    yield s.type(ask.findChild(QLineEdit), '9,6 m')
+    yield s.click(s.button('OK', ask))
+    s.need(c.d.per_px and d.scale_info.text() != 'bez měřítka', 'měřítko se nenastavilo')
+    yield s.say('Celá stěna má 9,6 metru. Kóta potom u každé čáry sama ukáže skutečnou délku.', 'resize', 'tag')
+    yield s.click(d.buttons['kota'])
+    yield s.click(on(c, 800, 350), wait=.3)
+    yield s.click(on(c, 800, 410), wait=.3)
+    yield s.rest()
+
+    yield s.chapter('Řemeslníkovi do jeho programu')
+    yield s.say('Export uloží DXF, který otevře každý program pro technické kreslení, a PDF k tisku.', 'file', 'pdf')
+    made = []
+    for kind in ('DXF', 'PDF'):
+        yield s.drop(d.btn_export, kind)
+        yield s.save_as()
+        made.append(s.host.path(os.path.splitext(PLAN)[0] + '.' + kind.lower()))
+        s.need(os.path.isfile(made[-1]), f'chybí {made[-1]}')
+    yield s.strike('Ctrl+S', c)
+    yield s.shut()
+    yield s.rest()
+    box = props.Folder(f'Průzkumník Windows: {PAPERS}', [(os.path.basename(p), i, size_text(p)) for p, i in zip(made, ('draw', 'pdf'))], (130, 124))
+    mail = props.Mail('Truhlářství Horní Lhota', 'Plán bytu', 'Dobrý den,\nposílám plán bytu, délky jsou ve výkresu skutečné.\n\nHana Nová')
+    yield s.say('Místo fotky papíru dostane truhlář výkres, ve kterém si každou délku změří sám.', 'mail', 'draw', 'ok')
+    yield s.prop(box, (.36, .46), 'left', wait=.4)
+    yield s.prop(mail, (.44, .84), 'right')
+    for name, icon, note in list(box.items):
+        yield s.carry(lambda n=name: box.rect_of(n), mail.zone(), icon, lambda n=name, i=icon, t=note: mail.attach(n, i, t))
+    yield s.click(mail.button(), do=mail.send)
+    yield s.rest()

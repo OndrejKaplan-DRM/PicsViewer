@@ -47,4 +47,6 @@ LESSONS = course([
            'Ve složce Staré album vyberte sken a stiskněte Ctrl+Shift+G. Rámečky jde chytit za rohy i za strany.'),
     Lesson('text', 'Přečíst text z fotky', 'Z vyfocené faktury udělat Word a tabulku v Excelu, bez opisování.', 'text', special.read,
            'Ve složce Domácnost otevřete fakturu a stiskněte Ctrl+Shift+T. Ke čtení je potřeba OCR-boy.'),
+    Lesson('vykres', 'Ze skenu výkres', 'Schéma a plán z papíru převést na čáry, upravit je a doplnit skutečné rozměry.', 'draw', special.draw,
+           'Ve složce Domácnost vyberte schéma a stiskněte Ctrl+Shift+V. Součástky jde táhnout myší.'),
 ], TIMES)
