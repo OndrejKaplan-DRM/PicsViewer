@@ -16,6 +16,7 @@
 - Opraveno: zrnitá fotka se v nejvyšší kvalitě s plnými barvami (4:4:4) do JPEG neuložila, skončilo to chybou.
 - Opraveno: TIFF s kompresí jpeg nebo group4 končil u obrázku, který ji neumí (třeba barevný s group4), nesrozumitelnou chybou. Teď se
   uloží bez ztráty s kompresí LZW a okno Uložit jako to předem řekne.
+- Opraveno: Zpět vrátilo soubor s hodnocením (`foto.xmp` u fotky `Foto.gif`) s jinými velkými písmeny v názvu.
 - Opraveno: fotka bez polohy dostávala do EXIF prázdnou část GPS a EXIF v JPEG XL jiné programy podle normy nepřečetly.
 
 ## 1.10.0 (2026-12-25)
