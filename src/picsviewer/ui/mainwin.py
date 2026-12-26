@@ -235,6 +235,8 @@ class MainWindow(FileActions, ImageActions, UndoActions, ToolActions, TagActions
         self.favs.btns['add'].clicked.connect(lambda: self.do('fav_add'))
         for aid, d in self.docks.items():
             d.visibilityChanged.connect(lambda vis, a=aid: self.qa[a].setChecked(vis))
+        for d in (self.d_info, self.d_preview):
+            d.visibilityChanged.connect(self._side_panel_shown)
         self.qa['panel_toolbar'].toggled.connect(self.tb_main.setVisible)
         self.qa['panel_fkeys'].toggled.connect(self.tb_fkeys.setVisible)
         self.qa['panel_status'].toggled.connect(self.statusBar().setVisible)
@@ -391,11 +393,12 @@ class MainWindow(FileActions, ImageActions, UndoActions, ToolActions, TagActions
     def refresh(self, quiet=False):
         if not self.cwd:
             return
-        cur = self.browser.current_entry()
+        cur, chosen = self.browser.current_entry(), [e.vpath for e in self.browser.selected_entries()]
         if not vfs.is_dir(self.cwd):
             self.navigate(vfs.parent_of(self.cwd) or os.path.expanduser('~'), history=False)
             return
-        self.navigate(self.cwd, select=cur.vpath if cur else None, history=False, keep_scroll=True)
+        if self.navigate(self.cwd, select=cur.vpath if cur else None, history=False, keep_scroll=True) and len(chosen) > 1:
+            self.browser.reselect(chosen)
         if not quiet:
             self.status_msg('Obnoveno')
 
@@ -463,12 +466,12 @@ class MainWindow(FileActions, ImageActions, UndoActions, ToolActions, TagActions
         return True
 
     def back_to_list(self):
+        if self.viewer.slide_timer.isActive():
+            self.viewer.toggle_slideshow()
         if self.isFullScreen():
             self.toggle_fullscreen()
             if not self._fs_from_browser:
                 return
-        if self.viewer.slide_timer.isActive():
-            self.viewer.toggle_slideshow()
         if self.mode == 'viewer':
             if not self.viewer.confirm_leave():
                 return

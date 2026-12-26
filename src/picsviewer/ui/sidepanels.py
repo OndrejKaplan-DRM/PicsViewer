@@ -44,6 +44,14 @@ class SidePanels:
                 self.info.show_sections(meta.gather(e))
             self.viewer.decoder.request(e, 0, self.preview.view.view_size_px(), current=False)
 
+    def _side_panel_shown(self, visible):
+        """Zavřený panel se neobnovuje, takže po otevření by ukazoval údaje souboru, u kterého ho někdo zavřel."""
+        r = self.viewer.result
+        if visible and self.mode == 'browser':
+            self._info_timer.start()
+        elif visible and r is not None and not r.draft:
+            self._viewer_loaded(r)
+
     def _preview_done(self, r):
         if self.mode != 'browser' or r.draft:
             return

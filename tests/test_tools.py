@@ -38,6 +38,15 @@ def test_dupes_core(tmp_path):
     assert dupes.dhash(Image.new('RGB', (10, 10))) == 0
 
 
+def test_z_dvou_stejnych_zustane_puvodni_jmeno(tmp_path):
+    """Kopie z Průzkumníku je do posledního bajtu i času stejná: do Koše patří „Potok - kopie.jpg“, ne „Potok.jpg“."""
+    for name in ('Potok - kopie.jpg', 'Potok.jpg', 'Potok (1).jpg'):
+        Image.new('RGB', (40, 30), 'blue').save(tmp_path / name)
+        os.utime(tmp_path / name, (1.7e9, 1.7e9))
+    group = dupes.exact_groups(dupes.walk_images(str(tmp_path)))[0]
+    assert len(group) == 3 and dupes.best_of(group).name == 'Potok.jpg'
+
+
 def test_dhash_cache_roundtrip(tmp_path):
     from picsviewer.core.thumbcache import ThumbCache
     make_photos(tmp_path)
@@ -133,6 +142,28 @@ def test_compare_dialog_sync_diff(qapp, win, samples_dir):
     dlg.close()
 
 
+def test_compare_stays_fitted_after_deleting_one(qapp, win, tmp_path):
+    """Po smazání jedné ze tří fotek se zbylé vejdou do větších rámečků obě; levá zůstávala malá (do 1.11.0)."""
+    from picsviewer.ui.compare import CompareDialog
+    for n in ('a.jpg', 'b.jpg', 'c.jpg'):
+        samples.base_image(900, 600).save(tmp_path / n)
+    win.s.set('files.confirm_delete', False)
+    dlg = CompareDialog(win, [vfs.entry_for(str(tmp_path / n)) for n in ('a.jpg', 'b.jpg', 'c.jpg')])
+    dlg.resize(1000, 500)
+    dlg.show()
+    pump(qapp, 0.3)
+    dlg.panes[0].view.zoom_step(1)
+    dlg.fit()
+    dlg.trash(dlg.panes[2])
+    pump(qapp, 0.3)
+    for p in dlg.panes:
+        assert abs(p.view.zoom - p.view.fit_zoom('fit')) < 1e-6
+    dlg.full()
+    dlg.panes[0].view.pan(-40, -20)
+    assert [p.view.zoom for p in dlg.panes] == [1.0, 1.0], 'posun nesmí zrušit 100 %'
+    dlg.close()
+
+
 def test_quick_sort_digits_and_undo(qapp, win, tmp_path):
     src = tmp_path / 'trideni'
     src.mkdir()
@@ -147,6 +178,8 @@ def test_quick_sort_digits_and_undo(qapp, win, tmp_path):
     win.do('quick_sort')
     pump(qapp, 0.6)
     assert win.mode == 'viewer' and win.viewer.sortbar.isVisible() and 'rodina' in win.viewer.sortbar.text()
+    pump(qapp, .05)
+    assert win.viewer.sortbar.height() < 60 < win.viewer.view.height(), 'proužek třídění zabral místo obrázku'
     view = win.viewer.view
     for k, text in ((Qt.Key.Key_Plus, '+'), (Qt.Key.Key_0, '0')):     # „1“ na české klávesnici je „+“
         QApplication.sendEvent(view, QKeyEvent(QKeyEvent.Type.KeyPress, k, Qt.KeyboardModifier.NoModifier, text))
