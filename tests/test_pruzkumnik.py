@@ -175,9 +175,9 @@ def test_co_se_zmenilo_v_pruzkumniku_jde_tady_popsat_dal(anything):
     assert (read(anything).who, read(anything).when) == ('Nový název ěščř', '1974')
     write(anything, 'Zase jiný ěščř', '24. 12. 1968')
     with Properties(anything) as p:
-        assert (p['Title'], p['Photo.DateTaken'], p['Rating']) == ('Zase jiný ěščř, 24. 12. 1968', '1968-12-24 12:00:00', 50)
+        assert (p['Title'], p['Photo.DateTaken'], p['Rating']) == ('Zase jiný ěščř', '1968-12-24 12:00:00', 50)
     with Properties(anything, True) as p:
         p['Photo.DateTaken'] = datetime.datetime(1980, 5, 6, 10, 11, 12)
-    assert read(anything).camera == '1980:05:06 10:11:12' and read(anything).who == 'Zase jiný ěščř, 24. 12. 1968'
+    assert read(anything).camera == '1980:05:06 10:11:12' and read(anything).who == 'Zase jiný ěščř'
     write(anything, '', '1975')
     assert shown(anything)[1] == '1975-07-01 12:00:00' and read(anything).when == '1975'
