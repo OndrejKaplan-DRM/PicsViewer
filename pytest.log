@@ -1,0 +1,2083 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.1.1, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\PicsViewer\PicsViewer
+plugins: platformdirs-4.14.10, xdist-3.9.0
+created: 3/3 workers
+3 workers [1020 items]
+
+scheduling tests via LoadFileScheduling
+
+tests/test_popis.py::test_datum[1974-1974-1. 1. 1974] 
+tests/test_udaje_fotky.py::test_jpeg_autor_popis_a_iptc[nova_verze] 
+tests/test_core.py::test_every_sample_renders_and_has_thumbnail 
+[gw0] [  0%] PASSED tests/test_popis.py::test_datum[1974-1974-1. 1. 1974] 
+tests/test_popis.py::test_datum[asi 1950-1950-1. 1. 1950] 
+[gw0] [  0%] PASSED tests/test_popis.py::test_datum[asi 1950-1950-1. 1. 1950] 
+tests/test_popis.py::test_datum[1974?-1974-1. 1. 1974] 
+[gw0] [  0%] PASSED tests/test_popis.py::test_datum[1974?-1974-1. 1. 1974] 
+tests/test_popis.py::test_datum[kolem r. 1932-1932-1. 1. 1932] 
+[gw0] [  0%] PASSED tests/test_popis.py::test_datum[kolem r. 1932-1932-1. 1. 1932] 
+tests/test_popis.py::test_datum[24. 12. 1968-1968-12-24-24. 12. 1968] 
+[gw0] [  0%] PASSED tests/test_popis.py::test_datum[24. 12. 1968-1968-12-24-24. 12. 1968] 
+tests/test_popis.py::test_datum[24.12.1968-1968-12-24-24. 12. 1968] 
+[gw0] [  0%] PASSED tests/test_popis.py::test_datum[24.12.1968-1968-12-24-24. 12. 1968] 
+tests/test_popis.py::test_datum[24/12/1968-1968-12-24-24. 12. 1968] 
+[gw0] [  0%] PASSED tests/test_popis.py::test_datum[24/12/1968-1968-12-24-24. 12. 1968] 
+tests/test_popis.py::test_datum[24.12.68-1968-12-24-24. 12. 1968] 
+[gw0] [  0%] PASSED tests/test_popis.py::test_datum[24.12.68-1968-12-24-24. 12. 1968] 
+tests/test_popis.py::test_datum[1968-12-24-1968-12-24-24. 12. 1968] 
+[gw0] [  0%] PASSED tests/test_popis.py::test_datum[1968-12-24-1968-12-24-24. 12. 1968] 
+tests/test_popis.py::test_datum[24. prosince 1968-1968-12-24-24. 12. 1968] 
+[gw0] [  0%] PASSED tests/test_popis.py::test_datum[24. prosince 1968-1968-12-24-24. 12. 1968] 
+tests/test_popis.py::test_datum[\u0160t\u011bdr\xfd den 24. 12. 1968-1968-12-24-24. 12. 1968] 
+[gw0] [  1%] PASSED tests/test_popis.py::test_datum[\u0160t\u011bdr\xfd den 24. 12. 1968-1968-12-24-24. 12. 1968] 
+tests/test_popis.py::test_datum[5. \u010dervence 74-1974-07-05-5. 7. 1974] 
+[gw0] [  1%] PASSED tests/test_popis.py::test_datum[5. \u010dervence 74-1974-07-05-5. 7. 1974] 
+tests/test_popis.py::test_datum[15 \u010dervence 74-1974-07-15-15. 7. 1974] 
+[gw0] [  1%] PASSED tests/test_popis.py::test_datum[15 \u010dervence 74-1974-07-15-15. 7. 1974] 
+tests/test_popis.py::test_datum[ned\u011ble 7. 7. 1974-1974-07-07-7. 7. 1974] 
+[gw0] [  1%] PASSED tests/test_popis.py::test_datum[ned\u011ble 7. 7. 1974-1974-07-07-7. 7. 1974] 
+tests/test_popis.py::test_datum[\u010dervenec 1974-1974-07-1. 7. 1974] 
+[gw0] [  1%] PASSED tests/test_popis.py::test_datum[\u010dervenec 1974-1974-07-1. 7. 1974] 
+tests/test_popis.py::test_datum[v \u010dervenci 1974-1974-07-1. 7. 1974] 
+[gw0] [  1%] PASSED tests/test_popis.py::test_datum[v \u010dervenci 1974-1974-07-1. 7. 1974] 
+tests/test_popis.py::test_datum[\u010derven 1974-1974-06-1. 6. 1974] 
+[gw0] [  1%] PASSED tests/test_popis.py::test_datum[\u010derven 1974-1974-06-1. 6. 1974] 
+tests/test_popis.py::test_datum[\u010cERVNA 1974-1974-06-1. 6. 1974] 
+[gw0] [  1%] PASSED tests/test_popis.py::test_datum[\u010cERVNA 1974-1974-06-1. 6. 1974] 
+tests/test_popis.py::test_datum[z\xe1\u0159\xed 1939-1939-09-1. 9. 1939] 
+[gw0] [  1%] PASSED tests/test_popis.py::test_datum[z\xe1\u0159\xed 1939-1939-09-1. 9. 1939] 
+tests/test_popis.py::test_datum[1974 kv\u011bten-1974-05-1. 5. 1974] 
+[gw0] [  1%] PASSED tests/test_popis.py::test_datum[1974 kv\u011bten-1974-05-1. 5. 1974] 
+tests/test_popis.py::test_datum[7/1974-1974-07-1. 7. 1974] 
+[gw0] [  2%] PASSED tests/test_popis.py::test_datum[7/1974-1974-07-1. 7. 1974] 
+tests/test_popis.py::test_datum[7. 1974-1974-07-1. 7. 1974] 
+[gw0] [  2%] PASSED tests/test_popis.py::test_datum[7. 1974-1974-07-1. 7. 1974] 
+tests/test_popis.py::test_datum[07.1974-1974-07-1. 7. 1974] 
+[gw0] [  2%] PASSED tests/test_popis.py::test_datum[07.1974-1974-07-1. 7. 1974] 
+tests/test_popis.py::test_datum[7/74-1974-07-1. 7. 1974] 
+[gw0] [  2%] PASSED tests/test_popis.py::test_datum[7/74-1974-07-1. 7. 1974] 
+tests/test_popis.py::test_datum[1974-07-1974-07-1. 7. 1974] 
+[gw0] [  2%] PASSED tests/test_popis.py::test_datum[1974-07-1974-07-1. 7. 1974] 
+tests/test_popis.py::test_datum[l\xe9to 1974-1974-1. 7. 1974] 
+[gw0] [  2%] PASSED tests/test_popis.py::test_datum[l\xe9to 1974-1974-1. 7. 1974] 
+tests/test_popis.py::test_datum[v l\xe9t\u011b 1974-1974-1. 7. 1974] 
+[gw0] [  2%] PASSED tests/test_popis.py::test_datum[v l\xe9t\u011b 1974-1974-1. 7. 1974] 
+tests/test_popis.py::test_datum[l\xe9to 74-1974-1. 7. 1974] 
+[gw0] [  2%] PASSED tests/test_popis.py::test_datum[l\xe9to 74-1974-1. 7. 1974] 
+tests/test_popis.py::test_datum[l\xe9to '74-1974-1. 7. 1974] 
+[gw0] [  2%] PASSED tests/test_popis.py::test_datum[l\xe9to '74-1974-1. 7. 1974] 
+tests/test_popis.py::test_datum[jaro 1950-1950-1. 4. 1950] 
+[gw0] [  2%] PASSED tests/test_popis.py::test_datum[jaro 1950-1950-1. 4. 1950] 
+tests/test_popis.py::test_datum[na podzim 1950-1950-1. 10. 1950] 
+[gw0] [  3%] PASSED tests/test_popis.py::test_datum[na podzim 1950-1950-1. 10. 1950] 
+tests/test_popis.py::test_datum[zima 1950-1950-1. 1. 1950] 
+[gw0] [  3%] PASSED tests/test_popis.py::test_datum[zima 1950-1950-1. 1. 1950] 
+tests/test_popis.py::test_datum[pr\xe1zdniny 1981-1981-1. 7. 1981] 
+[gw0] [  3%] PASSED tests/test_popis.py::test_datum[pr\xe1zdniny 1981-1981-1. 7. 1981] 
+tests/test_popis.py::test_datum[V\xe1noce 1968-1968-12-24. 12. 1968] 
+[gw0] [  3%] PASSED tests/test_popis.py::test_datum[V\xe1noce 1968-1968-12-24. 12. 1968] 
+tests/test_popis.py::test_datum[o V\xe1noc\xedch 1968-1968-12-24. 12. 1968] 
+[gw0] [  3%] PASSED tests/test_popis.py::test_datum[o V\xe1noc\xedch 1968-1968-12-24. 12. 1968] 
+tests/test_popis.py::test_datum[Silvestr 1970-1970-12-31. 12. 1970] 
+[gw0] [  3%] PASSED tests/test_popis.py::test_datum[Silvestr 1970-1970-12-31. 12. 1970] 
+tests/test_popis.py::test_datum[50. l\xe9ta-1950-1. 1. 1950] 
+[gw0] [  3%] PASSED tests/test_popis.py::test_datum[50. l\xe9ta-1950-1. 1. 1950] 
+tests/test_popis.py::test_datum[pades\xe1t\xe1 l\xe9ta-1950-1. 1. 1950] 
+[gw0] [  3%] PASSED tests/test_popis.py::test_datum[pades\xe1t\xe1 l\xe9ta-1950-1. 1. 1950] 
+tests/test_popis.py::test_datum[l\xe9ta pades\xe1t\xe1-1950-1. 1. 1950] 
+[gw0] [  3%] PASSED tests/test_popis.py::test_datum[l\xe9ta pades\xe1t\xe1-1950-1. 1. 1950] 
+tests/test_popis.py::test_datum[v 30. letech-1930-1. 1. 1930] 
+[gw0] [  3%] PASSED tests/test_popis.py::test_datum[v 30. letech-1930-1. 1. 1930] 
+tests/test_popis.py::test_datum[za\u010d\xe1tek 60. let-1960-1. 1. 1960] 
+[gw0] [  4%] PASSED tests/test_popis.py::test_datum[za\u010d\xe1tek 60. let-1960-1. 1. 1960] 
+tests/test_popis.py::test_datum[konec \u0161edes\xe1t\xfdch let-1968-1. 1. 1968] 
+[gw0] [  4%] PASSED tests/test_popis.py::test_datum[konec \u0161edes\xe1t\xfdch let-1968-1. 1. 1968] 
+tests/test_popis.py::test_datum[polovina 80. let-1985-1. 1. 1985] 
+[gw0] [  4%] PASSED tests/test_popis.py::test_datum[polovina 80. let-1985-1. 1. 1985] 
+tests/test_popis.py::test_datum[50. l\xe9ta, asi 1955-1955-1. 1. 1955] 
+[gw0] [  4%] PASSED tests/test_popis.py::test_datum[50. l\xe9ta, asi 1955-1955-1. 1. 1955] 
+tests/test_popis.py::test_datum[1950-55-1950-1. 1. 1950] 
+[gw0] [  4%] PASSED tests/test_popis.py::test_datum[1950-55-1950-1. 1. 1950] 
+tests/test_popis.py::test_datum[1950\u20131955-1950-1. 1. 1950] 
+[gw0] [  4%] PASSED tests/test_popis.py::test_datum[1950\u20131955-1950-1. 1. 1950] 
+tests/test_popis.py::test_datum[mezi 1950 a 1955-1950-1. 1. 1950] 
+[gw0] [  4%] PASSED tests/test_popis.py::test_datum[mezi 1950 a 1955-1950-1. 1. 1950] 
+tests/test_popis.py::test_datum[p\u0159ed 1914-1914-1. 1. 1914] 
+[gw0] [  4%] PASSED tests/test_popis.py::test_datum[p\u0159ed 1914-1914-1. 1. 1914] 
+tests/test_popis.py::test_datum[1.\u201315. 7. 1974-1974-07-1. 7. 1974] 
+[gw0] [  4%] PASSED tests/test_popis.py::test_datum[1.\u201315. 7. 1974-1974-07-1. 7. 1974] 
+tests/test_popis.py::test_datum[30. 6. - 14. 7. 1974-1974-30. 6. 1974] 
+[gw0] [  4%] PASSED tests/test_popis.py::test_datum[30. 6. - 14. 7. 1974-1974-30. 6. 1974] 
+tests/test_popis.py::test_datum[30. 12. 1973 - 2. 1. 1974-1973-30. 12. 1973] 
+[gw0] [  5%] PASSED tests/test_popis.py::test_datum[30. 12. 1973 - 2. 1. 1974-1973-30. 12. 1973] 
+tests/test_popis.py::test_datum[oslava 40 let 1988-1988-1. 1. 1988] 
+[gw0] [  5%] PASSED tests/test_popis.py::test_datum[oslava 40 let 1988-1988-1. 1. 1988] 
+tests/test_popis.py::test_datum[letadlo 1974-1974-1. 1. 1974] 
+[gw0] [  5%] PASSED tests/test_popis.py::test_datum[letadlo 1974-1974-1. 1. 1974] 
+tests/test_popis.py::test_datum[29. 2. 1968-1968-02-29-29. 2. 1968] 
+[gw0] [  5%] PASSED tests/test_popis.py::test_datum[29. 2. 1968-1968-02-29-29. 2. 1968] 
+tests/test_popis.py::test_nerozpoznane_datum[-] 
+[gw0] [  5%] PASSED tests/test_popis.py::test_nerozpoznane_datum[-] 
+tests/test_popis.py::test_nerozpoznane_datum[   -] 
+[gw0] [  5%] PASSED tests/test_popis.py::test_nerozpoznane_datum[   -] 
+tests/test_popis.py::test_nerozpoznane_datum[babi\u010dka-Rok z toho nen\xed poznat.] 
+[gw0] [  5%] PASSED tests/test_popis.py::test_nerozpoznane_datum[babi\u010dka-Rok z toho nen\xed poznat.] 
+tests/test_popis.py::test_nerozpoznane_datum[l\xe9to-Rok z toho nen\xed poznat.] 
+[gw0] [  5%] PASSED tests/test_popis.py::test_nerozpoznane_datum[l\xe9to-Rok z toho nen\xed poznat.] 
+tests/test_popis.py::test_nerozpoznane_datum[24. 12.-Rok z toho nen\xed poznat.] 
+[gw0] [  5%] PASSED tests/test_popis.py::test_nerozpoznane_datum[24. 12.-Rok z toho nen\xed poznat.] 
+tests/test_popis.py::test_nerozpoznane_datum[31. 2. 1970-Takov\xe9 datum v kalend\xe1\u0159i nen\xed.] 
+[gw0] [  5%] PASSED tests/test_popis.py::test_nerozpoznane_datum[31. 2. 1970-Takov\xe9 datum v kalend\xe1\u0159i nen\xed.] 
+tests/test_popis.py::test_nerozpoznane_datum[29. 2. 1970-Takov\xe9 datum v kalend\xe1\u0159i nen\xed.] 
+[gw0] [  5%] PASSED tests/test_popis.py::test_nerozpoznane_datum[29. 2. 1970-Takov\xe9 datum v kalend\xe1\u0159i nen\xed.] 
+tests/test_popis.py::test_nerozpoznane_datum[24. 13. 1970-Takov\xe9 datum v kalend\xe1\u0159i nen\xed.] 
+[gw0] [  6%] PASSED tests/test_popis.py::test_nerozpoznane_datum[24. 13. 1970-Takov\xe9 datum v kalend\xe1\u0159i nen\xed.] 
+tests/test_popis.py::test_nerozpoznane_datum[24. 12. 2030-To datum teprve bude.] 
+[gw0] [  6%] PASSED tests/test_popis.py::test_nerozpoznane_datum[24. 12. 2030-To datum teprve bude.] 
+tests/test_popis.py::test_nerozpoznane_datum[2031-To datum teprve bude.] 
+[gw0] [  6%] PASSED tests/test_popis.py::test_nerozpoznane_datum[2031-To datum teprve bude.] 
+tests/test_popis.py::test_nerozpoznane_datum[1803-Tehdy je\u0161t\u011b fotky nebyly.] 
+[gw0] [  6%] PASSED tests/test_popis.py::test_nerozpoznane_datum[1803-Tehdy je\u0161t\u011b fotky nebyly.] 
+tests/test_popis.py::test_nerozpoznane_datum[l\xe9to 05-Rok napi\u0161te \u010dty\u0159mi \u010d\xedslicemi.] 
+[gw0] [  6%] PASSED tests/test_popis.py::test_nerozpoznane_datum[l\xe9to 05-Rok napi\u0161te \u010dty\u0159mi \u010d\xedslicemi.] 
+tests/test_popis.py::test_nerozpoznane_datum[24.12.05-Rok napi\u0161te \u010dty\u0159mi \u010d\xedslicemi.] 
+[gw0] [  6%] PASSED tests/test_popis.py::test_nerozpoznane_datum[24.12.05-Rok napi\u0161te \u010dty\u0159mi \u010d\xedslicemi.] 
+tests/test_popis.py::test_popis_do_souboru[D\u011bda Karel u \u0159eky--D\u011bda Karel u \u0159eky] 
+[gw0] [  6%] PASSED tests/test_popis.py::test_popis_do_souboru[D\u011bda Karel u \u0159eky--D\u011bda Karel u \u0159eky] 
+tests/test_popis.py::test_popis_do_souboru[-l\xe9to 1974-l\xe9to 1974] 
+[gw0] [  6%] PASSED tests/test_popis.py::test_popis_do_souboru[-l\xe9to 1974-l\xe9to 1974] 
+tests/test_popis.py::test_popis_do_souboru[D\u011bda-l\xe9to 1974-D\u011bda, l\xe9to 1974] 
+[gw0] [  6%] PASSED tests/test_popis.py::test_popis_do_souboru[D\u011bda-l\xe9to 1974-D\u011bda, l\xe9to 1974] 
+tests/test_popis.py::test_popis_do_souboru[D\u011bda-24. 12. 1968-D\u011bda] 
+[gw0] [  6%] PASSED tests/test_popis.py::test_popis_do_souboru[D\u011bda-24. 12. 1968-D\u011bda] 
+tests/test_popis.py::test_popis_do_souboru[D\u011bda-\u0160t\u011bdr\xfd den 24. 12. 1968-D\u011bda, \u0160t\u011bdr\xfd den 24. 12. 1968] 
+[gw0] [  7%] PASSED tests/test_popis.py::test_popis_do_souboru[D\u011bda-\u0160t\u011bdr\xfd den 24. 12. 1968-D\u011bda, \u0160t\u011bdr\xfd den 24. 12. 1968] 
+tests/test_popis.py::test_popis_do_souboru[D\u011bda-nev\xedm-D\u011bda, nev\xedm] 
+[gw0] [  7%] PASSED tests/test_popis.py::test_popis_do_souboru[D\u011bda-nev\xedm-D\u011bda, nev\xedm] 
+tests/test_popis.py::test_popis_do_souboru[D\u011bda-1974-D\u011bda, 1974] 
+[gw0] [  7%] PASSED tests/test_popis.py::test_popis_do_souboru[D\u011bda-1974-D\u011bda, 1974] 
+tests/test_popis.py::test_popis_do_souboru[V\xe1noce 1968 u babi\u010dky-1968-V\xe1noce 1968 u babi\u010dky] 
+[gw0] [  7%] PASSED tests/test_popis.py::test_popis_do_souboru[V\xe1noce 1968 u babi\u010dky-1968-V\xe1noce 1968 u babi\u010dky] 
+tests/test_popis.py::test_popis_do_souboru[  D\u011bda\tKarel\n- asi  1950 -D\u011bda Karel, asi 1950] 
+[gw0] [  7%] PASSED tests/test_popis.py::test_popis_do_souboru[  D\u011bda\tKarel\n- asi  1950 -D\u011bda Karel, asi 1950] 
+tests/test_popis.py::test_popis_do_souboru[-24. 12. 1968-] 
+[gw0] [  7%] PASSED tests/test_popis.py::test_popis_do_souboru[-24. 12. 1968-] 
+tests/test_popis.py::test_popis_do_souboru[--] 
+[gw0] [  7%] PASSED tests/test_popis.py::test_popis_do_souboru[--] 
+tests/test_popis.py::test_ulozeny_soubor[D\u011bda \u017d\xe1k u \u0159eky-l\xe9to 1974-D\u011bda \u017d\xe1k u \u0159eky, l\xe9to 1974-1974-1974:07:01 12:00:00|1974-png] 
+[gw0] [  7%] PASSED tests/test_popis.py::test_ulozeny_soubor[D\u011bda \u017d\xe1k u \u0159eky-l\xe9to 1974-D\u011bda \u017d\xe1k u \u0159eky, l\xe9to 1974-1974-1974:07:01 12:00:00|1974-png] 
+tests/test_popis.py::test_ulozeny_soubor[D\u011bda \u017d\xe1k u \u0159eky-l\xe9to 1974-D\u011bda \u017d\xe1k u \u0159eky, l\xe9to 1974-1974-1974:07:01 12:00:00|1974-jpeg] 
+[gw0] [  7%] PASSED tests/test_popis.py::test_ulozeny_soubor[D\u011bda \u017d\xe1k u \u0159eky-l\xe9to 1974-D\u011bda \u017d\xe1k u \u0159eky, l\xe9to 1974-1974-1974:07:01 12:00:00|1974-jpeg] 
+tests/test_popis.py::test_ulozeny_soubor[D\u011bda \u017d\xe1k u \u0159eky-l\xe9to 1974-D\u011bda \u017d\xe1k u \u0159eky, l\xe9to 1974-1974-1974:07:01 12:00:00|1974-tiff] 
+[gw0] [  7%] PASSED tests/test_popis.py::test_ulozeny_soubor[D\u011bda \u017d\xe1k u \u0159eky-l\xe9to 1974-D\u011bda \u017d\xe1k u \u0159eky, l\xe9to 1974-1974-1974:07:01 12:00:00|1974-tiff] 
+tests/test_popis.py::test_ulozeny_soubor[D\u011bda \u017d\xe1k u \u0159eky-24. 12. 1968-D\u011bda \u017d\xe1k u \u0159eky-24. 12. 1968-1968:12:24 12:00:00|24. 12. 1968-png] 
+[gw0] [  8%] PASSED tests/test_popis.py::test_ulozeny_soubor[D\u011bda \u017d\xe1k u \u0159eky-24. 12. 1968-D\u011bda \u017d\xe1k u \u0159eky-24. 12. 1968-1968:12:24 12:00:00|24. 12. 1968-png] 
+tests/test_popis.py::test_ulozeny_soubor[D\u011bda \u017d\xe1k u \u0159eky-24. 12. 1968-D\u011bda \u017d\xe1k u \u0159eky-24. 12. 1968-1968:12:24 12:00:00|24. 12. 1968-jpeg] 
+[gw0] [  8%] PASSED tests/test_popis.py::test_ulozeny_soubor[D\u011bda \u017d\xe1k u \u0159eky-24. 12. 1968-D\u011bda \u017d\xe1k u \u0159eky-24. 12. 1968-1968:12:24 12:00:00|24. 12. 1968-jpeg] 
+tests/test_popis.py::test_ulozeny_soubor[D\u011bda \u017d\xe1k u \u0159eky-24. 12. 1968-D\u011bda \u017d\xe1k u \u0159eky-24. 12. 1968-1968:12:24 12:00:00|24. 12. 1968-tiff] 
+[gw0] [  8%] PASSED tests/test_popis.py::test_ulozeny_soubor[D\u011bda \u017d\xe1k u \u0159eky-24. 12. 1968-D\u011bda \u017d\xe1k u \u0159eky-24. 12. 1968-1968:12:24 12:00:00|24. 12. 1968-tiff] 
+tests/test_popis.py::test_ulozeny_soubor[<A> & \u201eB\u201c \u65e5\u672c-\u010dervenec 1974-<A> & \u201eB\u201c \u65e5\u672c, \u010dervenec 1974-\u010dervenec 1974-1974:07:01 12:00:00|\u010dervenec 1974-png] 
+[gw0] [  8%] PASSED tests/test_popis.py::test_ulozeny_soubor[<A> & \u201eB\u201c \u65e5\u672c-\u010dervenec 1974-<A> & \u201eB\u201c \u65e5\u672c, \u010dervenec 1974-\u010dervenec 1974-1974:07:01 12:00:00|\u010dervenec 1974-png] 
+tests/test_popis.py::test_ulozeny_soubor[<A> & \u201eB\u201c \u65e5\u672c-\u010dervenec 1974-<A> & \u201eB\u201c \u65e5\u672c, \u010dervenec 1974-\u010dervenec 1974-1974:07:01 12:00:00|\u010dervenec 1974-jpeg] 
+[gw0] [  8%] PASSED tests/test_popis.py::test_ulozeny_soubor[<A> & \u201eB\u201c \u65e5\u672c-\u010dervenec 1974-<A> & \u201eB\u201c \u65e5\u672c, \u010dervenec 1974-\u010dervenec 1974-1974:07:01 12:00:00|\u010dervenec 1974-jpeg] 
+tests/test_popis.py::test_ulozeny_soubor[<A> & \u201eB\u201c \u65e5\u672c-\u010dervenec 1974-<A> & \u201eB\u201c \u65e5\u672c, \u010dervenec 1974-\u010dervenec 1974-1974:07:01 12:00:00|\u010dervenec 1974-tiff] 
+[gw0] [  8%] PASSED tests/test_popis.py::test_ulozeny_soubor[<A> & \u201eB\u201c \u65e5\u672c-\u010dervenec 1974-<A> & \u201eB\u201c \u65e5\u672c, \u010dervenec 1974-\u010dervenec 1974-1974:07:01 12:00:00|\u010dervenec 1974-tiff] 
+tests/test_popis.py::test_ulozeny_soubor[D\u011bda \u017d\xe1k u \u0159eky--D\u011bda \u017d\xe1k u \u0159eky---png] 
+[gw0] [  8%] PASSED tests/test_popis.py::test_ulozeny_soubor[D\u011bda \u017d\xe1k u \u0159eky--D\u011bda \u017d\xe1k u \u0159eky---png] 
+tests/test_popis.py::test_ulozeny_soubor[D\u011bda \u017d\xe1k u \u0159eky--D\u011bda \u017d\xe1k u \u0159eky---jpeg] 
+[gw0] [  8%] PASSED tests/test_popis.py::test_ulozeny_soubor[D\u011bda \u017d\xe1k u \u0159eky--D\u011bda \u017d\xe1k u \u0159eky---jpeg] 
+tests/test_popis.py::test_ulozeny_soubor[D\u011bda \u017d\xe1k u \u0159eky--D\u011bda \u017d\xe1k u \u0159eky---tiff] 
+[gw0] [  8%] PASSED tests/test_popis.py::test_ulozeny_soubor[D\u011bda \u017d\xe1k u \u0159eky--D\u011bda \u017d\xe1k u \u0159eky---tiff] 
+tests/test_popis.py::test_ulozeny_soubor[-----png] 
+[gw0] [  8%] PASSED tests/test_popis.py::test_ulozeny_soubor[-----png] 
+tests/test_popis.py::test_ulozeny_soubor[-----jpeg] 
+[gw0] [  9%] PASSED tests/test_popis.py::test_ulozeny_soubor[-----jpeg] 
+tests/test_popis.py::test_ulozeny_soubor[-----tiff] 
+[gw0] [  9%] PASSED tests/test_popis.py::test_ulozeny_soubor[-----tiff] 
+tests/test_popis.py::test_ulozeny_soubor[D\u011bda \u017d\xe1k u \u0159eky-za v\xe1lky-D\u011bda \u017d\xe1k u \u0159eky, za v\xe1lky---png] 
+[gw0] [  9%] PASSED tests/test_popis.py::test_ulozeny_soubor[D\u011bda \u017d\xe1k u \u0159eky-za v\xe1lky-D\u011bda \u017d\xe1k u \u0159eky, za v\xe1lky---png] 
+tests/test_popis.py::test_ulozeny_soubor[D\u011bda \u017d\xe1k u \u0159eky-za v\xe1lky-D\u011bda \u017d\xe1k u \u0159eky, za v\xe1lky---jpeg] 
+[gw0] [  9%] PASSED tests/test_popis.py::test_ulozeny_soubor[D\u011bda \u017d\xe1k u \u0159eky-za v\xe1lky-D\u011bda \u017d\xe1k u \u0159eky, za v\xe1lky---jpeg] 
+tests/test_popis.py::test_ulozeny_soubor[D\u011bda \u017d\xe1k u \u0159eky-za v\xe1lky-D\u011bda \u017d\xe1k u \u0159eky, za v\xe1lky---tiff] 
+[gw0] [  9%] PASSED tests/test_popis.py::test_ulozeny_soubor[D\u011bda \u017d\xe1k u \u0159eky-za v\xe1lky-D\u011bda \u017d\xe1k u \u0159eky, za v\xe1lky---tiff] 
+tests/test_popis.py::test_popis_jineho_programu[xmp] 
+[gw0] [  9%] PASSED tests/test_popis.py::test_popis_jineho_programu[xmp] 
+tests/test_popis.py::test_popis_jineho_programu[acdsee] 
+[gw0] [  9%] PASSED tests/test_popis.py::test_popis_jineho_programu[acdsee] 
+tests/test_popis.py::test_popis_jineho_programu[acdsee_atribut] 
+[gw0] [  9%] PASSED tests/test_popis.py::test_popis_jineho_programu[acdsee_atribut] 
+tests/test_popis.py::test_popis_jineho_programu[utf8] 
+[gw0] [  9%] PASSED tests/test_popis.py::test_popis_jineho_programu[utf8] 
+tests/test_popis.py::test_popis_jineho_programu[cp1250] 
+[gw0] [  9%] PASSED tests/test_popis.py::test_popis_jineho_programu[cp1250] 
+tests/test_popis.py::test_popis_jineho_programu[nazev] 
+[gw0] [ 10%] PASSED tests/test_popis.py::test_popis_jineho_programu[nazev] 
+tests/test_popis.py::test_popis_jineho_programu[komentar] 
+[gw0] [ 10%] PASSED tests/test_popis.py::test_popis_jineho_programu[komentar] 
+tests/test_popis.py::test_popis_jineho_programu[uzivatelsky_le] 
+[gw0] [ 10%] PASSED tests/test_popis.py::test_popis_jineho_programu[uzivatelsky_le] 
+tests/test_popis.py::test_popis_jineho_programu[uzivatelsky_be] 
+[gw0] [ 10%] PASSED tests/test_popis.py::test_popis_jineho_programu[uzivatelsky_be] 
+tests/test_popis.py::test_popis_jineho_programu[uzivatelsky] 
+[gw0] [ 10%] PASSED tests/test_popis.py::test_popis_jineho_programu[uzivatelsky] 
+tests/test_popis.py::test_popis_jineho_programu[iptc] 
+[gw0] [ 10%] PASSED tests/test_popis.py::test_popis_jineho_programu[iptc] 
+tests/test_popis.py::test_popis_jineho_programu[jpeg_komentar] 
+[gw0] [ 10%] PASSED tests/test_popis.py::test_popis_jineho_programu[jpeg_komentar] 
+tests/test_popis.py::test_co_napsal_fotak_neni_popis[junk0] 
+[gw0] [ 10%] PASSED tests/test_popis.py::test_co_napsal_fotak_neni_popis[junk0] 
+tests/test_popis.py::test_co_napsal_fotak_neni_popis[junk1] 
+[gw0] [ 10%] PASSED tests/test_popis.py::test_co_napsal_fotak_neni_popis[junk1] 
+tests/test_popis.py::test_co_napsal_fotak_neni_popis[junk2] 
+[gw0] [ 10%] PASSED tests/test_popis.py::test_co_napsal_fotak_neni_popis[junk2] 
+tests/test_popis.py::test_co_napsal_fotak_neni_popis[junk3] 
+[gw0] [ 10%] PASSED tests/test_popis.py::test_co_napsal_fotak_neni_popis[junk3] 
+tests/test_popis.py::test_co_napsal_fotak_neni_popis[junk4] 
+[gw0] [ 11%] PASSED tests/test_popis.py::test_co_napsal_fotak_neni_popis[junk4] 
+tests/test_popis.py::test_co_napsal_fotak_neni_popis[junk5] 
+[gw0] [ 11%] PASSED tests/test_popis.py::test_co_napsal_fotak_neni_popis[junk5] 
+tests/test_popis.py::test_png_zmeneny_v_pruzkumniku[nazev] 
+[gw0] [ 11%] PASSED tests/test_popis.py::test_png_zmeneny_v_pruzkumniku[nazev] 
+tests/test_popis.py::test_png_zmeneny_v_pruzkumniku[bez_nazvu] 
+[gw0] [ 11%] PASSED tests/test_popis.py::test_png_zmeneny_v_pruzkumniku[bez_nazvu] 
+tests/test_popis.py::test_png_zmeneny_v_pruzkumniku[datum] 
+[gw0] [ 11%] PASSED tests/test_popis.py::test_png_zmeneny_v_pruzkumniku[datum] 
+tests/test_popis.py::test_png_zmeneny_v_pruzkumniku[komentar] 
+[gw0] [ 11%] PASSED tests/test_popis.py::test_png_zmeneny_v_pruzkumniku[komentar] 
+tests/test_popis.py::test_nazev_z_pruzkumniku_plati_vic_nez_stary_popis 
+[gw0] [ 11%] PASSED tests/test_popis.py::test_nazev_z_pruzkumniku_plati_vic_nez_stary_popis 
+tests/test_popis.py::test_datum_jen_v_xmp[ photoshop:DateCreated="1974"-None-1974|1974] 
+[gw0] [ 11%] PASSED tests/test_popis.py::test_datum_jen_v_xmp[ photoshop:DateCreated="1974"-None-1974|1974] 
+tests/test_popis.py::test_datum_jen_v_xmp[ photoshop:DateCreated="1974-07"-None-1974:07|\u010dervenec 1974] 
+[gw0] [ 11%] PASSED tests/test_popis.py::test_datum_jen_v_xmp[ photoshop:DateCreated="1974-07"-None-1974:07|\u010dervenec 1974] 
+tests/test_popis.py::test_datum_jen_v_xmp[ exif:DateTimeOriginal="2024-05-01T10:20:30.55+02:00"-None-2024:05:01 10:20:30] 
+[gw0] [ 11%] PASSED tests/test_popis.py::test_datum_jen_v_xmp[ exif:DateTimeOriginal="2024-05-01T10:20:30.55+02:00"-None-2024:05:01 10:20:30] 
+tests/test_popis.py::test_datum_jen_v_xmp[ exif:DateTimeOriginal="2024-05-01T10:20Z"-None-2024:05:01 10:20:00] 
+[gw0] [ 12%] PASSED tests/test_popis.py::test_datum_jen_v_xmp[ exif:DateTimeOriginal="2024-05-01T10:20Z"-None-2024:05:01 10:20:00] 
+tests/test_popis.py::test_datum_jen_v_xmp[ exif:DateTimeOriginal="2024"-None-] 
+[gw0] [ 12%] PASSED tests/test_popis.py::test_datum_jen_v_xmp[ exif:DateTimeOriginal="2024"-None-] 
+tests/test_popis.py::test_datum_jen_v_xmp[-None-] 
+[gw0] [ 12%] PASSED tests/test_popis.py::test_datum_jen_v_xmp[-None-] 
+tests/test_popis.py::test_datum_jen_v_xmp[ exif:DateTimeOriginal="2024-05-01T10:20:30"-2020:01:01 08:00:00-2020:01:01 08:00:00] 
+[gw0] [ 12%] PASSED tests/test_popis.py::test_datum_jen_v_xmp[ exif:DateTimeOriginal="2024-05-01T10:20:30"-2020:01:01 08:00:00-2020:01:01 08:00:00] 
+tests/test_popis.py::test_nazev_i_komentar_z_pruzkumniku 
+[gw0] [ 12%] PASSED tests/test_popis.py::test_nazev_i_komentar_z_pruzkumniku 
+tests/test_popis.py::test_co_je_z_data_znamo[1974-1974:07:01 12:00:00-1974] 
+[gw0] [ 12%] PASSED tests/test_popis.py::test_co_je_z_data_znamo[1974-1974:07:01 12:00:00-1974] 
+tests/test_popis.py::test_co_je_z_data_znamo[1974-07-1974:07:01 12:00:00-\u010dervenec 1974] 
+[gw0] [ 12%] PASSED tests/test_popis.py::test_co_je_z_data_znamo[1974-07-1974:07:01 12:00:00-\u010dervenec 1974] 
+tests/test_popis.py::test_co_je_z_data_znamo[1974-07-15-1974:07:15 12:00:00-15. 7. 1974] 
+[gw0] [ 12%] PASSED tests/test_popis.py::test_co_je_z_data_znamo[1974-07-15-1974:07:15 12:00:00-15. 7. 1974] 
+tests/test_popis.py::test_co_je_z_data_znamo[1974--1974] 
+[gw0] [ 12%] PASSED tests/test_popis.py::test_co_je_z_data_znamo[1974--1974] 
+tests/test_popis.py::test_co_je_z_data_znamo[1974-1975:07:01 12:00:00-] 
+[gw0] [ 12%] PASSED tests/test_popis.py::test_co_je_z_data_znamo[1974-1975:07:01 12:00:00-] 
+tests/test_popis.py::test_co_je_z_data_znamo[1974-07-1974:08:01 12:00:00-] 
+[gw0] [ 13%] PASSED tests/test_popis.py::test_co_je_z_data_znamo[1974-07-1974:08:01 12:00:00-] 
+tests/test_popis.py::test_co_je_z_data_znamo[1974-1974:07:01 14:31:05-] 
+[gw0] [ 13%] PASSED tests/test_popis.py::test_co_je_z_data_znamo[1974-1974:07:01 14:31:05-] 
+tests/test_popis.py::test_co_je_z_data_znamo[2024-05-01T10:20:30-2024:05:01 10:20:30-] 
+[gw0] [ 13%] PASSED tests/test_popis.py::test_co_je_z_data_znamo[2024-05-01T10:20:30-2024:05:01 10:20:30-] 
+tests/test_popis.py::test_co_je_z_data_znamo[-2024:05:01 12:00:00-] 
+[gw0] [ 13%] PASSED tests/test_popis.py::test_co_je_z_data_znamo[-2024:05:01 12:00:00-] 
+tests/test_popis.py::test_co_je_z_data_znamo[1974-13--] 
+[gw0] [ 13%] PASSED tests/test_popis.py::test_co_je_z_data_znamo[1974-13--] 
+tests/test_popis.py::test_co_je_z_data_znamo[p\xe1tek--] 
+[gw0] [ 13%] PASSED tests/test_popis.py::test_co_je_z_data_znamo[p\xe1tek--] 
+tests/test_popis.py::test_karta_a_seznam 
+[gw0] [ 13%] PASSED tests/test_popis.py::test_karta_a_seznam 
+tests/test_popis.py::test_popis_z_vedlejsiho_xmp 
+[gw0] [ 13%] PASSED tests/test_popis.py::test_popis_z_vedlejsiho_xmp 
+tests/test_popis.py::test_datum_v_seznamu[2024:12:24 18:05:09-24.12.2024 18:05] 
+[gw0] [ 13%] PASSED tests/test_popis.py::test_datum_v_seznamu[2024:12:24 18:05:09-24.12.2024 18:05] 
+tests/test_popis.py::test_datum_v_seznamu[1974:07:01 12:00:00|\u010dervenec 1974-\u010dervenec 1974] 
+[gw0] [ 13%] PASSED tests/test_popis.py::test_datum_v_seznamu[1974:07:01 12:00:00|\u010dervenec 1974-\u010dervenec 1974] 
+tests/test_popis.py::test_datum_v_seznamu[-] 
+[gw0] [ 14%] PASSED tests/test_popis.py::test_datum_v_seznamu[-] 
+tests/test_popis.py::test_datum_v_seznamu[1974-1974] 
+[gw0] [ 14%] PASSED tests/test_popis.py::test_datum_v_seznamu[1974-1974] 
+tests/test_popis.py::test_nove_ramecky_prevezmou_popisy 
+[gw0] [ 14%] PASSED tests/test_popis.py::test_nove_ramecky_prevezmou_popisy 
+tests/test_vekkolmo.py::test_privod_se_posune_cely_a_klouze_po_dratu 
+[gw0] [ 14%] PASSED tests/test_vekkolmo.py::test_privod_se_posune_cely_a_klouze_po_dratu 
+tests/test_vekkolmo.py::test_za_koncem_dratu_se_privod_zalomi 
+[gw0] [ 14%] PASSED tests/test_vekkolmo.py::test_za_koncem_dratu_se_privod_zalomi 
+tests/test_vekkolmo.py::test_s_privodem_jde_odbocka_i_tecka 
+[gw0] [ 14%] PASSED tests/test_vekkolmo.py::test_s_privodem_jde_odbocka_i_tecka 
+tests/test_vekkolmo.py::test_roh_ze_dvou_car 
+[gw0] [ 14%] PASSED tests/test_vekkolmo.py::test_roh_ze_dvou_car 
+tests/test_vekkolmo.py::test_mezi_dvema_soucastkami_se_zalomi 
+[gw0] [ 14%] PASSED tests/test_vekkolmo.py::test_mezi_dvema_soucastkami_se_zalomi 
+tests/test_vekkolmo.py::test_privod_ke_kruznici 
+[gw0] [ 14%] PASSED tests/test_vekkolmo.py::test_privod_ke_kruznici 
+tests/test_vekkolmo.py::test_navrat_da_zase_rovnou_caru 
+[gw0] [ 14%] PASSED tests/test_vekkolmo.py::test_navrat_da_zase_rovnou_caru 
+tests/test_vekkolmo.py::test_zed_posunuta_podel_sebe_nepohne_prickou 
+[gw0] [ 15%] PASSED tests/test_vekkolmo.py::test_zed_posunuta_podel_sebe_nepohne_prickou 
+tests/test_vekkolmo.py::test_sikma_cara_se_natahne_jako_dosud 
+[gw0] [ 15%] PASSED tests/test_vekkolmo.py::test_sikma_cara_se_natahne_jako_dosud 
+tests/test_vekkolmo.py::test_obe_strany_vybrane_jdou_cele 
+[gw0] [ 15%] PASSED tests/test_vekkolmo.py::test_obe_strany_vybrane_jdou_cele 
+tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[0] 
+[gw0] [ 15%] PASSED tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[0] 
+tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[1] 
+[gw0] [ 15%] PASSED tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[1] 
+tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[2] 
+[gw0] [ 15%] PASSED tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[2] 
+tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[3] 
+[gw0] [ 15%] PASSED tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[3] 
+tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[4] 
+[gw0] [ 15%] PASSED tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[4] 
+tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[5] 
+[gw0] [ 15%] PASSED tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[5] 
+tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[6] 
+[gw0] [ 15%] PASSED tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[6] 
+tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[7] 
+[gw0] [ 15%] PASSED tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[7] 
+tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[8] 
+[gw0] [ 16%] PASSED tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[8] 
+tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[9] 
+[gw0] [ 16%] PASSED tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[9] 
+tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[10] 
+[gw0] [ 16%] PASSED tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[10] 
+tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[11] 
+[gw0] [ 16%] PASSED tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[11] 
+tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[12] 
+[gw0] [ 16%] PASSED tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[12] 
+tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[13] 
+[gw0] [ 16%] PASSED tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[13] 
+[gw2] [ 16%] PASSED tests/test_core.py::test_every_sample_renders_and_has_thumbnail 
+tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[14] 
+tests/test_core.py::test_multipage_and_animation 
+[gw2] [ 16%] PASSED tests/test_core.py::test_multipage_and_animation 
+[gw0] [ 16%] PASSED tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[14] 
+tests/test_core.py::test_exif_orientation_applied 
+[gw2] [ 16%] PASSED tests/test_core.py::test_exif_orientation_applied 
+tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[15] 
+tests/test_core.py::test_format_db_consistency 
+[gw2] [ 17%] PASSED tests/test_core.py::test_format_db_consistency 
+tests/test_core.py::test_archives 
+[gw2] [ 17%] PASSED tests/test_core.py::test_archives 
+[gw0] [ 17%] PASSED tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[15] 
+tests/test_core.py::test_natural_sort 
+[gw2] [ 17%] PASSED tests/test_core.py::test_natural_sort 
+tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[16] 
+tests/test_core.py::test_settings_roundtrip_and_bad_values 
+[gw0] [ 17%] PASSED tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[16] 
+[gw1] [ 17%] PASSED tests/test_udaje_fotky.py::test_jpeg_autor_popis_a_iptc[nova_verze] 
+[gw2] [ 17%] PASSED tests/test_core.py::test_settings_roundtrip_and_bad_values 
+tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[17] 
+tests/test_core.py::test_keymap 
+[gw2] [ 17%] PASSED tests/test_core.py::test_keymap 
+tests/test_core.py::test_orientation_algebra 
+[gw2] [ 17%] PASSED tests/test_core.py::test_orientation_algebra 
+[gw0] [ 17%] PASSED tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[17] 
+tests/test_core.py::test_lossless_rotate_file 
+tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[18] 
+[gw2] [ 18%] PASSED tests/test_core.py::test_lossless_rotate_file 
+[gw0] [ 18%] PASSED tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[18] 
+tests/test_core.py::test_ops_all_modes[RGB] 
+tests/test_udaje_fotky.py::test_jpeg_autor_popis_a_iptc[pres_original] 
+[gw2] [ 18%] PASSED tests/test_core.py::test_ops_all_modes[RGB] 
+tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[19] 
+tests/test_core.py::test_ops_all_modes[RGBA] 
+[gw2] [ 18%] PASSED tests/test_core.py::test_ops_all_modes[RGBA] 
+tests/test_core.py::test_ops_all_modes[L] 
+[gw2] [ 18%] PASSED tests/test_core.py::test_ops_all_modes[L] 
+tests/test_core.py::test_ops_all_modes[P] 
+[gw2] [ 18%] PASSED tests/test_core.py::test_ops_all_modes[P] 
+[gw0] [ 18%] PASSED tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[19] 
+tests/test_core.py::test_ops_all_modes[1] 
+tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[20] 
+[gw2] [ 18%] PASSED tests/test_core.py::test_ops_all_modes[1] 
+tests/test_core.py::test_ops_all_modes[I;16] 
+[gw2] [ 18%] PASSED tests/test_core.py::test_ops_all_modes[I;16] 
+tests/test_core.py::test_ops_all_modes[CMYK] 
+[gw2] [ 18%] PASSED tests/test_core.py::test_ops_all_modes[CMYK] 
+[gw0] [ 19%] PASSED tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[20] 
+tests/test_core.py::test_ops_all_modes[LA] 
+[gw2] [ 19%] PASSED tests/test_core.py::test_ops_all_modes[LA] 
+tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[21] 
+tests/test_core.py::test_fit_size 
+[gw2] [ 19%] PASSED tests/test_core.py::test_fit_size 
+tests/test_core.py::test_save_matrix_and_meta 
+[gw0] [ 19%] PASSED tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[21] 
+tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[22] 
+[gw0] [ 19%] PASSED tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[22] 
+tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[23] 
+[gw0] [ 19%] PASSED tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[23] 
+tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[24] 
+[gw0] [ 19%] PASSED tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[24] 
+tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[25] 
+[gw0] [ 19%] PASSED tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[25] 
+tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[26] 
+[gw0] [ 19%] PASSED tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[26] 
+tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[27] 
+[gw0] [ 19%] PASSED tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[27] 
+tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[28] 
+[gw2] [ 20%] PASSED tests/test_core.py::test_save_matrix_and_meta 
+[gw0] [ 20%] PASSED tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[28] 
+tests/test_core.py::test_zrnita_fotka_jde_ulozit_v_nejvyssi_kvalite[nejvyssi-RGB] 
+tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[29] 
+[gw0] [ 20%] PASSED tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[29] 
+[gw2] [ 20%] PASSED tests/test_core.py::test_zrnita_fotka_jde_ulozit_v_nejvyssi_kvalite[nejvyssi-RGB] 
+tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[30] 
+tests/test_core.py::test_zrnita_fotka_jde_ulozit_v_nejvyssi_kvalite[nejvyssi-L] 
+[gw0] [ 20%] PASSED tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[30] 
+tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[31] 
+[gw2] [ 20%] PASSED tests/test_core.py::test_zrnita_fotka_jde_ulozit_v_nejvyssi_kvalite[nejvyssi-L] 
+tests/test_core.py::test_zrnita_fotka_jde_ulozit_v_nejvyssi_kvalite[nejvyssi-CMYK] 
+[gw0] [ 20%] PASSED tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[31] 
+tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[32] 
+[gw0] [ 20%] PASSED tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[32] 
+tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[33] 
+[gw2] [ 20%] PASSED tests/test_core.py::test_zrnita_fotka_jde_ulozit_v_nejvyssi_kvalite[nejvyssi-CMYK] 
+tests/test_core.py::test_zrnita_fotka_jde_ulozit_v_nejvyssi_kvalite[progresivni-RGB] 
+[gw0] [ 20%] PASSED tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[33] 
+tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[34] 
+[gw2] [ 20%] PASSED tests/test_core.py::test_zrnita_fotka_jde_ulozit_v_nejvyssi_kvalite[progresivni-RGB] 
+tests/test_core.py::test_zrnita_fotka_jde_ulozit_v_nejvyssi_kvalite[progresivni-L] 
+[gw0] [ 21%] PASSED tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[34] 
+[gw2] [ 21%] PASSED tests/test_core.py::test_zrnita_fotka_jde_ulozit_v_nejvyssi_kvalite[progresivni-L] 
+tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[35] 
+tests/test_core.py::test_zrnita_fotka_jde_ulozit_v_nejvyssi_kvalite[progresivni-CMYK] 
+[gw0] [ 21%] PASSED tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[35] 
+tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[36] 
+[gw0] [ 21%] PASSED tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[36] 
+tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[37] 
+[gw2] [ 21%] PASSED tests/test_core.py::test_zrnita_fotka_jde_ulozit_v_nejvyssi_kvalite[progresivni-CMYK] 
+[gw0] [ 21%] PASSED tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[37] 
+tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[RGB-raw] 
+tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[38] 
+[gw2] [ 21%] PASSED tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[RGB-raw] 
+[gw0] [ 21%] PASSED tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[38] 
+tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[RGB-tiff_lzw] 
+[gw2] [ 21%] PASSED tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[RGB-tiff_lzw] 
+tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[39] 
+[gw1] [ 21%] PASSED tests/test_udaje_fotky.py::test_jpeg_autor_popis_a_iptc[pres_original] 
+tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[RGB-tiff_adobe_deflate] 
+[gw0] [ 22%] PASSED tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[39] 
+[gw2] [ 22%] PASSED tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[RGB-tiff_adobe_deflate] 
+tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[40] 
+tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[RGB-packbits] 
+[gw2] [ 22%] PASSED tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[RGB-packbits] 
+[gw0] [ 22%] PASSED tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[40] 
+tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[RGB-jpeg] 
+[gw2] [ 22%] PASSED tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[RGB-jpeg] 
+tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[41] 
+tests/test_udaje_fotky.py::test_jpeg_autor_popis_a_iptc[otoceni] 
+tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[RGB-group4] 
+[gw0] [ 22%] PASSED tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[41] 
+[gw2] [ 22%] PASSED tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[RGB-group4] 
+tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[42] 
+tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[RGBA-raw] 
+[gw0] [ 22%] PASSED tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[42] 
+[gw2] [ 22%] PASSED tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[RGBA-raw] 
+tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[43] 
+tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[RGBA-tiff_lzw] 
+[gw2] [ 22%] PASSED tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[RGBA-tiff_lzw] 
+tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[RGBA-tiff_adobe_deflate] 
+[gw0] [ 23%] PASSED tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[43] 
+[gw2] [ 23%] PASSED tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[RGBA-tiff_adobe_deflate] 
+tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[44] 
+tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[RGBA-packbits] 
+[gw2] [ 23%] PASSED tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[RGBA-packbits] 
+[gw0] [ 23%] PASSED tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[44] 
+tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[RGBA-jpeg] 
+[gw2] [ 23%] PASSED tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[RGBA-jpeg] 
+tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[45] 
+tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[RGBA-group4] 
+[gw2] [ 23%] PASSED tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[RGBA-group4] 
+tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[L-raw] 
+[gw0] [ 23%] PASSED tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[45] 
+[gw2] [ 23%] PASSED tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[L-raw] 
+tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[L-tiff_lzw] 
+tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[46] 
+[gw2] [ 23%] PASSED tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[L-tiff_lzw] 
+tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[L-tiff_adobe_deflate] 
+[gw2] [ 23%] PASSED tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[L-tiff_adobe_deflate] 
+[gw0] [ 24%] PASSED tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[46] 
+tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[L-packbits] 
+[gw2] [ 24%] PASSED tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[L-packbits] 
+tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[47] 
+tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[L-jpeg] 
+[gw2] [ 24%] PASSED tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[L-jpeg] 
+tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[L-group4] 
+[gw2] [ 24%] PASSED tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[L-group4] 
+[gw0] [ 24%] PASSED tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[47] 
+tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[CMYK-raw] 
+[gw2] [ 24%] PASSED tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[CMYK-raw] 
+tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[48] 
+tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[CMYK-tiff_lzw] 
+[gw2] [ 24%] PASSED tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[CMYK-tiff_lzw] 
+tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[CMYK-tiff_adobe_deflate] 
+[gw0] [ 24%] PASSED tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[48] 
+[gw2] [ 24%] PASSED tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[CMYK-tiff_adobe_deflate] 
+tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[49] 
+tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[CMYK-packbits] 
+[gw0] [ 24%] PASSED tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[49] 
+[gw2] [ 25%] PASSED tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[CMYK-packbits] 
+tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[50] 
+tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[CMYK-jpeg] 
+[gw2] [ 25%] PASSED tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[CMYK-jpeg] 
+tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[CMYK-group4] 
+[gw0] [ 25%] PASSED tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[50] 
+[gw2] [ 25%] PASSED tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[CMYK-group4] 
+tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[51] 
+tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[I;16-raw] 
+[gw2] [ 25%] PASSED tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[I;16-raw] 
+[gw0] [ 25%] PASSED tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[51] 
+tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[I;16-tiff_lzw] 
+[gw2] [ 25%] PASSED tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[I;16-tiff_lzw] 
+tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[52] 
+tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[I;16-tiff_adobe_deflate] 
+[gw0] [ 25%] PASSED tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[52] 
+[gw2] [ 25%] PASSED tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[I;16-tiff_adobe_deflate] 
+tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[53] 
+tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[I;16-packbits] 
+[gw2] [ 25%] PASSED tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[I;16-packbits] 
+[gw0] [ 25%] PASSED tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[53] 
+tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[I;16-jpeg] 
+[gw2] [ 26%] PASSED tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[I;16-jpeg] 
+tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[54] 
+tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[I;16-group4] 
+[gw2] [ 26%] PASSED tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[I;16-group4] 
+[gw0] [ 26%] PASSED tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[54] 
+tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[P-raw] 
+tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[55] 
+[gw2] [ 26%] PASSED tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[P-raw] 
+tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[P-tiff_lzw] 
+[gw2] [ 26%] PASSED tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[P-tiff_lzw] 
+[gw0] [ 26%] PASSED tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[55] 
+tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[P-tiff_adobe_deflate] 
+tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[56] 
+[gw2] [ 26%] PASSED tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[P-tiff_adobe_deflate] 
+tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[P-packbits] 
+[gw2] [ 26%] PASSED tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[P-packbits] 
+[gw0] [ 26%] PASSED tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[56] 
+tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[P-jpeg] 
+tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[57] 
+[gw2] [ 26%] PASSED tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[P-jpeg] 
+[gw0] [ 27%] PASSED tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[57] 
+tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[P-group4] 
+tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[58] 
+[gw2] [ 27%] PASSED tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[P-group4] 
+tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[1-raw] 
+[gw2] [ 27%] PASSED tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[1-raw] 
+[gw0] [ 27%] PASSED tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[58] 
+tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[1-tiff_lzw] 
+[gw2] [ 27%] PASSED tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[1-tiff_lzw] 
+tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[59] 
+[gw1] [ 27%] PASSED tests/test_udaje_fotky.py::test_jpeg_autor_popis_a_iptc[otoceni] 
+tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[1-tiff_adobe_deflate] 
+[gw0] [ 27%] PASSED tests/test_vekkolmo.py::test_nahodne_schema_zustane_spojene_a_kolme[59] 
+[gw2] [ 27%] PASSED tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[1-tiff_adobe_deflate] 
+tests/test_vekkolmo.py::test_prodlouzena_zed_necha_pricku_na_miste 
+[gw0] [ 27%] PASSED tests/test_vekkolmo.py::test_prodlouzena_zed_necha_pricku_na_miste 
+tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[1-packbits] 
+tests/test_vekkolmo.py::test_vetsi_krabicka_necha_privody_ve_stejne_vysce 
+[gw2] [ 27%] PASSED tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[1-packbits] 
+[gw0] [ 28%] PASSED tests/test_vekkolmo.py::test_vetsi_krabicka_necha_privody_ve_stejne_vysce 
+tests/test_vekkolmo.py::test_roh_dvou_zdi_zustane_pravouhly 
+[gw0] [ 28%] PASSED tests/test_vekkolmo.py::test_roh_dvou_zdi_zustane_pravouhly 
+tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[1-jpeg] 
+tests/test_nahodna_prace.py::test_zpet_a_znovu_vrati_presne_stav[0] 
+[gw2] [ 28%] PASSED tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[1-jpeg] 
+tests/test_udaje_fotky.py::test_jpeg_autor_popis_a_iptc[otoceni_v_seznamu] 
+tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[1-group4] 
+[gw2] [ 28%] PASSED tests/test_core.py::test_tiff_kazda_komprese_pro_kazdy_obrazek[1-group4] 
+tests/test_core.py::test_jpeg_quality_estimate 
+[gw2] [ 28%] PASSED tests/test_core.py::test_jpeg_quality_estimate 
+tests/test_core.py::test_same_format_opts_keeps_quality 
+[gw2] [ 28%] PASSED tests/test_core.py::test_same_format_opts_keeps_quality 
+tests/test_core.py::test_meta_sections 
+[gw2] [ 28%] PASSED tests/test_core.py::test_meta_sections 
+tests/test_core.py::test_batch_convert_and_rename 
+[gw2] [ 28%] PASSED tests/test_core.py::test_batch_convert_and_rename 
+tests/test_core.py::test_fileops 
+[gw2] [ 28%] PASSED tests/test_core.py::test_fileops 
+tests/test_core.py::test_extract_from_archive 
+[gw2] [ 28%] PASSED tests/test_core.py::test_extract_from_archive 
+tests/test_core.py::test_thumbcache 
+[gw2] [ 29%] PASSED tests/test_core.py::test_thumbcache 
+tests/test_core.py::test_text_decoding 
+[gw2] [ 29%] PASSED tests/test_core.py::test_text_decoding 
+tests/test_core.py::test_png_text_chunks_shown 
+[gw2] [ 29%] PASSED tests/test_core.py::test_png_text_chunks_shown 
+tests/test_core.py::test_icc_color_management 
+[gw2] [ 29%] PASSED tests/test_core.py::test_icc_color_management 
+tests/test_core.py::test_large_bytes_io_roundtrip 
+[gw2] [ 29%] PASSED tests/test_core.py::test_large_bytes_io_roundtrip 
+tests/test_core.py::test_generated_docs_up_to_date 
+[gw2] [ 29%] PASSED tests/test_core.py::test_generated_docs_up_to_date 
+tests/test_core.py::test_version_single_source 
+[gw2] [ 29%] PASSED tests/test_core.py::test_version_single_source 
+tests/test_core.py::test_pdf_date_format 
+[gw2] [ 29%] PASSED tests/test_core.py::test_pdf_date_format 
+tests/test_core.py::test_rar_cbr_via_7zip 
+[gw2] [ 29%] PASSED tests/test_core.py::test_rar_cbr_via_7zip 
+tests/test_core.py::test_xlsx_z_jinych_programu 
+[gw0] [ 29%] PASSED tests/test_nahodna_prace.py::test_zpet_a_znovu_vrati_presne_stav[0] 
+[gw2] [ 30%] PASSED tests/test_core.py::test_xlsx_z_jinych_programu 
+tests/test_nahodna_prace.py::test_zpet_a_znovu_vrati_presne_stav[1] 
+tests/test_core.py::test_nastaveni_dvou_oken_se_neprepise 
+[gw2] [ 30%] PASSED tests/test_core.py::test_nastaveni_dvou_oken_se_neprepise 
+tests/test_zamky.py::test_miniatura_a_vlastnosti_soubor_pusti[vice.tif] 
+[gw2] [ 30%] PASSED tests/test_zamky.py::test_miniatura_a_vlastnosti_soubor_pusti[vice.tif] 
+tests/test_zamky.py::test_miniatura_a_vlastnosti_soubor_pusti[vice_lzw.tif] 
+[gw2] [ 30%] PASSED tests/test_zamky.py::test_miniatura_a_vlastnosti_soubor_pusti[vice_lzw.tif] 
+tests/test_zamky.py::test_miniatura_a_vlastnosti_soubor_pusti[seda.tif] 
+[gw2] [ 30%] PASSED tests/test_zamky.py::test_miniatura_a_vlastnosti_soubor_pusti[seda.tif] 
+tests/test_zamky.py::test_miniatura_a_vlastnosti_soubor_pusti[paleta.bmp] 
+[gw2] [ 30%] PASSED tests/test_zamky.py::test_miniatura_a_vlastnosti_soubor_pusti[paleta.bmp] 
+tests/test_zamky.py::test_miniatura_a_vlastnosti_soubor_pusti[fotka.jpg] 
+[gw2] [ 30%] PASSED tests/test_zamky.py::test_miniatura_a_vlastnosti_soubor_pusti[fotka.jpg] 
+tests/test_zamky.py::test_miniatura_a_vlastnosti_soubor_pusti[animace.gif] 
+[gw2] [ 30%] PASSED tests/test_zamky.py::test_miniatura_a_vlastnosti_soubor_pusti[animace.gif] 
+tests/test_zamky.py::test_miniatura_a_vlastnosti_soubor_pusti[animace.png] 
+[gw2] [ 30%] PASSED tests/test_zamky.py::test_miniatura_a_vlastnosti_soubor_pusti[animace.png] 
+[gw1] [ 30%] PASSED tests/test_udaje_fotky.py::test_jpeg_autor_popis_a_iptc[otoceni_v_seznamu] 
+tests/test_zamky.py::test_miniatura_a_vlastnosti_soubor_pusti[animace.webp] 
+[gw2] [ 30%] PASSED tests/test_zamky.py::test_miniatura_a_vlastnosti_soubor_pusti[animace.webp] 
+tests/test_zamky.py::test_miniatura_a_vlastnosti_soubor_pusti[strany.pdf] 
+[gw2] [ 31%] PASSED tests/test_zamky.py::test_miniatura_a_vlastnosti_soubor_pusti[strany.pdf] 
+tests/test_zamky.py::test_miniatura_a_vlastnosti_soubor_pusti[ikona.ico] 
+[gw2] [ 31%] PASSED tests/test_zamky.py::test_miniatura_a_vlastnosti_soubor_pusti[ikona.ico] 
+tests/test_zamky.py::test_zobrazeny_soubor_neni_otevreny[vice.tif] 
+tests/test_udaje_fotky.py::test_jpeg_autor_popis_a_iptc[davka] 
+[gw0] [ 31%] PASSED tests/test_nahodna_prace.py::test_zpet_a_znovu_vrati_presne_stav[1] 
+tests/test_nahodna_prace.py::test_zpet_a_znovu_vrati_presne_stav[2] 
+[gw1] [ 31%] PASSED tests/test_udaje_fotky.py::test_jpeg_autor_popis_a_iptc[davka] 
+[gw0] [ 31%] PASSED tests/test_nahodna_prace.py::test_zpet_a_znovu_vrati_presne_stav[2] 
+tests/test_nahodna_prace.py::test_zpet_a_znovu_vrati_presne_stav[3] 
+tests/test_udaje_fotky.py::test_tiff_udaje_na_vsech_stranach[1-nova_verze] 
+[gw2] [ 31%] PASSED tests/test_zamky.py::test_zobrazeny_soubor_neni_otevreny[vice.tif] 
+tests/test_zamky.py::test_zobrazeny_soubor_neni_otevreny[vice_lzw.tif] 
+[gw0] [ 31%] PASSED tests/test_nahodna_prace.py::test_zpet_a_znovu_vrati_presne_stav[3] 
+tests/test_nahodna_prace.py::test_zpet_a_znovu_vrati_presne_stav[4] 
+[gw1] [ 31%] PASSED tests/test_udaje_fotky.py::test_tiff_udaje_na_vsech_stranach[1-nova_verze] 
+tests/test_udaje_fotky.py::test_tiff_udaje_na_vsech_stranach[1-pres_original] 
+[gw0] [ 31%] PASSED tests/test_nahodna_prace.py::test_zpet_a_znovu_vrati_presne_stav[4] 
+tests/test_nahodna_prace.py::test_zpet_a_znovu_vrati_presne_stav[5] 
+[gw2] [ 31%] PASSED tests/test_zamky.py::test_zobrazeny_soubor_neni_otevreny[vice_lzw.tif] 
+[gw0] [ 32%] PASSED tests/test_nahodna_prace.py::test_zpet_a_znovu_vrati_presne_stav[5] 
+tests/test_nahodna_prace.py::test_zpet_a_znovu_vrati_presne_stav[6] 
+tests/test_zamky.py::test_zobrazeny_soubor_neni_otevreny[seda.tif] 
+[gw1] [ 32%] PASSED tests/test_udaje_fotky.py::test_tiff_udaje_na_vsech_stranach[1-pres_original] 
+tests/test_udaje_fotky.py::test_tiff_udaje_na_vsech_stranach[1-otoceni] 
+[gw0] [ 32%] PASSED tests/test_nahodna_prace.py::test_zpet_a_znovu_vrati_presne_stav[6] 
+tests/test_nahodna_prace.py::test_zpet_a_znovu_vrati_presne_stav[7] 
+[gw2] [ 32%] PASSED tests/test_zamky.py::test_zobrazeny_soubor_neni_otevreny[seda.tif] 
+tests/test_zamky.py::test_zobrazeny_soubor_neni_otevreny[paleta.bmp] 
+[gw0] [ 32%] PASSED tests/test_nahodna_prace.py::test_zpet_a_znovu_vrati_presne_stav[7] 
+tests/test_nahodna_prace.py::test_zpet_a_znovu_vrati_presne_stav[8] 
+[gw1] [ 32%] PASSED tests/test_udaje_fotky.py::test_tiff_udaje_na_vsech_stranach[1-otoceni] 
+tests/test_udaje_fotky.py::test_tiff_udaje_na_vsech_stranach[1-otoceni_v_seznamu] 
+[gw0] [ 32%] PASSED tests/test_nahodna_prace.py::test_zpet_a_znovu_vrati_presne_stav[8] 
+tests/test_nahodna_prace.py::test_zpet_a_znovu_vrati_presne_stav[9] 
+[gw2] [ 32%] PASSED tests/test_zamky.py::test_zobrazeny_soubor_neni_otevreny[paleta.bmp] 
+tests/test_zamky.py::test_zobrazeny_soubor_neni_otevreny[fotka.jpg] 
+[gw1] [ 32%] PASSED tests/test_udaje_fotky.py::test_tiff_udaje_na_vsech_stranach[1-otoceni_v_seznamu] 
+[gw0] [ 32%] PASSED tests/test_nahodna_prace.py::test_zpet_a_znovu_vrati_presne_stav[9] 
+tests/test_nahodna_prace.py::test_zpet_a_znovu_vrati_presne_stav[10] 
+tests/test_udaje_fotky.py::test_tiff_udaje_na_vsech_stranach[1-davka] 
+[gw2] [ 33%] PASSED tests/test_zamky.py::test_zobrazeny_soubor_neni_otevreny[fotka.jpg] 
+tests/test_zamky.py::test_zobrazeny_soubor_neni_otevreny[animace.gif] 
+[gw0] [ 33%] PASSED tests/test_nahodna_prace.py::test_zpet_a_znovu_vrati_presne_stav[10] 
+tests/test_nahodna_prace.py::test_zpet_a_znovu_vrati_presne_stav[11] 
+[gw1] [ 33%] PASSED tests/test_udaje_fotky.py::test_tiff_udaje_na_vsech_stranach[1-davka] 
+tests/test_udaje_fotky.py::test_tiff_udaje_na_vsech_stranach[3-nova_verze] 
+[gw0] [ 33%] PASSED tests/test_nahodna_prace.py::test_zpet_a_znovu_vrati_presne_stav[11] 
+tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[0] 
+[gw0] [ 33%] PASSED tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[0] 
+tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[1] 
+[gw0] [ 33%] PASSED tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[1] 
+tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[2] 
+[gw0] [ 33%] PASSED tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[2] 
+tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[3] 
+[gw1] [ 33%] PASSED tests/test_udaje_fotky.py::test_tiff_udaje_na_vsech_stranach[3-nova_verze] 
+[gw0] [ 33%] PASSED tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[3] 
+tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[4] 
+tests/test_udaje_fotky.py::test_tiff_udaje_na_vsech_stranach[3-pres_original] 
+[gw2] [ 33%] PASSED tests/test_zamky.py::test_zobrazeny_soubor_neni_otevreny[animace.gif] 
+[gw0] [ 34%] PASSED tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[4] 
+tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[5] 
+tests/test_zamky.py::test_zobrazeny_soubor_neni_otevreny[animace.png] 
+[gw0] [ 34%] PASSED tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[5] 
+tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[6] 
+[gw0] [ 34%] PASSED tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[6] 
+tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[7] 
+[gw0] [ 34%] PASSED tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[7] 
+tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[8] 
+[gw1] [ 34%] PASSED tests/test_udaje_fotky.py::test_tiff_udaje_na_vsech_stranach[3-pres_original] 
+[gw0] [ 34%] PASSED tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[8] 
+tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[9] 
+tests/test_udaje_fotky.py::test_tiff_udaje_na_vsech_stranach[3-otoceni] 
+[gw0] [ 34%] PASSED tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[9] 
+tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[10] 
+[gw0] [ 34%] PASSED tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[10] 
+tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[11] 
+[gw2] [ 34%] PASSED tests/test_zamky.py::test_zobrazeny_soubor_neni_otevreny[animace.png] 
+tests/test_zamky.py::test_zobrazeny_soubor_neni_otevreny[animace.webp] 
+[gw0] [ 34%] PASSED tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[11] 
+tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[12] 
+[gw0] [ 35%] PASSED tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[12] 
+tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[13] 
+[gw1] [ 35%] PASSED tests/test_udaje_fotky.py::test_tiff_udaje_na_vsech_stranach[3-otoceni] 
+[gw0] [ 35%] PASSED tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[13] 
+tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[14] 
+tests/test_udaje_fotky.py::test_tiff_udaje_na_vsech_stranach[3-otoceni_v_seznamu] 
+[gw0] [ 35%] PASSED tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[14] 
+tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[15] 
+[gw0] [ 35%] PASSED tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[15] 
+tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[16] 
+[gw0] [ 35%] PASSED tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[16] 
+tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[17] 
+[gw0] [ 35%] PASSED tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[17] 
+tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[18] 
+[gw0] [ 35%] PASSED tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[18] 
+tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[19] 
+[gw1] [ 35%] PASSED tests/test_udaje_fotky.py::test_tiff_udaje_na_vsech_stranach[3-otoceni_v_seznamu] 
+[gw2] [ 35%] PASSED tests/test_zamky.py::test_zobrazeny_soubor_neni_otevreny[animace.webp] 
+tests/test_udaje_fotky.py::test_tiff_udaje_na_vsech_stranach[3-davka] 
+tests/test_zamky.py::test_zobrazeny_soubor_neni_otevreny[strany.pdf] 
+[gw0] [ 35%] PASSED tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[19] 
+tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[20] 
+[gw0] [ 36%] PASSED tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[20] 
+tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[21] 
+[gw0] [ 36%] PASSED tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[21] 
+tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[22] 
+[gw1] [ 36%] PASSED tests/test_udaje_fotky.py::test_tiff_udaje_na_vsech_stranach[3-davka] 
+tests/test_udaje_fotky.py::test_fotka_z_fotaku_jde_prevest_do_tiff[tiff_lzw] 
+[gw0] [ 36%] PASSED tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[22] 
+tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[23] 
+[gw0] [ 36%] PASSED tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[23] 
+tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[24] 
+[gw2] [ 36%] PASSED tests/test_zamky.py::test_zobrazeny_soubor_neni_otevreny[strany.pdf] 
+tests/test_zamky.py::test_zobrazeny_soubor_neni_otevreny[ikona.ico] 
+[gw0] [ 36%] PASSED tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[24] 
+tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[25] 
+[gw0] [ 36%] PASSED tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[25] 
+tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[26] 
+[gw1] [ 36%] PASSED tests/test_udaje_fotky.py::test_fotka_z_fotaku_jde_prevest_do_tiff[tiff_lzw] 
+[gw0] [ 36%] PASSED tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[26] 
+tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[27] 
+tests/test_udaje_fotky.py::test_fotka_z_fotaku_jde_prevest_do_tiff[jpeg] 
+[gw0] [ 37%] PASSED tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[27] 
+tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[28] 
+[gw2] [ 37%] PASSED tests/test_zamky.py::test_zobrazeny_soubor_neni_otevreny[ikona.ico] 
+[gw0] [ 37%] PASSED tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[28] 
+tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[29] 
+tests/test_zamky.py::test_udaje_zustanou_i_po_zavreni_souboru 
+[gw2] [ 37%] PASSED tests/test_zamky.py::test_udaje_zustanou_i_po_zavreni_souboru 
+tests/test_zamky.py::test_archiv_neni_otevreny[album.zip] 
+[gw0] [ 37%] PASSED tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[29] 
+tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[30] 
+[gw0] [ 37%] PASSED tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[30] 
+tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[31] 
+[gw1] [ 37%] PASSED tests/test_udaje_fotky.py::test_fotka_z_fotaku_jde_prevest_do_tiff[jpeg] 
+tests/test_udaje_fotky.py::test_fotka_z_fotaku_jde_prevest_do_tiff[raw] 
+[gw0] [ 37%] PASSED tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[31] 
+tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[32] 
+[gw0] [ 37%] PASSED tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[32] 
+tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[33] 
+[gw0] [ 37%] PASSED tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[33] 
+tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[34] 
+[gw0] [ 38%] PASSED tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[34] 
+tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[35] 
+[gw0] [ 38%] PASSED tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[35] 
+[gw2] [ 38%] PASSED tests/test_zamky.py::test_archiv_neni_otevreny[album.zip] 
+tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[36] 
+tests/test_zamky.py::test_archiv_neni_otevreny[album.tar] 
+[gw1] [ 38%] PASSED tests/test_udaje_fotky.py::test_fotka_z_fotaku_jde_prevest_do_tiff[raw] 
+[gw0] [ 38%] PASSED tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[36] 
+tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[37] 
+tests/test_udaje_fotky.py::test_png_texty[nova_verze] 
+[gw0] [ 38%] PASSED tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[37] 
+tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[38] 
+[gw0] [ 38%] PASSED tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[38] 
+tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[39] 
+[gw0] [ 38%] PASSED tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[39] 
+tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[40] 
+[gw0] [ 38%] PASSED tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[40] 
+tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[41] 
+[gw0] [ 38%] PASSED tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[41] 
+tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[42] 
+[gw0] [ 39%] PASSED tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[42] 
+tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[43] 
+[gw2] [ 39%] PASSED tests/test_zamky.py::test_archiv_neni_otevreny[album.tar] 
+[gw1] [ 39%] PASSED tests/test_udaje_fotky.py::test_png_texty[nova_verze] 
+tests/test_zamky.py::test_archiv_neni_otevreny[album.tar.gz] 
+tests/test_udaje_fotky.py::test_png_texty[pres_original] 
+[gw0] [ 39%] PASSED tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[43] 
+tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[44] 
+[gw0] [ 39%] PASSED tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[44] 
+tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[45] 
+[gw0] [ 39%] PASSED tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[45] 
+tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[46] 
+[gw0] [ 39%] PASSED tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[46] 
+tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[47] 
+[gw0] [ 39%] PASSED tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[47] 
+tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[48] 
+[gw0] [ 39%] PASSED tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[48] 
+tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[49] 
+[gw1] [ 39%] PASSED tests/test_udaje_fotky.py::test_png_texty[pres_original] 
+[gw0] [ 40%] PASSED tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[49] 
+tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[50] 
+tests/test_udaje_fotky.py::test_png_texty[otoceni] 
+[gw2] [ 40%] PASSED tests/test_zamky.py::test_archiv_neni_otevreny[album.tar.gz] 
+tests/test_zamky.py::test_archiv_neni_otevreny[album.7z] 
+[gw0] [ 40%] PASSED tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[50] 
+tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[51] 
+[gw0] [ 40%] PASSED tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[51] 
+tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[52] 
+[gw0] [ 40%] PASSED tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[52] 
+tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[53] 
+[gw0] [ 40%] PASSED tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[53] 
+tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[54] 
+[gw1] [ 40%] PASSED tests/test_udaje_fotky.py::test_png_texty[otoceni] 
+[gw0] [ 40%] PASSED tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[54] 
+tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[55] 
+tests/test_udaje_fotky.py::test_png_texty[otoceni_v_seznamu] 
+[gw0] [ 40%] PASSED tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[55] 
+tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[56] 
+[gw2] [ 40%] PASSED tests/test_zamky.py::test_archiv_neni_otevreny[album.7z] 
+[gw0] [ 40%] PASSED tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[56] 
+tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[57] 
+tests/test_zamky.py::test_na_drzeny_soubor_se_pocka[presun-vlastni] 
+[gw0] [ 41%] PASSED tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[57] 
+tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[58] 
+[gw0] [ 41%] PASSED tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[58] 
+tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[59] 
+[gw0] [ 41%] PASSED tests/test_nahodna_prace.py::test_prace_jineho_programu_nikdy_nezmizi[59] 
+tests/test_bezpeci_souboru.py::test_prejmenovani_do_rady_ktera_uz_existuje 
+[gw0] [ 41%] PASSED tests/test_bezpeci_souboru.py::test_prejmenovani_do_rady_ktera_uz_existuje 
+tests/test_bezpeci_souboru.py::test_prejmenovani_do_kruhu 
+[gw0] [ 41%] PASSED tests/test_bezpeci_souboru.py::test_prejmenovani_do_kruhu 
+tests/test_bezpeci_souboru.py::test_prejmenovani_nese_hodnoceni_i_poznamku 
+[gw0] [ 41%] PASSED tests/test_bezpeci_souboru.py::test_prejmenovani_nese_hodnoceni_i_poznamku 
+tests/test_bezpeci_souboru.py::test_prevod_neprepise_zdroj_ktery_teprve_prijde 
+[gw0] [ 41%] PASSED tests/test_bezpeci_souboru.py::test_prevod_neprepise_zdroj_ktery_teprve_prijde 
+tests/test_bezpeci_souboru.py::test_davka_prevede_vsechny_strany 
+[gw1] [ 41%] PASSED tests/test_udaje_fotky.py::test_png_texty[otoceni_v_seznamu] 
+tests/test_udaje_fotky.py::test_png_texty[davka] 
+[gw0] [ 41%] PASSED tests/test_bezpeci_souboru.py::test_davka_prevede_vsechny_strany 
+tests/test_bezpeci_souboru.py::test_otoceni_animace_zachova_snimky_i_rychlost[a.gif-kw0] 
+[gw0] [ 41%] PASSED tests/test_bezpeci_souboru.py::test_otoceni_animace_zachova_snimky_i_rychlost[a.gif-kw0] 
+tests/test_bezpeci_souboru.py::test_otoceni_animace_zachova_snimky_i_rychlost[a.webp-kw1] 
+[gw0] [ 42%] PASSED tests/test_bezpeci_souboru.py::test_otoceni_animace_zachova_snimky_i_rychlost[a.webp-kw1] 
+tests/test_bezpeci_souboru.py::test_otoceni_animace_zachova_snimky_i_rychlost[a.png-kw2] 
+[gw0] [ 42%] PASSED tests/test_bezpeci_souboru.py::test_otoceni_animace_zachova_snimky_i_rychlost[a.png-kw2] 
+tests/test_bezpeci_souboru.py::test_otoceni_animace_zachova_snimky_i_rychlost[a.avif-kw3] 
+[gw0] [ 42%] PASSED tests/test_bezpeci_souboru.py::test_otoceni_animace_zachova_snimky_i_rychlost[a.avif-kw3] 
+tests/test_bezpeci_souboru.py::test_otoceni_ikony_zachova_velikosti 
+[gw0] [ 42%] PASSED tests/test_bezpeci_souboru.py::test_otoceni_ikony_zachova_velikosti 
+tests/test_bezpeci_souboru.py::test_vymena_strany_tiff_necha_ostatni 
+[gw0] [ 42%] PASSED tests/test_bezpeci_souboru.py::test_vymena_strany_tiff_necha_ostatni 
+tests/test_bezpeci_souboru.py::test_pdf_otoceni_v_prohlizeci_necha_text_i_ostatni_strany 
+[gw2] [ 42%] PASSED tests/test_zamky.py::test_na_drzeny_soubor_se_pocka[presun-vlastni] 
+tests/test_zamky.py::test_na_drzeny_soubor_se_pocka[presun-cizi] 
+[gw2] [ 42%] PASSED tests/test_zamky.py::test_na_drzeny_soubor_se_pocka[presun-cizi] 
+tests/test_zamky.py::test_na_drzeny_soubor_se_pocka[prejmenovani-vlastni] 
+[gw1] [ 42%] PASSED tests/test_udaje_fotky.py::test_png_texty[davka] 
+tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[jpg-nova_verze] 
+[gw0] [ 42%] PASSED tests/test_bezpeci_souboru.py::test_pdf_otoceni_v_prohlizeci_necha_text_i_ostatni_strany 
+tests/test_bezpeci_souboru.py::test_pdf_s_upravou_obrazu_se_neprepise 
+[gw2] [ 42%] PASSED tests/test_zamky.py::test_na_drzeny_soubor_se_pocka[prejmenovani-vlastni] 
+tests/test_zamky.py::test_na_drzeny_soubor_se_pocka[prejmenovani-cizi] 
+[gw1] [ 43%] PASSED tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[jpg-nova_verze] 
+[gw2] [ 43%] PASSED tests/test_zamky.py::test_na_drzeny_soubor_se_pocka[prejmenovani-cizi] 
+tests/test_zamky.py::test_na_drzeny_soubor_se_pocka[smazani-vlastni] 
+tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[jpg-pres_original] 
+[gw0] [ 43%] PASSED tests/test_bezpeci_souboru.py::test_pdf_s_upravou_obrazu_se_neprepise 
+tests/test_bezpeci_souboru.py::test_pdf_v_seznamu_otoci_vsechny_strany 
+[gw0] [ 43%] PASSED tests/test_bezpeci_souboru.py::test_pdf_v_seznamu_otoci_vsechny_strany 
+tests/test_bezpeci_souboru.py::test_snimek_animace_neprepise_animaci 
+[gw2] [ 43%] PASSED tests/test_zamky.py::test_na_drzeny_soubor_se_pocka[smazani-vlastni] 
+tests/test_zamky.py::test_na_drzeny_soubor_se_pocka[smazani-cizi] 
+[gw1] [ 43%] PASSED tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[jpg-pres_original] 
+[gw2] [ 43%] PASSED tests/test_zamky.py::test_na_drzeny_soubor_se_pocka[smazani-cizi] 
+tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[jpg-otoceni] 
+tests/test_zamky.py::test_na_drzeny_soubor_se_pocka[kos-vlastni] 
+[gw0] [ 43%] PASSED tests/test_bezpeci_souboru.py::test_snimek_animace_neprepise_animaci 
+tests/test_bezpeci_souboru.py::test_uprava_jedne_strany_tiff_pres_original 
+[gw2] [ 43%] PASSED tests/test_zamky.py::test_na_drzeny_soubor_se_pocka[kos-vlastni] 
+tests/test_zamky.py::test_na_drzeny_soubor_se_pocka[kos-cizi] 
+[gw1] [ 43%] PASSED tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[jpg-otoceni] 
+tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[jpg-otoceni_v_seznamu] 
+[gw2] [ 44%] PASSED tests/test_zamky.py::test_na_drzeny_soubor_se_pocka[kos-cizi] 
+tests/test_zamky.py::test_ctena_slozka_i_soubor_ve_slozce 
+[gw2] [ 44%] PASSED tests/test_zamky.py::test_ctena_slozka_i_soubor_ve_slozce 
+tests/test_zamky.py::test_slozka_bez_prav_neceka_u_kazdeho_souboru 
+[gw0] [ 44%] PASSED tests/test_bezpeci_souboru.py::test_uprava_jedne_strany_tiff_pres_original 
+tests/test_bezpeci_souboru.py::test_zpet_hned_po_ulozeni_pocka_na_vlastni_cteni 
+[gw2] [ 44%] PASSED tests/test_zamky.py::test_slozka_bez_prav_neceka_u_kazdeho_souboru 
+tests/test_oldphoto.py::test_roh_drzi_smer_stran 
+[gw2] [ 44%] PASSED tests/test_oldphoto.py::test_roh_drzi_smer_stran 
+tests/test_oldphoto.py::test_strana_posun_a_natoceni 
+[gw2] [ 44%] PASSED tests/test_oldphoto.py::test_strana_posun_a_natoceni 
+tests/test_oldphoto.py::test_uprava_ramecek_nerozbije 
+[gw2] [ 44%] PASSED tests/test_oldphoto.py::test_uprava_ramecek_nerozbije 
+tests/test_oldphoto.py::test_ktery_ramecek_si_prohlednout 
+[gw2] [ 44%] PASSED tests/test_oldphoto.py::test_ktery_ramecek_si_prohlednout 
+tests/test_oldphoto.py::test_poradi_cteni 
+[gw2] [ 44%] PASSED tests/test_oldphoto.py::test_poradi_cteni 
+tests/test_oldphoto.py::test_vyrez_je_rovny_a_bez_podkladu 
+[gw1] [ 44%] PASSED tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[jpg-otoceni_v_seznamu] 
+tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[jpg-davka] 
+[gw2] [ 45%] PASSED tests/test_oldphoto.py::test_vyrez_je_rovny_a_bez_podkladu 
+tests/test_oldphoto.py::test_otoceni_vysledku 
+[gw2] [ 45%] PASSED tests/test_oldphoto.py::test_otoceni_vysledku 
+tests/test_oldphoto.py::test_ramecek_pres_kraj_skenu 
+[gw2] [ 45%] PASSED tests/test_oldphoto.py::test_ramecek_pres_kraj_skenu 
+tests/test_oldphoto.py::test_bily_okraj_papiru 
+[gw2] [ 45%] PASSED tests/test_oldphoto.py::test_bily_okraj_papiru 
+tests/test_oldphoto.py::test_bily_okraj_u_skutecnych_fotek[prouzek] 
+[gw2] [ 45%] PASSED tests/test_oldphoto.py::test_bily_okraj_u_skutecnych_fotek[prouzek] 
+tests/test_oldphoto.py::test_bily_okraj_u_skutecnych_fotek[nakrivo] 
+[gw2] [ 45%] PASSED tests/test_oldphoto.py::test_bily_okraj_u_skutecnych_fotek[nakrivo] 
+tests/test_oldphoto.py::test_bily_okraj_u_skutecnych_fotek[polaroid] 
+[gw2] [ 45%] PASSED tests/test_oldphoto.py::test_bily_okraj_u_skutecnych_fotek[polaroid] 
+tests/test_oldphoto.py::test_bily_okraj_u_skutecnych_fotek[obloha] 
+[gw2] [ 45%] PASSED tests/test_oldphoto.py::test_bily_okraj_u_skutecnych_fotek[obloha] 
+tests/test_oldphoto.py::test_bily_okraj_u_skutecnych_fotek[popsany] 
+[gw2] [ 45%] PASSED tests/test_oldphoto.py::test_bily_okraj_u_skutecnych_fotek[popsany] 
+tests/test_oldphoto.py::test_svetla_fotka_bez_okraje_se_neorizne 
+[gw2] [ 45%] PASSED tests/test_oldphoto.py::test_svetla_fotka_bez_okraje_se_neorizne 
+tests/test_oldphoto.py::test_uprava_je_setrna 
+[gw2] [ 45%] PASSED tests/test_oldphoto.py::test_uprava_je_setrna 
+tests/test_oldphoto.py::test_odsumeni_jde_zastavit 
+[gw0] [ 46%] PASSED tests/test_bezpeci_souboru.py::test_zpet_hned_po_ulozeni_pocka_na_vlastni_cteni 
+tests/test_bezpeci_souboru.py::test_po_ulozeni_a_zpet_zustane_otevrena_strana 
+[gw1] [ 46%] PASSED tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[jpg-davka] 
+tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[png-nova_verze] 
+[gw2] [ 46%] PASSED tests/test_oldphoto.py::test_odsumeni_jde_zastavit 
+tests/test_oldphoto.py::test_jmena_a_formaty 
+[gw2] [ 46%] PASSED tests/test_oldphoto.py::test_jmena_a_formaty 
+tests/test_oldphoto.py::test_pamet_ramecku 
+[gw2] [ 46%] PASSED tests/test_oldphoto.py::test_pamet_ramecku 
+tests/test_oldphoto.py::test_pamet_najde_prejmenovany_i_presunuty_sken 
+[gw2] [ 46%] PASSED tests/test_oldphoto.py::test_pamet_najde_prejmenovany_i_presunuty_sken 
+tests/test_oldphoto.py::test_zmeneny_sken_nenecha_v_pameti_stare_ramecky 
+[gw2] [ 46%] PASSED tests/test_oldphoto.py::test_zmeneny_sken_nenecha_v_pameti_stare_ramecky 
+tests/test_oldphoto.py::test_kam_se_ulozi_opravena_fotka 
+[gw2] [ 46%] PASSED tests/test_oldphoto.py::test_kam_se_ulozi_opravena_fotka 
+tests/test_oldphoto.py::test_pokazena_pamet_nevadi[] 
+[gw2] [ 46%] PASSED tests/test_oldphoto.py::test_pokazena_pamet_nevadi[] 
+tests/test_oldphoto.py::test_pokazena_pamet_nevadi[{] 
+[gw2] [ 46%] PASSED tests/test_oldphoto.py::test_pokazena_pamet_nevadi[{] 
+tests/test_oldphoto.py::test_pokazena_pamet_nevadi[[]] 
+[gw2] [ 47%] PASSED tests/test_oldphoto.py::test_pokazena_pamet_nevadi[[]] 
+tests/test_oldphoto.py::test_pokazena_pamet_nevadi[{"stav": 1}] 
+[gw2] [ 47%] PASSED tests/test_oldphoto.py::test_pokazena_pamet_nevadi[{"stav": 1}] 
+tests/test_oldphoto.py::test_pokazena_pamet_nevadi[nic] 
+[gw2] [ 47%] PASSED tests/test_oldphoto.py::test_pokazena_pamet_nevadi[nic] 
+tests/test_oldphoto.py::test_stara_pamet_se_uklidi 
+[gw2] [ 47%] PASSED tests/test_oldphoto.py::test_stara_pamet_se_uklidi 
+tests/test_oldphoto.py::test_uhel_se_nescita 
+[gw2] [ 47%] PASSED tests/test_oldphoto.py::test_uhel_se_nescita 
+tests/test_ocr.py::test_find_manifest 
+[gw2] [ 47%] PASSED tests/test_ocr.py::test_find_manifest 
+tests/test_ocr.py::test_find_sibling 
+[gw2] [ 47%] PASSED tests/test_ocr.py::test_find_sibling 
+tests/test_ocr.py::test_parse_line 
+[gw2] [ 47%] PASSED tests/test_ocr.py::test_parse_line 
+tests/test_ocr.py::test_model_without_full_part 
+[gw2] [ 47%] PASSED tests/test_ocr.py::test_model_without_full_part 
+tests/test_ocr.py::test_review_like_find_replace 
+[gw2] [ 47%] PASSED tests/test_ocr.py::test_review_like_find_replace 
+[gw1] [ 48%] PASSED tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[png-nova_verze] 
+[gw0] [ 48%] PASSED tests/test_bezpeci_souboru.py::test_po_ulozeni_a_zpet_zustane_otevrena_strana 
+tests/test_ocr.py::test_preview_keeps_table_rows_together 
+tests/test_bezpeci_souboru.py::test_opozdene_cteni_nesmaze_upravu 
+tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[png-pres_original] 
+[gw2] [ 48%] PASSED tests/test_ocr.py::test_preview_keeps_table_rows_together 
+[gw0] [ 48%] PASSED tests/test_bezpeci_souboru.py::test_opozdene_cteni_nesmaze_upravu 
+tests/test_ocr.py::test_keys_and_click 
+tests/test_bezpeci_souboru.py::test_ulozit_jako_vsechny_strany_i_s_upravenou 
+[gw1] [ 48%] PASSED tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[png-pres_original] 
+tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[png-otoceni] 
+[gw2] [ 48%] PASSED tests/test_ocr.py::test_keys_and_click 
+[gw0] [ 48%] PASSED tests/test_bezpeci_souboru.py::test_ulozit_jako_vsechny_strany_i_s_upravenou 
+tests/test_ocr.py::test_approve_same_on_all_pages 
+tests/test_bezpeci_souboru.py::test_disk_bez_kose_zalohuje_a_ctrl_z_vrati 
+[gw0] [ 48%] PASSED tests/test_bezpeci_souboru.py::test_disk_bez_kose_zalohuje_a_ctrl_z_vrati 
+tests/test_bezpeci_souboru.py::test_natrvalo_ma_vychozi_ne_a_nezapise_se_jako_vratne 
+[gw1] [ 48%] PASSED tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[png-otoceni] 
+[gw2] [ 48%] PASSED tests/test_ocr.py::test_approve_same_on_all_pages 
+tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[png-otoceni_v_seznamu] 
+tests/test_ocr.py::test_save_undo_and_resume 
+[gw0] [ 49%] PASSED tests/test_bezpeci_souboru.py::test_natrvalo_ma_vychozi_ne_a_nezapise_se_jako_vratne 
+tests/test_bezpeci_souboru.py::test_kos_je_jen_na_pevnem_disku 
+[gw0] [ 49%] PASSED tests/test_bezpeci_souboru.py::test_kos_je_jen_na_pevnem_disku 
+tests/test_bezpeci_souboru.py::test_na_disku_bez_kose_se_nic_nesmaze[sit] 
+[gw0] [ 49%] PASSED tests/test_bezpeci_souboru.py::test_na_disku_bez_kose_se_nic_nesmaze[sit] 
+tests/test_bezpeci_souboru.py::test_na_disku_bez_kose_se_nic_nesmaze[pismeno_site] 
+[gw0] [ 49%] PASSED tests/test_bezpeci_souboru.py::test_na_disku_bez_kose_se_nic_nesmaze[pismeno_site] 
+tests/test_bezpeci_souboru.py::test_na_disku_bez_kose_se_nic_nesmaze[subst] 
+[gw0] [ 49%] PASSED tests/test_bezpeci_souboru.py::test_na_disku_bez_kose_se_nic_nesmaze[subst] 
+tests/test_bezpeci_souboru.py::test_kos_na_exfat_jde_vratit 
+[gw0] [ 49%] PASSED tests/test_bezpeci_souboru.py::test_kos_na_exfat_jde_vratit 
+tests/test_bezpeci_souboru.py::test_bez_kose_se_poznamka_da_vratit 
+[gw1] [ 49%] PASSED tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[png-otoceni_v_seznamu] 
+[gw0] [ 49%] PASSED tests/test_bezpeci_souboru.py::test_bez_kose_se_poznamka_da_vratit 
+[gw2] [ 49%] PASSED tests/test_ocr.py::test_save_undo_and_resume 
+tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[png-davka] 
+tests/test_bezpeci_souboru.py::test_zruseni_rekne_co_se_stihlo 
+[gw0] [ 49%] PASSED tests/test_bezpeci_souboru.py::test_zruseni_rekne_co_se_stihlo 
+tests/test_bezpeci_souboru.py::test_presun_slozky_do_stejnojmenne_slouci_a_jde_vratit 
+tests/test_ocr.py::test_docx_xlsx_content 
+[gw0] [ 50%] PASSED tests/test_bezpeci_souboru.py::test_presun_slozky_do_stejnojmenne_slouci_a_jde_vratit 
+tests/test_bezpeci_souboru.py::test_souhlas_se_sloucenim_neni_souhlas_s_prepsanim 
+[gw0] [ 50%] PASSED tests/test_bezpeci_souboru.py::test_souhlas_se_sloucenim_neni_souhlas_s_prepsanim 
+tests/test_cesty_ven.py::test_uprava_se_neztrati[dalsi-ulozit] 
+[gw0] [ 50%] PASSED tests/test_cesty_ven.py::test_uprava_se_neztrati[dalsi-ulozit] 
+[gw2] [ 50%] SKIPPED tests/test_ocr.py::test_docx_xlsx_content 
+tests/test_cesty_ven.py::test_uprava_se_neztrati[dalsi-zrusit] 
+tests/test_ocr.py::test_live_states 
+[gw1] [ 50%] PASSED tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[png-davka] 
+tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[webp-nova_verze] 
+[gw0] [ 50%] PASSED tests/test_cesty_ven.py::test_uprava_se_neztrati[dalsi-zrusit] 
+tests/test_cesty_ven.py::test_uprava_se_neztrati[zpet_do_seznamu-ulozit] 
+[gw2] [ 50%] PASSED tests/test_ocr.py::test_live_states 
+tests/test_ocr.py::test_error_and_second_reading 
+[gw1] [ 50%] PASSED tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[webp-nova_verze] 
+tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[webp-pres_original] 
+[gw0] [ 50%] PASSED tests/test_cesty_ven.py::test_uprava_se_neztrati[zpet_do_seznamu-ulozit] 
+tests/test_cesty_ven.py::test_uprava_se_neztrati[zpet_do_seznamu-zrusit] 
+[gw2] [ 50%] PASSED tests/test_ocr.py::test_error_and_second_reading 
+tests/test_ocr.py::test_missing_program_offers_choice 
+[gw0] [ 50%] PASSED tests/test_cesty_ven.py::test_uprava_se_neztrati[zpet_do_seznamu-zrusit] 
+tests/test_cesty_ven.py::test_uprava_se_neztrati[zavrit_okno-ulozit] 
+[gw1] [ 51%] PASSED tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[webp-pres_original] 
+[gw2] [ 51%] PASSED tests/test_ocr.py::test_missing_program_offers_choice 
+tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[webp-otoceni] 
+tests/test_ocr.py::test_more_files_one_after_another 
+[gw0] [ 51%] PASSED tests/test_cesty_ven.py::test_uprava_se_neztrati[zavrit_okno-ulozit] 
+tests/test_cesty_ven.py::test_uprava_se_neztrati[zavrit_okno-zrusit] 
+[gw2] [ 51%] PASSED tests/test_ocr.py::test_more_files_one_after_another 
+tests/test_ocr.py::test_close_asks_about_unsaved 
+[gw1] [ 51%] PASSED tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[webp-otoceni] 
+tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[webp-otoceni_v_seznamu] 
+[gw0] [ 51%] PASSED tests/test_cesty_ven.py::test_uprava_se_neztrati[zavrit_okno-zrusit] 
+tests/test_cesty_ven.py::test_uprava_se_neztrati[dvojklik_v_pruzkumniku-ulozit] 
+[gw2] [ 51%] PASSED tests/test_ocr.py::test_close_asks_about_unsaved 
+tests/test_ocr.py::test_reads_edited_image_and_selection 
+[gw1] [ 51%] PASSED tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[webp-otoceni_v_seznamu] 
+[gw0] [ 51%] PASSED tests/test_cesty_ven.py::test_uprava_se_neztrati[dvojklik_v_pruzkumniku-ulozit] 
+tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[webp-davka] 
+tests/test_cesty_ven.py::test_uprava_se_neztrati[dvojklik_v_pruzkumniku-zrusit] 
+[gw2] [ 51%] PASSED tests/test_ocr.py::test_reads_edited_image_and_selection 
+tests/test_ocr.py::test_sideways_page_is_reviewed_upright[90-270] 
+[gw2] [ 52%] PASSED tests/test_ocr.py::test_sideways_page_is_reviewed_upright[90-270] 
+tests/test_ocr.py::test_sideways_page_is_reviewed_upright[180-180] 
+[gw2] [ 52%] PASSED tests/test_ocr.py::test_sideways_page_is_reviewed_upright[180-180] 
+tests/test_ocr.py::test_sideways_page_is_reviewed_upright[270-90] 
+[gw2] [ 52%] PASSED tests/test_ocr.py::test_sideways_page_is_reviewed_upright[270-90] 
+tests/test_ocr.py::test_qimage_and_pacing 
+[gw2] [ 52%] PASSED tests/test_ocr.py::test_qimage_and_pacing 
+tests/test_ocr.py::test_real_ocrboy 
+[gw2] [ 52%] SKIPPED tests/test_ocr.py::test_real_ocrboy 
+tests/test_ocr.py::test_explain[\u201el\u201c: motory t / l \u2013 rozhodl d\u016fkaz-prvn\xed motor \u010detl \u201et\u201c, druh\xfd \u201el\u201c (rozhodl kontext)] 
+[gw2] [ 52%] PASSED tests/test_ocr.py::test_explain[\u201el\u201c: motory t / l \u2013 rozhodl d\u016fkaz-prvn\xed motor \u010detl \u201et\u201c, druh\xfd \u201el\u201c (rozhodl kontext)] 
+tests/test_ocr.py::test_explain[\u201e|\u201c: motory \u2205 / |\u2205-prvn\xed motor \u010detl nic, druh\xfd \u201e|\u201c] 
+[gw2] [ 52%] PASSED tests/test_ocr.py::test_explain[\u201e|\u201c: motory \u2205 / |\u2205-prvn\xed motor \u010detl nic, druh\xfd \u201e|\u201c] 
+tests/test_ocr.py::test_explain[I\u010cO \u2717-kontroln\xed \u010d\xedslice I\u010cO nesed\xed] 
+[gw2] [ 52%] PASSED tests/test_ocr.py::test_explain[I\u010cO \u2717-kontroln\xed \u010d\xedslice I\u010cO nesed\xed] 
+tests/test_ocr.py::test_explain[sou\u010det \u2713-sou\u010det sed\xed] 
+[gw2] [ 52%] PASSED tests/test_ocr.py::test_explain[sou\u010det \u2713-sou\u010det sed\xed] 
+tests/test_ocr.py::test_explain[rukopis?-vypad\xe1 jako rukopis, raz\xedtko nebo kresba] 
+[gw2] [ 52%] PASSED tests/test_ocr.py::test_explain[rukopis?-vypad\xe1 jako rukopis, raz\xedtko nebo kresba] 
+tests/test_ocr.py::test_explain[p\u0159ed \u201er\u201c vynech\xe1no \u201eT\u201c (vid\u011bl jen motor B)-druh\xfd motor vid\u011bl p\u0159ed \u201er\u201c je\u0161t\u011b \u201eT\u201c] 
+[gw2] [ 53%] PASSED tests/test_ocr.py::test_explain[p\u0159ed \u201er\u201c vynech\xe1no \u201eT\u201c (vid\u011bl jen motor B)-druh\xfd motor vid\u011bl p\u0159ed \u201er\u201c je\u0161t\u011b \u201eT\u201c] 
+tests/test_ui.py::test_browse_thumbs_modes_sort 
+[gw0] [ 53%] PASSED tests/test_cesty_ven.py::test_uprava_se_neztrati[dvojklik_v_pruzkumniku-zrusit] 
+tests/test_cesty_ven.py::test_uprava_se_neztrati[dvojklik_ve_stejne_slozce-ulozit] 
+[gw1] [ 53%] PASSED tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[webp-davka] 
+tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[tif-nova_verze] 
+[gw2] [ 53%] PASSED tests/test_ui.py::test_browse_thumbs_modes_sort 
+tests/test_ui.py::test_enter_archive_and_back 
+[gw0] [ 53%] PASSED tests/test_cesty_ven.py::test_uprava_se_neztrati[dvojklik_ve_stejne_slozce-ulozit] 
+tests/test_cesty_ven.py::test_uprava_se_neztrati[dvojklik_ve_stejne_slozce-zrusit] 
+[gw1] [ 53%] PASSED tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[tif-nova_verze] 
+tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[tif-pres_original] 
+[gw2] [ 53%] PASSED tests/test_ui.py::test_enter_archive_and_back 
+tests/test_ui.py::test_viewer_navigation_keys 
+[gw0] [ 53%] PASSED tests/test_cesty_ven.py::test_uprava_se_neztrati[dvojklik_ve_stejne_slozce-zrusit] 
+tests/test_cesty_ven.py::test_uprava_se_neztrati[pretazeni_souboru-ulozit] 
+[gw1] [ 53%] PASSED tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[tif-pres_original] 
+tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[tif-otoceni] 
+[gw2] [ 53%] PASSED tests/test_ui.py::test_viewer_navigation_keys 
+tests/test_ui.py::test_multipage_pdf_and_animation 
+[gw0] [ 54%] PASSED tests/test_cesty_ven.py::test_uprava_se_neztrati[pretazeni_souboru-ulozit] 
+tests/test_cesty_ven.py::test_uprava_se_neztrati[pretazeni_souboru-zrusit] 
+[gw1] [ 54%] PASSED tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[tif-otoceni] 
+tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[tif-otoceni_v_seznamu] 
+[gw0] [ 54%] PASSED tests/test_cesty_ven.py::test_uprava_se_neztrati[pretazeni_souboru-zrusit] 
+tests/test_cesty_ven.py::test_uprava_se_neztrati[pretazeni_slozky_a_navrat-ulozit] 
+[gw2] [ 54%] PASSED tests/test_ui.py::test_multipage_pdf_and_animation 
+tests/test_ui.py::test_edit_crop_resize_depth_save 
+[gw1] [ 54%] PASSED tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[tif-otoceni_v_seznamu] 
+tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[tif-davka] 
+[gw0] [ 54%] PASSED tests/test_cesty_ven.py::test_uprava_se_neztrati[pretazeni_slozky_a_navrat-ulozit] 
+tests/test_cesty_ven.py::test_uprava_se_neztrati[pretazeni_slozky_a_navrat-zrusit] 
+[gw2] [ 54%] PASSED tests/test_ui.py::test_edit_crop_resize_depth_save 
+tests/test_ui.py::test_lossless_rotate_in_viewer 
+[gw0] [ 54%] PASSED tests/test_cesty_ven.py::test_uprava_se_neztrati[pretazeni_slozky_a_navrat-zrusit] 
+[gw1] [ 54%] PASSED tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[tif-davka] 
+tests/test_cesty_ven.py::test_uprava_se_neztrati[dalsi_slozka-ulozit] 
+tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[jxl-nova_verze] 
+[gw2] [ 54%] PASSED tests/test_ui.py::test_lossless_rotate_in_viewer 
+tests/test_ui.py::test_ulozit_jako_rekne_kdy_komprese_neplati 
+[gw0] [ 55%] PASSED tests/test_cesty_ven.py::test_uprava_se_neztrati[dalsi_slozka-ulozit] 
+tests/test_cesty_ven.py::test_uprava_se_neztrati[dalsi_slozka-zrusit] 
+[gw1] [ 55%] PASSED tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[jxl-nova_verze] 
+tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[jxl-pres_original] 
+[gw2] [ 55%] PASSED tests/test_ui.py::test_ulozit_jako_rekne_kdy_komprese_neplati 
+tests/test_ui.py::test_dialogs_construct 
+[gw0] [ 55%] PASSED tests/test_cesty_ven.py::test_uprava_se_neztrati[dalsi_slozka-zrusit] 
+tests/test_cesty_ven.py::test_uprava_se_neztrati[soubor_nekdo_smazal-ulozit] 
+[gw1] [ 55%] PASSED tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[jxl-pres_original] 
+tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[jxl-otoceni] 
+[gw2] [ 55%] PASSED tests/test_ui.py::test_dialogs_construct 
+[gw0] [ 55%] PASSED tests/test_cesty_ven.py::test_uprava_se_neztrati[soubor_nekdo_smazal-ulozit] 
+tests/test_ui.py::test_quicklook_and_fullscreen 
+tests/test_cesty_ven.py::test_uprava_se_neztrati[soubor_nekdo_smazal-zrusit] 
+[gw0] [ 55%] PASSED tests/test_cesty_ven.py::test_uprava_se_neztrati[soubor_nekdo_smazal-zrusit] 
+[gw1] [ 55%] PASSED tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[jxl-otoceni] 
+tests/test_cesty_ven.py::test_uprava_se_neztrati[prejmenovani_a_dalsi-ulozit] 
+tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[jxl-otoceni_v_seznamu] 
+[gw2] [ 55%] PASSED tests/test_ui.py::test_quicklook_and_fullscreen 
+tests/test_ui.py::test_favorites_and_settings_persist 
+[gw0] [ 55%] PASSED tests/test_cesty_ven.py::test_uprava_se_neztrati[prejmenovani_a_dalsi-ulozit] 
+tests/test_cesty_ven.py::test_uprava_se_neztrati[prejmenovani_a_dalsi-zrusit] 
+[gw1] [ 56%] PASSED tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[jxl-otoceni_v_seznamu] 
+tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[jxl-davka] 
+[gw2] [ 56%] PASSED tests/test_ui.py::test_favorites_and_settings_persist 
+tests/test_ui.py::test_print_to_pdf 
+[gw2] [ 56%] PASSED tests/test_ui.py::test_print_to_pdf 
+tests/test_ui.py::test_performance_folder 
+[gw0] [ 56%] PASSED tests/test_cesty_ven.py::test_uprava_se_neztrati[prejmenovani_a_dalsi-zrusit] 
+tests/test_cesty_ven.py::test_uprava_se_neztrati[presun_jinam-ulozit] 
+[gw1] [ 56%] PASSED tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[jxl-davka] 
+tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[avif-nova_verze] 
+[gw0] [ 56%] PASSED tests/test_cesty_ven.py::test_uprava_se_neztrati[presun_jinam-ulozit] 
+tests/test_cesty_ven.py::test_uprava_se_neztrati[presun_jinam-zrusit] 
+[gw1] [ 56%] PASSED tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[avif-nova_verze] 
+tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[avif-pres_original] 
+[gw0] [ 56%] PASSED tests/test_cesty_ven.py::test_uprava_se_neztrati[presun_jinam-zrusit] 
+tests/test_cesty_ven.py::test_uprava_se_neztrati[vraceni_starsi_zmeny-ulozit] 
+[gw2] [ 56%] PASSED tests/test_ui.py::test_performance_folder 
+tests/test_ui.py::test_cycle_open_close_no_leak 
+[gw1] [ 56%] PASSED tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[avif-pres_original] 
+[gw0] [ 57%] PASSED tests/test_cesty_ven.py::test_uprava_se_neztrati[vraceni_starsi_zmeny-ulozit] 
+tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[avif-otoceni] 
+tests/test_cesty_ven.py::test_uprava_se_neztrati[vraceni_starsi_zmeny-zrusit] 
+[gw0] [ 57%] PASSED tests/test_cesty_ven.py::test_uprava_se_neztrati[vraceni_starsi_zmeny-zrusit] 
+tests/test_16bitu.py::test_uprava_16bitoveho_obrazku_dopadne_jako_u_8bitoveho[jas] 
+[gw0] [ 57%] PASSED tests/test_16bitu.py::test_uprava_16bitoveho_obrazku_dopadne_jako_u_8bitoveho[jas] 
+tests/test_16bitu.py::test_uprava_16bitoveho_obrazku_dopadne_jako_u_8bitoveho[auto] 
+[gw0] [ 57%] PASSED tests/test_16bitu.py::test_uprava_16bitoveho_obrazku_dopadne_jako_u_8bitoveho[auto] 
+tests/test_16bitu.py::test_uprava_16bitoveho_obrazku_dopadne_jako_u_8bitoveho[doostrit] 
+[gw0] [ 57%] PASSED tests/test_16bitu.py::test_uprava_16bitoveho_obrazku_dopadne_jako_u_8bitoveho[doostrit] 
+tests/test_16bitu.py::test_uprava_16bitoveho_obrazku_dopadne_jako_u_8bitoveho[rozostrit] 
+[gw0] [ 57%] PASSED tests/test_16bitu.py::test_uprava_16bitoveho_obrazku_dopadne_jako_u_8bitoveho[rozostrit] 
+tests/test_16bitu.py::test_uprava_16bitoveho_obrazku_dopadne_jako_u_8bitoveho[sepie] 
+[gw0] [ 57%] PASSED tests/test_16bitu.py::test_uprava_16bitoveho_obrazku_dopadne_jako_u_8bitoveho[sepie] 
+tests/test_16bitu.py::test_uprava_16bitoveho_obrazku_dopadne_jako_u_8bitoveho[invert] 
+[gw0] [ 57%] PASSED tests/test_16bitu.py::test_uprava_16bitoveho_obrazku_dopadne_jako_u_8bitoveho[invert] 
+tests/test_16bitu.py::test_uprava_16bitoveho_obrazku_dopadne_jako_u_8bitoveho[uhel] 
+[gw0] [ 57%] PASSED tests/test_16bitu.py::test_uprava_16bitoveho_obrazku_dopadne_jako_u_8bitoveho[uhel] 
+tests/test_16bitu.py::test_uprava_16bitoveho_obrazku_dopadne_jako_u_8bitoveho[zmensit] 
+[gw0] [ 57%] PASSED tests/test_16bitu.py::test_uprava_16bitoveho_obrazku_dopadne_jako_u_8bitoveho[zmensit] 
+tests/test_16bitu.py::test_uprava_16bitoveho_obrazku_dopadne_jako_u_8bitoveho[okraj] 
+[gw0] [ 58%] PASSED tests/test_16bitu.py::test_uprava_16bitoveho_obrazku_dopadne_jako_u_8bitoveho[okraj] 
+tests/test_16bitu.py::test_uprava_16bitoveho_obrazku_dopadne_jako_u_8bitoveho[platno] 
+[gw0] [ 58%] PASSED tests/test_16bitu.py::test_uprava_16bitoveho_obrazku_dopadne_jako_u_8bitoveho[platno] 
+tests/test_16bitu.py::test_uprava_16bitoveho_obrazku_dopadne_jako_u_8bitoveho[paleta] 
+[gw0] [ 58%] PASSED tests/test_16bitu.py::test_uprava_16bitoveho_obrazku_dopadne_jako_u_8bitoveho[paleta] 
+tests/test_16bitu.py::test_uprava_16bitoveho_obrazku_dopadne_jako_u_8bitoveho[seda8] 
+[gw0] [ 58%] PASSED tests/test_16bitu.py::test_uprava_16bitoveho_obrazku_dopadne_jako_u_8bitoveho[seda8] 
+tests/test_16bitu.py::test_uprava_16bitoveho_obrazku_dopadne_jako_u_8bitoveho[barvy24] 
+[gw0] [ 58%] PASSED tests/test_16bitu.py::test_uprava_16bitoveho_obrazku_dopadne_jako_u_8bitoveho[barvy24] 
+[gw1] [ 58%] PASSED tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[avif-otoceni] 
+tests/test_16bitu.py::test_uprava_16bitoveho_obrazku_dopadne_jako_u_8bitoveho[stara_fotka] 
+[gw0] [ 58%] PASSED tests/test_16bitu.py::test_uprava_16bitoveho_obrazku_dopadne_jako_u_8bitoveho[stara_fotka] 
+tests/test_16bitu.py::test_uprava_16bitoveho_obrazku_dopadne_jako_u_8bitoveho[vyrez] 
+[gw0] [ 58%] PASSED tests/test_16bitu.py::test_uprava_16bitoveho_obrazku_dopadne_jako_u_8bitoveho[vyrez] 
+tests/test_16bitu.py::test_prevod_na_8_bitu_nic_neurizne[I;16] 
+[gw0] [ 58%] PASSED tests/test_16bitu.py::test_prevod_na_8_bitu_nic_neurizne[I;16] 
+tests/test_16bitu.py::test_prevod_na_8_bitu_nic_neurizne[I;16B] 
+[gw0] [ 58%] PASSED tests/test_16bitu.py::test_prevod_na_8_bitu_nic_neurizne[I;16B] 
+tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[avif-otoceni_v_seznamu] 
+tests/test_16bitu.py::test_prevod_na_8_bitu_nic_neurizne[I] 
+[gw0] [ 59%] PASSED tests/test_16bitu.py::test_prevod_na_8_bitu_nic_neurizne[I] 
+tests/test_16bitu.py::test_prevod_na_8_bitu_nic_neurizne[F] 
+[gw0] [ 59%] PASSED tests/test_16bitu.py::test_prevod_na_8_bitu_nic_neurizne[F] 
+tests/test_16bitu.py::test_tiff_s_opacnym_poradim_bajtu 
+[gw0] [ 59%] PASSED tests/test_16bitu.py::test_tiff_s_opacnym_poradim_bajtu 
+tests/test_16bitu.py::test_otisk_16bitove_obrazky_rozlisi 
+[gw0] [ 59%] PASSED tests/test_16bitu.py::test_otisk_16bitove_obrazky_rozlisi 
+tests/test_16bitu.py::test_druh_obsahu_a_hledani_fotek_vidi_16bitovy_obrazek 
+[gw0] [ 59%] PASSED tests/test_16bitu.py::test_druh_obsahu_a_hledani_fotek_vidi_16bitovy_obrazek 
+tests/test_16bitu.py::test_ostatni_programy_dostanou_16bitovy_obrazek_cely 
+[gw0] [ 59%] PASSED tests/test_16bitu.py::test_ostatni_programy_dostanou_16bitovy_obrazek_cely 
+tests/test_okno_fotek.py::test_najde_ulozi_a_vrati 
+[gw1] [ 59%] PASSED tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[avif-otoceni_v_seznamu] 
+tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[avif-davka] 
+[gw1] [ 59%] PASSED tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[avif-davka] 
+tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[heic-nova_verze] 
+[gw0] [ 59%] PASSED tests/test_okno_fotek.py::test_najde_ulozi_a_vrati 
+tests/test_okno_fotek.py::test_podslozka_format_a_okraj 
+[gw0] [ 59%] PASSED tests/test_okno_fotek.py::test_podslozka_format_a_okraj 
+tests/test_okno_fotek.py::test_vsechny_skeny_naraz_a_jeden_krok_zpet 
+[gw1] [ 60%] PASSED tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[heic-nova_verze] 
+tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[heic-pres_original] 
+[gw0] [ 60%] PASSED tests/test_okno_fotek.py::test_vsechny_skeny_naraz_a_jeden_krok_zpet 
+tests/test_okno_fotek.py::test_vice_stran_a_soubor_neni_drzeny 
+[gw1] [ 60%] PASSED tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[heic-pres_original] 
+tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[heic-otoceni] 
+[gw0] [ 60%] PASSED tests/test_okno_fotek.py::test_vice_stran_a_soubor_neni_drzeny 
+tests/test_okno_fotek.py::test_vadny_soubor_ostatni_nezastavi 
+[gw0] [ 60%] PASSED tests/test_okno_fotek.py::test_vadny_soubor_ostatni_nezastavi 
+tests/test_okno_fotek.py::test_tazeni_rohu_je_jeden_krok 
+[gw1] [ 60%] PASSED tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[heic-otoceni] 
+tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[heic-otoceni_v_seznamu] 
+[gw0] [ 60%] PASSED tests/test_okno_fotek.py::test_tazeni_rohu_je_jeden_krok 
+tests/test_okno_fotek.py::test_strana_posun_natoceni_a_esc 
+[gw1] [ 60%] PASSED tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[heic-otoceni_v_seznamu] 
+tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[heic-davka] 
+[gw0] [ 60%] PASSED tests/test_okno_fotek.py::test_strana_posun_natoceni_a_esc 
+tests/test_okno_fotek.py::test_sipky_a_mazani 
+[gw0] [ 60%] PASSED tests/test_okno_fotek.py::test_sipky_a_mazani 
+tests/test_okno_fotek.py::test_klepnuti_najde_vynechanou_fotku 
+[gw1] [ 60%] PASSED tests/test_udaje_fotky.py::test_xmp_od_jinych_programu[heic-davka] 
+tests/test_udaje_fotky.py::test_popis_stare_fotky_prezije_upravu[png-nova_verze] 
+[gw0] [ 61%] PASSED tests/test_okno_fotek.py::test_klepnuti_najde_vynechanou_fotku 
+tests/test_okno_fotek.py::test_nakresleny_ramecek 
+[gw1] [ 61%] PASSED tests/test_udaje_fotky.py::test_popis_stare_fotky_prezije_upravu[png-nova_verze] 
+tests/test_udaje_fotky.py::test_popis_stare_fotky_prezije_upravu[png-pres_original] 
+[gw2] [ 61%] PASSED tests/test_ui.py::test_cycle_open_close_no_leak 
+[gw0] [ 61%] PASSED tests/test_okno_fotek.py::test_nakresleny_ramecek 
+tests/test_ui.py::test_undo_redo_history_in_viewer 
+tests/test_okno_fotek.py::test_zaskrtnout_vse 
+[gw1] [ 61%] PASSED tests/test_udaje_fotky.py::test_popis_stare_fotky_prezije_upravu[png-pres_original] 
+tests/test_udaje_fotky.py::test_popis_stare_fotky_prezije_upravu[png-otoceni] 
+[gw2] [ 61%] PASSED tests/test_ui.py::test_undo_redo_history_in_viewer 
+tests/test_ui.py::test_undo_after_save_restores_file 
+[gw0] [ 61%] PASSED tests/test_okno_fotek.py::test_zaskrtnout_vse 
+tests/test_okno_fotek.py::test_vysledek_jineho_skenu_se_neprimicha 
+[gw1] [ 61%] PASSED tests/test_udaje_fotky.py::test_popis_stare_fotky_prezije_upravu[png-otoceni] 
+tests/test_udaje_fotky.py::test_popis_stare_fotky_prezije_upravu[png-otoceni_v_seznamu] 
+[gw2] [ 61%] PASSED tests/test_ui.py::test_undo_after_save_restores_file 
+tests/test_ui.py::test_browser_rotate_rename_delete_undo 
+[gw0] [ 61%] PASSED tests/test_okno_fotek.py::test_vysledek_jineho_skenu_se_neprimicha 
+tests/test_okno_fotek.py::test_uprava_behem_hledani_zustane 
+[gw1] [ 62%] PASSED tests/test_udaje_fotky.py::test_popis_stare_fotky_prezije_upravu[png-otoceni_v_seznamu] 
+tests/test_udaje_fotky.py::test_popis_stare_fotky_prezije_upravu[png-davka] 
+[gw2] [ 62%] PASSED tests/test_ui.py::test_browser_rotate_rename_delete_undo 
+tests/test_ui.py::test_jina_slozka_z_prohlizece_vede_do_seznamu[go_up] 
+[gw0] [ 62%] PASSED tests/test_okno_fotek.py::test_uprava_behem_hledani_zustane 
+tests/test_okno_fotek.py::test_klepnuti_behem_hledani_se_neztrati 
+[gw1] [ 62%] PASSED tests/test_udaje_fotky.py::test_popis_stare_fotky_prezije_upravu[png-davka] 
+tests/test_udaje_fotky.py::test_popis_stare_fotky_prezije_upravu[jpeg-nova_verze] 
+[gw2] [ 62%] PASSED tests/test_ui.py::test_jina_slozka_z_prohlizece_vede_do_seznamu[go_up] 
+tests/test_ui.py::test_jina_slozka_z_prohlizece_vede_do_seznamu[go_back] 
+[gw0] [ 62%] PASSED tests/test_okno_fotek.py::test_klepnuti_behem_hledani_se_neztrati 
+tests/test_okno_fotek.py::test_kontrola_zlutych 
+[gw2] [ 62%] PASSED tests/test_ui.py::test_jina_slozka_z_prohlizece_vede_do_seznamu[go_back] 
+tests/test_ui.py::test_jina_slozka_z_prohlizece_vede_do_seznamu[strom] 
+[gw1] [ 62%] PASSED tests/test_udaje_fotky.py::test_popis_stare_fotky_prezije_upravu[jpeg-nova_verze] 
+tests/test_udaje_fotky.py::test_popis_stare_fotky_prezije_upravu[jpeg-pres_original] 
+[gw2] [ 62%] PASSED tests/test_ui.py::test_jina_slozka_z_prohlizece_vede_do_seznamu[strom] 
+tests/test_ui.py::test_jina_slozka_z_prohlizece_vede_do_seznamu[cela_obrazovka] 
+[gw0] [ 62%] PASSED tests/test_okno_fotek.py::test_kontrola_zlutych 
+[gw1] [ 63%] PASSED tests/test_udaje_fotky.py::test_popis_stare_fotky_prezije_upravu[jpeg-pres_original] 
+tests/test_okno_fotek.py::test_ramecky_prezijou_zavreni 
+tests/test_udaje_fotky.py::test_popis_stare_fotky_prezije_upravu[jpeg-otoceni] 
+[gw2] [ 63%] PASSED tests/test_ui.py::test_jina_slozka_z_prohlizece_vede_do_seznamu[cela_obrazovka] 
+tests/test_ui.py::test_jina_slozka_z_prohlizece_vede_do_seznamu[prazdna_vedlejsi] 
+[gw1] [ 63%] PASSED tests/test_udaje_fotky.py::test_popis_stare_fotky_prezije_upravu[jpeg-otoceni] 
+tests/test_udaje_fotky.py::test_popis_stare_fotky_prezije_upravu[jpeg-otoceni_v_seznamu] 
+[gw2] [ 63%] PASSED tests/test_ui.py::test_jina_slozka_z_prohlizece_vede_do_seznamu[prazdna_vedlejsi] 
+tests/test_ui.py::test_vyber_souboru_prezije_nove_nacteni_slozky 
+[gw0] [ 63%] PASSED tests/test_okno_fotek.py::test_ramecky_prezijou_zavreni 
+tests/test_okno_fotek.py::test_opravena_fotka_nahradi_jen_svuj_soubor 
+[gw1] [ 63%] PASSED tests/test_udaje_fotky.py::test_popis_stare_fotky_prezije_upravu[jpeg-otoceni_v_seznamu] 
+[gw2] [ 63%] PASSED tests/test_ui.py::test_vyber_souboru_prezije_nove_nacteni_slozky 
+tests/test_udaje_fotky.py::test_popis_stare_fotky_prezije_upravu[jpeg-davka] 
+tests/test_ui.py::test_esc_ukonci_prezentaci_a_vrati_se_kde_zacala[browser] 
+[gw0] [ 63%] PASSED tests/test_okno_fotek.py::test_opravena_fotka_nahradi_jen_svuj_soubor 
+tests/test_okno_fotek.py::test_cizi_soubor_se_nikdy_neprepise 
+[gw2] [ 63%] PASSED tests/test_ui.py::test_esc_ukonci_prezentaci_a_vrati_se_kde_zacala[browser] 
+tests/test_ui.py::test_esc_ukonci_prezentaci_a_vrati_se_kde_zacala[viewer] 
+[gw1] [ 63%] PASSED tests/test_udaje_fotky.py::test_popis_stare_fotky_prezije_upravu[jpeg-davka] 
+tests/test_udaje_fotky.py::test_popis_stare_fotky_prezije_upravu[tiff-nova_verze] 
+[gw0] [ 64%] PASSED tests/test_okno_fotek.py::test_cizi_soubor_se_nikdy_neprepise 
+tests/test_okno_fotek.py::test_zastavene_ukladani 
+[gw2] [ 64%] PASSED tests/test_ui.py::test_esc_ukonci_prezentaci_a_vrati_se_kde_zacala[viewer] 
+tests/test_draft.py::test_zaloha_drzi_presny_obraz[1] 
+[gw2] [ 64%] PASSED tests/test_draft.py::test_zaloha_drzi_presny_obraz[1] 
+tests/test_draft.py::test_zaloha_drzi_presny_obraz[L] 
+[gw2] [ 64%] PASSED tests/test_draft.py::test_zaloha_drzi_presny_obraz[L] 
+tests/test_draft.py::test_zaloha_drzi_presny_obraz[LA] 
+[gw2] [ 64%] PASSED tests/test_draft.py::test_zaloha_drzi_presny_obraz[LA] 
+tests/test_draft.py::test_zaloha_drzi_presny_obraz[P] 
+[gw2] [ 64%] PASSED tests/test_draft.py::test_zaloha_drzi_presny_obraz[P] 
+tests/test_draft.py::test_zaloha_drzi_presny_obraz[RGB] 
+[gw2] [ 64%] PASSED tests/test_draft.py::test_zaloha_drzi_presny_obraz[RGB] 
+tests/test_draft.py::test_zaloha_drzi_presny_obraz[RGBA] 
+[gw2] [ 64%] PASSED tests/test_draft.py::test_zaloha_drzi_presny_obraz[RGBA] 
+tests/test_draft.py::test_zaloha_drzi_presny_obraz[I;16] 
+[gw2] [ 64%] PASSED tests/test_draft.py::test_zaloha_drzi_presny_obraz[I;16] 
+tests/test_draft.py::test_zaloha_drzi_presny_obraz[CMYK] 
+[gw2] [ 64%] PASSED tests/test_draft.py::test_zaloha_drzi_presny_obraz[CMYK] 
+tests/test_draft.py::test_zaloha_drzi_presny_obraz[LAB] 
+[gw2] [ 65%] PASSED tests/test_draft.py::test_zaloha_drzi_presny_obraz[LAB] 
+tests/test_draft.py::test_zaloha_drzi_presny_obraz[F] 
+[gw2] [ 65%] PASSED tests/test_draft.py::test_zaloha_drzi_presny_obraz[F] 
+tests/test_draft.py::test_cizi_okno_se_nenabizi_a_spadle_ano 
+[gw2] [ 65%] PASSED tests/test_draft.py::test_cizi_okno_se_nenabizi_a_spadle_ano 
+tests/test_draft.py::test_zahozene_maji_strop 
+[gw2] [ 65%] PASSED tests/test_draft.py::test_zahozene_maji_strop 
+tests/test_draft.py::test_po_padu_se_upravy_obnovi_a_jdou_ulozit 
+[gw1] [ 65%] PASSED tests/test_udaje_fotky.py::test_popis_stare_fotky_prezije_upravu[tiff-nova_verze] 
+tests/test_udaje_fotky.py::test_popis_stare_fotky_prezije_upravu[tiff-pres_original] 
+[gw0] [ 65%] PASSED tests/test_okno_fotek.py::test_zastavene_ukladani 
+tests/test_okno_fotek.py::test_zavreni_behem_ukladani 
+[gw1] [ 65%] PASSED tests/test_udaje_fotky.py::test_popis_stare_fotky_prezije_upravu[tiff-pres_original] 
+tests/test_udaje_fotky.py::test_popis_stare_fotky_prezije_upravu[tiff-otoceni] 
+[gw2] [ 65%] PASSED tests/test_draft.py::test_po_padu_se_upravy_obnovi_a_jdou_ulozit 
+tests/test_draft.py::test_zaloha_vznikne_sama_a_po_vraceni_zmizi 
+[gw0] [ 65%] PASSED tests/test_okno_fotek.py::test_zavreni_behem_ukladani 
+tests/test_okno_fotek.py::test_sestnactibitovy_sken_nezbeli 
+[gw1] [ 65%] PASSED tests/test_udaje_fotky.py::test_popis_stare_fotky_prezije_upravu[tiff-otoceni] 
+[gw2] [ 65%] PASSED tests/test_draft.py::test_zaloha_vznikne_sama_a_po_vraceni_zmizi 
+tests/test_udaje_fotky.py::test_popis_stare_fotky_prezije_upravu[tiff-otoceni_v_seznamu] 
+tests/test_draft.py::test_zahozene_upravy_zustanou_mesic 
+[gw2] [ 66%] PASSED tests/test_draft.py::test_zahozene_upravy_zustanou_mesic 
+tests/test_draft.py::test_original_mezitim_zmizel 
+[gw0] [ 66%] PASSED tests/test_okno_fotek.py::test_sestnactibitovy_sken_nezbeli 
+tests/test_okno_fotek.py::test_foceny_sken_s_otocenim_v_exif 
+[gw1] [ 66%] PASSED tests/test_udaje_fotky.py::test_popis_stare_fotky_prezije_upravu[tiff-otoceni_v_seznamu] 
+tests/test_udaje_fotky.py::test_popis_stare_fotky_prezije_upravu[tiff-davka] 
+[gw1] [ 66%] PASSED tests/test_udaje_fotky.py::test_popis_stare_fotky_prezije_upravu[tiff-davka] 
+tests/test_udaje_fotky.py::test_popis_stare_fotky_prezije_prevod[png] 
+[gw0] [ 66%] PASSED tests/test_okno_fotek.py::test_foceny_sken_s_otocenim_v_exif 
+tests/test_druhe_kolo.py::test_smazani_slozky_s_otevrenym_souborem_nic_neztrati[tyz_disk] 
+[gw1] [ 66%] PASSED tests/test_udaje_fotky.py::test_popis_stare_fotky_prezije_prevod[png] 
+tests/test_udaje_fotky.py::test_popis_stare_fotky_prezije_prevod[jpeg] 
+[gw1] [ 66%] PASSED tests/test_udaje_fotky.py::test_popis_stare_fotky_prezije_prevod[jpeg] 
+tests/test_udaje_fotky.py::test_popis_stare_fotky_prezije_prevod[tiff] 
+[gw1] [ 66%] PASSED tests/test_udaje_fotky.py::test_popis_stare_fotky_prezije_prevod[tiff] 
+tests/test_udaje_fotky.py::test_hodnoceni_na_konci_velkeho_tiff 
+[gw1] [ 66%] PASSED tests/test_udaje_fotky.py::test_hodnoceni_na_konci_velkeho_tiff 
+tests/test_udaje_fotky.py::test_jxl_popis_datum_i_exif[volne] 
+[gw1] [ 66%] PASSED tests/test_udaje_fotky.py::test_jxl_popis_datum_i_exif[volne] 
+tests/test_udaje_fotky.py::test_jxl_popis_datum_i_exif[sbalene] 
+[gw1] [ 67%] PASSED tests/test_udaje_fotky.py::test_jxl_popis_datum_i_exif[sbalene] 
+tests/test_udaje_fotky.py::test_jxl_exif_podle_normy 
+[gw2] [ 67%] PASSED tests/test_draft.py::test_original_mezitim_zmizel 
+[gw1] [ 67%] PASSED tests/test_udaje_fotky.py::test_jxl_exif_podle_normy 
+[gw0] [ 67%] PASSED tests/test_druhe_kolo.py::test_smazani_slozky_s_otevrenym_souborem_nic_neztrati[tyz_disk] 
+tests/test_druhe_kolo.py::test_smazani_slozky_s_otevrenym_souborem_nic_neztrati[jiny_disk] 
+tests/test_udaje_fotky.py::test_jxl_poskozene_bloky[nic] 
+[gw1] [ 67%] PASSED tests/test_udaje_fotky.py::test_jxl_poskozene_bloky[nic] 
+[gw0] [ 67%] PASSED tests/test_druhe_kolo.py::test_smazani_slozky_s_otevrenym_souborem_nic_neztrati[jiny_disk] 
+tests/test_draft.py::test_zahozeni_vrati_puvodni_obraz_i_na_obrazovku 
+tests/test_udaje_fotky.py::test_jxl_poskozene_bloky[obraz] 
+[gw1] [ 67%] PASSED tests/test_udaje_fotky.py::test_jxl_poskozene_bloky[obraz] 
+tests/test_druhe_kolo.py::test_presun_slozky_mezi_disky_s_otevrenym_souborem 
+[gw0] [ 67%] PASSED tests/test_druhe_kolo.py::test_presun_slozky_mezi_disky_s_otevrenym_souborem 
+tests/test_udaje_fotky.py::test_jxl_poskozene_bloky[hlavicka] 
+[gw1] [ 67%] PASSED tests/test_udaje_fotky.py::test_jxl_poskozene_bloky[hlavicka] 
+tests/test_druhe_kolo.py::test_smazany_soubor_prezije_sto_dalsich_akci 
+tests/test_udaje_fotky.py::test_jxl_poskozene_bloky[maly] 
+[gw1] [ 67%] PASSED tests/test_udaje_fotky.py::test_jxl_poskozene_bloky[maly] 
+tests/test_udaje_fotky.py::test_jxl_poskozene_bloky[useknuty] 
+[gw1] [ 68%] PASSED tests/test_udaje_fotky.py::test_jxl_poskozene_bloky[useknuty] 
+tests/test_udaje_fotky.py::test_jxl_poskozene_bloky[brotli] 
+[gw1] [ 68%] PASSED tests/test_udaje_fotky.py::test_jxl_poskozene_bloky[brotli] 
+tests/test_udaje_fotky.py::test_jxl_poskozene_bloky[exif] 
+[gw1] [ 68%] PASSED tests/test_udaje_fotky.py::test_jxl_poskozene_bloky[exif] 
+tests/test_udaje_fotky.py::test_bez_prazdnych_casti_exif[JPEG] 
+[gw1] [ 68%] PASSED tests/test_udaje_fotky.py::test_bez_prazdnych_casti_exif[JPEG] 
+tests/test_udaje_fotky.py::test_bez_prazdnych_casti_exif[PNG] 
+[gw1] [ 68%] PASSED tests/test_udaje_fotky.py::test_bez_prazdnych_casti_exif[PNG] 
+tests/test_udaje_fotky.py::test_bez_prazdnych_casti_exif[WEBP] 
+[gw1] [ 68%] PASSED tests/test_udaje_fotky.py::test_bez_prazdnych_casti_exif[WEBP] 
+tests/test_udaje_fotky.py::test_bez_prazdnych_casti_exif[TIFF] 
+[gw1] [ 68%] PASSED tests/test_udaje_fotky.py::test_bez_prazdnych_casti_exif[TIFF] 
+tests/test_udaje_fotky.py::test_bez_prazdnych_casti_exif[JXL] 
+[gw1] [ 68%] PASSED tests/test_udaje_fotky.py::test_bez_prazdnych_casti_exif[JXL] 
+tests/test_udaje_fotky.py::test_bez_prazdnych_casti_exif[AVIF] 
+[gw1] [ 68%] PASSED tests/test_udaje_fotky.py::test_bez_prazdnych_casti_exif[AVIF] 
+tests/test_vektor.py::test_uhel_a_delka_jako_v_cadu 
+[gw1] [ 68%] PASSED tests/test_vektor.py::test_uhel_a_delka_jako_v_cadu 
+tests/test_vektor.py::test_nejblizsi_bod_a_vypln 
+[gw1] [ 69%] PASSED tests/test_vektor.py::test_nejblizsi_bod_a_vypln 
+tests/test_vektor.py::test_pruseciky 
+[gw1] [ 69%] PASSED tests/test_vektor.py::test_pruseciky 
+tests/test_vektor.py::test_uchopy_a_zmeny_tvaru 
+[gw1] [ 69%] PASSED tests/test_vektor.py::test_uchopy_a_zmeny_tvaru 
+tests/test_vektor.py::test_kroky_zpet_a_znovu 
+[gw1] [ 69%] PASSED tests/test_vektor.py::test_kroky_zpet_a_znovu 
+tests/test_vektor.py::test_chyba_uprostred_kroku_vykres_neponici 
+[gw1] [ 69%] PASSED tests/test_vektor.py::test_chyba_uprostred_kroku_vykres_neponici 
+tests/test_vektor.py::test_posun_sipkami_je_jeden_krok_ale_ne_pres_ulozeni 
+[gw1] [ 69%] PASSED tests/test_vektor.py::test_posun_sipkami_je_jeden_krok_ale_ne_pres_ulozeni 
+tests/test_vektor.py::test_vraceni_jedne_starsi_zmeny_necha_novejsi 
+[gw1] [ 69%] PASSED tests/test_vektor.py::test_vraceni_jedne_starsi_zmeny_necha_novejsi 
+tests/test_vektor.py::test_meritko_podle_zname_delky 
+[gw1] [ 69%] PASSED tests/test_vektor.py::test_meritko_podle_zname_delky 
+tests/test_vektor.py::test_spojene_konce_a_odbocky 
+[gw1] [ 69%] PASSED tests/test_vektor.py::test_spojene_konce_a_odbocky 
+tests/test_vektor.py::test_skupina_vrstvy_a_balicek 
+[gw1] [ 69%] PASSED tests/test_vektor.py::test_skupina_vrstvy_a_balicek 
+tests/test_vektor.py::test_vykres_z_obrazku 
+[gw0] [ 70%] PASSED tests/test_druhe_kolo.py::test_smazany_soubor_prezije_sto_dalsich_akci 
+tests/test_druhe_kolo.py::test_smazane_soubory_nezmizi_kvuli_limitu_mista 
+[gw0] [ 70%] PASSED tests/test_druhe_kolo.py::test_smazane_soubory_nezmizi_kvuli_limitu_mista 
+tests/test_druhe_kolo.py::test_plna_zaloha_se_pred_mazanim_ohlasi 
+[gw1] [ 70%] PASSED tests/test_vektor.py::test_vykres_z_obrazku 
+tests/test_vektor.py::test_uzavreny_obrys_jen_kdyz_v_rozich_nic_jineho_nekonci 
+[gw1] [ 70%] PASSED tests/test_vektor.py::test_uzavreny_obrys_jen_kdyz_v_rozich_nic_jineho_nekonci 
+tests/test_vektor.py::test_roh_a_odbocka_drzi_pohromade 
+[gw1] [ 70%] PASSED tests/test_vektor.py::test_roh_a_odbocka_drzi_pohromade 
+tests/test_vektor.py::test_orez_protazeni_rozdeleni_a_spojeni 
+[gw1] [ 70%] PASSED tests/test_vektor.py::test_orez_protazeni_rozdeleni_a_spojeni 
+tests/test_vektor.py::test_zarovnani_a_kopie 
+[gw1] [ 70%] PASSED tests/test_vektor.py::test_zarovnani_a_kopie 
+tests/test_vektor.py::test_vrstva_a_tvary_se_vraceji_spolu 
+[gw1] [ 70%] PASSED tests/test_vektor.py::test_vrstva_a_tvary_se_vraceji_spolu 
+tests/test_vektor.py::test_nove_rozpoznani_jde_vratit 
+[gw1] [ 70%] PASSED tests/test_vektor.py::test_nove_rozpoznani_jde_vratit 
+tests/test_vektor.py::test_krabicka_se_hybe_i_s_privody 
+[gw1] [ 70%] PASSED tests/test_vektor.py::test_krabicka_se_hybe_i_s_privody 
+tests/test_vektor.py::test_tecka_spoje_jde_s_carou 
+[gw1] [ 70%] PASSED tests/test_vektor.py::test_tecka_spoje_jde_s_carou 
+tests/test_fotonalez.py::test_stranka_alba[hneda] 
+[gw2] [ 71%] PASSED tests/test_draft.py::test_zahozeni_vrati_puvodni_obraz_i_na_obrazovku 
+tests/test_draft.py::test_zrusene_ulozit_jako_upravu_nezahodi 
+[gw1] [ 71%] PASSED tests/test_fotonalez.py::test_stranka_alba[hneda] 
+tests/test_fotonalez.py::test_stranka_alba[svetla] 
+[gw1] [ 71%] PASSED tests/test_fotonalez.py::test_stranka_alba[svetla] 
+tests/test_fotonalez.py::test_stranka_alba[cerna] 
+[gw0] [ 71%] PASSED tests/test_druhe_kolo.py::test_plna_zaloha_se_pred_mazanim_ohlasi 
+tests/test_druhe_kolo.py::test_zpet_u_nove_slozky_se_zepta_na_cizi_soubor 
+[gw0] [ 71%] PASSED tests/test_druhe_kolo.py::test_zpet_u_nove_slozky_se_zepta_na_cizi_soubor 
+tests/test_druhe_kolo.py::test_zpet_u_kopie_slozky_se_zepta_na_upravenou_kopii 
+[gw0] [ 71%] PASSED tests/test_druhe_kolo.py::test_zpet_u_kopie_slozky_se_zepta_na_upravenou_kopii 
+tests/test_druhe_kolo.py::test_zpet_u_nedotcene_slozky_se_nepta 
+[gw0] [ 71%] PASSED tests/test_druhe_kolo.py::test_zpet_u_nedotcene_slozky_se_nepta 
+[gw1] [ 71%] PASSED tests/test_fotonalez.py::test_stranka_alba[cerna] 
+tests/test_druhe_kolo.py::test_presto_neprepise_cizi_soubor_na_puvodnim_miste 
+tests/test_fotonalez.py::test_sklo_skeneru_a_stin 
+[gw0] [ 71%] PASSED tests/test_druhe_kolo.py::test_presto_neprepise_cizi_soubor_na_puvodnim_miste 
+tests/test_druhe_kolo.py::test_presto_odlozena_verze_prezije_dalsi_akci 
+[gw0] [ 71%] PASSED tests/test_druhe_kolo.py::test_presto_odlozena_verze_prezije_dalsi_akci 
+tests/test_druhe_kolo.py::test_zpet_se_zamcenym_souborem_je_vsechno_nebo_nic[prejmenovani] 
+[gw2] [ 72%] PASSED tests/test_draft.py::test_zrusene_ulozit_jako_upravu_nezahodi 
+tests/test_draft.py::test_vypnuti_windows_ulozi_bez_dotazu 
+[gw1] [ 72%] PASSED tests/test_fotonalez.py::test_sklo_skeneru_a_stin 
+tests/test_fotonalez.py::test_tmavy_podklad_a_siroky_stin[6] 
+[gw0] [ 72%] PASSED tests/test_druhe_kolo.py::test_zpet_se_zamcenym_souborem_je_vsechno_nebo_nic[prejmenovani] 
+[gw1] [ 72%] PASSED tests/test_fotonalez.py::test_tmavy_podklad_a_siroky_stin[6] 
+tests/test_druhe_kolo.py::test_zpet_se_zamcenym_souborem_je_vsechno_nebo_nic[prepsani] 
+tests/test_fotonalez.py::test_tmavy_podklad_a_siroky_stin[8] 
+[gw0] [ 72%] PASSED tests/test_druhe_kolo.py::test_zpet_se_zamcenym_souborem_je_vsechno_nebo_nic[prepsani] 
+tests/test_druhe_kolo.py::test_zpet_se_po_vraceni_stitku_zbytecne_nepta 
+[gw0] [ 72%] PASSED tests/test_druhe_kolo.py::test_zpet_se_po_vraceni_stitku_zbytecne_nepta 
+tests/test_druhe_kolo.py::test_zpet_se_po_stitcich_nepta_ani_pres_prejmenovani 
+[gw0] [ 72%] PASSED tests/test_druhe_kolo.py::test_zpet_se_po_stitcich_nepta_ani_pres_prejmenovani 
+tests/test_druhe_kolo.py::test_zpet_po_stitcich_pozna_upravu_z_jineho_programu 
+[gw0] [ 72%] PASSED tests/test_druhe_kolo.py::test_zpet_po_stitcich_pozna_upravu_z_jineho_programu 
+tests/test_druhe_kolo.py::test_zpet_vrati_i_velikost_pismen_ve_jmene 
+[gw0] [ 72%] PASSED tests/test_druhe_kolo.py::test_zpet_vrati_i_velikost_pismen_ve_jmene 
+tests/test_druhe_kolo.py::test_zpet_vrati_jmeno_souboru_s_hodnocenim[presun] 
+[gw0] [ 72%] PASSED tests/test_druhe_kolo.py::test_zpet_vrati_jmeno_souboru_s_hodnocenim[presun] 
+tests/test_druhe_kolo.py::test_zpet_vrati_jmeno_souboru_s_hodnocenim[smazani] 
+[gw1] [ 73%] PASSED tests/test_fotonalez.py::test_tmavy_podklad_a_siroky_stin[8] 
+[gw0] [ 73%] PASSED tests/test_druhe_kolo.py::test_zpet_vrati_jmeno_souboru_s_hodnocenim[smazani] 
+tests/test_fotonalez.py::test_tmavy_podklad_a_siroky_stin[9] 
+tests/test_druhe_kolo.py::test_zpet_vrati_jmeno_souboru_s_hodnocenim[prejmenovani] 
+[gw0] [ 73%] PASSED tests/test_druhe_kolo.py::test_zpet_vrati_jmeno_souboru_s_hodnocenim[prejmenovani] 
+tests/test_druhe_kolo.py::test_vymazani_historie_rekne_o_smazanych_souborech 
+[gw1] [ 73%] PASSED tests/test_fotonalez.py::test_tmavy_podklad_a_siroky_stin[9] 
+tests/test_fotonalez.py::test_zmenseny_sken_da_rohy_v_bodech_skenu 
+[gw1] [ 73%] PASSED tests/test_fotonalez.py::test_zmenseny_sken_da_rohy_v_bodech_skenu 
+tests/test_fotonalez.py::test_jedina_fotka_pres_cely_sken 
+[gw1] [ 73%] PASSED tests/test_fotonalez.py::test_jedina_fotka_pres_cely_sken 
+tests/test_fotonalez.py::test_sken_bez_fotek[prazdna] 
+[gw1] [ 73%] PASSED tests/test_fotonalez.py::test_sken_bez_fotek[prazdna] 
+tests/test_fotonalez.py::test_sken_bez_fotek[jednobarevna] 
+[gw2] [ 73%] PASSED tests/test_draft.py::test_vypnuti_windows_ulozi_bez_dotazu 
+[gw1] [ 73%] PASSED tests/test_fotonalez.py::test_sken_bez_fotek[jednobarevna] 
+tests/test_fotonalez.py::test_sken_bez_fotek[drobna] 
+tests/test_draft.py::test_dotaz_rekne_co_a_odkud 
+[gw1] [ 73%] PASSED tests/test_fotonalez.py::test_sken_bez_fotek[drobna] 
+tests/test_fotonalez.py::test_zastaveni_hledani 
+[gw1] [ 74%] PASSED tests/test_fotonalez.py::test_zastaveni_hledani 
+tests/test_fotonalez.py::test_nakresleny_ramecek_se_pritahne 
+[gw1] [ 74%] PASSED tests/test_fotonalez.py::test_nakresleny_ramecek_se_pritahne 
+tests/test_fotonalez.py::test_nakresleny_ramecek_mimo_hrany_zustane 
+[gw0] [ 74%] PASSED tests/test_druhe_kolo.py::test_vymazani_historie_rekne_o_smazanych_souborech 
+[gw1] [ 74%] PASSED tests/test_fotonalez.py::test_nakresleny_ramecek_mimo_hrany_zustane 
+tests/test_fotonalez.py::test_krok_na_dalsi_hranu 
+tests/test_tour.py::test_topic_plays_to_the_end[zaklady] 
+[gw1] [ 74%] PASSED tests/test_fotonalez.py::test_krok_na_dalsi_hranu 
+tests/test_fotonalez.py::test_fotka_pod_ukazatelem 
+[gw1] [ 74%] PASSED tests/test_fotonalez.py::test_fotka_pod_ukazatelem 
+tests/test_journal.py::test_overwrite_undo_redo 
+[gw1] [ 74%] PASSED tests/test_journal.py::test_overwrite_undo_redo 
+tests/test_journal.py::test_create_move_and_move_over_existing 
+[gw1] [ 74%] PASSED tests/test_journal.py::test_create_move_and_move_over_existing 
+tests/test_journal.py::test_new_action_drops_undone_and_describe 
+[gw1] [ 74%] PASSED tests/test_journal.py::test_new_action_drops_undone_and_describe 
+tests/test_journal.py::test_conflict_detected_and_force_keeps_both 
+[gw1] [ 74%] PASSED tests/test_journal.py::test_conflict_detected_and_force_keeps_both 
+tests/test_journal.py::test_persistence_and_clear 
+[gw1] [ 75%] PASSED tests/test_journal.py::test_persistence_and_clear 
+tests/test_journal.py::test_dve_okna_sdileji_denik 
+[gw1] [ 75%] PASSED tests/test_journal.py::test_dve_okna_sdileji_denik 
+tests/test_journal.py::test_dve_okna_vraceni_a_vymazani 
+[gw1] [ 75%] PASSED tests/test_journal.py::test_dve_okna_vraceni_a_vymazani 
+tests/test_journal.py::test_vymazani_historie_v_jednom_okne_nesmaze_soubor_ve_druhem 
+[gw1] [ 75%] PASSED tests/test_journal.py::test_vymazani_historie_v_jednom_okne_nesmaze_soubor_ve_druhem 
+tests/test_journal.py::test_presunuta_slozka_programu 
+[gw1] [ 75%] PASSED tests/test_journal.py::test_presunuta_slozka_programu 
+tests/test_journal.py::test_necitelny_denik_nic_nezahodi 
+[gw1] [ 75%] PASSED tests/test_journal.py::test_necitelny_denik_nic_nezahodi 
+tests/test_journal.py::test_prune_by_size 
+[gw1] [ 75%] PASSED tests/test_journal.py::test_prune_by_size 
+tests/test_journal.py::test_trash_restore_roundtrip 
+[gw1] [ 75%] PASSED tests/test_journal.py::test_trash_restore_roundtrip 
+tests/test_journal.py::test_windows_recycle_info_parsing 
+[gw1] [ 75%] PASSED tests/test_journal.py::test_windows_recycle_info_parsing 
+tests/test_klavesy_oken.py::test_tabulka_nema_kolize_a_zapis_je_platny 
+[gw1] [ 75%] PASSED tests/test_klavesy_oken.py::test_tabulka_nema_kolize_a_zapis_je_platny 
+tests/test_klavesy_oken.py::test_okno_posloucha_prave_klavesy_z_tabulky[vector] 
+[gw2] [ 75%] PASSED tests/test_draft.py::test_dotaz_rekne_co_a_odkud 
+tests/test_draft.py::test_plny_disk_praci_nezastavi 
+[gw1] [ 76%] PASSED tests/test_klavesy_oken.py::test_okno_posloucha_prave_klavesy_z_tabulky[vector] 
+tests/test_klavesy_oken.py::test_okno_posloucha_prave_klavesy_z_tabulky[old_photos] 
+[gw2] [ 76%] PASSED tests/test_draft.py::test_plny_disk_praci_nezastavi 
+tests/test_suite.py::test_popis_sourozence 
+[gw2] [ 76%] PASSED tests/test_suite.py::test_popis_sourozence 
+tests/test_suite.py::test_bez_popisu_podle_programu 
+[gw2] [ 76%] PASSED tests/test_suite.py::test_bez_popisu_podle_programu 
+[gw0] [ 76%] PASSED tests/test_tour.py::test_topic_plays_to_the_end[zaklady] 
+tests/test_suite.py::test_format_ktery_program_necte_se_preda_jako_png 
+[gw2] [ 76%] PASSED tests/test_suite.py::test_format_ktery_program_necte_se_preda_jako_png 
+tests/test_suite.py::test_poskozeny_popis_nabidku_nerozbije[prazdny] 
+[gw2] [ 76%] PASSED tests/test_suite.py::test_poskozeny_popis_nabidku_nerozbije[prazdny] 
+tests/test_tour.py::test_topic_plays_to_the_end[zblizka] 
+tests/test_suite.py::test_poskozeny_popis_nabidku_nerozbije[neuplny] 
+[gw2] [ 76%] PASSED tests/test_suite.py::test_poskozeny_popis_nabidku_nerozbije[neuplny] 
+tests/test_suite.py::test_poskozeny_popis_nabidku_nerozbije[pole] 
+[gw2] [ 76%] PASSED tests/test_suite.py::test_poskozeny_popis_nabidku_nerozbije[pole] 
+tests/test_suite.py::test_poskozeny_popis_nabidku_nerozbije[cislo] 
+[gw2] [ 76%] PASSED tests/test_suite.py::test_poskozeny_popis_nabidku_nerozbije[cislo] 
+tests/test_suite.py::test_poskozeny_popis_nabidku_nerozbije[bez_id] 
+[gw2] [ 77%] PASSED tests/test_suite.py::test_poskozeny_popis_nabidku_nerozbije[bez_id] 
+tests/test_suite.py::test_poskozeny_popis_nabidku_nerozbije[hluboky] 
+[gw2] [ 77%] PASSED tests/test_suite.py::test_poskozeny_popis_nabidku_nerozbije[hluboky] 
+tests/test_suite.py::test_popis_nesmi_ukazovat_jinam 
+[gw2] [ 77%] PASSED tests/test_suite.py::test_popis_nesmi_ukazovat_jinam 
+tests/test_suite.py::test_novejsi_tvar_popisu 
+[gw2] [ 77%] PASSED tests/test_suite.py::test_novejsi_tvar_popisu 
+tests/test_suite.py::test_popsany_ma_prednost_a_sebe_nenabizi 
+[gw2] [ 77%] PASSED tests/test_suite.py::test_popsany_ma_prednost_a_sebe_nenabizi 
+tests/test_suite.py::test_vlastni_popis 
+[gw2] [ 77%] PASSED tests/test_suite.py::test_vlastni_popis 
+tests/test_suite.py::test_spusteni_je_samostatne 
+[gw2] [ 77%] PASSED tests/test_suite.py::test_spusteni_je_samostatne 
+tests/test_vekpismo.py::test_nakloneny_nadpis_neslepi_koty_a_svisle_se_najdou[0] 
+[gw2] [ 77%] PASSED tests/test_vekpismo.py::test_nakloneny_nadpis_neslepi_koty_a_svisle_se_najdou[0] 
+tests/test_vekpismo.py::test_nakloneny_nadpis_neslepi_koty_a_svisle_se_najdou[1.5] 
+[gw2] [ 77%] PASSED tests/test_vekpismo.py::test_nakloneny_nadpis_neslepi_koty_a_svisle_se_najdou[1.5] 
+tests/test_vekpismo.py::test_nakloneny_nadpis_neslepi_koty_a_svisle_se_najdou[-2.5] 
+[gw1] [ 77%] PASSED tests/test_klavesy_oken.py::test_okno_posloucha_prave_klavesy_z_tabulky[old_photos] 
+tests/test_klavesy_oken.py::test_okno_posloucha_prave_klavesy_z_tabulky[ocr] 
+[gw2] [ 78%] PASSED tests/test_vekpismo.py::test_nakloneny_nadpis_neslepi_koty_a_svisle_se_najdou[-2.5] 
+tests/test_vekpismo.py::test_zvlneny_radek_zustane_jeden 
+[gw2] [ 78%] PASSED tests/test_vekpismo.py::test_zvlneny_radek_zustane_jeden 
+tests/test_vekpismo.py::test_znamenka_mezi_slovy_radek_spoji 
+[gw2] [ 78%] PASSED tests/test_vekpismo.py::test_znamenka_mezi_slovy_radek_spoji 
+tests/test_vekpismo.py::test_zavorky_a_lomitka_zustanou_v_radku[(1:500), sekce 11/2026] 
+[gw2] [ 78%] PASSED tests/test_vekpismo.py::test_zavorky_a_lomitka_zustanou_v_radku[(1:500), sekce 11/2026] 
+tests/test_vekpismo.py::test_zavorky_a_lomitka_zustanou_v_radku[proud I = 5 A (max.)] 
+[gw2] [ 78%] PASSED tests/test_vekpismo.py::test_zavorky_a_lomitka_zustanou_v_radku[proud I = 5 A (max.)] 
+tests/test_vekpismo.py::test_zavorky_a_lomitka_zustanou_v_radku[dvere 800/1970 [mm]] 
+[gw2] [ 78%] PASSED tests/test_vekpismo.py::test_zavorky_a_lomitka_zustanou_v_radku[dvere 800/1970 [mm]] 
+tests/test_vekpismo.py::test_zrno_tmave_fotky_radek_neroztahne 
+[gw2] [ 78%] PASSED tests/test_vekpismo.py::test_zrno_tmave_fotky_radek_neroztahne 
+tests/test_vekpismo.py::test_velke_pismo_maleho_schematu 
+[gw2] [ 78%] PASSED tests/test_vekpismo.py::test_velke_pismo_maleho_schematu 
+tests/test_vekpismo.py::test_par_velkych_znacek_neni_pismo 
+[gw2] [ 78%] PASSED tests/test_vekpismo.py::test_par_velkych_znacek_neni_pismo 
+tests/test_vekpismo.py::test_svisla_kota_lezi_presne_na_predloze 
+[gw1] [ 78%] PASSED tests/test_klavesy_oken.py::test_okno_posloucha_prave_klavesy_z_tabulky[ocr] 
+tests/test_klavesy_oken.py::test_okno_posloucha_prave_klavesy_z_tabulky[compare] 
+[gw2] [ 79%] PASSED tests/test_vekpismo.py::test_svisla_kota_lezi_presne_na_predloze 
+tests/test_vekpismo.py::test_prepsana_svisla_kota_a_soubory 
+[gw2] [ 79%] PASSED tests/test_vekpismo.py::test_prepsana_svisla_kota_a_soubory 
+tests/test_druh.py::test_druh[text-text] 
+[gw2] [ 79%] PASSED tests/test_druh.py::test_druh[text-text] 
+tests/test_druh.py::test_druh[tabulka-tabulka] 
+[gw2] [ 79%] PASSED tests/test_druh.py::test_druh[tabulka-tabulka] 
+[gw0] [ 79%] PASSED tests/test_tour.py::test_topic_plays_to_the_end[zblizka] 
+tests/test_druh.py::test_druh[vykres-vykres] 
+[gw2] [ 79%] PASSED tests/test_druh.py::test_druh[vykres-vykres] 
+tests/test_druh.py::test_druh[fotka-foto] 
+tests/test_tour.py::test_topic_plays_to_the_end[upravy] 
+[gw2] [ 79%] PASSED tests/test_druh.py::test_druh[fotka-foto] 
+tests/test_druh.py::test_natoceny_a_zastineny_text 
+[gw2] [ 79%] PASSED tests/test_druh.py::test_natoceny_a_zastineny_text 
+tests/test_druh.py::test_maly_obrazek_a_prazdny_list 
+[gw2] [ 79%] PASSED tests/test_druh.py::test_maly_obrazek_a_prazdny_list 
+tests/test_druh.py::test_start_okna_nenacita_opencv_ani_numpy 
+[gw2] [ 79%] PASSED tests/test_druh.py::test_start_okna_nenacita_opencv_ani_numpy 
+tests/test_druh.py::test_nabidka_ma_jen_existujici_akce 
+[gw2] [ 80%] PASSED tests/test_druh.py::test_nabidka_ma_jen_existujici_akce 
+tests/test_druh.py::test_napoveda_ve_stavovem_radku 
+[gw1] [ 80%] PASSED tests/test_klavesy_oken.py::test_okno_posloucha_prave_klavesy_z_tabulky[compare] 
+tests/test_klavesy_oken.py::test_f1_ukaze_klavesy_okna[vector] 
+[gw2] [ 80%] PASSED tests/test_druh.py::test_napoveda_ve_stavovem_radku 
+[gw1] [ 80%] PASSED tests/test_klavesy_oken.py::test_f1_ukaze_klavesy_okna[vector] 
+tests/test_druh.py::test_napovedu_jde_vypnout 
+tests/test_klavesy_oken.py::test_f1_ukaze_klavesy_okna[old_photos] 
+[gw2] [ 80%] PASSED tests/test_druh.py::test_napovedu_jde_vypnout 
+tests/test_druh.py::test_okno_s_nabidkou 
+[gw0] [ 80%] PASSED tests/test_tour.py::test_topic_plays_to_the_end[upravy] 
+tests/test_tour.py::test_topic_plays_to_the_end[bezpeci] 
+[gw1] [ 80%] PASSED tests/test_klavesy_oken.py::test_f1_ukaze_klavesy_okna[old_photos] 
+tests/test_klavesy_oken.py::test_f1_ukaze_klavesy_okna[ocr] 
+[gw2] [ 80%] PASSED tests/test_druh.py::test_okno_s_nabidkou 
+tests/test_vekcteni.py::test_kazdy_popisek_je_na_listech_trikrat_a_nikde_se_neprekryva 
+[gw2] [ 80%] PASSED tests/test_vekcteni.py::test_kazdy_popisek_je_na_listech_trikrat_a_nikde_se_neprekryva 
+tests/test_vekcteni.py::test_svisla_kota_lezi_na_listu_vodorovne_a_cary_zmizi 
+[gw2] [ 80%] PASSED tests/test_vekcteni.py::test_svisla_kota_lezi_na_listu_vodorovne_a_cary_zmizi 
+tests/test_vekcteni.py::test_bez_predlohy_ctou_se_obrysy_a_praci_jde_zastavit 
+[gw2] [ 80%] PASSED tests/test_vekcteni.py::test_bez_predlohy_ctou_se_obrysy_a_praci_jde_zastavit 
+tests/test_vekcteni.py::test_obrazek_pro_cloveka_se_zalomi_mezi_slovy 
+[gw2] [ 81%] PASSED tests/test_vekcteni.py::test_obrazek_pro_cloveka_se_zalomi_mezi_slovy 
+tests/test_vekcteni.py::test_zamcena_a_skryta_vrstva_se_nectou 
+[gw2] [ 81%] PASSED tests/test_vekcteni.py::test_zamcena_a_skryta_vrstva_se_nectou 
+tests/test_vekcteni.py::test_shoda_obou_motoru_je_jista 
+[gw2] [ 81%] PASSED tests/test_vekcteni.py::test_shoda_obou_motoru_je_jista 
+[gw1] [ 81%] PASSED tests/test_klavesy_oken.py::test_f1_ukaze_klavesy_okna[ocr] 
+tests/test_vekcteni.py::test_znak_ktery_prvni_motor_nezna_plati_z_druheho 
+[gw2] [ 81%] PASSED tests/test_vekcteni.py::test_znak_ktery_prvni_motor_nezna_plati_z_druheho 
+tests/test_vekcteni.py::test_co_na_vykresu_nedava_smysl_se_nabidne_ke_kontrole[ctou0-R1 470 \u03a9] 
+[gw2] [ 81%] PASSED tests/test_vekcteni.py::test_co_na_vykresu_nedava_smysl_se_nabidne_ke_kontrole[ctou0-R1 470 \u03a9] 
+tests/test_vekcteni.py::test_co_na_vykresu_nedava_smysl_se_nabidne_ke_kontrole[ctou1-IO2 NE555] 
+[gw2] [ 81%] PASSED tests/test_vekcteni.py::test_co_na_vykresu_nedava_smysl_se_nabidne_ke_kontrole[ctou1-IO2 NE555] 
+tests/test_vekcteni.py::test_neshoda_motoru_a_nic_neprecteno 
+[gw2] [ 81%] PASSED tests/test_vekcteni.py::test_neshoda_motoru_a_nic_neprecteno 
+tests/test_vekcteni.py::test_sporna_slova_a_nabidka 
+[gw2] [ 81%] PASSED tests/test_vekcteni.py::test_sporna_slova_a_nabidka 
+tests/test_klavesy_oken.py::test_f1_ukaze_klavesy_okna[compare] 
+tests/test_xmp.py::test_embed_roundtrip_lossless 
+[gw2] [ 81%] PASSED tests/test_xmp.py::test_embed_roundtrip_lossless 
+tests/test_xmp.py::test_foreign_xmp_and_exif_rating_kept 
+[gw2] [ 82%] PASSED tests/test_xmp.py::test_foreign_xmp_and_exif_rating_kept 
+tests/test_xmp.py::test_sidecar_formats_and_mode 
+[gw2] [ 82%] PASSED tests/test_xmp.py::test_sidecar_formats_and_mode 
+tests/test_xmp.py::test_journal_meta_undo_redo_without_copy 
+[gw2] [ 82%] PASSED tests/test_xmp.py::test_journal_meta_undo_redo_without_copy 
+tests/test_xmp.py::test_sidecar_follows_rename_move_delete 
+[gw2] [ 82%] PASSED tests/test_xmp.py::test_sidecar_follows_rename_move_delete 
+tests/test_xmp.py::test_filter_logic 
+[gw2] [ 82%] PASSED tests/test_xmp.py::test_filter_logic 
+tests/test_xmp.py::test_ui_rate_label_tags_filter_undo 
+[gw0] [ 82%] PASSED tests/test_tour.py::test_topic_plays_to_the_end[bezpeci] 
+tests/test_tour.py::test_topic_plays_to_the_end[uklid] 
+[gw1] [ 82%] PASSED tests/test_klavesy_oken.py::test_f1_ukaze_klavesy_okna[compare] 
+[gw2] [ 82%] PASSED tests/test_xmp.py::test_ui_rate_label_tags_filter_undo 
+tests/test_klavesy_oken.py::test_klavesa_prezije_novy_text_tlacitka 
+tests/test_xmp.py::test_pozdni_miniatura_neprepise_nove_stitky 
+[gw2] [ 82%] PASSED tests/test_xmp.py::test_pozdni_miniatura_neprepise_nove_stitky 
+tests/test_xmp.py::test_stitek_se_pridava_k_souboru_ne_k_seznamu 
+[gw1] [ 82%] PASSED tests/test_klavesy_oken.py::test_klavesa_prezije_novy_text_tlacitka 
+tests/test_klavesy_oken.py::test_vysvetlivky_ukazuji_klavesu 
+[gw2] [ 83%] PASSED tests/test_xmp.py::test_stitek_se_pridava_k_souboru_ne_k_seznamu 
+tests/test_xmp.py::test_novy_vedlejsi_soubor_prevezme_udaje_z_obrazku 
+[gw2] [ 83%] PASSED tests/test_xmp.py::test_novy_vedlejsi_soubor_prevezme_udaje_z_obrazku 
+tests/test_xmp.py::test_hodnoceni_s_vypnutou_historii_zmen 
+[gw0] [ 83%] PASSED tests/test_tour.py::test_topic_plays_to_the_end[uklid] 
+tests/test_tour.py::test_topic_plays_to_the_end[hodnoceni] 
+[gw1] [ 83%] PASSED tests/test_klavesy_oken.py::test_vysvetlivky_ukazuji_klavesu 
+tests/test_klavesy_oken.py::test_hledani_funkci_najde_i_co_je_v_okne 
+[gw2] [ 83%] PASSED tests/test_xmp.py::test_hodnoceni_s_vypnutou_historii_zmen 
+tests/test_tools.py::test_dupes_core 
+[gw2] [ 83%] PASSED tests/test_tools.py::test_dupes_core 
+tests/test_tools.py::test_z_dvou_stejnych_zustane_puvodni_jmeno 
+[gw2] [ 83%] PASSED tests/test_tools.py::test_z_dvou_stejnych_zustane_puvodni_jmeno 
+tests/test_tools.py::test_dhash_cache_roundtrip 
+[gw2] [ 83%] PASSED tests/test_tools.py::test_dhash_cache_roundtrip 
+tests/test_tools.py::test_dupes_dialog_trash_and_undo 
+[gw1] [ 83%] PASSED tests/test_klavesy_oken.py::test_hledani_funkci_najde_i_co_je_v_okne 
+tests/test_klavesy_oken.py::test_ctrl_a_cislice_na_ceske_klavesnici 
+[gw2] [ 83%] PASSED tests/test_tools.py::test_dupes_dialog_trash_and_undo 
+tests/test_tools.py::test_ai_scan_dialog 
+[gw0] [ 84%] PASSED tests/test_tour.py::test_topic_plays_to_the_end[hodnoceni] 
+tests/test_tour.py::test_topic_plays_to_the_end[stare] 
+[gw1] [ 84%] PASSED tests/test_klavesy_oken.py::test_ctrl_a_cislice_na_ceske_klavesnici 
+tests/test_veksvg.py::test_tam_a_zpet_beze_ztrat 
+[gw1] [ 84%] PASSED tests/test_veksvg.py::test_tam_a_zpet_beze_ztrat 
+tests/test_veksvg.py::test_prohlizec_ukaze_vykres_na_bilem_papire 
+[gw1] [ 84%] PASSED tests/test_veksvg.py::test_prohlizec_ukaze_vykres_na_bilem_papire 
+tests/test_veksvg.py::test_dlouhy_neprepsany_text_neni_cizi_uprava 
+[gw1] [ 84%] PASSED tests/test_veksvg.py::test_dlouhy_neprepsany_text_neni_cizi_uprava 
+tests/test_veksvg.py::test_svg_je_citelne_pro_ostatni 
+[gw1] [ 84%] PASSED tests/test_veksvg.py::test_svg_je_citelne_pro_ostatni 
+tests/test_veksvg.py::test_predloha_je_skryta_vrstva 
+[gw1] [ 84%] PASSED tests/test_veksvg.py::test_predloha_je_skryta_vrstva 
+tests/test_veksvg.py::test_uprava_v_jinem_programu 
+[gw1] [ 84%] PASSED tests/test_veksvg.py::test_uprava_v_jinem_programu 
+tests/test_veksvg.py::test_cizi_svg 
+[gw1] [ 84%] PASSED tests/test_veksvg.py::test_cizi_svg 
+tests/test_veksvg.py::test_nesmysl_misto_svg 
+[gw1] [ 84%] PASSED tests/test_veksvg.py::test_nesmysl_misto_svg 
+tests/test_veksvg.py::test_dxf_stavba 
+[gw1] [ 85%] PASSED tests/test_veksvg.py::test_dxf_stavba 
+tests/test_veksvg.py::test_dxf_precte_ezdxf 
+[gw1] [ 85%] SKIPPED tests/test_veksvg.py::test_dxf_precte_ezdxf 
+[gw2] [ 85%] PASSED tests/test_tools.py::test_ai_scan_dialog 
+tests/test_vektor_okno.py::test_prevod_uprava_a_ulozeni 
+tests/test_tools.py::test_compare_dialog_sync_diff 
+[gw2] [ 85%] PASSED tests/test_tools.py::test_compare_dialog_sync_diff 
+tests/test_tools.py::test_compare_stays_fitted_after_deleting_one 
+[gw1] [ 85%] PASSED tests/test_vektor_okno.py::test_prevod_uprava_a_ulozeni 
+tests/test_vektor_okno.py::test_soubor_zmeneny_jinde_se_neprepise 
+[gw2] [ 85%] PASSED tests/test_tools.py::test_compare_stays_fitted_after_deleting_one 
+tests/test_tools.py::test_quick_sort_digits_and_undo 
+[gw0] [ 85%] PASSED tests/test_tour.py::test_topic_plays_to_the_end[stare] 
+tests/test_tour.py::test_topic_plays_to_the_end[prevod] 
+[gw1] [ 85%] PASSED tests/test_vektor_okno.py::test_soubor_zmeneny_jinde_se_neprepise 
+tests/test_vektor_okno.py::test_pad_programu_a_obnova 
+[gw2] [ 85%] PASSED tests/test_tools.py::test_quick_sort_digits_and_undo 
+tests/test_tools.py::test_single_instance_channel 
+[gw2] [ 85%] PASSED tests/test_tools.py::test_single_instance_channel 
+tests/test_tools.py::test_assoc_dialog_and_ext_groups 
+[gw1] [ 85%] PASSED tests/test_vektor_okno.py::test_pad_programu_a_obnova 
+tests/test_vektor_okno.py::test_zahozena_prace_zustane_mesic_v_zaloze 
+[gw2] [ 86%] PASSED tests/test_tools.py::test_assoc_dialog_and_ext_groups 
+tests/test_vektorizace.py::test_poloha_car_kruznice_a_oblouku 
+[gw2] [ 86%] PASSED tests/test_vektorizace.py::test_poloha_car_kruznice_a_oblouku 
+tests/test_vektorizace.py::test_carkovana_cara_je_jedna 
+[gw2] [ 86%] PASSED tests/test_vektorizace.py::test_carkovana_cara_je_jedna 
+tests/test_vektorizace.py::test_pismo_neni_kresba 
+[gw2] [ 86%] PASSED tests/test_vektorizace.py::test_pismo_neni_kresba 
+tests/test_vektorizace.py::test_sken_nakrivo_se_vyrovna 
+[gw0] [ 86%] PASSED tests/test_tour.py::test_topic_plays_to_the_end[prevod] 
+tests/test_tour.py::test_topic_plays_to_the_end[text] 
+[gw2] [ 86%] PASSED tests/test_vektorizace.py::test_sken_nakrivo_se_vyrovna 
+tests/test_vektorizace.py::test_zuby_znacky_zustanou_i_na_zvlnenem_papiru 
+[gw2] [ 86%] PASSED tests/test_vektorizace.py::test_zuby_znacky_zustanou_i_na_zvlnenem_papiru 
+tests/test_vektorizace.py::test_ctvereckovany_papir_jde_do_skryte_vrstvy 
+[gw1] [ 86%] PASSED tests/test_vektor_okno.py::test_zahozena_prace_zustane_mesic_v_zaloze 
+tests/test_vektor_okno.py::test_linky_papiru_jsou_ve_skryte_vrstve 
+[gw2] [ 86%] PASSED tests/test_vektorizace.py::test_ctvereckovany_papir_jde_do_skryte_vrstvy 
+tests/test_vektorizace.py::test_tabulka_nejsou_linky_papiru 
+[gw2] [ 86%] PASSED tests/test_vektorizace.py::test_tabulka_nejsou_linky_papiru 
+tests/test_vektorizace.py::test_stul_kolem_listu_se_neprevadi 
+[gw2] [ 87%] PASSED tests/test_vektorizace.py::test_stul_kolem_listu_se_neprevadi 
+tests/test_vektorizace.py::test_barevna_plocha_mapy_neni_stul 
+[gw2] [ 87%] PASSED tests/test_vektorizace.py::test_barevna_plocha_mapy_neni_stul 
+tests/test_vektorizace.py::test_prazdny_list_a_zruseni 
+[gw2] [ 87%] PASSED tests/test_vektorizace.py::test_prazdny_list_a_zruseni 
+tests/test_aidetect.py::test_samples 
+[gw2] [ 87%] PASSED tests/test_aidetect.py::test_samples 
+tests/test_aidetect.py::test_comfyui_invoke_novelai_swarm 
+[gw2] [ 87%] PASSED tests/test_aidetect.py::test_comfyui_invoke_novelai_swarm 
+tests/test_aidetect.py::test_midjourney_description_and_compressed_itxt_xmp 
+[gw2] [ 87%] PASSED tests/test_aidetect.py::test_midjourney_description_and_compressed_itxt_xmp 
+tests/test_aidetect.py::test_google_credit_and_aigc_in_jpeg 
+[gw2] [ 87%] PASSED tests/test_aidetect.py::test_google_credit_and_aigc_in_jpeg 
+tests/test_aidetect.py::test_exif_usercomment_sd_and_software 
+[gw2] [ 87%] PASSED tests/test_aidetect.py::test_exif_usercomment_sd_and_software 
+tests/test_aidetect.py::test_camera_with_ai_edit_still_flags_edit 
+[gw2] [ 87%] PASSED tests/test_aidetect.py::test_camera_with_ai_edit_still_flags_edit 
+tests/test_aidetect.py::test_c2pa_without_ai_and_webp 
+[gw2] [ 87%] PASSED tests/test_aidetect.py::test_c2pa_without_ai_and_webp 
+tests/test_aidetect.py::test_weak_hints_and_camera_override 
+[gw2] [ 88%] PASSED tests/test_aidetect.py::test_weak_hints_and_camera_override 
+tests/test_aidetect.py::test_robust_on_garbage_and_rows 
+[gw2] [ 88%] PASSED tests/test_aidetect.py::test_robust_on_garbage_and_rows 
+tests/test_okno_popis.py::test_popis_a_datum_jsou_v_ulozene_fotce 
+[gw1] [ 88%] PASSED tests/test_vektor_okno.py::test_linky_papiru_jsou_ve_skryte_vrstve 
+tests/test_vektor_okno.py::test_najit_podobne_a_nahradit 
+[gw0] [ 88%] PASSED tests/test_tour.py::test_topic_plays_to_the_end[text] 
+tests/test_tour.py::test_topic_plays_to_the_end[vykres] 
+[gw2] [ 88%] PASSED tests/test_okno_popis.py::test_popis_a_datum_jsou_v_ulozene_fotce 
+tests/test_okno_popis.py::test_psani_je_jeden_krok_a_nahled_se_kvuli_nemu_nepocita 
+[gw1] [ 88%] PASSED tests/test_vektor_okno.py::test_najit_podobne_a_nahradit 
+tests/test_vektor_okno.py::test_prepis_textu_a_exporty 
+[gw2] [ 88%] PASSED tests/test_okno_popis.py::test_psani_je_jeden_krok_a_nahled_se_kvuli_nemu_nepocita 
+tests/test_okno_popis.py::test_esc_vrati_klavesnici_rameckum 
+[gw1] [ 88%] PASSED tests/test_vektor_okno.py::test_prepis_textu_a_exporty 
+tests/test_vektor_okno.py::test_export_neprepise_original 
+[gw2] [ 88%] PASSED tests/test_okno_popis.py::test_esc_vrati_klavesnici_rameckum 
+tests/test_okno_popis.py::test_zmeneny_popis_se_ulozi_znovu_do_stejneho_souboru 
+[gw0] [ 88%] PASSED tests/test_tour.py::test_topic_plays_to_the_end[vykres] 
+tests/test_tour.py::test_topic_plays_to_the_end[pomoc] 
+[gw1] [ 89%] PASSED tests/test_vektor_okno.py::test_export_neprepise_original 
+tests/test_vektor_okno.py::test_zavreni_uprostred_rozpoznavani 
+[gw2] [ 89%] PASSED tests/test_okno_popis.py::test_zmeneny_popis_se_ulozi_znovu_do_stejneho_souboru 
+tests/test_okno_popis.py::test_i_ostatnim_nic_neprepise 
+[gw1] [ 89%] PASSED tests/test_vektor_okno.py::test_zavreni_uprostred_rozpoznavani 
+tests/test_vektor_okno.py::test_privody_zustanou_kolme 
+[gw2] [ 89%] PASSED tests/test_okno_popis.py::test_i_ostatnim_nic_neprepise 
+tests/test_okno_popis.py::test_popis_prezije_najit_znovu_i_zavreni 
+[gw0] [ 89%] PASSED tests/test_tour.py::test_topic_plays_to_the_end[pomoc] 
+tests/test_tour.py::test_topics_are_about_a_minute_and_random 
+[gw0] [ 89%] PASSED tests/test_tour.py::test_topics_are_about_a_minute_and_random 
+tests/test_tour.py::test_stop_and_keys 
+[gw1] [ 89%] PASSED tests/test_vektor_okno.py::test_privody_zustanou_kolme 
+tests/test_pruzkumnik.py::test_pruzkumnik_ukaze_popis_i_datum[png] 
+[gw1] [ 89%] PASSED tests/test_pruzkumnik.py::test_pruzkumnik_ukaze_popis_i_datum[png] 
+tests/test_pruzkumnik.py::test_pruzkumnik_ukaze_popis_i_datum[jpeg] 
+[gw1] [ 89%] PASSED tests/test_pruzkumnik.py::test_pruzkumnik_ukaze_popis_i_datum[jpeg] 
+tests/test_pruzkumnik.py::test_pruzkumnik_ukaze_popis_i_datum[tiff] 
+[gw1] [ 89%] PASSED tests/test_pruzkumnik.py::test_pruzkumnik_ukaze_popis_i_datum[tiff] 
+tests/test_pruzkumnik.py::test_hodnoceni_z_programu_je_i_v_pruzkumniku[png] 
+[gw1] [ 90%] PASSED tests/test_pruzkumnik.py::test_hodnoceni_z_programu_je_i_v_pruzkumniku[png] 
+tests/test_pruzkumnik.py::test_hodnoceni_z_programu_je_i_v_pruzkumniku[jpeg] 
+[gw1] [ 90%] PASSED tests/test_pruzkumnik.py::test_hodnoceni_z_programu_je_i_v_pruzkumniku[jpeg] 
+[gw2] [ 90%] PASSED tests/test_okno_popis.py::test_popis_prezije_najit_znovu_i_zavreni 
+tests/test_pruzkumnik.py::test_hodnoceni_z_programu_je_i_v_pruzkumniku[tiff] 
+[gw1] [ 90%] SKIPPED tests/test_pruzkumnik.py::test_hodnoceni_z_programu_je_i_v_pruzkumniku[tiff] 
+tests/test_okno_popis.py::test_nabidka_uz_napsaneho 
+tests/test_pruzkumnik.py::test_zmena_v_pruzkumniku_je_videt_v_programu[png] 
+[gw1] [ 90%] PASSED tests/test_pruzkumnik.py::test_zmena_v_pruzkumniku_je_videt_v_programu[png] 
+tests/test_pruzkumnik.py::test_zmena_v_pruzkumniku_je_videt_v_programu[jpeg] 
+[gw1] [ 90%] PASSED tests/test_pruzkumnik.py::test_zmena_v_pruzkumniku_je_videt_v_programu[jpeg] 
+tests/test_pruzkumnik.py::test_zmena_v_pruzkumniku_je_videt_v_programu[tiff] 
+[gw1] [ 90%] PASSED tests/test_pruzkumnik.py::test_zmena_v_pruzkumniku_je_videt_v_programu[tiff] 
+tests/test_safety.py::test_versions_series_and_iterations 
+[gw1] [ 90%] PASSED tests/test_safety.py::test_versions_series_and_iterations 
+tests/test_safety.py::test_activity_log_read_and_archive 
+[gw1] [ 90%] PASSED tests/test_safety.py::test_activity_log_read_and_archive 
+tests/test_safety.py::test_journal_writes_to_diary 
+[gw1] [ 90%] PASSED tests/test_safety.py::test_journal_writes_to_diary 
+tests/test_safety.py::test_paths_folders_and_undo_migration 
+[gw1] [ 90%] PASSED tests/test_safety.py::test_paths_folders_and_undo_migration 
+tests/test_safety.py::test_druhe_okno_nesmaze_rozdelanou_praci 
+[gw1] [ 91%] PASSED tests/test_safety.py::test_druhe_okno_nesmaze_rozdelanou_praci 
+tests/test_safety.py::test_version_iterations_and_undo 
+[gw2] [ 91%] PASSED tests/test_okno_popis.py::test_nabidka_uz_napsaneho 
+tests/test_okno_popis.py::test_popis_behem_ukladani_se_neztrati 
+[gw0] [ 91%] PASSED tests/test_tour.py::test_stop_and_keys 
+tests/test_tour.py::test_practice_restores_everything 
+[gw1] [ 91%] PASSED tests/test_safety.py::test_version_iterations_and_undo 
+[gw0] [ 91%] PASSED tests/test_tour.py::test_practice_restores_everything 
+tests/test_tour.py::test_chooser_and_action 
+tests/test_safety.py::test_before_after_split_and_side 
+[gw2] [ 91%] PASSED tests/test_okno_popis.py::test_popis_behem_ukladani_se_neztrati 
+tests/test_okno_popis.py::test_nic_vybraneho 
+[gw0] [ 91%] PASSED tests/test_tour.py::test_chooser_and_action 
+tests/test_nacitani.py::test_uprava_a_ulozeni_pockaji 
+[gw1] [ 91%] PASSED tests/test_safety.py::test_before_after_split_and_side 
+tests/test_safety.py::test_before_after_on_version_compares_original 
+[gw2] [ 91%] PASSED tests/test_okno_popis.py::test_nic_vybraneho 
+tests/test_ztrata_dat.py::test_rotate_in_list_keeps_all_pages 
+[gw0] [ 91%] PASSED tests/test_nacitani.py::test_uprava_a_ulozeni_pockaji 
+tests/test_nacitani.py::test_uprava_ze_seznamu_staci_jednou 
+[gw1] [ 92%] PASSED tests/test_safety.py::test_before_after_on_version_compares_original 
+tests/test_safety.py::test_problem_dialog_trail_and_report 
+[gw2] [ 92%] PASSED tests/test_ztrata_dat.py::test_rotate_in_list_keeps_all_pages 
+tests/test_ztrata_dat.py::test_save_over_keeps_all_pages[vice.tif] 
+[gw0] [ 92%] PASSED tests/test_nacitani.py::test_uprava_ze_seznamu_staci_jednou 
+tests/test_nacitani.py::test_jiny_obrazek_uprava_nedostane 
+[gw1] [ 92%] PASSED tests/test_safety.py::test_problem_dialog_trail_and_report 
+tests/test_open_in.py::test_nabidka_podle_vyberu 
+[gw2] [ 92%] PASSED tests/test_ztrata_dat.py::test_save_over_keeps_all_pages[vice.tif] 
+[gw0] [ 92%] PASSED tests/test_nacitani.py::test_jiny_obrazek_uprava_nedostane 
+tests/test_ztrata_dat.py::test_save_over_keeps_all_pages[anim.gif] 
+tests/test_nacitani.py::test_smazat_pocka_az_je_obrazek_videt 
+[gw1] [ 92%] PASSED tests/test_open_in.py::test_nabidka_podle_vyberu 
+tests/test_open_in.py::test_neznamy_format_dostane_kopii_v_png 
+[gw0] [ 92%] PASSED tests/test_nacitani.py::test_smazat_pocka_az_je_obrazek_videt 
+tests/test_nacitani.py::test_zavreni_okna_pocka_na_upravu_a_zepta_se 
+[gw2] [ 92%] PASSED tests/test_ztrata_dat.py::test_save_over_keeps_all_pages[anim.gif] 
+tests/test_ztrata_dat.py::test_batch_rename_same_name_never_eats_sources 
+[gw2] [ 92%] PASSED tests/test_ztrata_dat.py::test_batch_rename_same_name_never_eats_sources 
+tests/test_ztrata_dat.py::test_batch_convert_outputs_do_not_overwrite_each_other 
+[gw2] [ 93%] PASSED tests/test_ztrata_dat.py::test_batch_convert_outputs_do_not_overwrite_each_other 
+tests/test_ztrata_dat.py::test_move_onto_itself_by_other_path 
+[gw2] [ 93%] SKIPPED tests/test_ztrata_dat.py::test_move_onto_itself_by_other_path 
+tests/test_ztrata_dat.py::test_archive_cannot_write_outside_target 
+[gw2] [ 93%] PASSED tests/test_ztrata_dat.py::test_archive_cannot_write_outside_target 
+tests/test_ztrata_dat.py::test_merge_into_existing_folder_is_undoable 
+[gw2] [ 93%] PASSED tests/test_ztrata_dat.py::test_merge_into_existing_folder_is_undoable 
+tests/test_outside.py::test_cizi_program_dostane_cista_nastaveni 
+[gw2] [ 93%] PASSED tests/test_outside.py::test_cizi_program_dostane_cista_nastaveni 
+tests/test_outside.py::test_vlastni_nastaveni_qt_uzivatele_zustane 
+[gw2] [ 93%] PASSED tests/test_outside.py::test_vlastni_nastaveni_qt_uzivatele_zustane 
+tests/test_outside.py::test_ze_zdrojaku_se_nic_nemeni 
+[gw2] [ 93%] PASSED tests/test_outside.py::test_ze_zdrojaku_se_nic_nemeni 
+tests/test_outside.py::test_vychozi_program_dostane_ciste_prostredi_a_vlastni_se_vrati 
+[gw2] [ 93%] PASSED tests/test_outside.py::test_vychozi_program_dostane_ciste_prostredi_a_vlastni_se_vrati 
+tests/test_outside.py::test_slozka_knihoven_se_nededi 
+[gw2] [ 93%] PASSED tests/test_outside.py::test_slozka_knihoven_se_nededi 
+tests/test_outside.py::test_vypadek_programu_nenecha_nic_bezet 
+[gw2] [ 93%] PASSED tests/test_outside.py::test_vypadek_programu_nenecha_nic_bezet 
+tests/test_outside.py::test_cizi_programy_se_spousteji_jen_odsud 
+[gw2] [ 94%] PASSED tests/test_outside.py::test_cizi_programy_se_spousteji_jen_odsud 
+tests/test_zmena_zvenci.py::test_cizi_verze_se_neprepise_bez_otazky[Ulo\u017eit jako] 
+[gw1] [ 94%] PASSED tests/test_open_in.py::test_neznamy_format_dostane_kopii_v_png 
+tests/test_open_in.py::test_neulozene_upravy[P\u0159edat upraven\xfd] 
+[gw0] [ 94%] PASSED tests/test_nacitani.py::test_zavreni_okna_pocka_na_upravu_a_zepta_se 
+tests/test_nacitani.py::test_vadny_a_prilis_pomaly_obrazek 
+[gw2] [ 94%] PASSED tests/test_zmena_zvenci.py::test_cizi_verze_se_neprepise_bez_otazky[Ulo\u017eit jako] 
+tests/test_zmena_zvenci.py::test_cizi_verze_se_neprepise_bez_otazky[P\u0159epsat] 
+[gw1] [ 94%] PASSED tests/test_open_in.py::test_neulozene_upravy[P\u0159edat upraven\xfd] 
+tests/test_open_in.py::test_neulozene_upravy[P\u0159edat p\u016fvodn\xed] 
+[gw0] [ 94%] PASSED tests/test_nacitani.py::test_vadny_a_prilis_pomaly_obrazek 
+tests/test_nacitani.py::test_ulozit_jako_a_kopie_do_schranky_berou_novy_obrazek 
+[gw2] [ 94%] PASSED tests/test_zmena_zvenci.py::test_cizi_verze_se_neprepise_bez_otazky[P\u0159epsat] 
+[gw1] [ 94%] PASSED tests/test_open_in.py::test_neulozene_upravy[P\u0159edat p\u016fvodn\xed] 
+tests/test_open_in.py::test_neulozene_upravy[None] 
+[gw0] [ 94%] PASSED tests/test_nacitani.py::test_ulozit_jako_a_kopie_do_schranky_berou_novy_obrazek 
+tests/test_zmena_zvenci.py::test_cizi_verze_se_neprepise_bez_otazky[Zru\u0161it] 
+tests/test_notes.py::test_note_roundtrip_and_format 
+[gw0] [ 94%] PASSED tests/test_notes.py::test_note_roundtrip_and_format 
+tests/test_notes.py::test_rename_outside_program_found_by_content 
+[gw0] [ 95%] PASSED tests/test_notes.py::test_rename_outside_program_found_by_content 
+tests/test_notes.py::test_resaved_image_found_by_dhash 
+[gw0] [ 95%] PASSED tests/test_notes.py::test_resaved_image_found_by_dhash 
+tests/test_notes.py::test_carry_on_rename_copy_move_and_multi 
+[gw0] [ 95%] PASSED tests/test_notes.py::test_carry_on_rename_copy_move_and_multi 
+tests/test_notes.py::test_note_undo_via_journal 
+[gw0] [ 95%] PASSED tests/test_notes.py::test_note_undo_via_journal 
+tests/test_notes.py::test_ui_note_dialog_status_and_undo 
+[gw1] [ 95%] PASSED tests/test_open_in.py::test_neulozene_upravy[None] 
+tests/test_open_in.py::test_soubor_od_sourozence_rovnou_na_cary 
+[gw2] [ 95%] PASSED tests/test_zmena_zvenci.py::test_cizi_verze_se_neprepise_bez_otazky[Zru\u0161it] 
+[gw0] [ 95%] PASSED tests/test_notes.py::test_ui_note_dialog_status_and_undo 
+tests/test_toolbars.py::test_base_sets_are_small_and_valid 
+[gw0] [ 95%] PASSED tests/test_toolbars.py::test_base_sets_are_small_and_valid 
+tests/test_toolbars.py::test_toolbar_follows_mode_and_keeps_actions 
+tests/test_zmena_zvenci.py::test_bez_cizi_zmeny_se_nepta 
+[gw0] [ 95%] PASSED tests/test_toolbars.py::test_toolbar_follows_mode_and_keeps_actions 
+tests/test_toolbars.py::test_all_icons_and_pins 
+[gw1] [ 95%] PASSED tests/test_open_in.py::test_soubor_od_sourozence_rovnou_na_cary 
+tests/test_open_in.py::test_prepinace_odpovidaji_popisu 
+[gw1] [ 95%] PASSED tests/test_open_in.py::test_prepinace_odpovidaji_popisu 
+[gw2] [ 96%] PASSED tests/test_zmena_zvenci.py::test_bez_cizi_zmeny_se_nepta 
+tests/test_vektexty.py::test_shodna_cteni_se_zapisou_a_sporna_schvali_uzivatel 
+tests/test_zmena_zvenci.py::test_hodnoceni_z_vlastniho_okna_neni_cizi_zmena 
+[gw2] [ 96%] PASSED tests/test_zmena_zvenci.py::test_hodnoceni_z_vlastniho_okna_neni_cizi_zmena 
+tests/test_zmena_zvenci.py::test_udaje_zapsane_jinym_programem_zustanou 
+[gw1] [ 96%] PASSED tests/test_vektexty.py::test_shodna_cteni_se_zapisou_a_sporna_schvali_uzivatel 
+tests/test_vektexty.py::test_text_sedi_na_predloze_a_oprava_ho_znovu_srovna 
+[gw2] [ 96%] PASSED tests/test_zmena_zvenci.py::test_udaje_zapsane_jinym_programem_zustanou 
+tests/test_zmena_zvenci.py::test_plny_disk_necha_original_i_upravu 
+[gw1] [ 96%] PASSED tests/test_vektexty.py::test_text_sedi_na_predloze_a_oprava_ho_znovu_srovna 
+tests/test_vektexty.py::test_rucni_prepis_bez_ocr 
+[gw0] [ 96%] PASSED tests/test_toolbars.py::test_all_icons_and_pins 
+[gw2] [ 96%] PASSED tests/test_zmena_zvenci.py::test_plny_disk_necha_original_i_upravu 
+tests/test_toolbars.py::test_palette_can_pin 
+tests/test_vykres_bezpeci.py::test_plny_disk_pri_zavreni_necha_okno_i_praci 
+[gw0] [ 96%] PASSED tests/test_toolbars.py::test_palette_can_pin 
+tests/test_toolbars.py::test_find_button_has_text_and_menu_offers_everything 
+[gw1] [ 96%] PASSED tests/test_vektexty.py::test_rucni_prepis_bez_ocr 
+tests/test_vektexty.py::test_klik_do_vykresu_vybere_popisek 
+[gw2] [ 96%] PASSED tests/test_vykres_bezpeci.py::test_plny_disk_pri_zavreni_necha_okno_i_praci 
+tests/test_vykres_bezpeci.py::test_plny_disk_necha_puvodni_vykres 
+[gw0] [ 97%] PASSED tests/test_toolbars.py::test_find_button_has_text_and_menu_offers_everything 
+tests/test_toolbars.py::test_undo_button_keeps_its_list_of_steps 
+[gw2] [ 97%] PASSED tests/test_vykres_bezpeci.py::test_plny_disk_necha_puvodni_vykres 
+[gw1] [ 97%] PASSED tests/test_vektexty.py::test_klik_do_vykresu_vybere_popisek 
+tests/test_vykres_bezpeci.py::test_zavreni_programu_se_zepta_na_vykres[2048] 
+tests/test_vektexty.py::test_zastaveni_chyba_a_zavreni_po_sobe_uklidi 
+[gw0] [ 97%] PASSED tests/test_toolbars.py::test_undo_button_keeps_its_list_of_steps 
+tests/test_vekhledani.py::test_najde_otocene_i_zrcadlove 
+[gw0] [ 97%] PASSED tests/test_vekhledani.py::test_najde_otocene_i_zrcadlove 
+tests/test_vekhledani.py::test_sikmo_a_jinak_velke_jen_na_prani 
+[gw0] [ 97%] PASSED tests/test_vekhledani.py::test_sikmo_a_jinak_velke_jen_na_prani 
+tests/test_vekhledani.py::test_neco_navic_shodu_snizi 
+[gw0] [ 97%] PASSED tests/test_vekhledani.py::test_neco_navic_shodu_snizi 
+tests/test_vekhledani.py::test_nahradit_vzorem 
+[gw0] [ 97%] PASSED tests/test_vekhledani.py::test_nahradit_vzorem 
+tests/test_vekhledani.py::test_skryte_linky_papiru_neprekazeji 
+[gw0] [ 97%] PASSED tests/test_vekhledani.py::test_skryte_linky_papiru_neprekazeji 
+tests/test_vsechny_prikazy.py::test_kazdy_prikaz_jde_spustit_a_vejde_se[browser] 
+[gw2] [ 97%] PASSED tests/test_vykres_bezpeci.py::test_zavreni_programu_se_zepta_na_vykres[2048] 
+tests/test_vykres_bezpeci.py::test_zavreni_programu_se_zepta_na_vykres[4194304] 
+[gw1] [ 98%] PASSED tests/test_vektexty.py::test_zastaveni_chyba_a_zavreni_po_sobe_uklidi 
+tests/test_vektexty.py::test_sirka_textu_podle_tabulky 
+[gw1] [ 98%] PASSED tests/test_vektexty.py::test_sirka_textu_podle_tabulky 
+tests/test_panes.py::test_panes_survive_mode_switching 
+[gw2] [ 98%] PASSED tests/test_vykres_bezpeci.py::test_zavreni_programu_se_zepta_na_vykres[4194304] 
+tests/test_vykres_bezpeci.py::test_zahozeni_uprostred_kresleni_ulozi_zalohu 
+[gw1] [ 98%] PASSED tests/test_panes.py::test_panes_survive_mode_switching 
+tests/test_panes.py::test_viewer_panes_are_remembered 
+[gw2] [ 98%] PASSED tests/test_vykres_bezpeci.py::test_zahozeni_uprostred_kresleni_ulozi_zalohu 
+tests/test_vykres_bezpeci.py::test_prubezna_zaloha_bezi_i_pri_kresleni_navazujicich_car 
+[gw0] [ 98%] PASSED tests/test_vsechny_prikazy.py::test_kazdy_prikaz_jde_spustit_a_vejde_se[browser] 
+tests/test_vsechny_prikazy.py::test_kazdy_prikaz_jde_spustit_a_vejde_se[viewer] 
+[gw1] [ 98%] PASSED tests/test_panes.py::test_viewer_panes_are_remembered 
+tests/test_panes.py::test_opened_panel_shows_the_current_file 
+[gw2] [ 98%] PASSED tests/test_vykres_bezpeci.py::test_prubezna_zaloha_bezi_i_pri_kresleni_navazujicich_car 
+tests/test_palette.py::test_fold_and_search 
+[gw2] [ 98%] PASSED tests/test_palette.py::test_fold_and_search 
+tests/test_palette.py::test_palette_runs_action 
+[gw1] [ 98%] PASSED tests/test_panes.py::test_opened_panel_shows_the_current_file 
+tests/test_panes.py::test_panel_command_brings_the_panel_to_front 
+[gw2] [ 99%] PASSED tests/test_palette.py::test_palette_runs_action 
+tests/test_palette.py::test_palette_opens_setting 
+[gw0] [ 99%] PASSED tests/test_vsechny_prikazy.py::test_kazdy_prikaz_jde_spustit_a_vejde_se[viewer] 
+tests/test_vsechny_prikazy.py::test_kazdy_prikaz_nad_rozdelanou_upravou_nic_neztrati 
+[gw1] [ 99%] PASSED tests/test_panes.py::test_panel_command_brings_the_panel_to_front 
+tests/test_sheet.py::test_grid_layout 
+[gw1] [ 99%] PASSED tests/test_sheet.py::test_grid_layout 
+tests/test_sheet.py::test_pdf_and_page_images 
+[gw2] [ 99%] PASSED tests/test_palette.py::test_palette_opens_setting 
+tests/test_volani.py::test_nic_nevola_co_neexistuje 
+[gw1] [ 99%] PASSED tests/test_sheet.py::test_pdf_and_page_images 
+tests/test_sheet.py::test_dialog_preview_and_settings 
+[gw1] [ 99%] PASSED tests/test_sheet.py::test_dialog_preview_and_settings 
+[gw2] [ 99%] PASSED tests/test_volani.py::test_nic_nevola_co_neexistuje 
+tests/test_volani.py::test_smazana_metoda_se_pozna 
+[gw2] [ 99%] PASSED tests/test_volani.py::test_smazana_metoda_se_pozna 
+[gw0] [ 99%] PASSED tests/test_vsechny_prikazy.py::test_kazdy_prikaz_nad_rozdelanou_upravou_nic_neztrati 
+tests/test_vsechny_prikazy.py::test_kazdy_prikaz_behem_nacitani_udela_totez_co_po_nacteni 
+[gw0] [100%] PASSED tests/test_vsechny_prikazy.py::test_kazdy_prikaz_behem_nacitani_udela_totez_co_po_nacteni 
+
+============================ slowest 30 durations =============================
+59.78s call     tests/test_ui.py::test_cycle_open_close_no_leak
+47.86s call     tests/test_vsechny_prikazy.py::test_kazdy_prikaz_behem_nacitani_udela_totez_co_po_nacteni
+26.97s call     tests/test_volani.py::test_nic_nevola_co_neexistuje
+26.63s call     tests/test_toolbars.py::test_all_icons_and_pins
+26.18s call     tests/test_vsechny_prikazy.py::test_kazdy_prikaz_nad_rozdelanou_upravou_nic_neztrati
+25.23s call     tests/test_vsechny_prikazy.py::test_kazdy_prikaz_jde_spustit_a_vejde_se[browser]
+21.72s call     tests/test_tour.py::test_topic_plays_to_the_end[vykres]
+18.28s call     tests/test_tour.py::test_topic_plays_to_the_end[stare]
+17.23s setup    tests/test_vektexty.py::test_zastaveni_chyba_a_zavreni_po_sobe_uklidi
+16.75s call     tests/test_tour.py::test_topic_plays_to_the_end[prevod]
+16.17s setup    tests/test_vektexty.py::test_shodna_cteni_se_zapisou_a_sporna_schvali_uzivatel
+14.71s setup    tests/test_vektexty.py::test_text_sedi_na_predloze_a_oprava_ho_znovu_srovna
+14.05s call     tests/test_vsechny_prikazy.py::test_kazdy_prikaz_jde_spustit_a_vejde_se[viewer]
+13.84s setup    tests/test_vektexty.py::test_klik_do_vykresu_vybere_popisek
+13.11s call     tests/test_tour.py::test_topic_plays_to_the_end[pomoc]
+12.90s call     tests/test_tour.py::test_topic_plays_to_the_end[text]
+12.66s call     tests/test_draft.py::test_dotaz_rekne_co_a_odkud
+12.59s setup    tests/test_vektexty.py::test_rucni_prepis_bez_ocr
+12.47s call     tests/test_tour.py::test_topic_plays_to_the_end[zaklady]
+12.34s setup    tests/test_open_in.py::test_soubor_od_sourozence_rovnou_na_cary
+12.15s setup    tests/test_vsechny_prikazy.py::test_kazdy_prikaz_nad_rozdelanou_upravou_nic_neztrati
+12.12s setup    tests/test_vsechny_prikazy.py::test_kazdy_prikaz_jde_spustit_a_vejde_se[browser]
+12.09s setup    tests/test_sheet.py::test_dialog_preview_and_settings
+11.79s call     tests/test_draft.py::test_original_mezitim_zmizel
+11.43s setup    tests/test_palette.py::test_palette_runs_action
+11.42s setup    tests/test_zmena_zvenci.py::test_cizi_verze_se_neprepise_bez_otazky[Ulo\u017eit jako]
+11.39s setup    tests/test_panes.py::test_viewer_panes_are_remembered
+11.36s call     tests/test_ui.py::test_performance_folder
+11.26s setup    tests/test_panes.py::test_panes_survive_mode_switching
+11.23s setup    tests/test_panes.py::test_panel_command_brings_the_panel_to_front
+================= 1015 passed, 5 skipped in 951.47s (0:15:51) =================
