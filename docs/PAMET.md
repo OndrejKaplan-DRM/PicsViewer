@@ -199,7 +199,29 @@ Seznam pro Ondřeje (co chybí proti zadání): `docs/CO_CHYBI.md`. Tady jsou te
 
 Etapy E1 až E7 mají hotový základ, stav vydání je v `CHANGELOG.md` a na stránce Releases, mezery v `docs/CO_CHYBI.md`.
 
-**Stav 2026-12-26 v noci:** poslední vydání je **1.11.0, popis a datum přímo ve staré fotce**. Na větvi `sada` je totéž.
+**Stav 2026-12-26 v 5 ráno:** do `main` šla **1.11.1** (`89a759f`: 1.11.0 a devět oprav, osm z nich našly tutoriály). Jestli prošla ve
+Windows, říká stránka Releases a větev `ci-results`; když ne, platí 1.11.0. Ondřej ráno zkouší programy sám, co zkoušet, má v
+`/mnt/project-files/k-testu-2026-12-26/picsviewer.md`. **Nejdřív jeho nálezy, teprve potom 1.12.**
+
+**Rozdělaná 1.12 je na větvi `sada`:** okno „Popis a datum“ (Shift+F2) pro kteroukoli fotku ve složce. Zápis je bez překódování obrázku,
+do JPEG, PNG, WebP a TIFF, RAW dostane vedlejší .xmp. Mapa: `ui/dlg_popis.py` (okno), `ui/popisjob.py` (vlákno), `ui/popisline.py`
+(políčka), `core/popisfotky.py` (co se má v které fotce změnit), `core/inplace.py` (změna značek na místě: TIFF, EXIF, bloky PNG a WebP),
+`core/iim.py` (IPTC). Zkoušky `tests/test_popis_fotky.py`, `tests/test_okno_popis_fotky.py`, ve Windows `tests/test_pruzkumnik.py`.
+Do vydání zbývá, v tomhle pořadí:
+
+1. `popisfotky._more_dates` zjednodušit podle správného měření (viz níž): existující `xmp:CreateDate` nechat být, přepsat jen text PNG
+   „Creation Time“; když `xmp:CreateDate` chybí a staré `exif:DateTimeOriginal` byl skutečný okamžik, uložit ho tam. `DIGITIZED` zrušit.
+   Opravit i napodobeninu Průzkumníka `explorer()` v `test_popis_fotky.py` (pořadí: Creation Time, exif:DateTimeOriginal, xmp:CreateDate).
+2. Samotest `ui_popis_12` (`selftest_popis.py`) nedoběhne do 60 s, snímek okna ale vznikne: nejspíš čeká na potvrzovací otázku
+   u „I ostatním“. V pytestu je ta otázka nahrazená.
+3. `tests/test_vsechny_prikazy.py` s novým příkazem, i s vypnutou historií změn (`files.journal`), celá sada, samotest v Linuxu.
+4. CHANGELOG 1.12.0, `docs/CO_CHYBI.md` (řádek o popisu a datu ven), mapa v `CLAUDE.md`, `gen_docs.py`, `std map`.
+5. Větev `zkouska` s `RADA=1`, snímek `shot_popis.png` prohlédnout, potom `main`.
+
+Co Průzkumník čte z PNG (změřeno 26. 12. ve Windows na 40 vzorcích, platí): blok eXIf vůbec; název jen z XMP `dc:title` a
+`dc:description`; datum pořízení nejdřív z textu tEXt „Creation Time“, a to jen ve tvaru `RRRR:MM:DD HH:MM:SS`, pak
+`exif:DateTimeOriginal`, pak `xmp:CreateDate`. Když datum změní on, zapíše všechna tři místa. Starší měření s opačným výsledkem mělo
+vadný vstup (XMP bez deklarace jmenného prostoru).
 
 Co je v 1.11.0:
 
@@ -260,6 +282,8 @@ Viz `docs/FUNKCE.md` §8: věrný náhled přes Office/LibreOffice,
 
 ## Deník sešn
 
+- **2026-12-26 k ránu (sešna 6):** 1.11.1 pro Ondřejovu zkoušku. Vlákno s tutoriály přehrává celé úkoly skutečnou myší a našlo tak ve
+  vydané verzi osm chyb, které 995 zkoušek funkcí nevidělo. Rozbor deníku a z něj plynoucí pravidla jsou v `.std/lessons.md`.
 - **2026-12-26 v noci (sešna 6):** 1.11.0. Co dělá cizí program, neodhadovat: teprve zkouška ve Windows ukázala, že Průzkumník v PNG EXIF
   nečte. Ztrátu cizích údajů u TIFF našla až zkouška „zapiš jako jiný program, uprav, přečti“, vlastní údaje vždycky prošly.
 
