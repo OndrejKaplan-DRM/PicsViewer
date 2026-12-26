@@ -62,6 +62,7 @@ def report(src, pages, fixes, profile, seconds=None):
     done = [w for w in disp if w.key in fixes]
     edited = [w for w in ws if w.key in fixes and fixes[w.key]['text'] != w.text]
     left = [w for w in disp if w.key not in fixes]
+    alone = [w for w in ws if w.was]
     out = [f'Zpráva o čtení textu – {os.path.basename(src)}', '',
            f'Vytvořeno:  {time.strftime("%d. %m. %Y %H:%M")}',
            f'Čtení:      OCR-boy, {"pečlivé" if profile == "plny" else "rychlé"}' + (f', {seconds:.0f} s' if seconds else ''),
@@ -76,6 +77,9 @@ def report(src, pages, fixes, profile, seconds=None):
     if edited:
         out += ['', 'Opravy:'] + [f'  str. {w.page}, ř. {w.line + 1}: „{w.text}“ → '
                                   + (f'„{fixes[w.key]["text"]}“' if fixes[w.key]['text'] else 'vynecháno') for w in edited]
+    if alone:
+        out += ['', 'OCR-boy sám opravil podle češtiny a předlohy:']
+        out += [f'  str. {w.page}, ř. {w.line + 1}: „{w.was}“ → „{w.text}“' + ('' if w.key in fixes else ' (neschváleno)') for w in alone]
     if left:
         out += ['', 'Zůstalo sporné:']
         for w in left:

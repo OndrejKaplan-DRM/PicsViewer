@@ -32,6 +32,7 @@ class Word:
     bold: bool = False
     size: float = 0.0
     hints: list = field(default_factory=list)     # co na papíře nejspíš stálo podle češtiny a dokumentu (OCR-boy od 0.12)
+    was: str = ''                # co přečetly motory, když slovo OCR-boy podle češtiny a předlohy sám opravil (od 0.16); `text` je opravený
 
     @property
     def disputed(self):
@@ -39,6 +40,9 @@ class Word:
 
     def reasons(self, limit=4):
         """Proč je slovo sporné, lidskou řečí. OCR-boy od 0.13 posílá i slova, u kterých je důvodem jen nízká jistota."""
+        if self.was:
+            return ([f'OCR-boy tu přečetl „{self.was}“ a podle češtiny a předlohy to sám opravil']
+                    + [explain(x) for x in self.why if not x.startswith('motory četly')])[:limit]
         out = [explain(x) for x in self.why[:limit]]
         if not out and self.state == 'nejiste':
             out = ['OCR-boy si tímhle čtením není jistý' + (f' (jistota {self.conf * 100:.0f} %)' if 0 < self.conf < .995 else '')]
@@ -73,7 +77,8 @@ class Page:
             for wi, w in enumerate(ln.get('slova') or []):
                 word = Word(f'{self.no}:{li}:{wi}', self.no, li, w.get('text', ''), tuple((w.get('box') or [0] * 4)[:4]),
                             w.get('stav', 'ok'), float(w.get('jistota', 1.0) or 0), list(w.get('proc') or []),
-                            bool(w.get('tucne')), float(ln.get('velikost') or 0), list(w.get('navrhy') or []))
+                            bool(w.get('tucne')), float(ln.get('velikost') or 0), list(w.get('navrhy') or []),
+                            w.get('precteno') or '')
                 row.append(word)
                 self.by_key[word.key] = word
             self.lines.append(row)
@@ -153,7 +158,10 @@ class Page:
         return out
 
     def motors(self, word):
-        """Co ve slově viděl první a co druhý motor; bez podrobností (starší model) dvakrát výsledek."""
+        """Co ve slově viděl první a co druhý motor; bez podrobností (starší model) dvakrát výsledek. U slova, které OCR-boy sám opravil,
+        jsou v podrobnostech už opravená písmena, takže platí to, co z nich složil před opravou."""
+        if word.was:
+            return word.was, word.was
         a = b = ''
         chars = self._chars.get(word.key)
         if not chars:
@@ -168,15 +176,15 @@ class Page:
         return a, b
 
     def variants(self, word, limit=4):
-        """Jiná možná čtení slova: návrhy OCR-boye podle češtiny, co viděl první a druhý motor, bez linky na kraji, písmena místo číslic.
-        Prázdný text = návrh slovo vynechat (linka tabulky přečtená jako „|“)."""
+        """Jiná možná čtení slova: co přečetly motory před opravou, návrhy OCR-boye podle češtiny, co viděl první a druhý motor, bez linky
+        na kraji, písmena místo číslic. Prázdný text = návrh slovo vynechat (linka tabulky přečtená jako „|“)."""
         a, b = self.motors(word)
         t = word.text
         digits = sum(c.isdigit() for c in t)
         bare = t.strip(KRAJE)
         if not bare:
             return ['', *(h for h in word.hints if h != t)][:limit]      # jen linka nebo smítko: návrh slovo vynechat
-        cands = [*word.hints[:2], a, b, bare]                    # místo zbyde i na to, co motory opravdu viděly
+        cands = [word.was, *word.hints[:2], a, b, bare]          # místo zbyde i na to, co motory opravdu viděly
         if digits and any(c in ZAMENY for c in t):
             cands.append(''.join(ZAMENY.get(c, c) for c in t))
             cands.append(''.join(ZAMENY.get(c, c) for c in bare))

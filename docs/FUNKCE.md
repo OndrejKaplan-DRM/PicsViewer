@@ -192,6 +192,7 @@ qimgv – skok do další složky; macOS Quick Look – mezerník.
   fotek (CGHD, CC BY 4.0) posouzených jen okem.
 - Měření přepisu popisků (skutečný OCR-boy v Linuxu, 6 výkresů paklu, 78 popisků): verze 0.13 73 správně (2026-12-26), verze 0.8 71
   (2026-12-25); u obou se samo zapsalo 65 a z nich žádný špatně. 0.13 čte výkres 11 až 18 s, asi o pětinu déle.
+  Verze 0.16 (2026-12-26): stejných 73, 65 a 0; výkres 14 až 22 s, část měření ale běžela zároveň s jinou prací.
 - ☐ Otevření DXF, čisté kružnice z ruční kresby.
 
 ## 6. Ukládání, převody, tisk

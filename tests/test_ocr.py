@@ -132,8 +132,9 @@ def test_review_like_find_replace(qapp, read):
 
 
 def _page(*words):
-    """Strana z modelu OCR-boye 0.13: (text, stav, jistota, důvody, návrhy)."""
-    ws = [{'text': t, 'box': [40 * i, 10, 40 * i + 30, 20], 'stav': st, 'jistota': c, **({'proc': why} if why else {}), **({'navrhy': h} if h else {})}
+    """Strana z modelu OCR-boye: (text, stav, jistota, důvody, návrhy – nebo text přečtený před opravou)."""
+    ws = [{'text': t, 'box': [40 * i, 10, 40 * i + 30, 20], 'stav': st, 'jistota': c, **({'proc': why} if why else {}), 
+           **({'precteno' if isinstance(h, str) else 'navrhy': h} if h else {})}
           for i, (t, st, c, why, h) in enumerate(words)]
     return ocrmodel.Page({'strana': 1, 'rozmer': [600, 800], 'radky': [{'box': [0, 0, 600, 30], 'velikost': 10, 'slova': ws}]})
 
@@ -150,6 +151,19 @@ def test_navrhy_a_duvody_z_ocrboye(tmp_path):
     assert w[5].reasons() == ['OCR-boy si tímhle čtením není jistý']            # číslo, které nic neříká, se neukáže
     text = ocrexport.report('sken.png', [p], {}, 'plny')
     assert f'„plnení“ (nejisté), nejspíš „plnění“ – {czech}' in text and '„Pivo“ (nejisté) – OCR-boy si' in text
+
+
+def test_slovo_ktere_ocrboy_sam_opravil(tmp_path):
+    """OCR-boy od 0.16 zkomolené slovo rovnou přepíše a pošle, co přečetl. Původní čtení se musí nabídnout a nesmí se ztratit ani ve zprávě."""
+    why = 'motory četly „majelek“, v češtině i na papíře sedí líp „majetek“'
+    p = _page(('majetek', 'nejiste', .93, ['„t“: četl jen jeden motor', why], 'majelek'), ('pracoviště', 'nejiste', .95, [], 'praco viště'))
+    a, b = p.words()
+    assert a.disputed and p.variants(a) == ['majelek'] and p.variants(b) == ['praco viště']
+    assert a.reasons() == ['OCR-boy tu přečetl „majelek“ a podle češtiny a předlohy to sám opravil', '„t“: četl jen jeden motor']
+    p._chars[a.key] = [{'c': c} for c in 'majetek']                # v podrobnostech už je oprava; motory ale četly něco jiného
+    assert p.motors(a) == ('majelek', 'majelek')
+    text = ocrexport.report('sken.png', [p], {a.key: {'text': 'majetek', 'puvodni': 'majetek'}}, 'plny')
+    assert '„majelek“ → „majetek“\n' in text and '„praco viště“ → „pracoviště“ (neschváleno)' in text
 
 
 def test_navrh_jde_schvalit_kliknutim(qapp, read):

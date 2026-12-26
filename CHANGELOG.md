@@ -9,6 +9,8 @@
 - Datum změněné v PicsVieweru ukáže Průzkumník Windows i u PNG, kterému předtím datum zapsal on nebo skener.
 - **Přečíst text: u sporného slova je na výběr, co na papíře nejspíš stálo** („plnení“ → „plnění“). Návrhy posílá OCR-boy od verze 0.12,
   stačí na návrh kliknout a potvrdit. Důvod je teď u každého nejistého slova a stejně i ve zprávě a v komentářích ve Wordu.
+- Slovo, které OCR-boy (od verze 0.16) sám opravil podle češtiny, zůstává ke schválení, původní čtení je na jedno kliknutí a zpráva
+  o čtení má seznam takových oprav. Popisek výkresu, který si OCR-boy takhle přepsal, se do výkresu bez schválení nezapíše.
 - **Zavřená okna uvolní paměť.** Staré fotky, Uložit jako, Informace a další okna zůstávala v paměti i s obrázkem až do konce programu:
   u skenu A4 v 600 dpi asi 250 MB za každé otevření Starých fotek a 130 MB za každé Uložit jako.
 

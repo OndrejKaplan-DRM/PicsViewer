@@ -198,15 +198,19 @@ def gather(d, places, pages, sizes):
             y = (w.box[1] + w.box[3]) / 2 * k
             p = min(mine, key=lambda p: abs((p.y0 + p.y1) / 2 - y), default=None)
             if p is not None and p.y0 - GAP / 2 <= y <= p.y1 + GAP / 2 and w.box[0] * k < p.x1 + GAP:
-                found.setdefault((p.cut, p.page, p.source), []).append((w.box[0], w.text, *page.motors(w)))
+                found.setdefault((p.cut, p.page, p.source), []).append((w.box[0], w.text, *page.motors(w), bool(w.was)))
     out = {}
     for cut in dict.fromkeys(p.cut for p in places):
-        reads = []
+        reads, fixed = [], []
         for (c, _page, source), words in sorted(found.items(), key=lambda q: q[0][1]):
             if c == cut:
                 words = [w[1:] for w in sorted(words)]
-                reads.append((source, *(' '.join(t for t in col if t) for col in zip(*words))))
-        out[cut] = settle(cut, d.cuts[cut][1], reads)
+                reads.append((source, *(' '.join(t for t in col if t) for col in list(zip(*words))[:3])))
+                fixed += [reads[-1][1]] if any(w[3] for w in words) else []
+        r = out[cut] = settle(cut, d.cuts[cut][1], reads)
+        if r.sure and 2 * sum(plain(t) != plain(r.text) for t in fixed) >= len(reads):      # motory se shodly, OCR-boy to podle češtiny přepsal
+            r.sure, r.why = False, 'OCR-boy tu podle češtiny čeká jiné slovo'
+            r.others = list(dict.fromkeys([t for t in fixed if plain(t) != plain(r.text)] + r.others))[:6]
     return out
 
 

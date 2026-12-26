@@ -1,9 +1,11 @@
 """Přepis popisků výkresu, jádro: listy pro OCR-boy (`vekcteni`) a výběr jednoho textu z šesti čtení (`vekshoda`)."""
+from types import SimpleNamespace
+
 import numpy as np
 import pytest
 from kresby import plan
 
-from picsviewer.core import vekcteni, vekshoda, vektor, vektorizace
+from picsviewer.core import ocrmodel, vekcteni, vekshoda, vektor, vektorizace
 from picsviewer.core.vekgeo import bbox
 
 
@@ -114,6 +116,18 @@ def test_neshoda_motoru_a_nic_neprecteno():
     assert not r.sure and {r.text, *r.others} >= {'146', '148'} and r.why
     r = vekshoda.settle(1, kousky(3), [])
     assert (r.text, r.sure) == ('', False) and 'nepřečetl' in r.why
+
+
+@pytest.mark.parametrize('opraveno, jiste', [(0, True), (1, True), (2, False), (3, False)])
+def test_popisek_ktery_ocrboy_sam_prepsal_se_nezapise_bez_schvaleni(opraveno, jiste):
+    """OCR-boy od 0.16 zkomolené slovo přepíše. Na výkresu může být zkratka: motory čtou shodně „kuchyn“, čeština chce „kuchyň“."""
+    radky = [{'slova': [{'text': 'kuchyň' if i < opraveno else 'kuchyn', 'box': [0, 40 * i, 60, 40 * i + 20], 'stav': 'nejiste',
+                         **({'precteno': 'kuchyn'} if i < opraveno else {})}]} for i in range(3)]
+    page = ocrmodel.Page({'strana': 1, 'rozmer': [600, 800], 'radky': radky})
+    places = [SimpleNamespace(cut=7, page=0, source=src, x1=60, y0=40 * i, y1=40 * i + 20) for i, src in enumerate(('predloha', 'ostre', 'obrys'))]
+    r = vekshoda.gather(SimpleNamespace(cuts={7: (None, kousky(6))}), places, [page], [(600, 800)])[7]
+    assert r.text == 'kuchyn' and r.sure == jiste
+    assert jiste or r.others[0] == 'kuchyň' and 'češtiny' in r.why
 
 
 def test_sporna_slova_a_nabidka():
