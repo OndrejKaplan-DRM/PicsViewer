@@ -2,6 +2,9 @@
 
 Max 40 řádků. Formát: `- [rozsah] pravidlo. (důkaz, datum)`. Lekce bez důkazu sem nepatří.
 
+Rozbor 2026-12-26: dalších 15 chyb a 8 z tutoriálů. Čistý zkušební vstup (jen 8 bitů, bez háčků, bez zrna, malý soubor, bez údajů
+cizího programu) 7, jiné chování Windows 3, zbytek po jedné. Z tutoriálů všech 8 leželo mezi částmi programu, ne v nich.
+
 Rozbor deníku 2026-12-25: 30 chyb. Do vydání se dostalo 17, ačkoliv všechny tehdejší zkoušky prošly. Příčiny (některá chyba patří do
 dvou skupin): ztráta práce nebo dat 11, jen Windows nebo hotové exe 9, souběh s vlastní prací na pozadí nebo s druhým oknem 6,
 knihovna vrací něco jiného, než se čekalo 4, příkaz nebo okno nikdo nikdy neotevřel 2.
@@ -29,3 +32,9 @@ knihovna vrací něco jiného, než se čekalo 4, příkaz nebo okno nikdo nikdy
 - [rozpoznávání] Nejdřív pravda a měřidlo na skutečných datech, pak ladění. (digitalizace starých fotek prošla na vymyšleném skenu
   a na skutečném albu nenašla ani jednu fotku ze 112; dvě verze to tak vyšlo)
 - [deník] U neúspěšných pokusů psát i minuty (`--min`): zatím nejde spočítat, co slepé uličky stály. (0 min u všech 3; 2026-12-25)
+- [zkoušky] Přehrát celý úkol od začátku do konce jako člověk a uprostřed něco změnit zvenčí. (tutoriály: 8 chyb ve vydané 1.11.0,
+  995 zkoušek funkcí prošlo; do složky přibyl soubor a F6 přesunulo jednu fotku ze tří; 2026-12-26)
+- [zkoušky] Vstupy míchat jako formát × vlastnost: 16 bitů, háčky, zrno, velký sbalený soubor, údaje od jiného programu. (7 z 15 chyb)
+- [nastavení] Průchod všemi příkazy pouštět i s vypnutými volbami; náhradní objekt musí umět všechno, co skutečný. (s vypnutou historií
+  změn padaly hvězdičky od 1.8.2 do 1.11.0, `NullRecorder` neměl novou metodu)
+- [měření cizího programu] Vstup nejdřív ověřit jiným programem. (vadné XMP obrátilo závěr o datu PNG v Průzkumníku; 2026-12-26)
