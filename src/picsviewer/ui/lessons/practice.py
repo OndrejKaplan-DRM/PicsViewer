@@ -45,10 +45,18 @@ def tilted(im, angle=5.5):
 
 
 def old(im, w=560):
-    """Vybledlá papírová fotka s bílým okrajem."""
+    """Zahnědlá černobílá fotka s bílým okrajem papíru."""
     small = ImageOps.autocontrast(im.resize((w, round(im.height * w / im.width)), Image.Resampling.LANCZOS).convert('L'))
-    faded = ImageOps.colorize(small.point(lambda v: 62 + v * .62), '#4a3420', '#f3e4c4', '#a98f68')
-    return ImageOps.expand(faded, 16, '#efe7d6')
+    brown = ImageOps.colorize(small.point(lambda v: 62 + v * .62), '#4a3420', '#f3e4c4', '#a98f68')
+    return ImageOps.expand(brown, 16, '#efe7d6')
+
+
+def faded(im, w=560):
+    """Barevná fotka ze sedmdesátých let: vybledlá, bez černé a zažloutlá."""
+    small = im.resize((w, round(im.height * w / im.width)), Image.Resampling.LANCZOS)
+    small = ImageEnhance.Color(ImageOps.autocontrast(small, .5)).enhance(.75)
+    bands = (band.point(lambda v, low=low, k=k: low + v * k) for band, low, k in zip(small.split(), (98, 78, 62), (.56, .53, .42)))
+    return ImageOps.expand(Image.merge('RGB', tuple(bands)), 16, '#efe7d6')
 
 
 def album(shots):
@@ -104,7 +112,7 @@ def make(root):
     for i, (name, stock) in enumerate((('Plan_bytu.png', 'plan'), ('Schema_zapojeni.png', 'schema'), ('Faktura.jpg', 'faktura'))):
         photo(stock).save(os.path.join(home, name), quality=90)
         stamp(os.path.join(home, name), 2900 + i)
-    prints = [old(photo('louka')), old(photo('smrky'), 600), old(photo('zima'), 520)]
+    prints = [faded(photo('louka')), old(photo('smrky'), 600), faded(photo('zima'), 520)]
     album(prints).save(os.path.join(past, 'Strana_alba.jpg'), quality=90)
     stamp(os.path.join(past, 'Strana_alba.jpg'), 3000)
 

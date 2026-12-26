@@ -41,6 +41,7 @@ class Player(QObject):
         self.lesson = self.again = None  # again = kapitola, od které se má díl po skoku zpět přehrát znovu
         bar.pressed.connect(self.command)
         stage.mousePressEvent = lambda _ev: self.command('pause')
+        QApplication.instance().applicationStateChanged.connect(self._left)
 
     # ---------- spuštění a konec ----------
     def play(self, lesson, chapter=0):
@@ -318,6 +319,11 @@ class Player(QObject):
                 self.waiting = (self.waiting[0], self.waiting[1] + gone)
             self.timer.start(max(0, round(self.left * 1000)))
         self._show_clock()
+
+    def _left(self, state):
+        """Divák odešel do jiného programu: díl počká (klávesy by mezitím nedošly tam, kam mají). Pokračuje kliknutím."""
+        if state != Qt.ApplicationState.ApplicationActive and not self.strict:
+            self.pause(True)
 
     def eventFilter(self, obj, ev):
         """Klávesy během dílu patří přehrávači; k programu projdou jen ty, které posílá scénář."""

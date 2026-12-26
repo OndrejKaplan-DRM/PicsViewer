@@ -11,9 +11,10 @@ import re
 import weakref
 
 from PySide6.QtCore import QEvent, QEventLoop, QObject, QRect, QSize, Qt, Signal
-from PySide6.QtGui import QColor, QPainter, QPen
+from PySide6.QtGui import QAction, QColor, QPainter, QPen, QShortcut
 from PySide6.QtWidgets import (QColorDialog, QDialog, QFileDialog, QFrame, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QListWidget,
                                QListWidgetItem, QMenu, QMessageBox, QPushButton, QStyle, QVBoxLayout, QWidget)
+from shiboken6 import isValid
 
 TITLE = 26
 
@@ -41,8 +42,10 @@ class Box(QFrame):
         self.show()
         lay.activate()
         widget.installEventFilter(self)
+        self.hushed = []
         if isinstance(widget, QDialog):
             widget.finished.connect(self._close)
+            self._hush()
 
     def cross(self):
         """Křížek v titulku (obdélník v souřadnicích hlavního okna)."""
@@ -78,10 +81,28 @@ class Box(QFrame):
             self.done = True
             self.closed.emit()
 
+    def _hush(self):
+        """Klávesové zkratky pod vloženým oknem zmlknou. Skutečné okno by je mělo pro sebe, vložené je ale částí hlavního
+        okna, a stejnou klávesu na dvou místech Qt nedá nikomu („Ambiguous shortcut“)."""
+        mine = self.widget
+        for kind, context, put in ((QAction, QAction.shortcutContext, QAction.setShortcutContext), (QShortcut, QShortcut.context, QShortcut.setContext)):
+            for it in self.stage.win.findChildren(kind):
+                if context(it) == Qt.ShortcutContext.WidgetShortcut or kind is QAction and not it.shortcuts():
+                    continue
+                up = it
+                while up is not None and up is not mine:
+                    up = QObject.parent(up)
+                if up is None:
+                    self.hushed.append((put, it, context(it)))
+                    put(it, Qt.ShortcutContext.WidgetShortcut)
+
     def release(self):
         """Vrátí okno programu jeho původnímu rodiči a rámeček zahodí."""
-        from shiboken6 import isValid
         self._close()
+        for put, it, context in self.hushed:
+            if isValid(it):
+                put(it, context)
+        self.hushed = []
         w, (parent, flags, moved) = self.widget, self.old
         if isValid(w):
             w.removeEventFilter(self)

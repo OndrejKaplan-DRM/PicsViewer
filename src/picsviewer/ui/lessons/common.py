@@ -4,6 +4,8 @@ import os
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QPixmap
 
+from ..tutorial.acts import LessonError
+
 CTRL, SHIFT = Qt.KeyboardModifier.ControlModifier, Qt.KeyboardModifier.ShiftModifier
 
 
@@ -38,6 +40,8 @@ def names(s):
 def thumb(path, width=320):
     """Zmenšená fotka do kulisy (mail, složka, chat)."""
     px = QPixmap(path)
+    if px.isNull():
+        raise LessonError(f'obrázek do kulisy nejde načíst: {os.path.basename(path)}')
     return px.scaledToWidth(width, Qt.TransformationMode.SmoothTransformation)
 
 
