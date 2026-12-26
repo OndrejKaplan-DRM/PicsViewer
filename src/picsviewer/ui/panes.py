@@ -36,6 +36,13 @@ class PaneLayout:
             self.s.set_raw('Layout', 'state_browser', bytes(self._browser_state.toBase64()).decode('ascii'))
         self.s.set_raw('Layout', 'viewer_panes', ';'.join(self._viewer_panes['on']))
 
+    @staticmethod
+    def toggle_pane(dock):
+        """Ukáže, nebo schová panel. Panel v záložce za jiným vidět není, proto ho příkaz vytáhne dopředu."""
+        dock.setVisible(dock.isHidden() or dock.visibleRegion().isEmpty())
+        if not dock.isHidden():
+            dock.raise_()
+
     def reset_panes(self):
         """Výchozí rozložení: u seznamu všechny panely, u obrázku žádný."""
         self._browser_state = None

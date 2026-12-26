@@ -8,6 +8,7 @@ vše zpátky. Společné jádro tutoriálů (viz pict.py).
 import fnmatch
 import os
 import re
+import weakref
 
 from PySide6.QtCore import QEvent, QEventLoop, QObject, QRect, QSize, Qt, Signal
 from PySide6.QtGui import QColor, QPainter, QPen
@@ -25,7 +26,7 @@ class Box(QFrame):
         super().__init__(stage.win)
         self.stage, self.widget, self.part, self.at, self.done = stage, widget, part, at, False
         self.title = title or widget.windowTitle()
-        self.old = widget.parentWidget(), widget.windowFlags(), widget.testAttribute(Qt.WidgetAttribute.WA_Moved)
+        self.old = QObject.parent(widget), widget.windowFlags(), widget.testAttribute(Qt.WidgetAttribute.WA_Moved)
         self.setObjectName('tutorialbox')
         self.setAutoFillBackground(True)
         widget.ensurePolished()
@@ -209,8 +210,17 @@ class Takeover(QObject):
         swap(QDialog, 'exec', lambda dlg: self._modal(dlg))
         swap(QDialog, 'open', lambda dlg, *_a: self._show(dlg))
         swap(QDialog, 'show', lambda dlg: self._show(dlg))
-        swap(QMenu, 'exec', lambda menu, pos=None, *_a: self._menu(menu, pos, True))
-        swap(QMenu, 'popup', lambda menu, pos, *_a: self._menu(menu, pos, False))
+        swap(QDialog, 'parent', lambda dlg: self._parent(dlg))
+        swap(QDialog, 'parentWidget', lambda dlg: self._parent(dlg))
+        swap(QMenu, 'popup', lambda menu, *_a: self._menu(menu, False))
+        made = QMenu.__init__
+
+        def menu_made(menu, *args, **kw):
+            made(menu, *args, **kw)
+            self._guard(menu)
+        swap(QMenu, '__init__', menu_made)
+        for menu in self.stage.win.findChildren(QMenu):
+            self._guard(menu)
         B, icon = QMessageBox.StandardButton, QMessageBox.Icon
         for name, ic, usual in (('question', icon.Question, B.Yes | B.No), ('warning', icon.Warning, B.Ok),
                                 ('information', icon.Information, B.Ok), ('critical', icon.Critical, B.Ok)):
@@ -236,7 +246,23 @@ class Takeover(QObject):
                 setattr(cls, name, old)
         self.saved = []
 
+    def _guard(self, menu):
+        """`QMenu.exec` se na třídě nahradit nedá (PySide ho každé nabídce podstrkuje znovu), jen u nabídky samotné."""
+        ref = weakref.ref(menu)
+
+        def run(*args):
+            menu = ref()
+            if self.saved:
+                return self._menu(menu, True)
+            del menu.__dict__['exec']                   # nabídka přežila konec dílu
+            return menu.exec(*args)
+        menu.exec = run
+
     # ---------- dialogy ----------
+    def _parent(self, dlg):
+        """Program zná jako rodiče dialogu svoje okno, ne rámeček jeviště."""
+        return next((b.old[0] for b in self.stage.boxes if b.widget is dlg), QObject.parent(dlg))
+
     def _modal(self, dlg):
         if self.quiet:
             return self._answer(dlg)
@@ -258,7 +284,7 @@ class Takeover(QObject):
         return result
 
     def _show(self, dlg):
-        if self.quiet or not isinstance(dlg, QDialog) or dlg.parentWidget() in self.stage.boxes:
+        if self.quiet or not isinstance(dlg, QDialog) or QObject.parent(dlg) in self.stage.boxes:
             return
         box = self.stage.put(dlg)
         box.closed.connect(lambda: self.stage.take(box))
@@ -349,13 +375,14 @@ class Takeover(QObject):
         return pick
 
     # ---------- nabídky ----------
-    def _menu(self, menu, pos, wait):
+    def _menu(self, menu, wait):
+        """Nabídka se otevře u ukazatele jeviště; program jí dává polohu skutečné myši, a ta patří divákovi."""
         if self.quiet:
             return None
         st = self.stage
+        st.menus += 1
         loop = QEventLoop() if wait else None
-        at = st.win.mapFromGlobal(pos) if pos is not None else st.pos_.toPoint()
-        st.popup = Popup(menu, at, loop)
+        st.popup = Popup(menu, st.pos_.toPoint(), loop)
         if not wait:
             return None
         mine = st.popup

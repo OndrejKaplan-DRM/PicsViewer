@@ -128,7 +128,7 @@ class Mail(Prop):
             p.setPen(QPen(EDGE, 1.4, Qt.PenStyle.DashLine))
             p.setBrush(Qt.BrushStyle.NoBrush)
             p.drawRoundedRect(QRectF(18, y, w - 36, 44), 6, 6)
-            self.text(p, QRectF(30, y, w - 60, 44), 'Příloha' + (f' ({self.limit})' if self.limit else ''), 13, SOFT)
+            self.text(p, QRectF(30, y, w - 60, 44), 'sem přijde příloha' + (f' ({self.limit})' if self.limit else ''), 13, SOFT)
         y += 58 + 50 * ((max(1, len(self.files)) - 1) // columns)
         self.text(p, QRectF(18, y, w - 36, h - y - 60), self.body, 15, INK, False, Qt.AlignmentFlag.AlignTop | WRAP)
         r = QRectF(self.button()[1])

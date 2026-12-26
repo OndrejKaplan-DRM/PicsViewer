@@ -7,8 +7,9 @@ se nic nedotkne.
 import os
 import shutil
 
-from PIL import Image, ImageEnhance, ImageFilter, ImageOps
+from PIL import Image, ImageEnhance, ImageFilter, ImageOps, TiffImagePlugin
 
+from ...core import trash
 from .papers import bill, plan, scheme
 
 TRIP, PAPERS, ALBUM, YEAR = 'Dovolená 2026', 'Domácnost', 'Staré album', 'Rok 2025'
@@ -65,7 +66,8 @@ def facts(hours, place=None):
     when = time.strftime('%Y:%m:%d %H:%M:%S', time.gmtime(FIRST_DAY + hours * 3600 + 7200))
     ex[0x010F], ex[0x0110], ex[0x0132] = 'Boy', 'Kompakt 26', when
     shot = ex.get_ifd(0x8769)
-    shot[0x9003], shot[0x829A], shot[0x829D], shot[0x8827], shot[0x920A] = when, (1, 250), (56, 10), 200, (35, 1)
+    ratio = TiffImagePlugin.IFDRational
+    shot[0x9003], shot[0x829A], shot[0x829D], shot[0x8827], shot[0x920A] = when, ratio(1, 250), ratio(56, 10), 200, ratio(35, 1)
     if place:
         gps = ex.get_ifd(0x8825)
         for ref, tag, value, names in ((1, 2, place[0], 'NS'), (3, 4, place[1], 'EW')):
@@ -108,6 +110,35 @@ def make(root):
 def stamp(path, hours):
     when = FIRST_DAY + hours * 3600
     os.utime(path, (when, when))
+
+
+class Bin:
+    """Cvičný Koš: po dobu tutoriálu nahradí v programu skutečný, aby v něm cvičné soubory nezůstávaly."""
+    NAMES = ('available', 'send', 'restore')
+
+    def __init__(self, folder):
+        self.folder, self.held, self.real = folder, [], [getattr(trash, n) for n in self.NAMES]
+        os.makedirs(folder, exist_ok=True)
+        for name, fn in zip(self.NAMES, (lambda _path: True, self.send, self.restore)):
+            setattr(trash, name, fn)
+
+    def close(self):
+        for name, fn in zip(self.NAMES, self.real):
+            setattr(trash, name, fn)
+
+    def send(self, path):
+        kept = os.path.join(self.folder, f'{len(self.held)}_{os.path.basename(path)}')
+        shutil.move(path, kept)
+        self.held.append((os.path.abspath(path), kept))
+
+    def restore(self, path, since=0.0):
+        full = os.path.abspath(path)
+        for i in range(len(self.held) - 1, -1, -1):
+            if self.held[i][0] == full and self.held[i][1]:
+                shutil.move(self.held[i][1], full)
+                self.held[i] = (full, '')
+                return full
+        raise OSError(f'{os.path.basename(path)}: ve cvičném Koši není')
 
 
 class Practice:

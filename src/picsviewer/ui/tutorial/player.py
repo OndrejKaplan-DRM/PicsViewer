@@ -13,6 +13,7 @@ from PySide6.QtCore import QEvent, QObject, Qt, QTimer, Signal
 from PySide6.QtWidgets import QApplication, QWidget
 
 from .acts import IDLE, READ, Anim, LessonError, Until, reading
+from .pict import ICONS
 
 FRAME = 15                              # ms mezi snímky pohybu
 SLACK = .25                             # kolik zpoždění se smí dohnat (s)
@@ -33,7 +34,7 @@ class Player(QObject):
         self.timer.setTimerType(Qt.TimerType.PreciseTimer)
         self.stack, self.running, self.paused, self.ending = [], False, False, None
         self.error, self.clock, self.read_at, self.due = None, 0.0, 0.0, 0.0
-        self.texts = []
+        self.texts, self.told = [], 0   # titulky a kolika z nich už skončil čas (viz `before`)
         self.rush = -1                  # kapitola, na kterou se právě přeskakuje
         self.chapters = []              # [(název, začátek v ideálním čase)]
         self.anim = self.waiting = None
@@ -47,7 +48,7 @@ class Player(QObject):
         self.lesson, self.running, self.paused, self.ending, self.error = lesson, True, False, None, None
         self.clock = self.read_at = 0.0
         self.due = time.monotonic()
-        self.chapters, self.texts, self.anim, self.waiting = [], [], None, None
+        self.chapters, self.texts, self.told, self.anim, self.waiting = [], [], 0, None, None
         self.rush = chapter if chapter > 0 else -1
         self.stage.curtain = 'Přesouvám se na kapitolu…' if self.rush >= 0 else ''
         self.stage.error = None
@@ -89,6 +90,7 @@ class Player(QObject):
         st.takeover.quiet = False
         QApplication.instance().removeEventFilter(self)
         st.clear()
+        st.host.tidy()
         self.finished.emit(bool(self.ending) and self.error is None)
 
     # ---------- krok ----------
@@ -135,6 +137,7 @@ class Player(QObject):
         elif item == READ:
             if self.texts and self.speed >= FAST and self.rush < 0 and self.stage.host.busy():
                 self.stack.append(self._settle())       # při zrychlené zkoušce by snímek zachytil rozdělané načítání
+                self.timer.start(0)
             else:
                 self._read_out()
         elif item == IDLE:
@@ -156,9 +159,15 @@ class Player(QObject):
     def _read_out(self):
         if self.texts:
             self.wait(max(0.0, self.read_at - self.clock))
-            self.before.emit()
+            self._about_to_change()
         else:
             self.timer.start(0)
+
+    def _about_to_change(self):
+        """Ohlásí konec titulku, a to jen jednou, i když ho scénář dočetl dřív (`rest`)."""
+        if self.told < len(self.texts):
+            self.told = len(self.texts)
+            self.before.emit()
 
     def _last(self):
         """Poslední titulek dočíst a chvíli nechat výsledek na očích."""
@@ -166,7 +175,7 @@ class Player(QObject):
             self.wait(self.read_at - self.clock)
             self.stack = [iter_none()]
             return
-        self.before.emit()
+        self._about_to_change()
         self._end(True)
 
     # ---------- čas ----------
@@ -231,6 +240,9 @@ class Player(QObject):
 
     # ---------- co hlásí scénář ----------
     def caption(self, text, icons):
+        unknown = [i for i in icons if i.split('|')[0] not in ICONS and len(i) > 1]
+        if self.strict and unknown:
+            raise LessonError(f'titulek má neznámé piktogramy: {unknown}')
         self.texts.append(text)
         self.read_at = self.clock + reading(text)
         self.bar.say(text, icons, self.speed >= FAST or self.rush >= 0)

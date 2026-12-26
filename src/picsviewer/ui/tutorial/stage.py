@@ -41,6 +41,7 @@ class Stage(Acts, Gestures, QWidget):
         self.boxes = []                 # vložená okna, poslední je navrchu
         self.popup = None               # místní nabídka, kterou program čeká vybrat
         self.calls = self.blocked = self.closing = 0
+        self.menus = 0                  # kolik místních nabídek už program otevřel
         self.error = None
         self.passing = 0                # > 0: klávesy posílá scénář, ne divák
         self.pos_ = QPointF(win.width() / 2, win.height() / 2)
@@ -62,6 +63,7 @@ class Stage(Acts, Gestures, QWidget):
         self.cap = ('', 0.0)            # stisknutá klávesa a kdy
         self.curtain = ''               # opona při přeskoku kapitoly
         self.card = None                # úvodní karta dílu
+        self.follow = None              # volá se s každou polohou ukazatele (lupa a jiné věci, které jinak čtou skutečnou myš)
         self.update()
 
     # ---------- rozložení ----------
@@ -133,7 +135,9 @@ class Stage(Acts, Gestures, QWidget):
         return self.win.mapFromGlobal(widget.mapToGlobal(point))
 
     def where(self, target):
-        """Obdélník cíle v okně. Cíl: prvek, (prvek, obdélník nebo bod), akce, její id, bod, funkce, nebo co zná `host.find`."""
+        """Obdélník cíle v okně. Cíl: prvek, akce, její id, bod, funkce, co zná `host.find`, nebo dvojice (cíl, část).
+
+        Část je obdélník nebo bod uvnitř prvku, případně dvojice čísel 0 až 1 = místo v poměru k velikosti cíle."""
         if target is None:
             return self.area()
         if isinstance(target, str):
@@ -155,6 +159,10 @@ class Stage(Acts, Gestures, QWidget):
             return r
         if isinstance(target, tuple):
             widget, part = target
+            if isinstance(part, tuple):
+                r = self.where(widget)
+                return self.where(QPointF(r.x() + r.width() * part[0], r.y() + r.height() * part[1]))
+            widget = self.widget(widget)
             self._seen(widget)
             if isinstance(part, (QPoint, QPointF)):
                 p = part.toPoint() if isinstance(part, QPointF) else part
@@ -167,6 +175,13 @@ class Stage(Acts, Gestures, QWidget):
         if callable(target):
             return self.where(target())
         raise LessonError(f'nevím, kde je {target!r}')
+
+    def widget(self, target):
+        """Prvek podle jména, které zná `host.find` (třeba „@filter“); prvek samotný vrátí beze změny."""
+        found = self.host.find(target) if isinstance(target, str) else target
+        if not isinstance(found, QWidget):
+            raise LessonError(f'„{target}“ není prvek okna')
+        return found
 
     def _seen(self, widget):
         """Cíl musí být vidět; co je odrolované, se doroluje."""
@@ -235,6 +250,8 @@ class Stage(Acts, Gestures, QWidget):
         old = self.spot()
         self.pos_ = QPointF(p)
         self.update(old.united(self.spot()))
+        if self.follow is not None:
+            self.follow(self.pos_)
 
     def show_cap(self, label):
         self.cap = (label, time.monotonic())
@@ -242,7 +259,7 @@ class Stage(Acts, Gestures, QWidget):
         self.update()
 
     def _fade(self):
-        if time.monotonic() - self.cap[1] > 1.1:
+        if time.monotonic() - self.cap[1] > 1.1 / self.player.speed:
             self.cap = ('', 0.0)
             self.fade.stop()
         self.update(self._cap_rect().adjusted(-4, -4, 4, 4) if self.cap[0] else self.rect())

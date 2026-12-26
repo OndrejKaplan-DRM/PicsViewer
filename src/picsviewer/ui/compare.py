@@ -115,6 +115,8 @@ class CompareDialog(QDialog):
         self._all(lambda v: v.apply_fit('fit'))
 
     def full(self):
+        for p in self.panes:
+            p.view._user_zoomed = True          # 100 % není „přizpůsobit“: při změně okna zůstane
         self._all(lambda v: v.set_zoom(1.0))
 
     def _all(self, fn):
@@ -132,8 +134,10 @@ class CompareDialog(QDialog):
         self._busy = True
         try:
             for p in self.panes:
-                if p.view is not src:
+                if p.view is not src and src._user_zoomed:
                     p.view.set_view_rel(rel)
+                elif p.view is not src:             # přizpůsobené oknu: každý se vejde do svého místa, i když se změní
+                    p.view.apply_fit('fit')
         finally:
             self._busy = False
 

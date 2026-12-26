@@ -164,7 +164,7 @@ class ProblemDialog(QDialog):
         b.clicked.connect(self._undo_until)
         row.addWidget(b)
         b2 = QPushButton('Panel Historie (Ctrl+H)')
-        b2.clicked.connect(lambda: (self.accept(), self.win.do('panel_history')))
+        b2.clicked.connect(lambda: (self.accept(), self.win.d_hist.show(), self.win.d_hist.raise_()))
         row.addWidget(b2)
         row.addStretch(1)
         v.addLayout(row)

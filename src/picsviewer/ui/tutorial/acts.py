@@ -7,9 +7,9 @@ scénář (tak jsou udělané všechny metody tady), `READ` = dočíst titulek, 
 import math
 from contextlib import contextmanager
 
-from PySide6.QtCore import QEvent, QPoint, QPointF, Qt, QTimer
+from PySide6.QtCore import QEvent, QItemSelection, QItemSelectionModel, QPoint, QPointF, Qt, QTimer
 from PySide6.QtGui import QAction, QContextMenuEvent, QKeyEvent, QKeySequence, QMouseEvent
-from PySide6.QtWidgets import QAbstractButton, QApplication
+from PySide6.QtWidgets import QAbstractButton, QAbstractItemView, QApplication
 
 from .pict import ACCENT, BLUE
 
@@ -33,8 +33,8 @@ class Until:
 
 
 def reading(text):
-    """Jak dlouho má titulek zůstat (s): psaní asi sekundu a pohodlné čtení, dvě krátké věty kolem 6 s."""
-    return max(2.2, 1.2 + len(text) * .052)
+    """Jak dlouho má titulek zůstat (s): kolem 12 znaků za sekundu, protože se vedle čtení sleduje i ukazatel."""
+    return max(2.6, 1.6 + len(text) * .062)
 
 
 def smooth(k):
@@ -156,12 +156,25 @@ class Acts:
     def press_mouse(self, point, button=LEFT, double=False, mods=PLAIN):
         """Skutečné kliknutí do prvku pod bodem okna."""
         w = self.widget_at(point)
+        view = w.parentWidget()
+        if mods == Qt.KeyboardModifier.ShiftModifier and isinstance(view, QAbstractItemView) and w is view.viewport():
+            self._range(view, w.mapFrom(self.win, point))
+            return
         T = QEvent.Type
         self.mouse(w, T.MouseButtonPress, point, button, mods)
         self.mouse(w, T.MouseButtonRelease, point, button, mods)
         if double:
             self.mouse(w, T.MouseButtonDblClick, point, button, mods)
             self.mouse(w, T.MouseButtonRelease, point, button, mods)
+
+    @staticmethod
+    def _range(view, point):
+        """Kliknutí s klávesou Shift do seznamu. Qt se tu ptá skutečné klávesnice, proto výběr udělá jeviště samo."""
+        first, last, F = view.currentIndex(), view.indexAt(point), QItemSelectionModel.SelectionFlag
+        rows = sorted((first.row(), last.row()))
+        ends = [first.siblingAtRow(r).siblingAtColumn(0) for r in rows]
+        view.selectionModel().setCurrentIndex(last, F.NoUpdate)
+        view.selectionModel().select(QItemSelection(*ends), F.ClearAndSelect | F.Rows)
 
     def mouse(self, widget, kind, point, button=LEFT, mods=PLAIN):
         """Událost myši v bodě okna `point` pro daný prvek."""
@@ -244,14 +257,20 @@ class Acts:
         """Pravé tlačítko na cíli a výběr z místní nabídky. `text` smí být i dvojice (podnabídka, položka)."""
         yield self.point(target, spot=spot)
         yield self.tap(right=True)
-        at = self.pos_.toPoint()
-        w = self.widget_at(at)
-        p = w.mapFrom(self.win, at)
-        self.launch(lambda: QApplication.sendEvent(w, QContextMenuEvent(QContextMenuEvent.Reason.Mouse, p, w.mapToGlobal(p))))
+        self.launch(self._right_click, self.pos_.toPoint())
         yield IDLE
         if self.popup is None:
             raise LessonError('místní nabídka se neotevřela')
         yield self.choose(text, wait)
+
+    def _right_click(self, at):
+        """Stisk a uvolnění (seznam tím vybere položku) a žádost o nabídku, když ji prvek neotevřel už sám."""
+        w, before = self.widget_at(at), self.menus
+        for kind in (QEvent.Type.MouseButtonPress, QEvent.Type.MouseButtonRelease):
+            self.mouse(w, kind, at, Qt.MouseButton.RightButton)
+        if self.menus == before:
+            p = w.mapFrom(self.win, at)
+            QApplication.sendEvent(w, QContextMenuEvent(QContextMenuEvent.Reason.Mouse, p, w.mapToGlobal(p)))
 
     def choose(self, text, wait=.4):
         """Vybere položku místní nabídky, kterou program právě otevřel."""
@@ -290,10 +309,12 @@ class Acts:
     def strike(self, keys, widget=None, times=1, label=None, wait=.35, pace=.28):
         """Klávesa poslaná přímo prvku (šipky, Enter, písmena, která okno čte samo)."""
         seq = QKeySequence(keys)[0]
+        key, held = seq.key(), seq.keyboardModifiers()
+        text = chr(key).lower() if held == PLAIN and 0x30 <= key <= 0x5a else ''        # písmeno a číslice nesou i znak
         yield self.cap_(label or keys)
         for _ in range(times):
             w = widget or QApplication.focusWidget() or self.win
-            self.launch(self.send_key, w, seq.key(), seq.keyboardModifiers(), '')
+            self.launch(self.send_key, w, key, held, text)
             yield IDLE
             yield pace
         yield wait
@@ -305,6 +326,7 @@ class Acts:
 
     def type(self, widget, text, clear=True, click=True, pace=None, wait=.35):
         """Klikne do políčka a píše po písmenech skutečnými klávesami."""
+        widget = self.widget(widget)
         if click:
             yield self.point(widget, spot=(min(.5, 60 / max(1, widget.width())), .5))
             yield self.tap()

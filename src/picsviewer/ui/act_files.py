@@ -66,7 +66,7 @@ class FileActions:
                          ('sort_dims', 'dims'), ('sort_taken', 'taken'), ('sort_rating', 'rating')):
             h[aid] = lambda k=key: self.sort_by(k)
         for aid, dock in self.docks.items():
-            h[aid] = lambda d=dock: d.setVisible(not d.isVisible())
+            h[aid] = lambda d=dock: self.toggle_pane(d)
         for aid in ('panel_toolbar', 'panel_fkeys', 'panel_status'):
             h[aid] = lambda: None   # přepíná QAction toggled
         h.update(self._image_handlers())

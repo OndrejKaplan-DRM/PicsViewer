@@ -38,6 +38,7 @@ class Gestures:
 
     def pick(self, combo, text, wait=.35):
         """Vybere v rozbalovacím seznamu položku podle začátku textu."""
+        combo = self.widget(combo)
         i = next((k for k in range(combo.count()) if combo.itemText(k).startswith(text)), None)
         if i is None:
             raise LessonError(f'v seznamu není „{text}“ (je tam {[combo.itemText(k) for k in range(combo.count())]})')

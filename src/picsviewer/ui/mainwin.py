@@ -235,6 +235,8 @@ class MainWindow(FileActions, ImageActions, UndoActions, ToolActions, TagActions
         self.favs.btns['add'].clicked.connect(lambda: self.do('fav_add'))
         for aid, d in self.docks.items():
             d.visibilityChanged.connect(lambda vis, a=aid: self.qa[a].setChecked(vis))
+        for d in (self.d_info, self.d_preview):
+            d.visibilityChanged.connect(self._side_panel_shown)
         self.qa['panel_toolbar'].toggled.connect(self.tb_main.setVisible)
         self.qa['panel_fkeys'].toggled.connect(self.tb_fkeys.setVisible)
         self.qa['panel_status'].toggled.connect(self.statusBar().setVisible)

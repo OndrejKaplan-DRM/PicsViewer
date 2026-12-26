@@ -20,7 +20,7 @@ from ..mainwin import MainWindow
 from ..tutorial.host import Host
 from ..tutorial.theatre import Theatre
 from . import LESSONS
-from .practice import Practice
+from .practice import Bin, Practice
 
 KEEP = ('ui.theme', 'ui.font', 'ui.font_size', 'ui.fkey_bar', 'files.sevenzip', 'files.ocrboy')      # co okno převezme od uživatele
 SIZE, LEAST = (1360, 800), (1000, 600)
@@ -31,7 +31,7 @@ class LessonWindow(MainWindow):
     """Hlavní okno nad cvičnými složkami."""
 
     def __init__(self, paths, settings, practice):
-        self.practice = practice
+        self.practice, self.bin = practice, Bin(os.path.join(os.path.dirname(practice.root), 'kos'))
         self.usual = self._values(settings)
         super().__init__(paths, settings, start=practice.folder)
         self.setAcceptDrops(False)
@@ -99,6 +99,7 @@ class LessonWindow(MainWindow):
     def closeEvent(self, ev):
         self.viewer.discard_edits()
         super().closeEvent(ev)
+        self.bin.close()
 
 
 class PicsHost(Host):
@@ -151,6 +152,15 @@ class PicsHost(Host):
 
     def prepare(self, lesson):
         self.win.restore_demo(lesson)
+
+    def tidy(self):
+        if self.win.isFullScreen():
+            self.win.toggle_fullscreen()
+
+    def busy(self):
+        w = self.win
+        return bool(w.loader.pending() or w.viewer.decoder.pending or w._info_timer.isActive() or w._filter_timer.isActive()
+                    or w.browser._vis_timer.isActive())
 
     def trouble(self, lesson, error):
         text = ''.join(traceback.format_exception(error))

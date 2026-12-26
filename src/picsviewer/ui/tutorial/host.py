@@ -64,6 +64,9 @@ class Host:
     def prepare(self, lesson):
         """Cvičné soubory a výchozí stav okna před dílem."""
 
+    def tidy(self):
+        """Konec dílu: vrátit, co by překáželo závěrečné kartě (třeba celou obrazovku)."""
+
     def busy(self):
         """Pracuje program na pozadí (načítá miniatury, náhled…)? Ptá se jen zrychlená zkouška."""
         return False
