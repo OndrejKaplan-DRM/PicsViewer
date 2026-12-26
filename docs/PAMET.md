@@ -199,8 +199,8 @@ Seznam pro Ondřeje (co chybí proti zadání): `docs/CO_CHYBI.md`. Tady jsou te
 
 Etapy E1 až E7 mají hotový základ, stav vydání je v `CHANGELOG.md` a na stránce Releases, mezery v `docs/CO_CHYBI.md`.
 
-**Stav 2026-12-26 v 5 ráno:** do `main` šla **1.11.1** (`89a759f`: 1.11.0 a devět oprav, osm z nich našly tutoriály). Jestli prošla ve
-Windows, říká stránka Releases a větev `ci-results`; když ne, platí 1.11.0. Ondřej ráno zkouší programy sám, co zkoušet, má v
+**Stav 2026-12-26 v 5 ráno:** vydaná je **1.11.1** (`89a759f`: 1.11.0 a devět oprav, osm z nich našly tutoriály). Ve Windows prošlo 1 015
+zkoušek a samotest 36 z 36, start 0,8 s a potom 0,5 s. Ondřej ráno zkouší programy sám, co zkoušet, má v
 `/mnt/project-files/k-testu-2026-12-26/picsviewer.md`. **Nejdřív jeho nálezy, teprve potom 1.12.**
 
 **Rozdělaná 1.12 je na větvi `sada`:** okno „Popis a datum“ (Shift+F2) pro kteroukoli fotku ve složce. Zápis je bez překódování obrázku,
@@ -211,7 +211,8 @@ Do vydání zbývá, v tomhle pořadí:
 
 1. Hotovo 26. 12.: datum v PNG podle změřeného pořadí, samotest `ui_popis_12`, průchod všemi příkazy i s vypnutou historií změn,
    CHANGELOG, mapa v `CLAUDE.md`, `docs/CO_CHYBI.md`.
-2. Větev `zkouska` s celou sadou a `RADA=1` (ve Windows běžely jen zkoušky popisu, 164 prošlo), snímek `shot_popis.png` prohlédnout.
+   Celá sada v Linuxu: 1 169 prošlo.
+2. Větev `zkouska` s celou sadou a `RADA=1` běží od 4:47 (`f654df8`), výsledek ve `zkouska-results`; snímek `shot_popis.png` prohlédnout.
 3. Zvednout verzi na 1.12.0 (`__init__.py`, `project.json`), datum do CHANGELOG, stav do `docs/CO_CHYBI.md`, sloučit s `main`, vydat.
 
 Co Průzkumník čte z PNG (změřeno 26. 12. ve Windows na 40 vzorcích, platí): blok eXIf vůbec; název jen z XMP `dc:title` a
