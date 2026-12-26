@@ -79,9 +79,9 @@ def report(src, pages, fixes, profile, seconds=None):
     if left:
         out += ['', 'Zůstalo sporné:']
         for w in left:
-            why = '; '.join(w.why[:3])
+            why = '; '.join(w.reasons(3))
             out.append(f'  str. {w.page}, ř. {w.line + 1}: „{w.text}“ ({ocrmodel.STAVY.get(w.state, w.state)})'
-                       + (f' – {why}' if why else ''))
+                       + (f', nejspíš „{w.hints[0]}“' if w.hints else '') + (f' – {why}' if why else ''))
     return '\n'.join(out) + '\n'
 
 
@@ -100,7 +100,7 @@ class _Docx:
     def _comment(self, w):
         alts = [v or '(vynechat)' for v in self.by_no[w.page].variants(w)]
         parts = ['Rukopis nebo nečitelné místo.' if w.state == 'rukou' else 'Nejisté čtení.']
-        parts += w.why[:4]
+        parts += w.reasons()
         if alts:
             parts.append('Jiné možnosti: ' + ', '.join(alts))
         self.comments.append(parts)

@@ -226,7 +226,8 @@ class ReviewPanel(QWidget):
             parts.append(f'<b style="background:#ffd84a">&nbsp;{t or "(vynecháno)"}&nbsp;</b>' if w is word else t)
         self.context.setText(f'Řádek {word.line + 1}: ' + ' '.join(parts))
         self._suggest(page.variants(word))
-        self.why.setText('Proč: ' + '; '.join(ocrmodel.explain(x) for x in word.why[:4]) if word.why else '')
+        why = word.reasons()
+        self.why.setText('Proč: ' + '; '.join(why) if why else '')
         n = len(self._same(word))
         self.btn_all.setText(f'Schválit stejná: {n} (Ctrl+Enter)' if n > 1 else 'Schválit stejná (Ctrl+Enter)')
         self.btn_all.setEnabled(n > 1)
@@ -357,7 +358,7 @@ class ReviewPanel(QWidget):
             it = QListWidgetItem(f'{"✔" if fx else "?"}  {f"str. {w.page}, " if len(self.job.pages) > 1 else ""}ř. {w.line + 1}:  {text}'
                                  + (f'   (četlo se „{w.text}“)' if fx and fx['text'] != w.text else ''))
             it.setData(Qt.ItemDataRole.UserRole, w.key)
-            it.setToolTip('\n'.join(map(ocrmodel.explain, w.why)) or ocrmodel.STAVY.get(w.state, ''))
+            it.setToolTip('\n'.join(w.reasons()) or ocrmodel.STAVY.get(w.state, ''))
             it.setForeground(QColor('#7a3cb4') if fx else QColor('#606060' if w.state == 'rukou' else '#000000'))
             self.list.addItem(it)
 

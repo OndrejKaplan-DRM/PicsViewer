@@ -131,6 +131,39 @@ def test_review_like_find_replace(qapp, read):
     assert '1:1:0' not in d.job.fixes and r.edit.text() == 'Položka'
 
 
+def _page(*words):
+    """Strana z modelu OCR-boye 0.13: (text, stav, jistota, důvody, návrhy)."""
+    ws = [{'text': t, 'box': [40 * i, 10, 40 * i + 30, 20], 'stav': st, 'jistota': c, **({'proc': why} if why else {}), **({'navrhy': h} if h else {})}
+          for i, (t, st, c, why, h) in enumerate(words)]
+    return ocrmodel.Page({'strana': 1, 'rozmer': [600, 800], 'radky': [{'box': [0, 0, 600, 30], 'velikost': 10, 'slova': ws}]})
+
+
+def test_navrhy_a_duvody_z_ocrboye(tmp_path):
+    """OCR-boy od 0.12 posílá, co na papíře nejspíš stálo, a od 0.13 i slova jen s nízkou jistotou, bez dalšího důvodu."""
+    czech = '„plnení“ v češtině nebývá, nejbližší slovo je „plnění“'
+    p = _page(('plnení', 'nejiste', .7, [czech], ['plnění', 'plném', 'plení', 'pojení']), ('Pivo', 'nejiste', .884, [], []),
+              ('Kozel', 'ok', .97, [], []), ('Novák', 'rukou', .5, [], []), ('|', 'nejiste', .4, [], ['I']), ('nic', 'nejiste', 1.0, [], []))
+    w = p.words()
+    assert p.variants(w[0]) == ['plnění', 'plném', 'plení', 'pojení'] and w[0].reasons() == [czech]
+    assert p.variants(w[1]) == [] and w[1].reasons() == ['OCR-boy si tímhle čtením není jistý (jistota 88 %)']
+    assert w[2].reasons() == [] and w[3].reasons() == [] and p.variants(w[4]) == ['', 'I']
+    assert w[5].reasons() == ['OCR-boy si tímhle čtením není jistý']            # číslo, které nic neříká, se neukáže
+    text = ocrexport.report('sken.png', [p], {}, 'plny')
+    assert f'„plnení“ (nejisté), nejspíš „plnění“ – {czech}' in text and '„Pivo“ (nejisté) – OCR-boy si' in text
+
+
+def test_navrh_jde_schvalit_kliknutim(qapp, read):
+    d, r = read, read.review
+    w = r.word
+    w.hints, w.why = ['1.2', '12', '42'], []
+    r.select(w)
+    assert [b.text() for b in r.sugs if not b.isHidden()] == ['1.2', '12', '42']   # návrhy první, totéž čtení motoru se neopakuje
+    assert r.why.text() == 'Proč: OCR-boy si tímhle čtením není jistý (jistota 40 %)'
+    r.sugs[0].click()
+    r.approve()
+    assert d.job.fixes[w.key]['text'] == '1.2'
+
+
 def test_preview_keeps_table_rows_together(qapp, read):
     """Řádek tabulky se v náhledu nezalomí a druhý sloupec začíná ve všech řádcích na stejném místě."""
     from picsviewer.ui.cteni.ocrreview import align_tables

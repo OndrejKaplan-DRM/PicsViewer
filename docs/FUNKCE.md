@@ -155,7 +155,7 @@ qimgv – skok do další složky; macOS Quick Look – mezerník.
 ## 5f. Čtení textu (1.5)
 
 - ☑ Přečíst text (Ctrl+Shift+T) přes OCR-boy: průběh řádek po řádku, dvě rychlosti, i jen výběr nebo víc souborů za sebou.
-- ☑ Kontrola sporných slov jako Najít a nahradit, výstup Word, Excel, TXT a zpráva o čtení do `_PicsViewer\_output`.
+- ☑ Kontrola sporných slov jako Najít a nahradit, na výběr návrh podle češtiny a jiná čtení, u každého důvod; výstup Word, Excel, TXT a zpráva o čtení do `_PicsViewer\_output`.
 
 ## 5g. Orientace v programu (1.5, 1.6)
 
@@ -190,8 +190,8 @@ qimgv – skok do další složky; macOS Quick Look – mezerník.
 - Měření rozpoznání proti přesné pravdě (6 souborů paklu Boy-UseCases, 2026-12-25): nalezeno 96,6 až 99,9 % délky čar, správně je
   97 až 99,9 % nakreslených, střední odchylka polohy 0,1 až 0,3 bodu (u fotky mapy zkroucené mobilem 1,8). Ruční schémata: 7 skutečných
   fotek (CGHD, CC BY 4.0) posouzených jen okem.
-- Měření přepisu popisků (skutečný OCR-boy 0.8 v Linuxu, 2026-12-25): 6 výkresů paklu, 71 ze 78 správně, 65 zapsaných samo a z nich
-  žádný špatně; 7 až 10 s na výkres.
+- Měření přepisu popisků (skutečný OCR-boy v Linuxu, 6 výkresů paklu, 78 popisků): verze 0.13 73 správně (2026-12-26), verze 0.8 71
+  (2026-12-25); u obou se samo zapsalo 65 a z nich žádný špatně. 0.13 čte výkres 11 až 18 s, asi o pětinu déle.
 - ☐ Otevření DXF, čisté kružnice z ruční kresby.
 
 ## 6. Ukládání, převody, tisk

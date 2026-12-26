@@ -220,6 +220,11 @@ Do vydání zbývá, v tomhle pořadí:
    ve Windows se potvrdí při vydání.
 3. Zvednout verzi na 1.12.0 (`__init__.py`, `project.json`), datum do CHANGELOG, stav do `docs/CO_CHYBI.md`, sloučit s `main`, vydat.
 
+OCR-boy 0.13.0 (26. 12. odpoledne): `jistota` je nově pravděpodobnost, že je slovo správně. PicsViewer podle ní nic nerozhoduje, sporná slova
+určuje `stav`; číslo se jen ukáže, když OCR-boy nepošle jiný důvod (`Word.reasons`). Nové pole `navrhy` je první v „Jiná čtení“
+(`Page.variants`). Přepis popisků ve výkresech přeměřený, 73 ze 78, meze ve `vekshoda` zůstaly. Zatím se neukazují místa, která OCR-boy
+vůbec nepřečetl (`neprectene`).
+
 Co Průzkumník čte z PNG (změřeno 26. 12. ve Windows na 40 vzorcích, platí): blok eXIf vůbec; název jen z XMP `dc:title` a
 `dc:description`; datum pořízení nejdřív z textu tEXt „Creation Time“, a to jen ve tvaru `RRRR:MM:DD HH:MM:SS`, pak
 `exif:DateTimeOriginal`, pak `xmp:CreateDate`. Když datum změní on, zapíše všechna tři místa. Starší měření s opačným výsledkem mělo

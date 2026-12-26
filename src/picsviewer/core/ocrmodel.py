@@ -31,10 +31,18 @@ class Word:
     why: list = field(default_factory=list)
     bold: bool = False
     size: float = 0.0
+    hints: list = field(default_factory=list)     # co na papíře nejspíš stálo podle češtiny a dokumentu (OCR-boy od 0.12)
 
     @property
     def disputed(self):
         return self.state in SPORNE
+
+    def reasons(self, limit=4):
+        """Proč je slovo sporné, lidskou řečí. OCR-boy od 0.13 posílá i slova, u kterých je důvodem jen nízká jistota."""
+        out = [explain(x) for x in self.why[:limit]]
+        if not out and self.state == 'nejiste':
+            out = ['OCR-boy si tímhle čtením není jistý' + (f' (jistota {self.conf * 100:.0f} %)' if 0 < self.conf < .995 else '')]
+        return out
 
 
 @dataclass
@@ -65,7 +73,7 @@ class Page:
             for wi, w in enumerate(ln.get('slova') or []):
                 word = Word(f'{self.no}:{li}:{wi}', self.no, li, w.get('text', ''), tuple((w.get('box') or [0] * 4)[:4]),
                             w.get('stav', 'ok'), float(w.get('jistota', 1.0) or 0), list(w.get('proc') or []),
-                            bool(w.get('tucne')), float(ln.get('velikost') or 0))
+                            bool(w.get('tucne')), float(ln.get('velikost') or 0), list(w.get('navrhy') or []))
                 row.append(word)
                 self.by_key[word.key] = word
             self.lines.append(row)
@@ -160,15 +168,15 @@ class Page:
         return a, b
 
     def variants(self, word, limit=4):
-        """Jiná možná čtení slova: co viděl první a druhý motor, bez linky na kraji, písmena místo číslic.
+        """Jiná možná čtení slova: návrhy OCR-boye podle češtiny, co viděl první a druhý motor, bez linky na kraji, písmena místo číslic.
         Prázdný text = návrh slovo vynechat (linka tabulky přečtená jako „|“)."""
         a, b = self.motors(word)
         t = word.text
         digits = sum(c.isdigit() for c in t)
         bare = t.strip(KRAJE)
         if not bare:
-            return ['']                  # jen linka nebo smítko: návrh slovo vynechat
-        cands = [a, b, bare]
+            return ['', *(h for h in word.hints if h != t)][:limit]      # jen linka nebo smítko: návrh slovo vynechat
+        cands = [*word.hints[:2], a, b, bare]                    # místo zbyde i na to, co motory opravdu viděly
         if digits and any(c in ZAMENY for c in t):
             cands.append(''.join(ZAMENY.get(c, c) for c in t))
             cands.append(''.join(ZAMENY.get(c, c) for c in bare))
@@ -176,11 +184,11 @@ class Page:
         for c in cands:
             if c and c != t and c not in out:
                 out.append(c)
-        return out[:limit]
+        return (out + [h for h in word.hints[2:] if h != t and h not in out])[:limit]
 
 
 KONTROLY = {'IČO': 'kontrolní číslice IČO', 'DIČ': 'kontrolní číslice DIČ', 'účet': 'kontrolní číslice účtu',
-            'RČ': 'kontrolní číslice rodného čísla', 'součet': 'součet'}
+            'RČ': 'kontrolní číslice rodného čísla', 'IBAN': 'kontrolní číslice IBAN', 'součet': 'součet', 'datum': 'datum'}
 
 
 def explain(why):

@@ -20,7 +20,7 @@ Stav k 1.11.1 (2026-12-26). Poctivý seznam proti zadání z 13. a 24. 12.; co s
   (z 1000). Stín fotky širší než 9 bodů z 1000 může zůstat na kraji výřezu. Obojí jde opravit rukou.
 - Popis, datum a štítky se nepřenesou do JPEG 2000, GIF, BMP a dalších formátů, které na ně nemají místo. Při převodu mezi formáty
   se nepřenese IPTC (starší popisky z redakčních programů); EXIF a XMP ano.
-- Přepis popisků přes OCR-boy: na šesti cvičných výkresech přečetl správně 71 ze 78, sám zapsal 65 a mezi nimi žádný špatně.
+- Přepis popisků přes OCR-boy: na šesti cvičných výkresech přečetl OCR-boy 0.13 správně 73 ze 78 (verze 0.8 71), sám se zapsalo 65 a mezi nimi žádný špatně.
   Zbytek čeká na schválení. Nejslabší je rozmazaná fotka schématu, tam se schvaluje skoro všechno (značka Ω se plete s 0).
   Popisky psané rukou sám nezapisuje, jen navrhuje: na jedné skutečné fotce vyšel správně první návrh u 7 ze 14 a další 4
   byly v nabídce. Písmena, která se dotýkají čáry, zůstanou součástí čáry.

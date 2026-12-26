@@ -7,6 +7,8 @@
   mění se jen popisná pole souboru.
 - Zapisuje se do JPEG, PNG, WebP a TIFF. Fotka z RAW a dalších formátů, do kterých zapsat nejde, dostane soubor .xmp vedle sebe.
 - Datum změněné v PicsVieweru ukáže Průzkumník Windows i u PNG, kterému předtím datum zapsal on nebo skener.
+- **Přečíst text: u sporného slova je na výběr, co na papíře nejspíš stálo** („plnení“ → „plnění“). Návrhy posílá OCR-boy od verze 0.12,
+  stačí na návrh kliknout a potvrdit. Důvod je teď u každého nejistého slova a stejně i ve zprávě a v komentářích ve Wordu.
 - **Zavřená okna uvolní paměť.** Staré fotky, Uložit jako, Informace a další okna zůstávala v paměti i s obrázkem až do konce programu:
   u skenu A4 v 600 dpi asi 250 MB za každé otevření Starých fotek a 130 MB za každé Uložit jako.
 
