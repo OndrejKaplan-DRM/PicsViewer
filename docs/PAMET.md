@@ -224,7 +224,8 @@ Do vydání zbývá, v tomhle pořadí:
 OCR-boy 0.13.0 (26. 12. odpoledne): `jistota` je nově pravděpodobnost, že je slovo správně. PicsViewer podle ní nic nerozhoduje, sporná slova
 určuje `stav`; číslo se jen ukáže, když OCR-boy nepošle jiný důvod (`Word.reasons`). Nové pole `navrhy` je první v „Jiná čtení“
 (`Page.variants`). Přepis popisků ve výkresech přeměřený, 73 ze 78, meze ve `vekshoda` zůstaly. Zatím se neukazují místa, která OCR-boy
-vůbec nepřečetl (`neprectene`).
+vůbec nepřečetl (`neprectene`). Podle vlákna OCR-boye posílá 0.13.1 (`83b64aa`) u každého nejistého slova aspoň jeden důvod v `proc`;
+s PicsViewerem zatím nezkoušená, popisky s ní přeměřit před vydáním 1.12.
 
 Co Průzkumník čte z PNG (změřeno 26. 12. ve Windows na 40 vzorcích, platí): blok eXIf vůbec; název jen z XMP `dc:title` a
 `dc:description`; datum pořízení nejdřív z textu tEXt „Creation Time“, a to jen ve tvaru `RRRR:MM:DD HH:MM:SS`, pak
