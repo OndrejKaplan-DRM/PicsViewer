@@ -1,0 +1,41 @@
+rada:
+total 8
+drwxr-xr-x 1 runneradmin 197121 0 Dec 26 13:41 .
+drwxr-xr-x 1 runneradmin 197121 0 Dec 26 13:41 ..
+drwxr-xr-x 1 runneradmin 197121 0 Dec 26 13:41 PDFboy
+drwxr-xr-x 1 runneradmin 197121 0 Dec 26 13:41 PaintBoy
+drwxr-xr-x 1 runneradmin 197121 0 Dec 26 13:41 PicsViewer
+
+rada/PDFboy:
+total 15053
+drwxr-xr-x 1 runneradmin 197121       0 Dec 26 13:41 .
+drwxr-xr-x 1 runneradmin 197121       0 Dec 26 13:41 ..
+-rw-r--r-- 1 runneradmin 197121     227 Dec 26 03:55 BUILD.json
+-rwxr-xr-x 1 runneradmin 197121 7692327 Dec 26 03:55 PDFboy-cli.exe
+-rwxr-xr-x 1 runneradmin 197121 7687207 Dec 26 03:55 PDFboy.exe
+drwxr-xr-x 1 runneradmin 197121       0 Dec 26 13:41 _internal
+-rw-r--r-- 1 runneradmin 197121    1030 Dec 26 03:55 nastroj.json
+drwxr-xr-x 1 runneradmin 197121       0 Dec 26 03:56 ocr
+
+rada/PaintBoy:
+total 874
+drwxr-xr-x 1 runneradmin 197121      0 Dec 26 13:41 .
+drwxr-xr-x 1 runneradmin 197121      0 Dec 26 13:41 ..
+-rw-r--r-- 1 runneradmin 197121   2321 Dec 25 08:55 CTI-ME.txt
+-rw-r--r-- 1 runneradmin 197121   1092 Dec 25 08:55 LICENSE.txt
+-rwxr-xr-x 1 runneradmin 197121 882176 Dec 25 08:56 PaintBoy.exe
+-rw-r--r-- 1 runneradmin 197121    174 Dec 25 08:56 PaintBoy.exe.config
+-rw-r--r-- 1 runneradmin 197121    566 Dec 25 08:56 nastroj.json
+
+rada/PicsViewer:
+total 8828
+drwxr-xr-x 1 runneradmin 197121       0 Dec 26 13:41 .
+drwxr-xr-x 1 runneradmin 197121       0 Dec 26 13:41 ..
+-rw-r--r-- 1 runneradmin 197121    1381 Dec 26 13:41 CTI-MNE.txt
+-rw-r--r-- 1 runneradmin 197121    1858 Dec 26 13:41 LICENSES.txt
+-rwxr-xr-x 1 runneradmin 197121 8993733 Dec 26 13:41 PicsViewer.exe
+drwxr-xr-x 1 runneradmin 197121       0 Dec 26 13:41 _internal
+drwxr-xr-x 1 runneradmin 197121       0 Dec 26 13:41 cache
+drwxr-xr-x 1 runneradmin 197121       0 Dec 26 13:41 config
+-rw-r--r-- 1 runneradmin 197121    3058 Dec 26 13:41 nastroj.json
+rada_rc=0
