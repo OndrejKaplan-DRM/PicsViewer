@@ -9,7 +9,8 @@ import random
 
 import pytest
 
-from picsviewer.core import batch, filejournal, fileops, fotopamet, jpegexif, notes, oldphoto, popis, safeio, saveimg, versions, vfs, xmpmeta
+from picsviewer.core import (batch, filejournal, fileops, fotopamet, inplace, jpegexif, notes, oldphoto, popis, popisfotky, safeio, saveimg,
+                             versions, vfs, xmpmeta)
 
 FROM, TO = (int(x) for x in os.environ.get('NAHODA', '0:12').split(':'))
 STEPS = 40
@@ -128,6 +129,16 @@ def tags(w):
               lambda rec: [xmpmeta.write(e.real, rec=rec, **kw) for e in es])
 
 
+def describe(w):
+    """Zápis z okna Popis a datum."""
+    _f, es = w.pick(3)
+    who, when = w.rnd.choice(('', 'děda Žák', 'chata u lesa')), w.rnd.choice(('', 'léto 1974', '24. 12. 1968', 'kdysi'))
+    mode = w.rnd.choice(('embed', 'embed', 'sidecar'))
+    if es:
+        w.act(f'popis {[w.rel(e.real) for e in es]} „{who}“ „{when}“ {mode}',
+              lambda rec: [popisfotky.write(e.real, popisfotky.read(e), who, when, mode, rec=rec) for e in es])
+
+
 def note(w):
     folder, es = w.pick(2)
     old = notes.load_all(folder)
@@ -192,6 +203,8 @@ def fingerprint(path):
     if path.lower().endswith(IMAGES):
         with Image.open(path) as im:
             marks = str(xmpmeta.to_meta(xmpmeta.read_embedded(path)))
+            if popisfotky.fits(path):
+                marks += str(inplace.get(path, popisfotky.KEYS))
             return im.size, im.mode, im.getexif().get(274, 1), hash(im.tobytes()), marks
     with open(path, 'rb') as fh:                      # čas změny v poznámce se smí lišit
         return b''.join(ln for ln in fh if not ln.startswith('změněno:'.encode()))
@@ -231,7 +244,7 @@ def test_zpet_a_znovu_vrati_presne_stav(tmp_path, seed):
             with open(p, 'w', encoding='utf-8') as fh:
                 fh.write(f'text {k}')
     actions = (copy_or_move, copy_or_move, folder_copy_or_move, rename, new_folder, delete, batch_rename, convert,
-               tags, tags, note, save, turn, old_photos)
+               tags, tags, note, save, turn, old_photos, describe, describe)
     now, past, future = snapshot(w), [], []
     for step in range(STEPS * 2):
         what = w.rnd.choice(('akce', 'akce', 'zpět', 'znovu')) if step < STEPS else 'zpět'   # nakonec až na začátek

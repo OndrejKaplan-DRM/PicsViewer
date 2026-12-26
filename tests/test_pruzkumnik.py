@@ -1,4 +1,5 @@
-"""Popis a datum staré fotky v Průzkumníku Windows: co z nich ukáže, a že PicsViewer vidí, co se změnilo tam.
+"""Popis a datum fotky v Průzkumníku Windows: co z nich ukáže, a že PicsViewer vidí, co se změnilo tam. Pro uloženou starou fotku
+i pro kteroukoli hotovou fotku ve složce.
 
 Údaje čte i zapisuje rozhraní IPropertyStore, stejné jako okno Vlastnosti → Podrobnosti. Jinde než ve Windows se test přeskočí;
 co přesně tam vzniklo, hlídá všude `test_popis.test_png_zmeneny_v_pruzkumniku`.
@@ -10,7 +11,9 @@ import sys
 import pytest
 from PIL import Image
 
-from picsviewer.core import imageio, oldphoto, popis, xmpmeta
+from picsviewer.core import filejournal, imageio, oldphoto, popis, popisfotky, xmpmeta
+from test_popis import xmp
+from test_popis_fotky import SAMPLES, read, write
 
 pytestmark = pytest.mark.skipif(sys.platform != 'win32', reason='Průzkumník Windows')
 TEXT, START = 'Děda Žák u řeky, léto 1974', datetime.datetime(1601, 1, 1)
@@ -121,3 +124,60 @@ def test_zmena_v_pruzkumniku_je_videt_v_programu(photo):
     with Properties(photo, True) as p:
         p['Title'] = p['Comment'] = None
     assert seen(photo)[0].text == ''
+
+
+# ---------- kterákoli fotka ve složce (okno Popis a datum) ----------
+def other_dates(path):
+    """PNG, do kterého jiné datum zapsaly jiné programy: v XMP i ve značce Creation Time."""
+    Image.new('RGB', (90, 60), '#c8b090').save(path)
+    with open(path, 'rb') as fh:
+        data = fh.read()
+    more = xmpmeta.png_chunk(b'tEXt', b'Creation Time\x002001:02:03 04:05:06') + xmpmeta.png_chunk(
+        b'iTXt', xmpmeta.PNG_KEY + b'\0\0\0\0\0' + xmp('', ' xmp:CreateDate="2002-03-04T05:06:07"'))
+    with open(path, 'wb') as fh:
+        fh.write(data[:33] + more + data[33:])
+
+
+ANY = {k: SAMPLES[k] for k in ('fotak.jpg', 'holy.jpg', 'holy.png', 'exif.png', 'holy.tif', 'lzw.tif', 'strany.tif')} | {'datum.png': other_dates}
+
+
+@pytest.fixture(params=ANY)
+def anything(request, tmp_path):
+    path = str(tmp_path / request.param)
+    ANY[request.param](path)
+    return path
+
+
+def shown(path):
+    with Properties(path) as p:
+        return p['Title'], p['Photo.DateTaken']
+
+
+def test_popis_jakekoli_fotky_je_v_pruzkumniku(anything, tmp_path):
+    before = shown(anything)
+    journal = filejournal.FileJournal(str(tmp_path / 'zpet'))
+    write(anything, 'Děda Žák u řeky', 'léto 1974', journal)
+    print('MERENI', anything, before, shown(anything))
+    assert shown(anything) == (TEXT, '1974-07-01 12:00:00')
+    write(anything, 'Babička', '24. 12. 1968', journal)
+    assert shown(anything) == ('Babička', '1968-12-24 12:00:00')
+    write(anything, '', '', journal)
+    print('SMAZANO', anything, shown(anything))
+    for _ in range(3):
+        journal.undo()
+    assert shown(anything) == before
+
+
+def test_co_se_zmenilo_v_pruzkumniku_jde_tady_popsat_dal(anything):
+    write(anything, 'Děda Žák u řeky', 'léto 1974')
+    with Properties(anything, True) as p:
+        p['Title'], p['Rating'] = 'Nový název ěščř', 50
+    assert (read(anything).who, read(anything).when) == ('Nový název ěščř', '1974')
+    write(anything, 'Zase jiný ěščř', '24. 12. 1968')
+    with Properties(anything) as p:
+        assert (p['Title'], p['Photo.DateTaken'], p['Rating']) == ('Zase jiný ěščř, 24. 12. 1968', '1968-12-24 12:00:00', 50)
+    with Properties(anything, True) as p:
+        p['Photo.DateTaken'] = datetime.datetime(1980, 5, 6, 10, 11, 12)
+    assert read(anything).camera == '1980:05:06 10:11:12' and read(anything).who == 'Zase jiný ěščř, 24. 12. 1968'
+    write(anything, '', '1975')
+    assert shown(anything)[1] == '1975-07-01 12:00:00' and read(anything).when == '1975'

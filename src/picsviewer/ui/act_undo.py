@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (QHBoxLayout, QLabel, QListWidget, QListWidgetItem
 
 from ..core.filejournal import ConflictError, FileJournal
 from ..core.meta import short_size
+from .busy import busy
 
 
 class NullRecorder:
@@ -211,7 +212,8 @@ class UndoActions:
         j, parent = self.journal, parent or self
         fn = j.undo if undo else j.redo
         try:
-            fn(e)
+            with busy():                                         # tisíc fotek trvá pár sekund
+                fn(e)
         except ConflictError as ex:
             b = QMessageBox.question(
                 parent, 'Vrátit změnu' if undo else 'Provést znovu',
@@ -221,14 +223,16 @@ class UndoActions:
             if b != QMessageBox.StandardButton.Yes:
                 return False
             try:
-                fn(e, force=True)
+                with busy():
+                    fn(e, force=True)
             except OSError as ex2:
                 QMessageBox.warning(parent, 'Zpět', str(ex2))
                 return False
         except OSError as ex:
             QMessageBox.warning(parent, 'Zpět' if undo else 'Znovu', f'{j.describe(e)}\n\n{ex}')
             return False
-        self._tags_reload([it.path for it in e.items])
+        with busy():
+            self._tags_reload([it.path for it in e.items])
         return True
 
     def _journal_step(self, undo, entry=None):

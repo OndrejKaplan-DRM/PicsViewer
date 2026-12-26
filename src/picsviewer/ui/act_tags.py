@@ -167,9 +167,12 @@ class TagActions:
         at = next((i for i, e in enumerate(ents) if picked and e.vpath == picked[0].vpath), 0)
         dlg = DescribeDialog(self, ents, at)
         if run:
+            self.watcher.blockSignals(True)                      # každý zápis by jinak znovu načítal celou složku
             dlg.exec()
+            self.watcher.blockSignals(False)
+            self._refresh_timer.start()
             if self.mode == 'viewer':
-                if not self.viewer.modified:                    # rozdělaná úprava zůstane otevřená
+                if not self.viewer.modified:                     # rozdělaná úprava zůstane otevřená
                     self.viewer.show_entry(dlg.entry)
                 self._viewer_tags_status()
             else:
