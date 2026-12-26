@@ -209,14 +209,10 @@ do JPEG, PNG, WebP a TIFF, RAW dostane vedlejší .xmp. Mapa: `ui/dlg_popis.py` 
 `core/iim.py` (IPTC). Zkoušky `tests/test_popis_fotky.py`, `tests/test_okno_popis_fotky.py`, ve Windows `tests/test_pruzkumnik.py`.
 Do vydání zbývá, v tomhle pořadí:
 
-1. `popisfotky._more_dates` zjednodušit podle správného měření (viz níž): existující `xmp:CreateDate` nechat být, přepsat jen text PNG
-   „Creation Time“; když `xmp:CreateDate` chybí a staré `exif:DateTimeOriginal` byl skutečný okamžik, uložit ho tam. `DIGITIZED` zrušit.
-   Opravit i napodobeninu Průzkumníka `explorer()` v `test_popis_fotky.py` (pořadí: Creation Time, exif:DateTimeOriginal, xmp:CreateDate).
-2. Samotest `ui_popis_12` (`selftest_popis.py`) nedoběhne do 60 s, snímek okna ale vznikne: nejspíš čeká na potvrzovací otázku
-   u „I ostatním“. V pytestu je ta otázka nahrazená.
-3. `tests/test_vsechny_prikazy.py` s novým příkazem, i s vypnutou historií změn (`files.journal`), celá sada, samotest v Linuxu.
-4. CHANGELOG 1.12.0, `docs/CO_CHYBI.md` (řádek o popisu a datu ven), mapa v `CLAUDE.md`, `gen_docs.py`, `std map`.
-5. Větev `zkouska` s `RADA=1`, snímek `shot_popis.png` prohlédnout, potom `main`.
+1. Hotovo 26. 12.: datum v PNG podle změřeného pořadí, samotest `ui_popis_12`, průchod všemi příkazy i s vypnutou historií změn,
+   CHANGELOG, mapa v `CLAUDE.md`, `docs/CO_CHYBI.md`.
+2. Větev `zkouska` s celou sadou a `RADA=1` (ve Windows běžely jen zkoušky popisu, 164 prošlo), snímek `shot_popis.png` prohlédnout.
+3. Zvednout verzi na 1.12.0 (`__init__.py`, `project.json`), datum do CHANGELOG, stav do `docs/CO_CHYBI.md`, sloučit s `main`, vydat.
 
 Co Průzkumník čte z PNG (změřeno 26. 12. ve Windows na 40 vzorcích, platí): blok eXIf vůbec; název jen z XMP `dc:title` a
 `dc:description`; datum pořízení nejdřív z textu tEXt „Creation Time“, a to jen ve tvaru `RRRR:MM:DD HH:MM:SS`, pak

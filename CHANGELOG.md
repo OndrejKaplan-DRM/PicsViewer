@@ -1,5 +1,13 @@
 # Změny
 
+## 1.12.0 (připravuje se)
+
+- **Popis a datum u kterékoli fotky ve složce (Shift+F2).** Okno ukáže fotku a pod ní políčka „Kdo a kde“ a „Kdy“. Enter zapíše a přejde
+  na další, stejné datum nebo popis dostanou jedním tlačítkem i ostatní vybrané fotky, zápis jde vrátit. Obraz se nečte ani nepřekóduje,
+  mění se jen popisná pole souboru.
+- Zapisuje se do JPEG, PNG, WebP a TIFF. Fotka z RAW a dalších formátů, do kterých zapsat nejde, dostane soubor .xmp vedle sebe.
+- Datum změněné v PicsVieweru ukáže Průzkumník Windows i u PNG, kterému předtím datum zapsal on nebo skener.
+
 ## 1.11.1 (2026-12-26)
 
 - Opraveno: když do složky přibyl nebo z ní zmizel soubor (stahování, OneDrive, jiný program), výběr více souborů spadl na jeden

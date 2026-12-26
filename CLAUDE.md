@@ -24,6 +24,7 @@ Uživatel: Ondřej (česky, tyká, konzervativní vzhled TC/WinXP, chce rychlost
 | Archivy jako složky (ZIP/7z/TAR, CP852) | `core/vfs.py` |
 | Metadata a info | `core/meta.py`; údaje, které by uložení ztratilo (háčky v EXIF, TIFF, texty PNG, IPTC, bloky JPEG XL), `core/photoinfo.py` |
 | Popis a datum fotky: zápis, čtení od jiných programů, „léto 1974“ | `core/popis.py` (`when`, `facts`, `read`, `taken`); slovník XMP `xmpmeta.SAID`, `about()` |
+| Popis a datum do hotové fotky bez překódování (Shift+F2) | okno `ui/dlg_popis.py`, vlákno `ui/popisjob.py`, políčka `ui/popisline.py`; co se v které fotce změní `core/popisfotky.py`, změna značek na místě `core/inplace.py` (TIFF, EXIF, bloky PNG a WebP), IPTC `core/iim.py` |
 | Úpravy (čisté funkce PIL) | `core/ops.py`; bezztrátové otočení JPEG `core/jpegexif.py` |
 | Uložení a převod režimů | `core/saveimg.py`; dávka `core/batch.py`; soubory `core/fileops.py` |
 | Windows (miniatury Průzkumníka, tapeta) | `core/winshell.py` |

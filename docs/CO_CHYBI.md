@@ -8,7 +8,6 @@ Stav k 1.11.1 (2026-12-26). Poctivý seznam proti zadání z 13. a 24. 12.; co s
 |---|---|
 | Výkres: otevření DXF | zatím se do něj jen ukládá |
 | Staré fotky: zadní strana s popiskem, uložení v 16 bitech | sken s 16 bity se otevře a uloží v 8 bitech na barvu |
-| Popis a datum pro obyčejnou fotku ve složce | píšou se zatím jen v okně Digitalizace starých fotek; u ostatních fotek jde o poznámku (Ctrl+N) a štítky |
 | Pořadí souborů stejné jako v okně Průzkumníka, dvojice RAW + JPEG, formát EXR | z rešerše stížností na prohlížeče |
 
 ## Umí jen zčásti
