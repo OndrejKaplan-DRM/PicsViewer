@@ -1,5 +1,19 @@
 # Změny
 
+## 1.11.1 (2026-12-26)
+
+- Opraveno: když do složky přibyl nebo z ní zmizel soubor (stahování, OneDrive, jiný program), výběr více souborů spadl na jeden
+  a příkaz, třeba F6 Přesunout, pak pracoval jen s ním. Vybrané zůstane všechno.
+- Opraveno: hledání duplicit navrhovalo do Koše původní soubor a nechávalo „Potok - kopie.jpg“, když kopie vznikla v Průzkumníku.
+  Teď zůstane soubor s kratším jménem.
+- Opraveno: Esc ukončil u prezentace jen celou obrazovku a fotky se v okně střídaly dál. Teď prezentaci zastaví a vrátí se tam,
+  odkud vyšla.
+- Opraveno: s vypnutým nastavením „Pamatovat si změny souborů“ nešlo dávat hvězdičky, barvy ani štítky, skončilo to chybou (od verze 1.8.2).
+- Opraveno: panel Informace otevřený u jiné fotky, než u které se zavřel, ukazoval údaje té předchozí. Panel schovaný za záložkou
+  druhého panelu příkaz vytáhne dopředu, dřív to vypadalo, že klávesa nic nedělá.
+- Opraveno: šipka se seznamem kroků u tlačítek Zpět a Znovu zmizela po otevření obrázku a návratu do seznamu.
+- Opraveno: proužek rychlého třídění (T) zabíral polovinu okna a v Porovnání zůstala fotka malá, když se jedna z ostatních smazala.
+
 ## 1.11.0 (2026-12-26)
 
 - **Popis a datum staré fotky přímo v souboru.** V okně Digitalizace starých fotek jsou pod náhledem políčka „Kdo a kde“ a „Kdy“

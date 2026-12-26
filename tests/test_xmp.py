@@ -7,6 +7,7 @@ from PIL import Image
 
 from conftest import pump
 from picsviewer.core import fileops, filejournal, vfs, xmpmeta
+from picsviewer.ui.act_undo import NullRecorder
 from test_ui import key
 
 FOREIGN = ('<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">'
@@ -209,3 +210,20 @@ def test_novy_vedlejsi_soubor_prevezme_udaje_z_obrazku(tmp_path, samples_dir):
     os.remove(side)
     xmpmeta.write(a, keywords=lambda old: old + ['Brno'], mode='sidecar')
     assert xmpmeta.read(a).keywords == ['Praha', 'Brno']
+
+
+def test_hodnoceni_s_vypnutou_historii_zmen(qapp, win, tmp_path, monkeypatch):
+    """S vypnutým „Pamatovat si změny souborů“ dostane zápis náhradu zapisovače. Od 1.8.2 jí chyběla metoda a hodnocení padalo."""
+    p = str(tmp_path / 'fotky' / 'a.png')
+    os.makedirs(os.path.dirname(p))
+    Image.new('RGB', (40, 30), 'red').save(p)
+    monkeypatch.setattr(win, 'journal', None)
+    win.navigate(os.path.dirname(p))
+    pump(qapp, 0.2)
+    win.browser.select_vpath(p)
+    for aid in ('rate_3', 'label_red'):
+        win.do(aid)
+    t = xmpmeta.read(p)
+    assert (t.rating, t.label) == (3, 'Red')
+    names = {n for n in vars(filejournal.Recorder) if not n.startswith('_')} - {'cancel'}
+    assert names <= set(dir(NullRecorder))

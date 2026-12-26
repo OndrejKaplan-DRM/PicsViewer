@@ -307,6 +307,9 @@ def test_cycle_open_close_no_leak(qapp, samples_dir, tmp_path):
         mem.append(tracemalloc.get_traced_memory()[0])
     tracemalloc.stop()
     slope_kb = (mem[-1] - mem[0]) / (len(mem) - 1) / 1024
+    end = time.monotonic() + 5          # na vytíženém stroji ještě dobíhá poslední miniatura; únik by tu zůstal
+    while threading.active_count() > threads0 + 1 and time.monotonic() < end:
+        pump(qapp, 0.05)
     print(f'\ncyklus: vlákna {threads0} -> {threading.active_count()}, halda Pythonu +{slope_kb:.1f} KB na cyklus')
     assert threading.active_count() <= threads0 + 1
     assert slope_kb < 64
@@ -422,3 +425,39 @@ def test_jina_slozka_z_prohlizece_vede_do_seznamu(win, qapp, tmp_path, way):
     pump(qapp, 0.1)
     assert win.mode == 'browser' and not win.isFullScreen()
     assert os.path.basename(win.cwd) == {'go_up': 's', 'cela_obrazovka': 's'}.get(way, 'B')
+
+
+def test_vyber_souboru_prezije_nove_nacteni_slozky(win, qapp, tmp_path):
+    """Do složky přibyl cizí soubor (stahování, OneDrive): hlídání ji načte znovu a výběr tří fotek nesmí spadnout na jednu,
+    jinak F6 přesune jen poslední z nich."""
+    from PIL import Image
+    from picsviewer.core import safeio
+    for n in 'abcde':
+        Image.new('RGB', (40, 30), 'green').save(tmp_path / f'{n}.jpg')
+    win.navigate(str(tmp_path))
+    pick = [str(tmp_path / f'{n}.jpg') for n in 'acd']
+    win.browser.select_vpath(pick[2])
+    win.browser.reselect(pick)
+    assert [e.name for e in win.targets()] == ['a.jpg', 'c.jpg', 'd.jpg']
+    Image.new('RGB', (40, 30), 'red').save(tmp_path / 'aa.jpg')
+    safeio.patiently(os.remove, str(tmp_path / 'c.jpg'))      # ve Windows ho ještě může číst miniatura
+    win.refresh(quiet=True)
+    assert [e.name for e in win.targets()] == ['a.jpg', 'd.jpg'] and win.browser.current_entry().name == 'd.jpg'
+    win.browser.select_vpath(pick[0])
+    win.refresh(quiet=True)
+    assert [e.name for e in win.targets()] == ['a.jpg']
+
+
+@pytest.mark.parametrize('start', ('browser', 'viewer'))
+def test_esc_ukonci_prezentaci_a_vrati_se_kde_zacala(win, qapp, samples_dir, start):
+    """Prezentace ze seznamu končí v seznamu, z obrázku u obrázku; po Esc nesmí v okně běžet dál."""
+    win.navigate(str(samples_dir))
+    entry = next(e for e in win.browser.model.entries if e.kind == 'file' and e.fmt and e.fmt.cat == 'image')
+    win.browser.select_vpath(entry.vpath)
+    if start == 'viewer':
+        win.enter_viewer()
+    win.do('slideshow')
+    assert win.isFullScreen() and win.viewer.slide_timer.isActive()
+    win.do('back_to_list')
+    assert not win.isFullScreen() and not win.viewer.slide_timer.isActive()
+    assert win.mode == start

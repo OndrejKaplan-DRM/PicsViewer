@@ -132,6 +132,10 @@ class UndoActions:
         self.histpanel.goto_state.connect(self._goto_image_state)
         self.histpanel.file_entry.connect(self._journal_until)
         self.histpanel.command.connect(self.do)
+        self._undo_ui()
+
+    def undo_menus(self):
+        """Šipka se seznamem kroků u tlačítek Zpět a Znovu. Volá ji `toolbars.fill`, který tlačítka při každém přepnutí staví znovu."""
         for aid in ('undo', 'redo'):
             btn = self.tb_main.widgetForAction(self.qa[aid])
             if isinstance(btn, QToolButton):
@@ -139,7 +143,6 @@ class UndoActions:
                 m.aboutToShow.connect(lambda m=m, a=aid: self._fill_undo_menu(m, a == 'undo'))
                 btn.setMenu(m)
                 btn.setPopupMode(QToolButton.ToolButtonPopupMode.MenuButtonPopup)
-        self._undo_ui()
 
     def rec(self, label):
         """Zapisovač jedné akce do deníku (nebo prázdná náhrada, když je deník vypnutý)."""

@@ -3,7 +3,7 @@
 Písmena slouží k rychlému hledání jména (jako Total Commander), klávesy s předponou `b:`
 z registru se předají hlavnímu oknu.
 """
-from PySide6.QtCore import QItemSelectionModel, QSize, QTimer, Signal
+from PySide6.QtCore import QItemSelection, QItemSelectionModel, QSize, QTimer, Signal
 from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import QAbstractItemView, QHeaderView, QListView, QStackedWidget, QStyledItemDelegate, QTreeView
 
@@ -164,6 +164,17 @@ class BrowserPane(QStackedWidget):
         self.sel.setCurrentIndex(ix, flags)
         self.view().scrollTo(ix, QAbstractItemView.ScrollHint.EnsureVisible)
         return True
+
+    def reselect(self, vpaths):
+        """Po novém načtení seznamu vybere znovu tytéž soubory; aktuální soubor se nemění a chybějící se přeskočí."""
+        pick, rows = QItemSelection(), sorted({self.model.row_of(v) for v in vpaths} - {-1})
+        for i, r in enumerate(rows):
+            if i == 0 or rows[i - 1] != r - 1:
+                first = r
+            if i + 1 == len(rows) or rows[i + 1] != r + 1:
+                pick.select(self.model.index(first, 0), self.model.index(r, 0))
+        if rows:
+            self.sel.select(pick, QItemSelectionModel.SelectionFlag.ClearAndSelect | QItemSelectionModel.SelectionFlag.Rows)
 
     def select_row(self, r):
         if 0 <= r < self.model.rowCount():
