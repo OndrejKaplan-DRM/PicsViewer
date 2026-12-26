@@ -21,8 +21,8 @@ SHOT = ('exif:33434', 'exif:33437')                                # doba expozi
 COPY = '{http://ns.adobe.com/tiff/1.0/}ImageDescription'             # opis popisu EXIF v XMP
 IPTC, IPTC_TIFF, COMMENTS = 'iptc', f'ifd0:{photoinfo.IPTC}', 'comments'   # údaje starších programů: IPTC v JPEG a v TIFF, komentáře JPEG
 BLOCK, MADE = 'block', 'made'                                      # má soubor údaje EXIF? datum vzniku v textu PNG
-CREATED, DIGITIZED = '{http://ns.adobe.com/xap/1.0/}CreateDate', '{http://ns.adobe.com/exif/1.0/}DateTimeDigitized'     # kdy vznikl soubor, sken
-KEYS = (TEXT, TITLE, COMMENT, VERSION, TAKEN, SCANNED, ZONE, FRACTION, USER, *SHOT, COPY, IPTC, IPTC_TIFF, COMMENTS, BLOCK, MADE, CREATED, DIGITIZED,
+CREATED = '{http://ns.adobe.com/xap/1.0/}CreateDate'                # kdy vznikl soubor nebo sken, protějšek SCANNED
+KEYS = (TEXT, TITLE, COMMENT, VERSION, TAKEN, SCANNED, ZONE, FRACTION, USER, *SHOT, COPY, IPTC, IPTC_TIFF, COMMENTS, BLOCK, MADE, CREATED,
         *SAID.values())
 LOOSE = ('.png', '.webp')                                          # EXIF mít nemusí a nezakládá se v nich, stačí XMP
 
@@ -202,11 +202,19 @@ def _dates(now, day):
 
 
 def _more_dates(now, day):
-    """PNG a WebP: Průzkumník v nich dává přednost jiným místům (datum vzniku souboru, text PNG), ukazoval by tedy dál staré datum."""
-    moment = xmpmeta.phrase(now[CREATED]) or xmpmeta.phrase(now[SAID['taken']])
-    ours = popis.known(said(now, SAID['created']), popis.whole(moment))
-    return {CREATED: None, DIGITIZED: now[DIGITIZED] or (moment if moment and not ours else None),
-            MADE: [inplace.made(now[MADE][0][0], day.exif)] if day and now[MADE] else None}
+    """PNG a WebP: text PNG „Creation Time“ má v Průzkumníku přednost před XMP, ukazoval by tedy dál staré datum."""
+    out = {MADE: [inplace.made(now[MADE][0][0], day.exif)] if day and now[MADE] else None}
+    moment = xmpmeta.phrase(now[SAID['taken']]) or _made(now)
+    old = popis.whole(moment)
+    if day and old and not now[CREATED] and not popis.known(said(now, SAID['created']), old):
+        out[CREATED] = moment                                        # okamžik z foťáku nebo ze skeneru se neztratí
+    return out
+
+
+def _made(now):
+    """Datum z textu PNG „Creation Time“ zapsané jako v XMP. Jen tvar, který čte i Průzkumník, jiný se nechá být."""
+    m = re.search(rb'Creation Time\0(\d{4}):(\d\d):(\d\d) (\d\d:\d\d:\d\d)', bytes.fromhex(now[MADE][0][1])) if now[MADE] else None
+    return '{}-{}-{}T{}'.format(*(x.decode() for x in m.groups())) if m else ''
 
 
 def _ascii(text):

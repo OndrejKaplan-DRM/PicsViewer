@@ -4,6 +4,9 @@ import time
 
 
 def run_ui(rep, app, w, shots_dir):
+    from PySide6.QtCore import QTimer
+    from PySide6.QtWidgets import QMessageBox
+
     from .core import popisfotky, vfs
     from .selftest import _check, _pump, need
 
@@ -21,6 +24,13 @@ def run_ui(rep, app, w, shots_dir):
         dlg = w.act_describe(run=False)
         dlg.show()
         opened = (time.perf_counter() - t) * 1000
+
+        def yes():
+            box = app.activeModalWidget()
+            if isinstance(box, QMessageBox):
+                asked.append(box.text())
+                box.button(QMessageBox.StandardButton.Yes).click()
+        asked, answer = [], QTimer(interval=100, timeout=yes)          # otázka „I ostatním fotkám“ čeká na skutečné tlačítko
 
         def calm():
             end = time.time() + 20
@@ -41,13 +51,17 @@ def run_ui(rep, app, w, shots_dir):
                  f'zapsáno: {[said(p) for p in files]}, okno: {dlg.status.text()}')
             took = dlg.at
             dlg.show_at(0)
+            answer.start()
             dlg.share('when')
+            answer.stop()
+            need(len(asked) == 1 and '„léto 1974“' in asked[0], f'otázka před zápisem ostatním: {asked}')
             calm()
             need([said(p)[1] for p in files] == ['léto 1974'] * 3, f'ostatním: {[said(p) for p in files]}, okno: {dlg.status.text()}')
             for _ in range(3):
                 dlg.undo()
             need(all(_bytes(p) == before[p] for p in files), f'Zpět nevrátilo soubory, okno: {dlg.status.text()}')
         finally:
+            answer.stop()
             dlg.unsaved.clear()
             dlg.restore()
             dlg.close()

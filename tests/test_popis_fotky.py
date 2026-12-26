@@ -379,25 +379,24 @@ def explorer(path):
     text = bytes.fromhex(now['made'][0][1])[8:-4] if now['made'] else b''
     if re.fullmatch(rb'Creation Time\0\d{4}(:\d\d){2} \d\d(:\d\d){2}', text):
         return text[14:].decode()
-    return popis.whole(next(filter(None, (xmpmeta.phrase(now[k]) for k in (popisfotky.CREATED, xmpmeta.SAID['taken']))), ''))
+    return popis.whole(next(filter(None, (xmpmeta.phrase(now[k]) for k in (xmpmeta.SAID['taken'], popisfotky.CREATED))), ''))
 
 
 @pytest.mark.parametrize('more', [{}, {'attrs': ''}, {'time': b'Fri, 25 Dec 2026 10:00:00 GMT'}, {'kind': b'iTXt', 'time': b'\0\0\0\0002026'},
                                   {'attrs': CREATED + ' exif:DateTimeOriginal="2026-12-25T10:00:00"'}], ids=['vse', 'text', 'rfc', 'itxt', 'xmp'])
 def test_png_s_datem_od_jineho_programu(tmp_path, journal, more):
-    """Průzkumník dává v PNG přednost textu Creation Time a xmp:CreateDate: nové datum musí být i tam, jinak by dál ukazoval staré."""
+    """Průzkumník dává v PNG přednost textu Creation Time: nové datum musí být i v něm. Kdy se skenovalo, zůstane v xmp:CreateDate."""
     path = str(tmp_path / 'a.png')
     more_dates(path, **more)
     before = raw(path)
     write(path, '', 'léto 1974', journal)
     assert explorer(path) == '1974:07:01 12:00:00' and opened(path)[2] == '1974:07:01 12:00:00|1974'
     assert raw(path).endswith(b'pridano') and raw(path).count(b'Creation Time') == 1 and b'Software\0skener' in raw(path)
-    if 'xmp:CreateDate' in more.get('attrs', CREATED):
-        assert b'exif:DateTimeDigitized="2026-12-25T10:00:00' in raw(path)                     # kdy se skenovalo, se neztratí
+    assert b'xmp:CreateDate="2026-12-25T10:00:00' in raw(path)
     write(path, '', '24. 12. 1968', journal)
     assert explorer(path) == '1968:12:24 12:00:00' and raw(path).count(b'Creation Time') == 1
     write(path, '', '', journal)
-    assert explorer(path) == '' and b'Creation Time' not in raw(path) and read(path).empty
+    assert explorer(path) == '2026:12:25 10:00:00' and b'Creation Time' not in raw(path) and read(path).empty     # platí zase sken
     for _ in range(3):
         journal.undo()
     assert inplace.get(path, popisfotky.KEYS) == inplace.get(more_again(tmp_path, before), popisfotky.KEYS)
