@@ -1,4 +1,4 @@
-"""Cvičné soubory tutoriálů: šest přibalených fotek krajiny (CC0, viz CREDITS.md) a kreslené listiny.
+"""Cvičné soubory tutoriálů: šest přibalených fotek krajiny (CC0, viz CREDITS.md) a listiny z `tools/lesson_papers.py`.
 
 Při spuštění se z nich vyrobí složky, jaké má každý doma: dovolená (série skoro stejných snímků, tmavá, nakřivo, na boku),
 domácnost (faktura, schéma, plán) a sken starého alba. Všechno leží v dočasné složce tutoriálu, uživatelových souborů
@@ -12,7 +12,6 @@ import zipfile
 from PIL import Image, ImageEnhance, ImageFilter, ImageOps, PngImagePlugin, TiffImagePlugin
 
 from ...core import trash
-from .papers import bill, plan, scheme
 
 TRIP, PAPERS, ALBUM, YEAR, WALK = 'Dovolená 2026', 'Domácnost', 'Staré album', 'Rok 2025', 'Výlet'
 SOURCE = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'resources', 'cvicne')
@@ -21,6 +20,7 @@ SNEZKA = (50.7361, 15.7397)
 
 
 def photo(name):
+    """Přibalený obrázek. WebP čte Pillow: Qt pro něj v hotovém programu nemusí mít doplněk."""
     with Image.open(os.path.join(SOURCE, name + '.webp')) as im:
         return im.convert('RGB')
 
@@ -101,8 +101,8 @@ def make(root):
         path = os.path.join(trip, name)
         build().save(path, quality=88, exif=facts(hours, SNEZKA if name.startswith(('Smrk', 'Louka')) else None))
         stamp(path, hours + i / 60)
-    for i, (name, build) in enumerate((('Plan_bytu.png', plan), ('Schema_zapojeni.png', scheme), ('Uctenka.png', bill))):
-        build().save(os.path.join(home, name))
+    for i, (name, stock) in enumerate((('Plan_bytu.png', 'plan'), ('Schema_zapojeni.png', 'schema'), ('Faktura.jpg', 'faktura'))):
+        photo(stock).save(os.path.join(home, name), quality=90)
         stamp(os.path.join(home, name), 2900 + i)
     prints = [old(photo('louka')), old(photo('smrky'), 600), old(photo('zima'), 520)]
     album(prints).save(os.path.join(past, 'Strana_alba.jpg'), quality=90)

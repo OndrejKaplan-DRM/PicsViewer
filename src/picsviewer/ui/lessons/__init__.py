@@ -1,10 +1,10 @@
 """Dvacet dvouminutových tutoriálů PicsVieweru. Spouští je `--tutorial [N]` ve vlastním okně nad cvičnými soubory.
 
-Scénáře jsou v modulech `photos`, `edits`, `tidy` a `special`, cvičné okno v `window.py`, cvičné soubory v `practice.py`
-a `papers.py`. Jeviště, titulky a přehrávač jsou společné pro celou řadu Boy (`ui/tutorial/`).
+Scénáře jsou v modulech `photos`, `edits`, `tidy` a `special`, cvičné okno v `window.py`, cvičné soubory v `practice.py`,
+záznam čtení textu v `reading.py`. Jeviště, titulky a přehrávač jsou společné pro celou řadu Boy (`ui/tutorial/`).
 """
 from ..tutorial.host import Lesson, course
-from . import edits, photos, tidy
+from . import edits, photos, special, tidy
 from .practice import PAPERS
 from .times import TIMES
 
@@ -43,4 +43,6 @@ LESSONS = course([
            'Vyberte pár fotek a stiskněte Ctrl+Shift+K. Počet sloupců a řádků se hned ukáže v náhledu.'),
     Lesson('promitani', 'Promítnout fotky', 'Prezentace přes celou obrazovku, jen nejlepší fotky a archiv ZIP bez rozbalování.', 'screen', tidy.present,
            'Stiskněte F12 a fotky poběží samy. Další F12 je zastaví a Esc vrátí okno.', lambda w: w.practice.pack(tidy.PACK)),
+    Lesson('text', 'Přečíst text z fotky', 'Z vyfocené faktury udělat Word a tabulku v Excelu, bez opisování.', 'text', special.read,
+           'Ve složce Domácnost otevřete fakturu a stiskněte Ctrl+Shift+T. Ke čtení je potřeba OCR-boy.'),
 ], TIMES)

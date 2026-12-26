@@ -55,7 +55,7 @@ def browse(s):
     yield s.chapter('Do jiné složky a zpět')
     yield s.say('Do jiné složky se jde jedním kliknutím vlevo ve stromu složek.', 'folder', '→', 'folder')
     yield s.click(lambda: s.row(w.tree, PAPERS))
-    s.need('Uctenka.png' in names(s), 'složka se neotevřela')
+    s.need('Faktura.jpg' in names(s), 'složka se neotevřela')
     yield s.say('Šipka Zpět nahoře vrátí předchozí složku, stejně jako v prohlížeči internetu.', 'undo', 'folder')
     yield s.click('go_back')
     yield s.say('Tlačítko se šipkou nahoru jde o složku výš. Dovnitř se jde dvojklikem.', 'folder')

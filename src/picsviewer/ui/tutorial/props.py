@@ -1,9 +1,9 @@
-"""Kulisy: co se s výsledkem děje mimo program. Mail, složka v Průzkumníku, webový formulář, chat, vytištěný list, dokument.
+"""Kulisy: co se s výsledkem děje mimo program. Mail, složka v Průzkumníku, webový formulář, chat, vytištěný list, sešit, dokument.
 
 Jen se kreslí, nic neposílají ani neukládají. Jména a texty dodává díl a jsou vymyšlené. Společné jádro tutoriálů (viz pict.py).
 """
 from PySide6.QtCore import QRect, QRectF, QSize, Qt
-from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPen, QPixmap
+from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPen, QPixmap, QTextDocument
 from PySide6.QtWidgets import QWidget
 
 from . import pict
@@ -318,3 +318,94 @@ class Paper(Prop):
             p.drawPixmap(r, px, QRectF(px.rect()))
         if self.note:
             self.text(p, QRectF(0, h - 32, w, 26), self.note, 14, INK, True, Qt.AlignmentFlag.AlignCenter)
+
+
+class Sheet(Prop):
+    """Sešit jako v Excelu: řádky buněk (text; čísla patří doprava), `bold` = tučné řádky, `mark` obarví buňku."""
+    size_ = (620, 330)
+    ROW, HEAD, SIDE = 30, 26, 34
+
+    def __init__(self, title, rows, bold=(0,), wide=()):
+        self.title = title
+        super().__init__()
+        self.rows, self.bold, self.wide, self.marks = [list(r) for r in rows], set(bold), dict(wide), {}
+
+    def mark(self, row, col, color='#ffe97a'):
+        self.marks[row, col] = QColor(color)
+        self.update()
+
+    def put_(self, row, col, text):
+        """Dopíše nebo změní buňku."""
+        self.rows[row][col] = text
+        self.update()
+
+    def widths(self):
+        fm, n = QFontMetrics(self.font_(15, True)), max(map(len, self.rows))
+        return [max([self.wide.get(c, 64)] + [fm.horizontalAdvance(r[c]) + 20 for r in self.rows if c < len(r)]) for c in range(n)]
+
+    def cell(self, row, col, cols=1):
+        w = self.widths()
+        return self, QRect(self.SIDE + sum(w[:col]), self.HEAD + row * self.ROW, sum(w[col:col + cols]), self.ROW)
+
+    def draw(self, p):
+        w, widths, rows = self.width(), self.widths(), max(len(self.rows) + 1, (self.height() - self.HEAD) // self.ROW + 1)
+        while sum(widths) < w:                          # prázdné sloupce až do kraje okna
+            widths.append(84)
+        p.fillRect(QRect(0, 0, w, self.HEAD), PALE)
+        p.fillRect(QRect(0, 0, self.SIDE, self.height()), PALE)
+        x = self.SIDE
+        for c, cw in enumerate(widths):
+            self.text(p, QRectF(x, 0, cw, self.HEAD), chr(65 + c), 13, SOFT, False, Qt.AlignmentFlag.AlignCenter)
+            for r, row in enumerate(self.rows):
+                box = QRectF(x, self.HEAD + r * self.ROW, cw, self.ROW)
+                if (r, c) in self.marks:
+                    p.fillRect(box, self.marks[r, c])
+                text = row[c] if c < len(row) else ''
+                right = text[:1].isdigit() or text[:1] in '-−'
+                self.text(p, box.adjusted(8, 0, -8, 0), text, 15, INK, r in self.bold,
+                          Qt.AlignmentFlag.AlignVCenter | (Qt.AlignmentFlag.AlignRight if right else Qt.AlignmentFlag.AlignLeft))
+            x += cw
+            p.setPen(QPen(EDGE, 1))
+            p.drawLine(x, 0, x, self.height())
+        for r in range(rows):
+            y = self.HEAD + r * self.ROW
+            self.text(p, QRectF(0, y, self.SIDE, self.ROW), str(r + 1), 13, SOFT, False, Qt.AlignmentFlag.AlignCenter)
+            p.setPen(QPen(EDGE, 1))
+            p.drawLine(0, y, w, y)
+
+
+class Doc(Prop):
+    """Dokument jako ve Wordu: bílá stránka s formátovaným textem (HTML), nahoře jméno souboru."""
+    size_ = (620, 430)
+
+    def __init__(self, name, html, icon='word', zoom=15):
+        self.title = name
+        super().__init__()
+        self.icon, self.scroll = icon, 0
+        self.page = QTextDocument(self)
+        self.page.setDefaultFont(self.font_(zoom))
+        self.page.setDocumentMargin(0)
+        self.set_html(html)
+
+    def set_html(self, html):
+        self.html = html
+        self.page.setHtml(html)
+        self.update()
+
+    def draw(self, p):
+        w, h = self.width(), self.height()
+        p.fillRect(self.rect(), QColor('#dfe3ea'))
+        p.fillRect(QRect(0, 0, w, 34), PALE)
+        pict.draw(p, self.icon, 10, 6, 22, INK, SEND)
+        self.text(p, QRectF(40, 0, w - 50, 34), self.title, 14, INK, True)
+        side = 26
+        sheet = QRectF(side, 46, w - 2 * side, h)
+        p.fillRect(sheet.translated(3, 4), QColor(0, 0, 0, 40))
+        p.fillRect(sheet, QColor('#ffffff'))
+        room = QRectF(sheet.x() + 34, sheet.y() + 24, sheet.width() - 68, h - sheet.y() - 24)
+        self.page.setTextWidth(room.width())
+        p.save()
+        p.setClipRect(room)
+        p.translate(room.x(), room.y() - self.scroll)
+        self.page.drawContents(p)
+        p.restore()

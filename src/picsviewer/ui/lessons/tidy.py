@@ -5,10 +5,10 @@ from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import QLineEdit, QPushButton
 
 from ..contactsheet import page_image
+from ..thumbloader import pil_to_qimage
 from ..tutorial import props
 from .common import SHIFT, chosen, names, opened, shown, thumb
-from .papers import chart
-from .practice import TRIP, WALK
+from .practice import TRIP, WALK, photo
 
 ALBUM, PRINTS, ASIDE = BOXES = 'Album', 'K tisku', 'Odložené'
 FAKE, PACK = 'Zamek_v_oblacich.png', 'Vylet_od_Petra.zip'
@@ -246,7 +246,7 @@ def secrets(s):
     yield s.point(lambda: s.row(w.info, 'Šířka'))
     yield s.rest()
     yield s.say('Tady ukazují na Sněžku. U fotky kola na prodej by ukázaly na domovní dveře.', 'place', 'warn')
-    yield s.prop(props.Paper('Mapa', [QPixmap.fromImage(chart())], '50,7361° s. š., 15,7397° v. d.'), (.46, .7))
+    yield s.prop(props.Paper('Mapa', [QPixmap.fromImage(pil_to_qimage(photo('mapa')))], '50,7361° s. š., 15,7397° v. d.'), (.46, .7))
     yield s.rest()
     yield s.unprop()
 
