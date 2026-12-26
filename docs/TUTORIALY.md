@@ -4,21 +4,22 @@ Zadání (Ondřej 2026-12-26): „chtel bych mit moznost ukazat jak se v tom pra
 udelat 20 cca 2minutovych tutorialu, ktere ukazuji hlavni funkce a usevasy - neco po.vzoru Slunecni Soustavy 200“ a „Bylo by to na
 vyzadani, nikoli pri startu“. Seznam všech 80 dílů pro čtyři programy: https://claude.ai/artifact/NXGA4WsDCCqeuHBoqM7fUZ
 
-## Stav 26. 12. 2026, 4:45 (větev `claude/project-thread-1nbtq6`, v `main` není)
+## Stav 26. 12. 2026, 5:08 (větev `claude/project-thread-1nbtq6`, v `main` není)
 
 | Část | Stav |
 |---|---|
 | Společné jeviště `ui/tutorial/` (stejné pro PicsViewer, PDF-boy, OCR-boy) | hotové, vyzkoušené v Linuxu bez okna |
-| Díly PicsVieweru 1 až 20 `ui/lessons/` | hotové, každý 91–112 s, všech dvacet přehráno zrychleně bez chyby (26. 12. 4:42) |
-| Spuštění z programu | Nápověda → Tutoriály a přepínač `--tutorial [ČÍSLO]`: vlastní proces, zkouška `tests/test_tutorial_start.py`; výběr dílu, pauza, skok na kapitolu a volné zkoušení ručně neprojité |
+| Díly PicsVieweru 1 až 20 `ui/lessons/` | hotové, každý 91–112 s, zkouška `tests/test_tutorial_lessons.py` přehraje všech dvacet (i v okně 1264 × 632), 44 ze 44 prošlo v Linuxu 26. 12. |
+| Spuštění z programu | Nápověda → Tutoriály a přepínač `--tutorial [ČÍSLO]`: vlastní proces, zkouška `tests/test_tutorial_start.py`; výběr dílu, pauza, návrat o kapitolu a volné zkoušení ručně neprojité |
 | Vývojové skripty | `/mnt/project-files/tutorialy/skripty/`: `run1.py` přehraje díl zrychleně se snímky, `mriz.py` z nich složí mřížku, `natoc.py` natočí MP4 |
-| Vlastní zkoušky dílů, délky v `times.py`, CREDITS | chybí |
-| Windows, skutečná myš a zvuk systému, malé okno 1264 × 632 | nevyzkoušené |
+| Délky a kapitoly | `ui/lessons/times.py`, po změně dílu `python tools/tutorial_times.py` (45 s); bez nich by „další kapitola“ díl ukončila |
+| Windows, skutečná myš a zvuk systému | nevyzkoušené |
 | Standardy: `std check --ratchet` hlásí B2 (díl 8 `edits.shrink` má 87 řádků) a C3 (čtení přibaleného `cteni.json` v `reading.py`) | opravit před sloučením |
 | PDF-boy, OCR-boy, Paint-Boy | nezačaté (Paint-Boy má dnešního průvodce s pěti příběhy, z něj se vychází) |
 
-**Čím pokračovat:** `tools/tutorial_times.py` a zkoušky → nahradit
-`ui/ukazky/` → Windows přes větev `zkouska` → domluvit sloučení s vláknem PicsVieweru → stejné jádro zkopírovat do PDF-boye.
+**Čím pokračovat:** Ondřejův názor na podobu (videa dílů 1 a 17 v `/mnt/project-files/tutorialy/`) → standardy B2 a C3 → nahradit
+`ui/ukazky/` → Windows přes větev `zkouska` (po dohodě s vláknem PicsVieweru) → sloučit → jádro zkopírovat do PDF-boye.
+Větev obsahuje 1.11.1 (`89a759f`).
 
 ## Jak je to postavené
 

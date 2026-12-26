@@ -42,7 +42,7 @@
       "pad_programu": "tests/test_draft.py::test_po_padu_se_upravy_obnovi_a_jdou_ulozit"
     }
   },
-  "version": "1.11.0",
+  "version": "1.11.1",
   "license": "MIT",
   "description": "Přenosný prohlížeč obrázků a dokumentů pro Windows"
 }

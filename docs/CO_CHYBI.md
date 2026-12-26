@@ -1,6 +1,6 @@
 # Co PicsViewer zatím neumí nebo není ověřené
 
-Stav k 1.11.0 (2026-12-26). Poctivý seznam proti zadání z 13. a 24. 12.; co se udělá, se odsud smaže.
+Stav k 1.11.1 (2026-12-26). Poctivý seznam proti zadání z 13. a 24. 12.; co se udělá, se odsud smaže.
 
 ## Chybí celé
 

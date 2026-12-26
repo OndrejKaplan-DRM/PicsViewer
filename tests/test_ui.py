@@ -307,6 +307,9 @@ def test_cycle_open_close_no_leak(qapp, samples_dir, tmp_path):
         mem.append(tracemalloc.get_traced_memory()[0])
     tracemalloc.stop()
     slope_kb = (mem[-1] - mem[0]) / (len(mem) - 1) / 1024
+    end = time.monotonic() + 5          # na vytíženém stroji ještě dobíhá poslední miniatura; únik by tu zůstal
+    while threading.active_count() > threads0 + 1 and time.monotonic() < end:
+        pump(qapp, 0.05)
     print(f'\ncyklus: vlákna {threads0} -> {threading.active_count()}, halda Pythonu +{slope_kb:.1f} KB na cyklus')
     assert threading.active_count() <= threads0 + 1
     assert slope_kb < 64
@@ -428,6 +431,7 @@ def test_vyber_souboru_prezije_nove_nacteni_slozky(win, qapp, tmp_path):
     """Do složky přibyl cizí soubor (stahování, OneDrive): hlídání ji načte znovu a výběr tří fotek nesmí spadnout na jednu,
     jinak F6 přesune jen poslední z nich."""
     from PIL import Image
+    from picsviewer.core import safeio
     for n in 'abcde':
         Image.new('RGB', (40, 30), 'green').save(tmp_path / f'{n}.jpg')
     win.navigate(str(tmp_path))
@@ -436,7 +440,7 @@ def test_vyber_souboru_prezije_nove_nacteni_slozky(win, qapp, tmp_path):
     win.browser.reselect(pick)
     assert [e.name for e in win.targets()] == ['a.jpg', 'c.jpg', 'd.jpg']
     Image.new('RGB', (40, 30), 'red').save(tmp_path / 'aa.jpg')
-    os.remove(tmp_path / 'c.jpg')
+    safeio.patiently(os.remove, str(tmp_path / 'c.jpg'))      # ve Windows ho ještě může číst miniatura
     win.refresh(quiet=True)
     assert [e.name for e in win.targets()] == ['a.jpg', 'd.jpg'] and win.browser.current_entry().name == 'd.jpg'
     win.browser.select_vpath(pick[0])
