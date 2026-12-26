@@ -1,5 +1,28 @@
 """Hledání funkcí: diakritika, synonyma, zanořené akce, volby nastavení, spuštění akce."""
+import pytest
+
+from picsviewer.actions import ACTIONS
+from picsviewer.settings import SCHEMA
 from picsviewer.ui import palette
+
+# Běžná slova, na která hledání do 1.11.1 nenašlo nic, a funkce, kterou jimi člověk myslí.
+EVERYDAY = {
+    'černobílá': 'grayscale', 'zesvětlit': 'enhance', 'tmavá fotka': 'auto_adjust', 'zaostřit': 'sharpen', 'rozmazaná': 'sharpen',
+    'zrcadlit': 'flip_h', 'narovnat': 'rotate_any', 'horizont': 'rotate_any', 'pasová fotka': 'crop', 'čtverec': 'crop', 'mail': 'resize',
+    'komprese': 'save_as', 'kvalita': 'save_as', 'číslovat': 'batch', 'schránka': 'copy', 'flashka': 'copy_to', 'hledat': 'filter',
+    'třídit': 'quick_sort', 'roztřídit': 'quick_sort', 'seřadit': 'sort_name', 'dvojče': 'dupes', 'koláž': 'contact_sheet',
+    'hvězdy': 'rate_5', 'osoba': 'tags_edit', 'poloha': 'info', 'soukromí': 'strip_meta', 'promítat': 'slideshow', 'smyčka': 'slideshow',
+    'prodleva': 'view.slideshow_s', 'přiblížit': 'zoom_in', 'oddálit': 'zoom_out', 'přidružit': 'assoc', 'skener': 'old_photos',
+}
+
+
+@pytest.mark.parametrize('word, eid', EVERYDAY.items())
+def test_everyday_words_find_the_function(word, eid):
+    assert eid in [e[1] for e in palette.search(word)][:4]
+
+
+def test_synonyms_belong_to_something_real():
+    assert set(palette.SYNONYMA) <= {a.id for a in ACTIONS} | set(SCHEMA)
 
 
 def test_fold_and_search():

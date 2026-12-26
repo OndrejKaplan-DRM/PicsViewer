@@ -211,8 +211,8 @@ Co je v 1.11.0:
   v `imageio._register_jxl` vlastní třída; údaje sbalené přes brotli rozbalí `photoinfo.jxl` (brotli přichází s py7zr).
 - Pillow odhaduje paměť pro optimalizovaný JPEG podle počtu bodů. Zrnitá fotka se nevešla (kvalita 94 a víc, 4:4:4), `saveimg._save_to` to
   zkusí podruhé s dostatkem místa.
-- Tutoriály (20 dílů po dvou minutách, na vyžádání) dělá samostatné vlákno na větvi `claude/project-thread-1nbtq6`: 19 dílů hotových,
-  zapojení do programu chybí. Stav, stavba a čím pokračovat: `docs/TUTORIALY.md`. Balíček `ui/ukazky/` nahradí `ui/tutorial/` a `ui/lessons/`.
+- Tutoriály (20 dílů po dvou minutách, na vyžádání) dělá samostatné vlákno na větvi `claude/project-thread-1nbtq6`: všech 20 dílů
+  hotových, zapojení do programu chybí. Stav, stavba a čím pokračovat: `docs/TUTORIALY.md`. Balíček `ui/ukazky/` nahradí `ui/tutorial/` a `ui/lessons/`.
 
 Co je v 1.10.0:
 

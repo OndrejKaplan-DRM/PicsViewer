@@ -49,4 +49,6 @@ LESSONS = course([
            'Ve složce Domácnost otevřete fakturu a stiskněte Ctrl+Shift+T. Ke čtení je potřeba OCR-boy.'),
     Lesson('vykres', 'Ze skenu výkres', 'Schéma a plán z papíru převést na čáry, upravit je a doplnit skutečné rozměry.', 'draw', special.draw,
            'Ve složce Domácnost vyberte schéma a stiskněte Ctrl+Shift+V. Součástky jde táhnout myší.'),
+    Lesson('funkce', 'Najít každou funkci', 'Hledání podle obyčejného slova, vlastní ikony na panelu, klávesy a pomoc.', 'search', special.find,
+           'Stiskněte Ctrl+Shift+F a napište, co chcete udělat.'),
 ], TIMES)

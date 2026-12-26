@@ -317,7 +317,7 @@ class Acts:
         seq = QKeySequence(keys)[0]
         key, held = seq.key(), seq.keyboardModifiers()
         text = chr(key).lower() if held == PLAIN and 0x30 <= key <= 0x5a else ''        # písmeno a číslice nesou i znak
-        yield self.cap_(label or keys)
+        yield self.cap_(label or keys.replace('Return', 'Enter'))
         for _ in range(times):
             w = widget or QApplication.focusWidget() or self.win
             self.launch(self.send_key, w, key, held, text)

@@ -295,11 +295,12 @@ class Takeover(QObject):
             loop.quit()
         box.closed.connect(over)
         st.blocked += 1
+        outer, st.closing = st.closing, 0   # okno otevřené ze zavíraného okna (Najít funkci → Nastavení) čeká na scénář
         try:
             loop.exec()
         finally:
             st.blocked -= 1
-            st.closing -= 1
+            st.closing += outer - 1
         result = dlg.result()
         st.take(box)
         return result

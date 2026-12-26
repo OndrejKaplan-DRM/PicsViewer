@@ -1,10 +1,12 @@
 """Díly 17–20: staré fotky z alba, text z fotky, výkres ze skenu a hledání funkcí."""
 import os
 
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QLineEdit
 
+from ...actions import ACTIONS
 from ..tutorial import props
-from .common import names, opened, size_text, thumb
+from .common import names, opened, shown, size_text, thumb
 from .practice import ALBUM, PAPERS
 from .reading import feed, finish, recorded
 
@@ -250,4 +252,88 @@ def draw(s):
     for name, icon, note in list(box.items):
         yield s.carry(lambda n=name: box.rect_of(n), mail.zone(), icon, lambda n=name, i=icon, t=note: mail.attach(n, i, t))
     yield s.click(mail.button(), do=mail.send)
+    yield s.rest()
+
+
+def ask(s, word, eid):
+    """Otevře Najít funkci a napíše slovo; hledaná funkce nebo volba musí být nahoře."""
+    yield s.press('palette')
+    d = s.dlg
+    yield s.type(d.edit, word, click=False)
+    s.need(d.current() and d.current()[1] == eid, f'na slovo {word} je první {d.current()}, ne {eid}')
+    yield s.point(lambda: s.row(d.list, 0))
+
+
+def find(s):
+    """20. Najít každou funkci."""
+    w = s.win
+    yield s.chapter('Stačí obyčejné slovo')
+    s.need(sum(a.id != '-' for a in ACTIONS) > 140, 'příkazů je méně než 140')
+    yield s.say('Program má přes 140 příkazů. Pamatovat si, ve které jsou nabídce, není potřeba.', 'list', '→', 'search')
+    yield opened(s, 'Smrky.jpg')
+    yield s.rest()
+    yield s.say('Ctrl+Shift+F otevře Najít funkci. Hledá se vlastními slovy, klidně bez háčků.', 'search', 'keyboard')
+    yield ask(s, 'cernobila', 'grayscale')
+    yield s.rest()
+    yield s.say('V programu se to jmenuje Stupně šedi. Vedle názvu je nabídka, kde funkce bydlí, a její klávesa.', 'tag', 'keyboard')
+    yield s.rest()
+    yield s.say('Enter funkci rovnou spustí. Hledat ji podruhé v nabídkách není potřeba.', 'play', 'photo')
+    yield s.strike('Return', s.dlg.edit)
+    yield shown(s, 'Smrky.jpg')
+    s.need(w.viewer.hpos == 1, 'fotka se nezměnila')
+    yield s.rest()
+    yield s.say('Najdou se i nástroje uvnitř samostatných oken, třeba kóta v okně Výkres.', 'search', 'draw')
+    yield s.press('palette')
+    d = s.dlg
+    yield s.type(d.edit, 'kota', click=False)
+    s.need(any(d.list.item(i).data(Qt.ItemDataRole.UserRole)[0] == 'okno' for i in range(d.list.count())), 'nástroj z okna Výkres se nenašel')
+    yield s.point(lambda: s.row(d.list, 0))
+    yield s.rest()
+    yield s.strike('Esc', d.edit)
+
+    yield s.chapter('Mít ji po ruce')
+    yield s.say('Co se používá často, dostane zaškrtnutím vlastní ikonu nahoře na panelu.', 'pin', 'star')
+    yield ask(s, 'cernobila', 'grayscale')
+    d = s.dlg
+    yield s.check(d.pin)
+    yield s.strike('Esc', d.edit)
+    s.need(s.button_of(w.qa['grayscale']) is not None, 'ikona na panelu není')
+    yield s.point('grayscale')
+    yield s.rest()
+    yield s.say('Ctrl+S teď uloží černobílou fotku jako novou verzi, barevná zůstane vedle ní.', 'disk', 'photos')
+    yield s.press('save')
+    yield s.until(lambda: w.viewer.hpos == 0 or not w.viewer.history_labels(), 15, .5, 'fotka se neuložila')
+
+    yield s.chapter('Volby v Nastavení')
+    yield s.say('Stejně se najde i volba v Nastavení. Slovo prodleva vede k rychlosti prezentace.', 'gear', 'clock')
+    yield ask(s, 'prodleva', 'view.slideshow_s')
+    yield s.strike('Return', s.dlg.edit)
+    d = s.dlg
+    yield s.say('Nastavení se otevře na správné kartě a volba je podbarvená žlutě.', 'gear', 'eye')
+    yield s.spin(d.widgets['view.slideshow_s'], 5)
+    yield s.click(s.button('OK', d))
+    s.need(w.s.get('view.slideshow_s') == 5, 'prodleva se neuložila')
+
+    yield s.chapter('Klávesy a pomoc')
+    yield s.say('F1 vypíše všechny klávesy. Filtr nahoře nechá jen ty, které jsou zrovna potřeba.', 'keyboard', 'filter')
+    yield s.press('keys_help')
+    d = s.dlg
+    yield s.type(d.filter, 'otočit')
+    yield s.rest()
+    yield s.shut()
+    yield s.say('A když se něco pokazí, Shift+F1 ukáže, co se se soubory dělo a jak to vrátit.', 'help', 'history')
+    yield s.press('problem')
+    d = s.dlg
+    yield s.tab(d.tabs, 'Kam zmizel')
+    yield 1.2
+    yield s.tab(d.tabs, 'Vrátit')
+    yield s.rest()
+    yield s.say('Změny souborů odtud jdou vrátit i po pár dnech, ne jen hned po chybě.', 'undo', 'file')
+    yield s.rest()
+    yield s.shut()
+    keys = [(s.host.keys(k), text) for k, text in (('palette', 'najít jakoukoli funkci'), ('keys_help', 'všechny klávesy'),
+                                                   ('problem', 'něco zmizelo nebo se pokazilo'), ('undo', 'vrátit poslední krok'))]
+    yield s.say('Na papírek k monitoru stačí čtyři zkratky, zbytek se vždycky najde.', 'note', 'ok')
+    rows = ''.join(f'<tr><td width="150"><b>{k}</b></td><td>{t}</td></tr>' for k, t in keys)
+    yield s.prop(props.Doc('Tahák k monitoru', f'<h2>PicsViewer</h2><table cellpadding="6">{rows}</table>'), (.42, .5))
     yield s.rest()
