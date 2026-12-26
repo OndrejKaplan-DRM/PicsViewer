@@ -332,6 +332,28 @@ def test_zpet_vrati_i_velikost_pismen_ve_jmene(data, jr):
         assert sorted(os.listdir(data)) == after
 
 
+CARRY = {'presun': lambda es, dst, rec: fileops.transfer(es, dst, move=True, rec=rec), 'smazani': lambda es, dst, rec: fileops.delete(es, 'zaloha', rec),
+         'prejmenovani': lambda es, dst, rec: fileops.rename(es[0], 'jina.gif', rec)}
+
+
+@pytest.mark.parametrize('what', CARRY)
+def test_zpet_vrati_jmeno_souboru_s_hodnocenim(jr, tmp_path, monkeypatch, what):
+    """Fotka Foto.gif a její hodnocení ve foto.xmp: ve Windows patří k sobě a Zpět je musí vrátit pod stejnými jmény."""
+    folder, there, asked = tmp_path / 'fotky', tmp_path / 'jinam', []
+    there.mkdir()
+    write(str(folder / 'Foto.gif'), 'fotka')
+    write(str(folder / ('foto.xmp' if WIN else 'Foto.xmp')), 'hodnocení')
+    if not WIN:                                          # Linux jména rozlišuje; stačí, že se program ptá, jak se soubor opravdu jmenuje
+        monkeypatch.setattr(xmpmeta.safeio, 'true_name', lambda p: asked.append(os.path.basename(p)) or os.path.basename(p))
+    before = tree(folder)
+    with jr.record(what) as rec:
+        CARRY[what](files(folder)[:1], str(there), rec)
+    assert not {'Foto.gif', 'Foto.xmp', 'foto.xmp'} & set(tree(folder))
+    jr.undo()
+    assert tree(folder) == before and not tree(there)    # dřív se vrátilo Foto.xmp
+    assert WIN or 'Foto.xmp' in asked
+
+
 def test_vymazani_historie_rekne_o_smazanych_souborech(win, tmp_path, monkeypatch):
     from PySide6.QtWidgets import QMessageBox
     folder = tmp_path / 'karta'

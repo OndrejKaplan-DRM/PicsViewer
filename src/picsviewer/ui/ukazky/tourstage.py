@@ -82,7 +82,7 @@ class Box(QFrame):
 
     def __init__(self, win, w, h):
         super().__init__(win)
-        self.win, self.part = win, (w, h)
+        self.win, self.part, self.dialog = win, (w, h), None
         self.setFrameShape(QFrame.Shape.WinPanel)
         self.setFrameShadow(QFrame.Shadow.Raised)
         self.setAutoFillBackground(True)

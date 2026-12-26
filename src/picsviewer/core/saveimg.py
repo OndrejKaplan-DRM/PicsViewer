@@ -94,6 +94,18 @@ def build_params(writer: str, opts: dict) -> dict:
     return p
 
 
+def tiff_compression(wanted, mode):
+    """Komprese, kterou obrázek snese: jpeg jen 8bitové barvy a šedá, faxová jen čistě černobílý. Pro ostatní bezztrátová LZW."""
+    fits = {'jpeg': mode in ('L', 'LA', 'RGB', 'RGBA', 'CMYK'), 'group3': mode == '1', 'group4': mode == '1'}
+    return wanted if fits.get(wanted, True) else 'tiff_lzw'
+
+
+def compression_of(data):
+    """Komprese hotového souboru TIFF."""
+    with Image.open(io.BytesIO(data)) as im:
+        return im.info.get('compression')
+
+
 def prepare(im: Image.Image, writer: str, keep_meta=True, pixels_oriented=True):
     """Obrázek a parametry metadat pro zápis."""
     out = convert_for(im, writer)
@@ -164,7 +176,10 @@ def encode(im: Image.Image, writer: str, opts=None, keep_meta=True, pixels_orien
     out, extra = prepare(im, writer, keep_meta, pixels_oriented)
     ifds = extra.pop('ifds', None)
     buf = io.BytesIO()
-    _save_to(buf, out, writer, build_params(writer, opts) | extra)
+    params = build_params(writer, opts)
+    if writer == 'TIFF':
+        params['compression'] = tiff_compression(params['compression'], out.mode)
+    _save_to(buf, out, writer, params | extra)
     photoinfo.add_ifds(buf, [ifds])
     return buf.getvalue()
 
@@ -217,7 +232,7 @@ def save_pages(images, path, writer, opts=None, keep_meta=True) -> int:
                 for im in images:
                     page, extra = prepare(im, writer, keep_meta)
                     ifds.append(extra.pop('ifds', None))
-                    page.save(tf, writer, **params, **extra)
+                    page.save(tf, writer, compression=tiff_compression(params['compression'], page.mode), **extra)
                     tf.newFrame()
             with open(tmp, 'r+b') as fh:
                 photoinfo.add_ifds(fh, ifds)

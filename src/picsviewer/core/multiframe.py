@@ -146,8 +146,7 @@ def _tiff(im, fn, out, keep_meta):
                 src.info.setdefault('dpi', dpi)
             page, extra = saveimg.prepare(src, 'TIFF', keep_meta)
             ifds.append(extra.pop('ifds', None))
-            if comp not in TIFF_KEEP or (comp in ('group3', 'group4') and page.mode != '1'):
-                comp = 'tiff_lzw'
+            comp = saveimg.tiff_compression(comp if comp in TIFF_KEEP else 'tiff_lzw', page.mode)
             page.save(tf, 'TIFF', compression=comp, **extra)
             tf.newFrame()
     photoinfo.add_ifds(buf, ifds)

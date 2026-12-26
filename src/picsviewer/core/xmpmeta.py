@@ -177,7 +177,8 @@ def to_meta(t):
 
 def companions(path):
     """Vedlejší .xmp, které patří jen tomuto souboru (jméno.přípona.xmp vždy; jméno.xmp jen bez dvojčete
-    se stejným jménem, např. RAW + JPEG sdílí jeden .xmp a ten zůstane na místě)."""
+    se stejným jménem, např. RAW + JPEG sdílí jeden .xmp a ten zůstane na místě). Jména jsou přesně ta z disku:
+    ve Windows může `foto.xmp` patřit fotce `Foto.jpg` a Zpět by ho jinak vrátilo přejmenovaný."""
     out = []
     if os.path.isfile(path + '.xmp'):
         out.append(path + '.xmp')
@@ -191,7 +192,7 @@ def companions(path):
             twins = ['?']
         if not twins:
             out.append(side)
-    return out
+    return [os.path.join(os.path.dirname(s), safeio.true_name(s)) for s in out]
 
 
 def companion_name(side, src, dst):
