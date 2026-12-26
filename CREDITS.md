@@ -23,5 +23,23 @@ Sestavený program pro Windows obsahuje tyto knihovny (licence platí pro jejich
 | Send2Trash 2.2 | BSD-3 | mazání do Koše |
 | Material Design Icons 6.9 (Pictogrammers) | Apache-2.0 | ikony panelu nástrojů a nabídek (podmnožina písma, `resources/MDI-LICENSE.txt`) |
 
+## Cvičné obrázky tutoriálů
+
+Fotky krajiny v `src/picsviewer/resources/cvicne/` jsou výřezy z panoramat z Poly Haven, všechna pod licencí **CC0** (volné dílo,
+uvedení autora není povinné, ale patří se):
+
+| Soubor | Panorama | Autor |
+|---|---|---|
+| `louka.webp` | [Spruit Sunrise](https://polyhaven.com/a/spruit_sunrise) | Greg Zaal |
+| `smrky.webp` | [Immenstädter Horn](https://polyhaven.com/a/immenstadter_horn) | Andreas Mischok |
+| `potok.webp` | [Monbachtal Riverbank](https://polyhaven.com/a/monbachtal_riverbank) | Andreas Mischok |
+| `more.webp`, `mraky.webp` | [Umhlanga Sunrise](https://polyhaven.com/a/umhlanga_sunrise) | Greg Zaal |
+| `zima.webp` | [Stierberg Sunrise](https://polyhaven.com/a/stierberg_sunrise) | Grzegorz Wronkowski |
+
+Faktura, plán, mapa a schéma ve stejné složce jsou vlastní, kreslí je `tools/lesson_papers.py`; všechna jména, čísla a částky jsou
+vymyšlené. Písmo na nich je Inter (SIL Open Font License 1.1), v balíku není.
+
+## Celek
+
 Protože balík obsahuje x265 (GPL-2.0), šíří se sestavený program jako celek za podmínek GPL; úplný zdrojový kód je
 veřejně na https://github.com/OndrejKaplan-DRM/PicsViewer. Program je pro osobní použití, ne pro prodej.

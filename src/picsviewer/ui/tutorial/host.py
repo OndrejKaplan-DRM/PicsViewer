@@ -27,6 +27,7 @@ class Lesson:
         stage.bar.say('', ())
         yield .1
         yield stage.do(stage.host.prepare, self)
+        yield stage.until(stage.host.ready, 30, 0, 'program neukázal cvičné soubory')
         yield 2.1
         stage.card = None
         stage.update()
@@ -73,6 +74,10 @@ class Host:
 
     def prepare(self, lesson):
         """Cvičné soubory a výchozí stav okna před dílem."""
+
+    def ready(self):
+        """Ukazuje už okno všechno, co `prepare` připravilo? Dokud ne, zůstává úvodní karta."""
+        return True
 
     def tidy(self):
         """Konec dílu: vrátit, co by překáželo závěrečné kartě (třeba celou obrazovku)."""

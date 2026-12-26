@@ -154,6 +154,13 @@ class PicsHost(Host):
     def prepare(self, lesson):
         self.win.restore_demo(lesson)
 
+    def ready(self):
+        """Strom složek čte disk ve vlákně, takže složka, kterou díl právě založil, v něm chvíli chybí."""
+        fs, root = self.win.tree.fs, self.win.practice.root
+        top = fs.index(root)
+        shown = {fs.fileName(fs.index(i, 0, top)) for i in range(fs.rowCount(top))}
+        return shown >= {e.name for e in os.scandir(root) if e.is_dir()}
+
     def tidy(self):
         if self.win.isFullScreen():
             self.win.toggle_fullscreen()
