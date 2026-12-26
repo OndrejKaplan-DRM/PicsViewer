@@ -157,8 +157,11 @@ def similar_groups(entries, threshold=6, progress=None, cache=None):
 
 
 def best_of(group, info=None):
-    """Nejlepší kus skupiny: nejvíc pixelů, pak největší soubor, pak nejstarší. info: vpath -> (w, h)."""
+    """Nejlepší kus skupiny: nejvíc pixelů, pak největší soubor, pak nejstarší, pak nejkratší jméno. info: vpath -> (w, h).
+
+    Kopie z Průzkumníku má i stejný čas změny; bez jména by zůstala „Potok - kopie.jpg“ a do Koše šel „Potok.jpg“.
+    """
     def score(e):
         w, h = (info or {}).get(e.vpath, (0, 0))
-        return (w * h, e.size, -e.mtime)
+        return (w * h, e.size, -e.mtime, -len(e.name))
     return max(group, key=score)

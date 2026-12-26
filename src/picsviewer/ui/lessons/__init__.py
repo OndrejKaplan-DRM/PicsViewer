@@ -4,7 +4,7 @@ Scénáře jsou v modulech `photos`, `edits`, `tidy` a `special`, cvičné okno 
 a `papers.py`. Jeviště, titulky a přehrávač jsou společné pro celou řadu Boy (`ui/tutorial/`).
 """
 from ..tutorial.host import Lesson, course
-from . import edits, photos
+from . import edits, photos, tidy
 from .practice import PAPERS
 from .times import TIMES
 
@@ -30,4 +30,17 @@ LESSONS = course([
     Lesson('omyl', 'Vrátit omyl a najít zmizelý soubor', 'Zpět funguje i na soubory a deník ví, kam se který přesunul.', 'undo', edits.undo,
            'Smažte nebo přejmenujte fotku a vraťte to přes Ctrl+Z. Kam co zmizelo, ukáže Shift+F1.',
            lambda w: w.s.push_recent('targets', w.practice.dir(PAPERS))),
+    Lesson('trideni', 'Roztřídit fotky do složek', 'Jedna fotka, jedna klávesa. A přesun celé skupiny najednou.', 'folder', tidy.sort,
+           'Otevřete fotku, stiskněte T a pak číslici složky. Nula fotku přeskočí a Ctrl+Z ji vrátí.',
+           lambda w: w.practice.folders(*tidy.BOXES)),
+    Lesson('prejmenovani', 'Přejmenovat celou složku', 'Fotky ze dvou telefonů srovnat podle času a pojmenovat naráz.', 'rename', tidy.rename,
+           'Vyberte víc fotek, stiskněte F2 a zkuste šablonu {datum}_{n:3}. Vrátí to jedno Ctrl+Z.', lambda w: w.practice.walk()),
+    Lesson('duplicity', 'Zbavit se duplicit', 'Najít kopie, i když mají jiné jméno a velikost, a nechat tu nejlepší.', 'copy', tidy.twins,
+           'Otevřete Nástroje, Najít duplicity a zkuste, co udělá jezdec Přísnost.', lambda w: w.practice.add_copies()),
+    Lesson('udaje', 'Co fotka prozradí', 'Kdy a kde vznikla, jak to před zveřejněním smazat a jak poznat obrázek z AI.', 'place', tidy.secrets,
+           'Vyberte fotku a v panelu Informace najděte GPS. F9 bez metadat uloží čistou kopii.', lambda w: w.practice.fake(tidy.FAKE)),
+    Lesson('arch', 'Víc fotek na jeden papír', 'Přehled celé složky, dvě fotky na list a jedna přes celý papír.', 'printer', tidy.sheet,
+           'Vyberte pár fotek a stiskněte Ctrl+Shift+K. Počet sloupců a řádků se hned ukáže v náhledu.'),
+    Lesson('promitani', 'Promítnout fotky', 'Prezentace přes celou obrazovku, jen nejlepší fotky a archiv ZIP bez rozbalování.', 'screen', tidy.present,
+           'Stiskněte F12 a fotky poběží samy. Další F12 je zastaví a Esc vrátí okno.', lambda w: w.practice.pack(tidy.PACK)),
 ], TIMES)

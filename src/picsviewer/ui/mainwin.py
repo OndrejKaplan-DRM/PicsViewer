@@ -393,11 +393,12 @@ class MainWindow(FileActions, ImageActions, UndoActions, ToolActions, TagActions
     def refresh(self, quiet=False):
         if not self.cwd:
             return
-        cur = self.browser.current_entry()
+        cur, chosen = self.browser.current_entry(), [e.vpath for e in self.browser.selected_entries()]
         if not vfs.is_dir(self.cwd):
             self.navigate(vfs.parent_of(self.cwd) or os.path.expanduser('~'), history=False)
             return
-        self.navigate(self.cwd, select=cur.vpath if cur else None, history=False, keep_scroll=True)
+        if self.navigate(self.cwd, select=cur.vpath if cur else None, history=False, keep_scroll=True) and len(chosen) > 1:
+            self.browser.reselect(chosen)
         if not quiet:
             self.status_msg('Obnoveno')
 
@@ -465,12 +466,12 @@ class MainWindow(FileActions, ImageActions, UndoActions, ToolActions, TagActions
         return True
 
     def back_to_list(self):
+        if self.viewer.slide_timer.isActive():
+            self.viewer.toggle_slideshow()
         if self.isFullScreen():
             self.toggle_fullscreen()
             if not self._fs_from_browser:
                 return
-        if self.viewer.slide_timer.isActive():
-            self.viewer.toggle_slideshow()
         if self.mode == 'viewer':
             if not self.viewer.confirm_leave():
                 return

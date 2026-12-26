@@ -38,6 +38,15 @@ def test_dupes_core(tmp_path):
     assert dupes.dhash(Image.new('RGB', (10, 10))) == 0
 
 
+def test_z_dvou_stejnych_zustane_puvodni_jmeno(tmp_path):
+    """Kopie z Průzkumníku je do posledního bajtu i času stejná: do Koše patří „Potok - kopie.jpg“, ne „Potok.jpg“."""
+    for name in ('Potok - kopie.jpg', 'Potok.jpg', 'Potok (1).jpg'):
+        Image.new('RGB', (40, 30), 'blue').save(tmp_path / name)
+        os.utime(tmp_path / name, (1.7e9, 1.7e9))
+    group = dupes.exact_groups(dupes.walk_images(str(tmp_path)))[0]
+    assert len(group) == 3 and dupes.best_of(group).name == 'Potok.jpg'
+
+
 def test_dhash_cache_roundtrip(tmp_path):
     from picsviewer.core.thumbcache import ThumbCache
     make_photos(tmp_path)
@@ -169,6 +178,8 @@ def test_quick_sort_digits_and_undo(qapp, win, tmp_path):
     win.do('quick_sort')
     pump(qapp, 0.6)
     assert win.mode == 'viewer' and win.viewer.sortbar.isVisible() and 'rodina' in win.viewer.sortbar.text()
+    pump(qapp, .05)
+    assert win.viewer.sortbar.height() < 60 < win.viewer.view.height(), 'proužek třídění zabral místo obrázku'
     view = win.viewer.view
     for k, text in ((Qt.Key.Key_Plus, '+'), (Qt.Key.Key_0, '0')):     # „1“ na české klávesnici je „+“
         QApplication.sendEvent(view, QKeyEvent(QKeyEvent.Type.KeyPress, k, Qt.KeyboardModifier.NoModifier, text))

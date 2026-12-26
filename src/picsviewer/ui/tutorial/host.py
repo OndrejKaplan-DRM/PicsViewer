@@ -2,6 +2,8 @@
 
 Každý program má vlastní podtřídu `Host` a vlastní díly. Společné jádro tutoriálů (viz pict.py).
 """
+import os
+
 from PySide6.QtCore import QRect
 from PySide6.QtGui import QAction, QKeySequence
 
@@ -42,9 +44,17 @@ def course(lessons, times):
 class Host:
     name = 'Boy'
     TITLE = 'Tutoriály'
+    home = ''               # cvičná složka, kterou výběr souboru nabídne místo domovské složky uživatele
 
     def __init__(self, win):
         self.win, self.stage = win, None
+
+    def start(self, path):
+        """Kde má začít cvičný výběr souboru, když program nabídl `path`."""
+        home = os.path.normpath(os.path.expanduser('~'))
+        if not self.home or path and home not in (os.path.normpath(path), os.path.normpath(os.path.dirname(path))):
+            return path
+        return self.home if not path or os.path.normpath(path) == home else os.path.join(self.home, os.path.basename(path))
 
     # ---------- co doplní program ----------
     def find(self, target):

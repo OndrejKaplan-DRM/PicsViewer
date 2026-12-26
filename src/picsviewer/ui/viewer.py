@@ -24,7 +24,7 @@ class ViewerPane(EditMixin, QWidget):
         lay = QVBoxLayout(self)
         lay.setContentsMargins(0, 0, 0, 0)
         lay.setSpacing(0)
-        lay.addWidget(self.view)
+        lay.addWidget(self.view, 1)     # bez váhy si proužek třídění vezme polovinu okna
         self.sortbar = QLabel()      # rychlé třídění: cíle kláves 1–9
         self.sortbar.setWordWrap(True)
         self.sortbar.setStyleSheet('QLabel{background:#fff8d6;color:#202020;border-top:1px solid #c8b060;padding:3px 6px}')

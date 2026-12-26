@@ -1,5 +1,6 @@
 """Nástroje: porovnání, duplicity, původ (AI), rychlé třídění klávesami, přiřazení přípon, kontaktní arch."""
 import os
+from html import escape
 
 from PySide6.QtWidgets import QMessageBox
 
@@ -255,9 +256,9 @@ class ToolActions:
             return
         t = sort_targets(self.s)
         mode = 'kopírovat' if self.s.get_raw('Sort', 'mode') == 'copy' else 'přesunout'
-        parts = [f'<b>{k}</b> {sort_label(p)}' for k, p in t.items()]
-        bar.setText(f'Třídění ({mode}): ' + '   '.join(parts) + '   <b>0</b> přeskočit   <b>T</b> konec   '
-                    '<b>Ctrl+Z</b> vrátit')
+        parts = [f'<b>{k}</b> {escape(sort_label(p))}' for k, p in t.items()]
+        parts += ['<b>0</b> přeskočit', '<b>T</b> konec', '<b>Ctrl+Z</b> vrátit']
+        bar.setText(f'Třídění ({mode}): &nbsp; ' + ' &nbsp; &nbsp; '.join(parts))
         bar.show()
 
     def _sort_digit(self, d):

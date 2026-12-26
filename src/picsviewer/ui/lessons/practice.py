@@ -4,15 +4,17 @@ Při spuštění se z nich vyrobí složky, jaké má každý doma: dovolená (s
 domácnost (faktura, schéma, plán) a sken starého alba. Všechno leží v dočasné složce tutoriálu, uživatelových souborů
 se nic nedotkne.
 """
+import io
 import os
 import shutil
+import zipfile
 
-from PIL import Image, ImageEnhance, ImageFilter, ImageOps, TiffImagePlugin
+from PIL import Image, ImageEnhance, ImageFilter, ImageOps, PngImagePlugin, TiffImagePlugin
 
 from ...core import trash
 from .papers import bill, plan, scheme
 
-TRIP, PAPERS, ALBUM, YEAR = 'Dovolená 2026', 'Domácnost', 'Staré album', 'Rok 2025'
+TRIP, PAPERS, ALBUM, YEAR, WALK = 'Dovolená 2026', 'Domácnost', 'Staré album', 'Rok 2025', 'Výlet'
 SOURCE = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'resources', 'cvicne')
 FIRST_DAY = 1782457200                              # 26. 6. 2026 9:00, další fotky po hodinách a dnech
 SNEZKA = (50.7361, 15.7397)
@@ -87,7 +89,7 @@ def shots():
         ('Mraky.jpg', lambda: view(clouds, 0, .05, 1), 71), ('Potok.jpg', lambda: view(stream, .02, 0, .92), 26),
         ('Smrk_na_boku.jpg', lambda: view(trees, .5, .1, .42, .75, 1000).rotate(90, expand=True), 3.4),
         ('Smrky.jpg', lambda: view(trees, 0, 0, 1), 3), ('Tmava.jpg', lambda: dark(view(stream, .1, .06, .84)), 27),
-        ('Vodopad.jpg', lambda: view(stream, .3, .1, .5), 26.5), ('Zima.jpg', lambda: view(winter, 0, .1, 1), 4900)]
+        ('Vodopad.jpg', lambda: view(stream, .3, .1, .5), 26.5), ('Zima.jpg', lambda: view(winter, 0, .1, 1), -3200)]
 
 
 def make(root):
@@ -101,10 +103,10 @@ def make(root):
         stamp(path, hours + i / 60)
     for i, (name, build) in enumerate((('Plan_bytu.png', plan), ('Schema_zapojeni.png', scheme), ('Uctenka.png', bill))):
         build().save(os.path.join(home, name))
-        stamp(os.path.join(home, name), 5200 + i)
+        stamp(os.path.join(home, name), 2900 + i)
     prints = [old(photo('louka')), old(photo('smrky'), 600), old(photo('zima'), 520)]
     album(prints).save(os.path.join(past, 'Strana_alba.jpg'), quality=90)
-    stamp(os.path.join(past, 'Strana_alba.jpg'), 5300)
+    stamp(os.path.join(past, 'Strana_alba.jpg'), 3000)
 
 
 def stamp(path, hours):
@@ -190,7 +192,7 @@ class Practice:
         """Dvě zapomenuté kopie, jedna v původní velikosti a jedna zmenšená (hledání duplicit)."""
         shutil.copy2(self.path('Potok.jpg'), self.path('Potok - kopie.jpg'))
         with Image.open(self.path('Smrky.jpg')) as im:
-            im.resize((900, 600), Image.Resampling.LANCZOS).save(self.path('smrky_zmenseno.jpg'), quality=80)
+            im.resize((900, 600), Image.Resampling.LANCZOS).save(self.path('smrky_zmenseno.jpg'), quality=70)
 
     def year(self, count=60):
         """Velká složka: výřezy z přibalených fotek se jmény z foťáku. Vyrobí se jednou, pak se kopíruje."""
@@ -209,3 +211,39 @@ class Practice:
                 stamp(os.path.join(stock, name), -6000 + i * 97)
         shutil.copytree(stock, d)
         return d
+
+    def folders(self, *names):
+        """Prázdné složky vedle dovolené (přihrádky na třídění)."""
+        for name in names:
+            os.makedirs(self.dir(name), exist_ok=True)
+
+    def walk(self):
+        """Výlet focený dvěma telefony: na každém místě jeden snímek z každého, jména podle čísel telefonu."""
+        folder = self.dir(WALK)
+        os.makedirs(folder, exist_ok=True)
+        for i, name in enumerate(('louka', 'smrky', 'potok', 'mraky', 'more')):
+            im = photo(name).resize((900, 580))
+            for who, (stem, first, x, y, w) in enumerate((('DSC_', 107, .02, .02, .8), ('IMG_', 2031, .28, .16, .62))):
+                path = os.path.join(folder, f'{stem}{first + i:04d}.jpg')
+                hours = 24 + i * 1.6 + who * .05
+                view(im, x, y, w, 1.5, 900).save(path, quality=85, exif=facts(hours))
+                stamp(path, hours)
+
+    def pack(self, name):
+        """ZIP s fotkami od kamaráda."""
+        with zipfile.ZipFile(self.path(name), 'w', zipfile.ZIP_STORED) as z:
+            for i, (src, x, y, w) in enumerate((('smrky', .3, .2, .6), ('potok', .4, .3, .55), ('louka', .35, .2, .6),
+                                                ('zima', .2, .2, .7), ('mraky', .25, .1, .7))):
+                data = io.BytesIO()
+                view(photo(src), x, y, w, 1.5, 1200).save(data, 'JPEG', quality=86, exif=facts(30 + i))
+                z.writestr(zipfile.ZipInfo(f'Petr_{i + 1:02d}.jpg', (2026, 6, 27, 18, i, 0)), data.getvalue())
+        stamp(self.path(name), 60)
+
+    def fake(self, name):
+        """Cvičný obrázek se značkou, jakou v souboru nechává generátor (sám je složený z přibalených fotek)."""
+        sky, land = view(photo('mraky'), 0, .05, 1, 1.5, 1200), view(photo('smrky'), .3, .1, .45, 1.5, 1200)
+        info = PngImagePlugin.PngInfo()
+        info.add_text('parameters', 'Zámek nad mořem mraků, ranní světlo\nSteps: 28, Sampler: DPM++ 2M Karras, CFG scale: 6, '
+                                    'Seed: 1234567, Size: 1200x800, Model: cvicny_model')
+        Image.blend(sky, land, .42).save(self.path(name), pnginfo=info)
+        stamp(self.path(name), 2400)

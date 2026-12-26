@@ -187,7 +187,7 @@ def shrink(s):
     yield s.ok(wait=.6)
     s.need(w.viewer.cur.width == 1024, 'fotka se nezmenšila')
     yield s.say('F9 uloží fotku jako nový soubor. Kvalitu jde ubírat, dokud odhad velikosti neklesne pod limit.', 'disk', 'sliders')
-    yield s.press('save_as')
+    yield s.press('save_as', label='F9')
     d = s.dlg
     yield s.type(d.name, os.path.splitext(small)[0])
     yield s.spin(d.opts.widgets['quality'][1], 80)

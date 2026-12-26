@@ -364,7 +364,7 @@ class Takeover(QObject):
 
     def _files(self, mode):
         def pick(parent=None, caption='', dir='', filter='', *_a, **_k):       # noqa: A002 – jména bere program z Qt
-            d = PickFile(caption, dir, filter, mode)
+            d = PickFile(caption, self.stage.host.start(dir), filter, mode)
             ok = bool(self._modal(d))
             paths = d.paths if ok else []
             d.deleteLater()

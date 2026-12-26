@@ -109,6 +109,7 @@ class PicsHost(Host):
         super().__init__(win)
         self.real = real                # skutečné cesty programu: tam patří záznam chyb a seznam přehraných dílů
         self.seen_file = real.config / 'tutorialy.txt'
+        self.home = win.practice.root
 
     def find(self, target):
         """Id akce, `@panel`, `file:Jméno.jpg` nebo `img:x,y` (bod obrázku v poměru k jeho velikosti)."""

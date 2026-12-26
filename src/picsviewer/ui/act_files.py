@@ -326,10 +326,12 @@ class FileActions:
         self.status_msg(f'Miniatury {nxt} px')
 
     def act_slideshow(self):
-        if self.mode != 'viewer' and not self.enter_viewer():
+        listed = self.mode != 'viewer'
+        if listed and not self.enter_viewer():
             return
         if not self.isFullScreen():
             self.toggle_fullscreen()
+            self._fs_from_browser = listed      # Esc vrátí tam, odkud prezentace vyšla
         self.viewer.toggle_slideshow()
 
     def act_quicklook(self):
