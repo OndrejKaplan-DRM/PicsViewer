@@ -41,6 +41,7 @@ class Stage(Acts, Gestures, QWidget):
         self.boxes = []                 # vložená okna, poslední je navrchu
         self.popup = None               # místní nabídka, kterou program čeká vybrat
         self.calls = self.blocked = self.closing = 0
+        self.takeover = None                    # vkládání oken programu do jeviště, doplní `Theatre`
         self.menus = 0                  # kolik místních nabídek už program otevřel
         self.error = None
         self.passing = 0                # > 0: klávesy posílá scénář, ne divák

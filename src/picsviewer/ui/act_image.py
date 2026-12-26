@@ -1,9 +1,11 @@
 """Akce nad obrázkem: otočení, ořez, změna velikosti a barev, uložení, převod, tisk, informace, nápověda."""
 import os
+import sys
+from pathlib import Path
 
 from PySide6.QtWidgets import QMessageBox
 
-from ..core import batch, imageio, jpegexif, multiframe, ops, saveimg, vfs
+from ..core import batch, imageio, jpegexif, multiframe, ops, outside, saveimg, vfs
 from . import dialogs
 from .busy import busy
 
@@ -39,7 +41,7 @@ class ImageActions:
             'loupe': lambda: self.status_msg('Lupa: v prohlížeči podržte klávesu Z'),
             'info': self.act_info, 'format_info': self.act_format_info, 'settings': self.act_settings,
             'keys_help': lambda: dialogs.KeysHelp(self, self.keymap).exec(),
-            'palette': self.act_palette, 'tour': self.act_tour,
+            'palette': self.act_palette, 'tour': self.act_tour, 'tutorials': self.act_tutorials,
             'formats_help': lambda: dialogs.FormatsDialog(self).exec(),
             'about': lambda: dialogs.about(self, self.paths),
         })
@@ -313,6 +315,20 @@ class ImageActions:
     def act_format_info(self):
         e = self.viewer.current_entry() if self.mode == 'viewer' else self.browser.current_entry()
         dialogs.FormatsDialog(self, e.fmt if e and e.fmt else None).exec()
+
+    def act_tutorials(self, number=0):
+        """Tutoriály mají vlastní proces a cvičnou složku, takže vedle nich jde dál pracovat a nic skutečného se jim neplete."""
+        if self.tutorial is not None and self.tutorial.poll() is None:
+            self.status_msg('Tutoriály už běží ve vlastním okně.')
+            return
+        packed = getattr(sys, 'frozen', False)
+        argv = [sys.executable] + ([] if packed else ['-m', 'picsviewer'])
+        try:
+            self.tutorial = outside.start([*argv, '--tutorial', str(number), '--home', str(self.paths.home)],
+                                          cwd=None if packed else Path(__file__).parents[2])
+            self.status_msg('Tutoriály se otevírají ve vlastním okně…')
+        except OSError as e:
+            self.status_msg(f'Tutoriály se nepodařilo spustit: {e}')
 
     def act_tour(self, topic=None):
         from .ukazky import tour

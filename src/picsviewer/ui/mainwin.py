@@ -56,6 +56,7 @@ class MainWindow(FileActions, ImageActions, UndoActions, ToolActions, TagActions
         self._fs_from_browser = False
         self._ocr = None                 # otevřené okno Přečíst text
         self.drawings = []               # otevřená okna Výkres
+        self.tutorial = None             # běžící proces s tutoriály
         self.qa = {}
         self._build_docks()
         self._build_actions()

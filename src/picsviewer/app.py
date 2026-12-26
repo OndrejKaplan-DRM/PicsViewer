@@ -19,6 +19,7 @@ def _parse(argv):
     p.add_argument('path', nargs='?', help='soubor nebo složka k otevření')
     p.add_argument('--vykres', dest='then', action='store_const', const='vector', help='soubor rovnou převést na čáry')
     p.add_argument('--stare-fotky', dest='then', action='store_const', const='old_photos', help='na skenu najít staré fotky')
+    p.add_argument('--tutorial', nargs='?', type=int, const=0, metavar='ČÍSLO', help='výběr tutoriálů, nebo rovnou díl 1 až 20')
     p.add_argument('--home', help='složka pro config/ a cache/ (výchozí: vedle programu)')
     p.add_argument('--selftest', metavar='JSON', help='otestuje formáty a okno, výsledek zapíše do JSON a skončí')
     p.add_argument('--samples', metavar='SLOŽKA', help='složka se vzorky pro --selftest')
@@ -111,6 +112,9 @@ def main(argv=None):
     app.setOrganizationName('PicsViewer')
     settings = Settings(paths.ini)
     act.keep_days = settings.get('diary.keep_days')
+    if args.tutorial is not None:           # vlastní proces nad cvičnou složkou: souborů, nastavení ani běžícího okna se netýká
+        from .ui.lessons import window
+        return window.run(app, paths, settings, args.tutorial)
     from .ui import instance
     chan = instance.channel_name(paths.home)
     start = os.path.abspath(args.path) if args.path else None

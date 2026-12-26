@@ -10,13 +10,14 @@ vyzadani, nikoli pri startu“. Seznam všech 80 dílů pro čtyři programy: ht
 |---|---|
 | Společné jeviště `ui/tutorial/` (stejné pro PicsViewer, PDF-boy, OCR-boy) | hotové, vyzkoušené v Linuxu bez okna |
 | Díly PicsVieweru 1 až 20 `ui/lessons/` | hotové, každý 91–112 s, všech dvacet přehráno zrychleně bez chyby (26. 12. 4:42) |
-| Spuštění z programu (`--tutorial`, Nápověda) | nezapojené, přehrává se jen vývojovým skriptem (`/mnt/project-files/tutorialy/skripty/`: `run1.py` přehraje díl zrychleně se snímky, `mriz.py` z nich složí mřížku, `natoc.py` natočí MP4) |
+| Spuštění z programu | Nápověda → Tutoriály a přepínač `--tutorial [ČÍSLO]`: vlastní proces, zkouška `tests/test_tutorial_start.py`; výběr dílu, pauza, skok na kapitolu a volné zkoušení ručně neprojité |
+| Vývojové skripty | `/mnt/project-files/tutorialy/skripty/`: `run1.py` přehraje díl zrychleně se snímky, `mriz.py` z nich složí mřížku, `natoc.py` natočí MP4 |
 | Vlastní zkoušky dílů, délky v `times.py`, CREDITS | chybí |
 | Windows, skutečná myš a zvuk systému, malé okno 1264 × 632 | nevyzkoušené |
 | Standardy: `std check --ratchet` hlásí B2 (díl 8 `edits.shrink` má 87 řádků) a C3 (čtení přibaleného `cteni.json` v `reading.py`) | opravit před sloučením |
 | PDF-boy, OCR-boy, Paint-Boy | nezačaté (Paint-Boy má dnešního průvodce s pěti příběhy, z něj se vychází) |
 
-**Čím pokračovat:** zapojit do programu → `tools/tutorial_times.py` a zkoušky → nahradit
+**Čím pokračovat:** `tools/tutorial_times.py` a zkoušky → nahradit
 `ui/ukazky/` → Windows přes větev `zkouska` → domluvit sloučení s vláknem PicsVieweru → stejné jádro zkopírovat do PDF-boye.
 
 ## Jak je to postavené

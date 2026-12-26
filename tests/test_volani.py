@@ -27,7 +27,8 @@ def classes():
                 names |= {n.id for n in ast.walk(c) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store)}
                 names |= {n.attr for n in ast.walk(c) if isinstance(n, ast.Attribute) and isinstance(n.ctx, ast.Store)
                           and isinstance(n.value, ast.Name) and n.value.id == 'self'}
-                out[c.name] = ([ast.unparse(b).split('.')[-1] for b in c.bases], names)
+                bases, known = out.get(c.name, ([], set()))              # dvě třídy téhož jména (Stage): hláška mypy je nerozliší
+                out[c.name] = (bases + [ast.unparse(b).split('.')[-1] for b in c.bases], known | names)
     return out
 
 

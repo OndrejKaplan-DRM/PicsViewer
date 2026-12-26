@@ -207,6 +207,8 @@ ACTIONS = [
     # --- Nápověda ---
     A('palette', 'Najít funkci…', 'Ctrl+Shift+F', 'Nápověda', 1, 'search',
       'Každá funkce i volba nastavení podle slova, i ty zanořené v Pokročilém'),
+    A('tutorials', 'Tutoriály (20 × asi 2 minuty)…', '', 'Nápověda', 1, 'tips',
+      'Program sám předvede práci od začátku do konce: třídění, úpravy, staré fotky, výkresy. Běží nad cvičnými fotkami.'),
     A('tour', 'Ukázky (animované tipy)…', '', 'Nápověda', 2, 'tips',
       'Deset minutových ukázek nad cvičnými obrázky; funkce si jde po nich hned vyzkoušet'),
     A('keys_help', 'Klávesové zkratky', 'F1', 'Nápověda', 2, 'help'),
