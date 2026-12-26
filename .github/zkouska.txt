@@ -1,1 +1,1 @@
-tests/test_nahodna_prace.py tests/test_druhe_kolo.py tests/test_xmp.py tests/test_volani.py tests/test_core.py tests/test_ui.py tests/test_tour.py -n 4 --dist worksteal --durations=10
+tests -n 3 --dist loadfile --durations=40
